@@ -27,12 +27,16 @@ var _root : Control
 var _progress : float = 0.0
 var _shown : float = 0.0
 var _time : float = 0.0
+## もう読み込んである: 読み込まずに、出すだけ
+var _skip_load : bool = false
 
 ## ロード画面を出して読み込み、終わるまで待つ
-static func run(tree : SceneTree) -> void:
-	if _Preload.is_warm():
+## force: もう読み込んでいても、ロード画面を少しのあいだ出す(プラクティスで、始める前にひと呼吸おくため)
+static func run(tree : SceneTree, force : bool = false) -> void:
+	if _Preload.is_warm() and not force:
 		return
 	var overlay : CanvasLayer = (load("res://GameScene/UI/loading_overlay.gd") as GDScript).new()
+	overlay.set("_skip_load", _Preload.is_warm())
 	tree.root.add_child(overlay)
 	await overlay.finished
 
@@ -40,7 +44,10 @@ func _ready() -> void:
 	layer = 120 # シャッター(90〜99)より手前
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
-	_Preload.begin()
+	if _skip_load:
+		_progress = 1.0
+	else:
+		_Preload.begin()
 
 func _build() -> void:
 	var size := get_viewport().get_visible_rect().size

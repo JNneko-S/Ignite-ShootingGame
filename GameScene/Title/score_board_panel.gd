@@ -3,6 +3,10 @@ class_name ScoreBoardPanel
 ## タイトル画面の SCORE BOARD。過去 20 回のプレイの記録(ScoreBoard)を一覧にする。
 ## 上下で記録を選ぶと、下の欄に詳しい内容(日時・機体・到達ステージ・被弾数・ボム使用数・撃破数・レート)が出る。
 ## 左右で並び順(新しい順 / スコア順)を変える。戻るボタンか決定で閉じる。
+## RATE の列は、そのプレイのレート(0〜16。プラクティスと同じ色の段階)。下に、ゲームレート(RECENT 15 回と
+## HIGH SCORE 15 回から出す)を出す。HIGH SCORE は、古くなって RECENT から消えた上位の記録も並べる。
+
+const _Rating := preload("res://Component/Practice/practice_rating.gd")
 
 const SORT_NAMES : Array[String] = ["RECENT", "HIGH SCORE"]
 const LIST_ROWS : int = ScoreBoard.MAX_ENTRIES
@@ -17,6 +21,8 @@ var _sort_labels : Array[Label] = []
 var _rows : Array = [] # 1行ごとの [番号, 日付, スコア, 難易度, 評価] の Label
 var _empty : Label
 var _detail : Array[Label] = []
+var _high : Array = []
+var _badge : RateBadge
 
 func _build() -> void:
 	var y := make_heading("SCORE BOARD", 20.0)
@@ -45,6 +51,14 @@ func _build() -> void:
 	add_child(line)
 	for i in 4:
 		_detail.append(make_label("", 11, ink_color, Vector2(30.0, top + 5.0 + i * 15.0), size.x - 60.0))
+	# ゲームレート(枠の色は段階。16 に届いたら、豪華な枠と王冠)
+	_badge = RateBadge.new()
+	_badge.title = "GAME RATE"
+	_badge.font = font
+	_badge.font_size = 10
+	_badge.size = Vector2(150.0, 28.0)
+	_badge.position = Vector2((size.x - _badge.size.x) * 0.5, top + 68.0)
+	add_child(_badge)
 	make_label("↑↓ 選択   ←→ 並び順   IGNITE 戻る", 10, dim_color, Vector2(margin, size.y - margin - 22.0),
 		size.x - margin * 2.0, HORIZONTAL_ALIGNMENT_CENTER)
 
@@ -60,6 +74,10 @@ func _columns() -> Array:
 
 func _on_open() -> void:
 	_entries = ScoreBoard.load_entries()
+	_high = ScoreBoard.load_high_scores()
+	var game_rate := ScoreBoard.game_rate()
+	_badge.rate = game_rate
+	_badge.crowned = game_rate >= _Rating.MAX_RATE
 	_row = 0
 	_apply_sort()
 
@@ -86,7 +104,16 @@ func _move(direction : int) -> void:
 func _apply_sort() -> void:
 	_sorted = _entries.duplicate()
 	if _sort == 1:
+		# RECENT から消えた、上位の記録も並べる(同じプレイは1つに)
+		var seen := {}
+		for e in _sorted:
+			seen[_entry_id(e)] = true
+		for e in _high:
+			if not seen.has(_entry_id(e)):
+				_sorted.append(e)
 		_sorted.sort_custom(func(a : Dictionary, b : Dictionary) -> bool: return int(a.get("score", 0)) > int(b.get("score", 0)))
+		if _sorted.size() > LIST_ROWS:
+			_sorted.resize(LIST_ROWS)
 	_refresh()
 
 func _refresh() -> void:
@@ -112,7 +139,10 @@ func _refresh() -> void:
 		labels[1].text = _short_date(entry)
 		labels[2].text = format_score(int(entry.get("score", 0)))
 		labels[3].text = ScoreBoard.difficulty_name(entry)
-		labels[4].text = ScoreBoard.grade(entry)
+		var play := ScoreBoard.play_rate(entry)
+		labels[4].text = "%.1f" % play
+		if r != _row:
+			set_color(labels[4], _Rating.color_of(play))
 	_bar.visible = not _sorted.is_empty()
 	if _sorted.is_empty():
 		for label in _detail:
@@ -133,8 +163,9 @@ func _show_detail(entry : Dictionary) -> void:
 	_detail[2].text = "被弾 %d    ボム %d    撃破 %d" % [int(entry.get("hits", 0)), int(entry.get("bombs", 0)), int(entry.get("kills", 0))]
 	if entry.has("play_time"):
 		_detail[2].text += "    TIME %s" % _format_time(float(entry["play_time"]))
-	_detail[3].text = "RATE  %.1f   ( %s )" % [ScoreBoard.rate_value(entry), ScoreBoard.grade(entry)]
-	set_color(_detail[3], accent_color)
+	var play := ScoreBoard.play_rate(entry)
+	_detail[3].text = "RATE  %.2f  %s     評価 %s ( %.1f点 )" % [play, _Rating.tier_name(play), ScoreBoard.grade(entry), ScoreBoard.rate_value(entry)]
+	set_color(_detail[3], _Rating.color_of(play))
 
 ## 結果の色: 一周目のクリア(CLEAR)は黄色、二周目のクリア(ALL CLEAR)は赤、それ以外は墨
 func _result_color(entry : Dictionary) -> Color:
@@ -144,6 +175,9 @@ func _result_color(entry : Dictionary) -> Color:
 		ScoreBoard.ALL_CLEAR:
 			return Color(0.85, 0.08, 0.05)
 	return ink_color
+
+static func _entry_id(entry : Dictionary) -> String:
+	return "%s|%s" % [str(entry.get("time", "")), str(entry.get("score", 0))]
 
 func _short_date(entry : Dictionary) -> String:
 	var date := str(entry.get("date", ""))

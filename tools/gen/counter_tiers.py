@@ -236,7 +236,8 @@ def extras_hydra(tier):
              bullet_speed=150.0 if tier == 2 else 170.0, bullet="E_Green_Curve")]
     if tier == 3:
         out.append(P(start_delay=2.2, shot_count=4, interval=0.09, pause=1.2, bullet_count=1, line_count=3,
-                     aim_at_player=True, bullet_speed=265.0, bullet="E_Magenta_Aim"))
+                     aim_at_player=True, bullet_speed=45.0, bullet="E_Magenta_Aim",
+                     motion=[S(0.4, None), S(0.35, 265.0, trans="quad", ease="in")]))  # 出た瞬間はゆっくり、そこから撃ち出す
     return out
 
 

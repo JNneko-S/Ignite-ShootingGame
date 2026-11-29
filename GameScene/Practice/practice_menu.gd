@@ -11,6 +11,7 @@ const _Catalog := preload("res://Component/Practice/practice_catalog.gd")
 const _Records := preload("res://Component/Practice/practice_records.gd")
 const _Run := preload("res://Component/Practice/practice_run.gd")
 const _Progress := preload("res://Component/Practice/practice_progress.gd")
+const _Rating := preload("res://Component/Practice/practice_rating.gd")
 const TITLE_SCENE := "res://title.tscn"
 const SHIP_SELECT := "res://GameScene/Select/ship_select.tscn"
 const FONT_EN := preload("res://Assets/Fonts/micronian.ttf")
@@ -34,6 +35,11 @@ const NEW_COLOR := Color(0.95, 0.5, 0.0)
 const MODES : Array = [[0, 1, "EASY"], [1, 1, "NORMAL"], [2, 1, "HARD"], [3, 1, "ANOTHER"],
 	[0, 2, "2nd EASY"], [1, 2, "2nd NORMAL"], [2, 2, "2nd HARD"], [3, 2, "2nd ANOTHER"]]
 const ROW_HEIGHT := 22.0
+## 始める前の設定の行: 残機・プラクティス＋・機体・生存時間・はじめる・もどる
+const OPT_DURATION := 3
+const OPT_START := 4
+const OPT_BACK := 5
+const OPT_COUNT := 6
 
 var _modes : Array = [] # 出す選択肢(MODES の番号)
 var _mode : int = 0 # _modes の中の番号
@@ -51,6 +57,12 @@ var _opt_index : int = 0
 var _opt_lives : int = 0
 var _opt_plus : bool = false
 var _opt_ship : int = 0
+## 生き残る秒数(_Run.DURATIONS の番号)
+var _opt_duration : int = 0
+## 総合レート(一覧を開いたとき・戻ってきたときに出す)
+var _rate : float = 0.0
+var _badge : RateBadge
+var _opt_info : Label
 var _ships : Array = []
 var _opt_labels : Array[Label] = []
 var _opt_bar : ColorRect
@@ -87,6 +99,18 @@ func _ready() -> void:
 
 func _process(delta : float) -> void:
 	_age += delta
+	_shine_rates()
+
+## 銅〜プラチナは光が流れ、虹は色が回る(総合レート・推奨レート・始める前の設定)
+func _shine_rates() -> void:
+	var t := _age + 0.001
+	for row in _rows:
+		if row is MissionRow and row.rec_label and row.unlocked and _Rating.tier_of(row.rec) >= 3:
+			row.rec_color = _Rating.color_of(row.rec, t + row.rec)
+			if not row.selected:
+				row.rec_label.add_theme_color_override("font_color", row.rec_color)
+	if _options and _opt_info and is_instance_valid(_opt_info):
+		_opt_info.add_theme_color_override("font_color", _Rating.color_of(float(_opt_info.get_meta("rec", 0.0)), t))
 
 # ---------------------------------------------------------------- 音
 
@@ -129,14 +153,13 @@ func _build_ui() -> void:
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(paper)
 	var title := _label("PRACTICE", FONT_JA, 20, ACCENT)
-	title.position = Vector2(6, 14)
-	title.size = Vector2(324, 26)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.position = Vector2(18, 14) # 左上(右上にプラクティスレートを置く)
+	title.size = Vector2(150, 26)
 	add_child(title)
 	var line := ColorRect.new()
 	line.color = ACCENT
-	line.position = Vector2(168 - 70, 42)
-	line.size = Vector2(140, 1)
+	line.position = Vector2(18, 42)
+	line.size = Vector2(120, 1)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(line)
 	_mode_label = _label("", FONT_JA, 12, INK)
@@ -146,6 +169,17 @@ func _build_ui() -> void:
 	_stage_label = _label("", FONT_JA, 12, INK)
 	_stage_label.position = Vector2(18, 70)
 	add_child(_stage_label)
+	_rate = _Rating.overall()
+	# プラクティスレート(枠の色は段階。全部のミッションを埋めたら、豪華な枠と王冠)
+	_badge = RateBadge.new()
+	_badge.title = "PRACTICE RATE"
+	_badge.font = FONT_EN
+	_badge.font_size = 10
+	_badge.position = Vector2(170, 12)
+	_badge.size = Vector2(150, 30)
+	_badge.rate = _rate
+	_badge.crowned = _Rating.is_crowned()
+	add_child(_badge)
 	_count_label = _label("", FONT_EN, 9, DIM)
 	_count_label.position = Vector2(210, 73)
 	add_child(_count_label)
@@ -236,11 +270,22 @@ func _make_row(m : Dictionary) -> Control:
 	var unlocked := _Records.is_unlocked(m["key"])
 	var name := _label(m["title"] if unlocked else "？？？", FONT_JA, 10, INK if unlocked else DIM)
 	name.position = Vector2(24, 3)
-	name.size = Vector2(214, 16)
+	name.size = Vector2(180, 16)
 	name.clip_text = true
 	row.add_child(name)
 	row.name_label = name
 	row.base_color = (Color(0.92, 0.85, 0.95) if row.dark else INK) if unlocked else DIM
+	# 推奨レート(難しさの目安。色はレートの高さ)
+	var rec := _Rating.recommended(m["key"])
+	var rec_label := _label("%.1f" % rec, FONT_EN, 8, _Rating.color_of(rec))
+	rec_label.position = Vector2(206, 6)
+	rec_label.size = Vector2(32, 12)
+	rec_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(rec_label)
+	row.rec = rec
+	row.rec_label = rec_label
+	row.rec_color = _Rating.color_of(rec) if unlocked else DIM
+	row.unlocked = unlocked
 	var state := _label("", FONT_EN, 8, INK)
 	state.position = Vector2(240, 6)
 	state.size = Vector2(62, 12)
@@ -265,6 +310,14 @@ func _set_state(row : MissionRow, key : String) -> void:
 		_:
 			state.text = "new!" if _Records.is_new(key) else ""
 			row.state_color = NEW_COLOR
+			# 今の総合レートで、ちょうど手が届きそうな(少し上の)ミッション
+			if state.text == "" and _Records.is_unlocked(key) and _is_challenge(row.rec):
+				state.text = "TRY!"
+				row.state_color = ACCENT
+
+## 練習のおすすめ: 推奨レートが、総合レートより少し下〜少し上
+func _is_challenge(rec : float) -> bool:
+	return rec >= _rate - 0.5 and rec <= maxf(_rate, 1.0) + 2.0
 
 func _make_union_card() -> Control:
 	var card := UnionCard.new()
@@ -366,8 +419,8 @@ func _leave() -> void:
 
 func _open_options() -> void:
 	_options = PaperFrame.new()
-	_options.position = Vector2(20, 112)
-	_options.size = Vector2(296, 212)
+	_options.position = Vector2(20, 92)
+	_options.size = Vector2(296, 262)
 	add_child(_options)
 	var m : Dictionary = _entries[_cursor - 1]
 	var head := _label(m["title"], FONT_JA, 12, ACCENT)
@@ -385,13 +438,21 @@ func _open_options() -> void:
 	_opt_bar.color = ACCENT
 	_options.add_child(_opt_bar)
 	_opt_labels.clear()
-	for i in 5:
+	for i in OPT_COUNT:
 		var l := _label("", FONT_JA, 12, INK)
 		l.position = Vector2(24, 50 + i * 28)
 		l.size = Vector2(248, 20)
 		_options.add_child(l)
 		_opt_labels.append(l)
-	_opt_index = 3
+	var rec := _Rating.recommended(m["key"])
+	_opt_info = _label("推奨レート %.1f    あなたのレート %.2f" % [rec, _rate], FONT_JA, 10, _Rating.color_of(rec))
+	_opt_info.position = Vector2(18, 50 + OPT_COUNT * 28 + 4)
+	_opt_info.size = Vector2(260, 16)
+	_opt_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_opt_info.set_meta("rec", rec)
+	_options.add_child(_opt_info)
+	_opt_duration = maxi(_Run.DURATIONS.find(_Run.duration), 0)
+	_opt_index = OPT_START
 	_opt_lives = 0
 	_opt_plus = false
 	_update_options()
@@ -404,6 +465,7 @@ func _update_options() -> void:
 		"残機    ←  %d  →%s" % [_opt_lives, "    アシスト" if _opt_lives > 0 else ""],
 		"プラクティス＋    ←  %s  →%s" % ["ON" if _opt_plus else "OFF", "    イグナイトなし" if _opt_plus else ""],
 		"機体    ←  %s  →" % ship_name,
+		_duration_text(),
 		"はじめる",
 		"もどる",
 	]
@@ -414,16 +476,33 @@ func _update_options() -> void:
 			color = ASSIST_COLOR
 		elif i == 1 and _opt_plus:
 			color = PLUS_COLOR
+		elif i == OPT_DURATION and not _duration_usable():
+			color = DIM
 		_opt_labels[i].add_theme_color_override("font_color", Color.WHITE if i == _opt_index else color)
 	_opt_bar.position = Vector2(14, 48 + _opt_index * 28)
 	_opt_bar.size = Vector2(268, 22)
 
+## 生き残る秒数の行(ボスの攻撃だけ選べる。道中と大技は、終わりが決まっている)
+func _duration_usable() -> bool:
+	return _cursor >= 1 and _Run.has_duration(_entries[_cursor - 1])
+
+func _duration_text() -> String:
+	if not _duration_usable():
+		return "生存時間    固定"
+	var seconds : float = _Run.DURATIONS[_opt_duration]
+	var note := ""
+	if seconds <= 0.0:
+		note = "    やられるまで"
+	elif seconds > _Rating.STANDARD_TIME:
+		note = "    記録に残る"
+	return "生存時間    ←  %s  →%s" % [_Run.duration_text(seconds), note]
+
 func _options_input(event : InputEvent) -> void:
 	if _is(event, ["UI_Forward", "UI_StickUp", "ui_up"]):
-		_opt_index = wrapi(_opt_index - 1, 0, 5)
+		_opt_index = wrapi(_opt_index - 1, 0, OPT_COUNT)
 		_play(_snd_move)
 	elif _is(event, ["UI_Back", "UI_StickDown", "ui_down"]):
-		_opt_index = wrapi(_opt_index + 1, 0, 5)
+		_opt_index = wrapi(_opt_index + 1, 0, OPT_COUNT)
 		_play(_snd_move)
 	elif _is(event, ["UI_Left", "UI_StickLeft", "ui_left", "UI_Right", "UI_StickRight", "ui_right"]):
 		var dir := -1 if _is(event, ["UI_Left", "UI_StickLeft", "ui_left"]) else 1
@@ -433,13 +512,16 @@ func _options_input(event : InputEvent) -> void:
 			2:
 				if not _ships.is_empty():
 					_opt_ship = wrapi(_opt_ship + dir, 0, _ships.size())
+			OPT_DURATION:
+				if _duration_usable():
+					_opt_duration = wrapi(_opt_duration + dir, 0, _Run.DURATIONS.size())
 		_play(_snd_move)
 	elif _is(event, ["UI_Shoot", "ui_accept"]):
-		if _opt_index == 3:
+		if _opt_index == OPT_START:
 			_play(_snd_decide)
 			_start()
 			return
-		if _opt_index == 4:
+		if _opt_index == OPT_BACK:
 			_play(_snd_back)
 			_close_options()
 		elif _opt_index == 1:
@@ -467,7 +549,10 @@ func _start() -> void:
 	var ship : ShipData = _ships[_opt_ship] if not _ships.is_empty() else null
 	set_process_unhandled_input(false)
 	create_tween().tween_property(_music, "volume_db", -60.0, 0.5)
-	_Run.begin(get_tree(), m, _opt_lives, _opt_plus, ship)
+	var seconds : float = _Run.DURATIONS[_opt_duration] if _Run.has_duration(m) else 20.0
+	if _Run.has_duration(m):
+		_Run.duration = seconds # 次に開いたときも、同じ秒数を選んでおく
+	_Run.begin(get_tree(), m, _opt_lives, _opt_plus, ship, seconds)
 
 ## 機体の選択画面にある機体の一覧(ShipData)
 func _load_ships() -> Array:
@@ -502,6 +587,11 @@ class PaperFrame extends Control:
 class MissionRow extends Control:
 	var name_label : Label
 	var state_label : Label
+	var rec_label : Label
+	var unlocked : bool = false
+	## 推奨レート
+	var rec : float = 0.0
+	var rec_color : Color = Color(0.12, 0.09, 0.09)
 	var base_color : Color = Color(0.12, 0.09, 0.09)
 	var state_color : Color = Color(0.12, 0.09, 0.09)
 	## Union のミッションの行(黒っぽい特別な行)
@@ -519,6 +609,8 @@ class MissionRow extends Control:
 			name_label.add_theme_color_override("font_color", Color.WHITE if selected else base_color)
 		if state_label:
 			state_label.add_theme_color_override("font_color", Color.WHITE if selected else state_color)
+		if rec_label:
+			rec_label.add_theme_color_override("font_color", Color.WHITE if selected else rec_color)
 		queue_redraw()
 
 	func _draw() -> void:

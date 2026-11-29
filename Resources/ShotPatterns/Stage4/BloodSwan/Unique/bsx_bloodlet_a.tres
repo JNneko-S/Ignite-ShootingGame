@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://dlq1ipp3pnp0e"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="e2"]
@@ -27,19 +27,18 @@ speed_ease = 0
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
+another_only = true
+skip_auto_tuning = true
+another_made = true
 start_delay = 0.4
 shot_count = 4
 interval = 0.3075
 pause = 0.7125
+soften_others = 2.0
 bullet_count = 36
 spread_angle = 360.0
-aim_at_player = true
 rotate_per_shot = 9.0
-bullet_speed = 141.6
 random_speed_ratio = 0.15
 random_seed = 13
-soften_others = 2.0
-another_only = true
-another_made = true
-skip_auto_tuning = true
+bullet_speed = 141.6
 motion = Array[ExtResource("e3")]([SubResource("st1"), SubResource("st2"), SubResource("st3")])

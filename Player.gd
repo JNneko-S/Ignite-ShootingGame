@@ -92,7 +92,7 @@ var graze_radius_scale : float = 1.0:
 ## Player.gd から preload すると読み込みが循環し、アイテムのシーンがスクリプトなしで読み込まれてしまう
 ## (動かず拾えない絵だけが画面に残る)
 @export var power_up_option_scene : PackedScene
-## イグナイト中、ショット(子機も)の威力をこの倍にする。BASTION は、散弾の Ignite Shot Scale を使うので 1 にしておく
+## イグナイト中、ショット(子機も)の威力をこの倍にする。BASTION は、Ignite Pellet Dps・Ignite Option Scale を使うので 1 にしておく
 @export var ignite_damage_scale : float = 1.5
 @export var power_up_lock_scene : PackedScene
 const POWER_UP_OPTION_PATH := "res://GameScene/Item/power_up_option.tscn"
@@ -178,6 +178,9 @@ var level_move_scale : float = 1.0
 var level_power_scale : float = 1.0
 ## ショットの見た目のレベル(イグナイトのレベル。GameManager が設定する)。Lv2〜3 は平行な弾、Lv4〜5 はビーム
 var shot_look_level : int = 1
+## 長押し(全レベル消費)で発動したイグナイトの、消費したレベル(発動中だけ。それ以外は 0。GameManager が設定する)。
+## BASTION は、イグナイト中のショットをこのレベルで撃つ
+var ignite_shot_level : int = 0
 var _beam : PlayerBeam
 
 ## 現在のショット強化の段階(0〜5)

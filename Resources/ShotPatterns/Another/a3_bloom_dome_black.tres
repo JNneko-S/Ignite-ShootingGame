@@ -23,7 +23,6 @@ speed_ease = 0
 [resource]
 script = ExtResource("shot")
 bullet_scene = ExtResource("b_stop")
-marker_only = null
 another_made = true
 start_delay = 0.1
 shot_count = 3
@@ -37,5 +36,4 @@ rotate_per_shot = 4.0
 line_count = 2
 line_speed_ratio = 0.4
 bullet_speed = 201.6
-break_hp = null
 motion = Array[ExtResource("step")]([SubResource("st1"), SubResource("st2"), SubResource("st3")])

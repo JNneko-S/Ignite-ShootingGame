@@ -58,11 +58,13 @@ func close(time : float = 0.5) -> void:
 	await tween.finished
 
 ## シーンを切り替えて、その上でシャッターを開く
-func change_scene_and_open(path : String) -> void:
-	reparent(get_tree().root)
+## force_loading: もう読み込んでいても、ロード画面を出す
+func change_scene_and_open(path : String, force_loading : bool = false) -> void:
+	if get_parent() != get_tree().root:
+		reparent(get_tree().root)
 	get_tree().paused = false
 	# まだゲームのリソースを読み込んでいなければ、閉じたシャッターの上にロード画面を出して、先に全部読み込む
-	await _Loading.run(get_tree())
+	await _Loading.run(get_tree(), force_loading)
 	get_tree().change_scene_to_file(path)
 	await get_tree().process_frame
 	await get_tree().process_frame

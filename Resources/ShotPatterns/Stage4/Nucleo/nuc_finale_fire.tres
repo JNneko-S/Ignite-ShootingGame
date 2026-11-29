@@ -14,7 +14,6 @@ angular_velocity = -40.0
 [resource]
 script = ExtResource("shot")
 bullet_scene = ExtResource("split_bullet")
-marker_only = null
 another_version = ExtResource("another")
 black_version = ExtResource("another")
 start_delay = 0.9
@@ -26,5 +25,4 @@ aim_at_player = false
 base_angle = 30.0
 rotate_per_shot = -2.0
 bullet_speed = 115.0
-break_hp = null
 motion = Array[ExtResource("step")]([SubResource("m0")])

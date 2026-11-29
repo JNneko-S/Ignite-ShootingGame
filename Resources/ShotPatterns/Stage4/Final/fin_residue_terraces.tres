@@ -25,7 +25,6 @@ speed_ease = 0
 [sub_resource type="Resource" id="p1"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e3")
-marker_only = null
 start_delay = 2.6
 shot_count = 4
 interval = 0.6
@@ -33,12 +32,10 @@ pause = 3.0
 bullet_count = 3
 spread_angle = 20.0
 bullet_speed = 150.0
-break_hp = null
 
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
-marker_only = null
 with_patterns = Array[ExtResource("e1")]([SubResource("p1")])
 start_delay = 0.4
 shot_count = 6
@@ -53,5 +50,4 @@ gap_wave_amplitude = 0.55
 gap_wave_shots = 6
 launch_speed_step = 0.28
 bullet_speed = 150.0
-break_hp = null
 motion = Array[ExtResource("e4")]([SubResource("st2"), SubResource("st3"), SubResource("st4")])

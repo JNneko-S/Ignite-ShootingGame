@@ -75,3 +75,21 @@ static func unlock_all(keys : Array) -> void:
 	for key in keys:
 		_cfg().set_value("unlocked", key, true)
 	_save()
+
+## クリアの記録があるミッションの key
+static func cleared_keys() -> PackedStringArray:
+	if not _cfg().has_section("clear"):
+		return PackedStringArray()
+	return _cfg().get_section_keys("clear")
+
+## いちばん長く生き残った秒数(耐久時間を変えて遊んだ記録。なければ 0)
+static func best_time(key : String) -> float:
+	return float(_cfg().get_value("best_time", key, 0.0))
+
+## 生き残った秒数を記録する(今の記録より長いときだけ)。デバッグで一時的に解禁しただけのミッションは記録しない
+static func set_best_time(key : String, seconds : float) -> bool:
+	if not saved_unlocked(key) or seconds <= best_time(key):
+		return false
+	_cfg().set_value("best_time", key, snappedf(seconds, 0.1))
+	_save()
+	return true

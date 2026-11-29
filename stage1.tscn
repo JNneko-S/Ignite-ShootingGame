@@ -6,14 +6,13 @@
 
 [node name="ScrollTest" unique_id=2065326320 instance=ExtResource("base")]
 graze_per_levels = Array[float]([10.0, 12.0, 14.0])
-first_ignite_item_scale = 3
-ignite_hint_after = 16.0
 burn_max_radius = Array[float]([40.0, 60.0, 80.0, 100.0, 0.0])
 burn_final_radius = Array[float]([0.0, 0.0, 0.0, 0.0, 120.0])
 post_ignite_invincible_time = 1.2
+ignite_hint_after = 16.0
+first_ignite_item_scale = 3
 hit_item_min_progress = 0.2
 respawn_ceasefire_time = 2.0
-shot_power_scales = Array[float]([1.0, 1.1, 1.2, 1.3, 1.4, 1.45])
 
 [node name="StageRunner" parent="." index="2" unique_id=1973239994]
 stage = ExtResource("stage")

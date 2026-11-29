@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://p1xd1bshwxds"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Spiky_Split.tscn" id="e2"]
@@ -8,7 +8,6 @@
 [sub_resource type="Resource" id="st2"]
 script = ExtResource("e4")
 duration = 0.4
-target_speed = 0.0
 
 [sub_resource type="Resource" id="st3"]
 script = ExtResource("e4")
@@ -36,17 +35,15 @@ motion = Array[ExtResource("e4")]([SubResource("st2"), SubResource("st3"), SubRe
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
+min_difficulty = 1
+max_difficulty = 1
+skip_auto_tuning = true
 start_delay = 0.4
 shot_count = 18
 interval = 0.15
 pause = 1.4
 bullet_count = 3
 spread_angle = 24.0
-aim_at_player = true
 bullet_speed = 190.0
 split_time = 0.7
-split_follow_direction = true
-min_difficulty = 1
-max_difficulty = 1
-skip_auto_tuning = true
 split_pattern = SubResource("p1")

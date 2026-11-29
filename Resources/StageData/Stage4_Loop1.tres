@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StageData" format=3]
+[gd_resource type="Resource" script_class="StageData" format=3 uid="uid://crm1kb55h6s1i"]
 
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="3_sy4tp"]
 [ext_resource type="Resource" uid="uid://dmfinvkyfy5yb" path="res://Resources/MovePatterns/Stage4/m4_bomber_down.tres" id="22_awoan"]
@@ -18,6 +18,11 @@
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/tank_small_kai.tscn" id="e_tank"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/turret_ground_kai.tscn" id="e_turret"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/conveyor_wagon.tscn" id="e_wagon"]
+[ext_resource type="Resource" uid="uid://blkm2cc1bvajc" path="res://Resources/StageData/Stage4.tres" id="l1_another_timeline"]
+[ext_resource type="Resource" uid="uid://tnqqdf13wx5b" path="res://Resources/ShotPatterns/Loop2/z_ground_e.tres" id="l1_z_ground_e"]
+[ext_resource type="Resource" uid="uid://bmm5w6acgsq6h" path="res://Resources/ShotPatterns/Loop2/z_ground_h.tres" id="l1_z_ground_h"]
+[ext_resource type="Resource" uid="uid://b52wdrpnbn88j" path="res://Resources/ShotPatterns/Loop2/z_ground_n.tres" id="l1_z_ground_n"]
+[ext_resource type="Resource" uid="uid://fmuprwxsfbnx" path="res://Resources/StageData/Loop2/Stage4_Loop2.tres" id="l2_second_loop"]
 [ext_resource type="Resource" uid="uid://dvorcwn7qs45n" path="res://Resources/MovePatterns/Stage1/m1_wall_hold.tres" id="m_wall_hold"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 [ext_resource type="Script" uid="uid://cebo166p6gckc" path="res://stage_signal_event.gd" id="signal_script"]
@@ -45,14 +50,6 @@
 [ext_resource type="Resource" uid="uid://byalnpdisln0b" path="res://Resources/ShotPatterns/Stage3/s3_rise_aim.tres" id="z_p_rise"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/bee_queen.tscn" id="z_queen"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/strike_gunship.tscn" id="z_strike"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_air_e.tres" id="l1_z_air_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_air_n.tres" id="l1_z_air_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_air_h.tres" id="l1_z_air_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_ground_e.tres" id="l1_z_ground_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_ground_n.tres" id="l1_z_ground_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_ground_h.tres" id="l1_z_ground_h"]
-[ext_resource type="Resource" path="res://Resources/StageData/Loop2/Stage4_Loop2.tres" id="l2_second_loop"]
-[ext_resource type="Resource" path="res://Resources/StageData/Stage4.tres" id="l1_another_timeline"]
 
 [sub_resource type="Resource" id="a_open_1"]
 script = ExtResource("spawn_script")
@@ -67,22 +64,22 @@ time = 0.85
 [sub_resource type="Resource" id="g_down_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 3
 interval = 0.8
 offset = Vector2(-60, 0)
 offset_step = Vector2(60, 0)
 time = 1.0
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 
 [sub_resource type="Resource" id="g_down_2"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 4
 interval = 0.0
 offset = Vector2(-120, 0)
 offset_step = Vector2(80, -40)
 time = 5.5
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 
 [sub_resource type="Resource" id="a_open_2"]
 script = ExtResource("spawn_script")
@@ -111,12 +108,12 @@ time = 11.05
 [sub_resource type="Resource" id="g_down_4"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 4
 interval = 0.6
 offset = Vector2(-150, 0)
 offset_step = Vector2(100, 0)
 time = 12.0
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 
 [sub_resource type="Resource" id="a_a_1"]
 script = ExtResource("spawn_script")
@@ -130,22 +127,22 @@ time = 14.45
 [sub_resource type="Resource" id="g_down_5"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 4
 interval = 0.0
 offset = Vector2(120, 0)
 offset_step = Vector2(-80, -40)
 time = 16.5
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 
 [sub_resource type="Resource" id="g_down_6"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 4
 interval = 0.6
 offset = Vector2(150, 0)
 offset_step = Vector2(-100, 0)
 time = 20.5
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 
 [sub_resource type="Resource" id="a_a_2"]
 script = ExtResource("spawn_script")
@@ -161,12 +158,12 @@ time = 20.82
 [sub_resource type="Resource" id="g_down_7"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 5
 interval = 0.0
 offset = Vector2(-160, 0)
 offset_step = Vector2(80, -30)
 time = 24.5
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 
 [sub_resource type="Resource" id="gunship_2_c"]
 script = ExtResource("spawn_script")
@@ -433,7 +430,6 @@ time = 113.8
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_gunship")
 move_pattern = ExtResource("xb_m_hold")
-count = 1
 interval = 0.35
 offset = Vector2(-120, 0)
 offset_step = Vector2(240, 0)
@@ -487,13 +483,6 @@ count = 3
 interval = 0.4
 count_below_another = 2
 time = 118.7
-
-[sub_resource type="Resource" id="Resource_un0oc"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("23_b06xr")
-interval = 0.0
-offset = Vector2(90, 0)
-time = 119.5
 
 [sub_resource type="Resource" id="Resource_hxx2c"]
 script = ExtResource("spawn_script")
@@ -587,7 +576,6 @@ time = 131.0
 [sub_resource type="Resource" id="c_flak_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("z_flak")
-count = 1
 interval = 0.0
 offset = Vector2(-120, 0)
 offset_step = Vector2(240, 0)
@@ -602,14 +590,6 @@ interval = 0.35
 offset_step = Vector2(0, 75)
 count_below_another = 2
 time = 136.0
-
-[sub_resource type="Resource" id="c_strike_2"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("z_strike")
-offset = Vector2(110, 0)
-emerge = 1
-emerge_time = 1.0
-time = 138.0
 
 [sub_resource type="Resource" id="c_scramble_1"]
 script = ExtResource("spawn_script")
@@ -686,7 +666,6 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_gunship")
 move_pattern = ExtResource("xb_m_hold")
 power_drop_chance = 1.0
-count = 1
 interval = 0.35
 offset = Vector2(-120, 0)
 offset_step = Vector2(240, 0)
@@ -721,12 +700,12 @@ time = 170.0
 [sub_resource type="Resource" id="e_tank_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 3
 interval = 0.6
 offset = Vector2(-60, 0)
 offset_step = Vector2(60, 0)
 time = 173.0
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 
 [sub_resource type="Resource" id="e_lane_l"]
 script = ExtResource("spawn_script")
@@ -789,7 +768,6 @@ time = 183.5
 [sub_resource type="Resource" id="e_flak_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("z_flak")
-count = 1
 interval = 0.0
 offset = Vector2(-120, 0)
 offset_step = Vector2(240, 0)
@@ -809,29 +787,13 @@ emerge = 3
 emerge_time = 0.8
 time = 188.5
 
-[sub_resource type="Resource" id="e_heavy_2"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("e_heavy")
-interval = 0.0
-offset = Vector2(110, 0)
-time = 190.0
-
 [sub_resource type="Resource" id="e_carrier_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("23_b06xr")
-count = 1
 interval = 0.0
 offset = Vector2(-90, 0)
 offset_step = Vector2(180, 0)
 time = 191.5
-
-[sub_resource type="Resource" id="e_strike_2"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("z_strike")
-offset = Vector2(-110, 0)
-emerge = 1
-emerge_time = 1.0
-time = 193.0
 
 [sub_resource type="Resource" id="e_wait"]
 script = ExtResource("wait_script")
@@ -916,12 +878,12 @@ time = 191.0
 [sub_resource type="Resource" id="p_park_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked_small")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 2
 interval = 0.0
 offset = Vector2(-170, 0)
 offset_step = Vector2(340, 0)
 time = 8.0
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 
 [sub_resource type="Resource" id="p_park_2"]
 script = ExtResource("spawn_script")
@@ -932,12 +894,12 @@ time = 18.5
 [sub_resource type="Resource" id="p_park_3"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked_small")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 3
 interval = 0.0
 offset = Vector2(-50, -10)
 offset_step = Vector2(50, 10)
 time = 26.0
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 
 [sub_resource type="Resource" id="p_park_4"]
 script = ExtResource("spawn_script")
@@ -948,12 +910,12 @@ time = 44.0
 [sub_resource type="Resource" id="p_park_5"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked_small")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 2
 interval = 0.0
 offset = Vector2(-160, 0)
 offset_step = Vector2(90, -20)
 time = 58.5
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 
 [sub_resource type="Resource" id="p_park_6"]
 script = ExtResource("spawn_script")
@@ -964,12 +926,12 @@ time = 71.0
 [sub_resource type="Resource" id="p_park_7"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked_small")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 3
 interval = 0.0
 offset = Vector2(110, 0)
 offset_step = Vector2(35, -30)
 time = 80.0
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 
 [sub_resource type="Resource" id="p_park_8"]
 script = ExtResource("spawn_script")
@@ -989,18 +951,12 @@ time = 176.0
 [sub_resource type="Resource" id="p_park_10"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked_small")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 2
 interval = 0.0
 offset = Vector2(-150, 0)
 offset_step = Vector2(300, 0)
 time = 186.0
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
-
-[sub_resource type="Resource" id="p_park_11"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("e_parked")
-offset = Vector2(-80, 0)
-time = 192.5
 
 [sub_resource type="Resource" id="d_wagon_1"]
 script = ExtResource("spawn_script")
@@ -1098,6 +1054,8 @@ time = 164.0
 script = ExtResource("stage_script")
 stage_name = "Stage 4 ヌクレオ (1st)"
 events = Array[ExtResource("event_script")]([SubResource("a_open_1"), SubResource("g_down_1"), SubResource("g_down_2"), SubResource("a_open_2"), SubResource("g_down_3"), SubResource("gunship_1_r"), SubResource("g_down_4"), SubResource("a_a_1"), SubResource("g_down_5"), SubResource("g_down_6"), SubResource("a_a_2"), SubResource("g_down_7"), SubResource("gunship_2_c"), SubResource("a_a_3"), SubResource("g_lane_0"), SubResource("g_lane_1"), SubResource("gunship_3_l"), SubResource("a_a_4"), SubResource("g_lane_2"), SubResource("g_lane_3"), SubResource("a_b_1"), SubResource("g_lane_4"), SubResource("g_lane_5"), SubResource("g_turret_l"), SubResource("g_turret_r"), SubResource("gunship_4_c"), SubResource("a_b_2"), SubResource("a_bomber_2"), SubResource("a_b_3"), SubResource("gunship_5_r"), SubResource("a_bomber_3"), SubResource("a_b_4"), SubResource("a_r_1"), SubResource("s4_warning"), SubResource("s4_boss"), SubResource("s4_wait_boss"), SubResource("xb_breach"), SubResource("xb_s1"), SubResource("Resource_ykof6"), SubResource("Resource_6mecu"), SubResource("xb_s2"), SubResource("Resource_2e3lj"), SubResource("xb_g1"), SubResource("Resource_gr15q"), SubResource("xb_s3"), SubResource("Resource_qytox"), SubResource("Resource_mmh37"), SubResource("Resource_hxx2c"), SubResource("xb_s4"), SubResource("Resource_yo6tb"), SubResource("Resource_awcls"), SubResource("Resource_kc4qh"), SubResource("c_strike_1"), SubResource("c_bomber_1"), SubResource("c_rise_1"), SubResource("c_flak_1"), SubResource("c_side_1"), SubResource("c_scramble_1"), SubResource("c_carrier_1"), SubResource("c_down_1"), SubResource("c_wait"), SubResource("c_warning"), SubResource("c_swans"), SubResource("c_wait_swans"), SubResource("d_scramble_1"), SubResource("d_gunship_1"), SubResource("d_side_1"), SubResource("d_scramble_2"), SubResource("e_tank_1"), SubResource("e_lane_l"), SubResource("e_strike_1"), SubResource("e_rise_1"), SubResource("e_heavy_1"), SubResource("e_gunship_1"), SubResource("e_lane_r"), SubResource("e_down_1"), SubResource("e_flak_1"), SubResource("e_scramble_1"), SubResource("e_carrier_1"), SubResource("e_wait"), SubResource("f_warning"), SubResource("f_boss"), SubResource("f_wait"), SubResource("g_warning"), SubResource("g_core"), SubResource("g_wait"), SubResource("e_bee_1"), SubResource("e_queen_1"), SubResource("e_bee_2"), SubResource("e_bee_3"), SubResource("p_park_1"), SubResource("p_park_2"), SubResource("p_park_3"), SubResource("p_park_4"), SubResource("p_park_5"), SubResource("p_park_6"), SubResource("p_park_7"), SubResource("p_park_8"), SubResource("p_park_9"), SubResource("p_park_10"), SubResource("d_wagon_1"), SubResource("d_wagon_2"), SubResource("d_wagon_3"), SubResource("d_wagon_4"), SubResource("d_wagon_5"), SubResource("d_wagon_6"), SubResource("d_wagon_7"), SubResource("d_wagon_8"), SubResource("d_wagon_9"), SubResource("d_wagon_10"), SubResource("d_wagon_11"), SubResource("d_wagon_12"), SubResource("ignite_chance_1"), SubResource("ignite_chance_2")])
+another_timeline = ExtResource("l1_another_timeline")
+second_loop = ExtResource("l2_second_loop")
 difficulty_step = 1
 another_force_black = true
 small_bullet_hitbox_hard = true
@@ -1105,5 +1063,3 @@ zako_fire_interval_scale = 1.3
 continue_checkpoint_tag = "midboss2"
 zako_hp_scale_below_another = 0.9
 boss_hp_scale_below_another = 0.9
-second_loop = ExtResource("l2_second_loop")
-another_timeline = ExtResource("l1_another_timeline")

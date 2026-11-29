@@ -1,15 +1,12 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://03o4brhvlmka"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
-
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="e2"]
-
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="e3"]
 
 [sub_resource type="Resource" id="st1"]
 script = ExtResource("e3")
 duration = 1.1
-target_speed = 0.0
 
 [sub_resource type="Resource" id="st2"]
 script = ExtResource("e3")
@@ -25,12 +22,15 @@ speed_ease = 0
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
+max_difficulty = 0
+skip_auto_tuning = true
 start_delay = 0.3
 shot_count = 4
 interval = 0.234
 pause = 2.48
 aim_at_player = false
 base_angle = -62.0
+muzzle_offsets = Array[Vector2]([Vector2(-210, 30), Vector2(-150, -20)])
 random_shot_angle = 10.0
 random_seed = 71
 ring3d_count = 5
@@ -41,8 +41,4 @@ ring3d_spin = 360.0
 ring3d_tilt = 80.0
 ring3d_depth_scale = 0.45
 bullet_speed = 73.8
-muzzle_offsets = Array[Vector2]([Vector2(-210.0, 30.0), Vector2(-150.0, -20.0)])
 motion = Array[ExtResource("e3")]([SubResource("st1"), SubResource("st2"), SubResource("st3")])
-skip_auto_tuning = true
-min_difficulty = 0
-max_difficulty = 0

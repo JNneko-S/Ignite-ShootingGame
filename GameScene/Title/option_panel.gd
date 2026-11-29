@@ -9,6 +9,7 @@ class_name OptionPanel
 ##   FLASH        : 左右で画面のフラッシュの明るさ(0〜100%)
 ##   HITBOX       : 左右で自機の当たり判定の表示(FOCUS / ALWAYS / OFF)
 ##   SLOW MODE    : 左右でオン・オフ(オンだとスコアとリプレイが保存されない)
+##   RATE DOWN    : 左右でオン・オフ(オンだと、直近のプレイが悪いとゲームレートが下がる)
 ##   KEY CONFIG   : 決定で、キーの割り当ての画面へ
 ##   RESET        : 決定で、全部を初期状態に戻す
 ##   QUIT         : 決定で、設定を保存してオプションを閉じる(戻るボタンでも同じ)
@@ -17,9 +18,9 @@ class_name OptionPanel
 ## キーの入力を待つ時間(秒)
 @export var capture_time : float = 5.0
 
-enum Row { BGM, SE, GRAPHIC, MODE, VSYNC, SHAKE, FLASH, HITBOX, SLOW, KEY_CONFIG, RESET, QUIT }
+enum Row { BGM, SE, GRAPHIC, MODE, VSYNC, SHAKE, FLASH, HITBOX, SLOW, RATE_DOWN, KEY_CONFIG, RESET, QUIT }
 const ROW_NAMES : Array[String] = ["BGM", "SE VOL", "GRAPHIC", "MODE", "VSYNC", "SHAKE", "FLASH", "HITBOX",
-	"SLOW MODE", "KEY CONFIG", "RESET", "QUIT"]
+	"SLOW MODE", "RATE DOWN", "KEY CONFIG", "RESET", "QUIT"]
 const ROW_HELP : Array[String] = [
 	"BGM の音量を調整します。",
 	"効果音の音量を調整します。",
@@ -30,6 +31,7 @@ const ROW_HELP : Array[String] = [
 	"画面全体が光る演出の明るさを変更します。\nまぶしいときは下げてください。",
 	"自機の当たり判定の表示を切り替えます。\nFOCUS: 低速移動中 / ALWAYS: 常に / OFF: なし",
 	"敵弾が増えたときに、意図的に処理落ちさせます。\n有効にすると、スコアやリプレイが保存されません。",
+	"ゲームレートが下がるようにします。直近15回の\nうち5回以上が今のレートより低いと下がります。",
 	"ショット・イグナイト・低速移動・ポーズ・\n方向移動の割り当てを変更します。",
 	"すべての設定を初期状態に戻します。",
 	"設定を保存して、オプションを終了します。",
@@ -179,6 +181,8 @@ func _change(direction : int) -> void:
 			GameSettings.hitbox_mode = wrapi(GameSettings.hitbox_mode + direction, 0, GameSettings.HITBOX_NAMES.size())
 		Row.SLOW:
 			GameSettings.slow_mode = not GameSettings.slow_mode
+		Row.RATE_DOWN:
+			GameSettings.rate_can_drop = not GameSettings.rate_can_drop
 		_:
 			return
 	SoundManager.play(move_sound) # SE の音量を変えたときは、新しい音量で鳴る
@@ -198,7 +202,7 @@ func _decide() -> void:
 			_help.text = "すべての設定を、初期状態に戻しました。"
 		Row.QUIT:
 			_quit()
-		Row.SLOW, Row.VSYNC, Row.HITBOX:
+		Row.SLOW, Row.RATE_DOWN, Row.VSYNC, Row.HITBOX:
 			_change(1)
 		_:
 			pass
@@ -275,6 +279,7 @@ func _refresh() -> void:
 	_values[Row.FLASH].text = "<  %d%%  >" % GameSettings.flash_percent
 	_values[Row.HITBOX].text = "<  %s  >" % GameSettings.HITBOX_NAMES[GameSettings.hitbox_mode]
 	_values[Row.SLOW].text = "<  %s  >" % ("ON" if GameSettings.slow_mode else "OFF")
+	_values[Row.RATE_DOWN].text = "<  %s  >" % ("ON" if GameSettings.rate_can_drop else "OFF")
 	for i in _names.size():
 		var selected := i == _row
 		var color := Color.WHITE if selected else ink_color

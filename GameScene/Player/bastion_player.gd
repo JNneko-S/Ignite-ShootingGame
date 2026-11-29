@@ -5,11 +5,13 @@ class_name BastionPlayer
 ##   ショット : ショットガン。大きく広がり、すぐ消える(近づかないと倒しにくい)。イグナイト中は威力が上がり、弾も大きく明るくなる。
 ##              ゲージの Lv で強くなる: Lv3 で3連発、Lv4 で間隔が短く、Lv5 で5連発
 ##   子機     : 自機を中心に回り、外向きに 2way で撃つ
-##   Shift    : 低速移動。子機を全部、進む向き(止まったら、最後に動いた向き。最初は真上)へ向けて撃つ。ロックショットはない
+##   Shift    : 低速移動。子機がミサイルを撃つ。左に入力すると右上へ、右に入力すると左上へ(入力なしは左上・右上へ交互に)。
+##              ミサイルは少し進んでから止まりかけ、そこから勢いよく加速して、発射した向きのまま飛ぶ(追いかけない)。ロックショットはない
 ##   被弾     : 無敵は短い(1.5秒)。被弾したとき、周りの弾が消える
 ##   ゲージ   : Lvによる威力・移動の速さの補正はない(ショットガンの連発は Lv で増える)。
 ##              補給アイテムは、被弾したときの進み具合を全部取り戻せ、Lv0〜1でも出る
-##   イグナイト: 効果時間が長い(最大8秒)代わりに、弾を焼いても延びない。跳ね返した弾の威力は2倍
+##   イグナイト: 効果時間が長い(最大8秒)代わりに、弾を焼いても延びない。跳ね返した弾の威力は2倍。
+##              長押し(全レベル消費)で発動すると、イグナイト中は、消費したレベルのショットガンを撃てる(Lv3 で発動なら Lv3 の撃ち方)
 ## 機体ごとの決まり(補正・効果時間)は、シーンの「機体ごとの決まり」の値で決める。
 
 @export_group("BASTION: ショットガン")
@@ -30,8 +32,8 @@ class_name BastionPlayer
 ## ゲージの Lv(Lv0〜Lv5 の順)ごとの、ショットガンが全部当たったときの毎秒の火力。
 ## 1発の威力は、これを「毎秒の弾の数」で割って決める(連発や間隔を変えても、火力はこの値のまま)。
 ## 空なら、どの Lv でも Pellet Damage を使う。
-## 目安(1面の PHOENIX の通常ショット): Lv4 は約630、Lv5 は約660。BASTION は Lv4 で PHOENIX の Lv5 くらい、Lv5 でそれより100高く
-@export var pellet_dps : Array[float] = [280.0, 280.0, 280.0, 470.0, 660.0, 760.0]
+## 目安: PHOENIX の本体のショット(Lv0 390 〜 Lv5 570)より 500 高く
+@export var pellet_dps : Array[float] = [890.0, 920.0, 980.0, 1010.0, 1040.0, 1070.0]
 ## 弾の大きさと濃さ(自機の弾が多いので、敵の弾が見えなくならないように、薄く小さくする)
 @export var pellet_scale : float = 0.75
 @export var pellet_alpha : float = 0.7
@@ -48,9 +50,32 @@ class_name BastionPlayer
 @export var option_interval : float = 0.1
 @export var option_damage : float = 8.0
 
+@export_group("BASTION: 低速移動のミサイル")
+## 斜めの角度(度。真上から左右へ)。左に入力すると右上へ、右に入力すると左上へ撃つ
+@export var missile_angle : float = 40.0
+## 撃つ間隔(秒)。威力は、子機の弾の毎秒の火力(Option Damage ÷ Option Interval)に Missile Power を掛けて、1発に分ける
+@export var missile_interval : float = 0.24
+@export var missile_power : float = 1.15
+## 撃ち出す速さ(Shot Speed に対する割合)。そこから Missile Coast Time 秒かけて Missile Coast Speed(px/秒)まで落ちて、
+## そのあと Missile Accel(px/秒²)で勢いよく加速する
+@export var missile_start_speed : float = 0.35
+@export var missile_coast_time : float = 0.14
+@export var missile_coast_speed : float = 40.0
+@export var missile_accel : float = 3600.0
+## ミサイルの見た目(細長く、橙色)
+@export var missile_scale : Vector2 = Vector2(0.6, 1.5)
+@export var missile_color : Color = Color(1.0, 0.7, 0.35, 0.85)
+
+## ミサイルの発射音と、その音量(dB)。ショットガンの音とは別に鳴らす(打ち消し合わない)
+@export var missile_sound : AudioStream = preload("res://Assets/Sounds/Shot/AS_1540495_高速移動～通過音・SF・アクション_2.mp3")
+@export var missile_sound_volume_db : float = -8.0
+
 @export_group("BASTION: イグナイト中")
-## イグナイト中のショット・子機の威力の倍率と、弾の大きさの倍率
-@export var ignite_shot_scale : float = 2.0
+## イグナイト中の、ショットガンが全部当たったときの毎秒の火力(Lv0〜Lv5 の順。Pellet Dps の代わりに使う)
+@export var ignite_pellet_dps : Array[float] = [655.0, 850.0, 1045.0, 1240.0, 1830.0, 2420.0]
+## イグナイト中の子機の威力の倍率(子機4機で、毎秒の火力の合計が約680になる。最大Lvのイグナイトで、散弾と合わせて約3100)
+@export var ignite_option_scale : float = 2.46
+## イグナイト中の弾の大きさの倍率
 @export var ignite_pellet_size : float = 1.4
 ## イグナイトで跳ね返した弾(反射弾)の威力の倍率(PHOENIX の反射弾に対して)
 @export var reflect_damage_scale : float = 2.0
@@ -73,6 +98,10 @@ var _after_ignite_time : float = 0.0
 ## グレイズで入るゲージが多い残り時間(秒)
 var _boost_left : float = 0.0
 var _pellet_wait : float = 0.0
+## ミサイルを撃つ側(子機ごとに、左右を交互に)
+var _missile_flip : bool = false
+const _MissileTail := preload("res://GameScene/Player/bastion_missile_tail.gd")
+var _missile_sound_player : AudioStreamPlayer
 
 func _ready() -> void:
 	super._ready()
@@ -81,6 +110,14 @@ func _ready() -> void:
 		if not on:
 			_ignite_end_frame = Engine.get_physics_frames())
 	invincibility.ended.connect(_on_invincibility_ended)
+	if missile_sound:
+		_missile_sound_player = AudioStreamPlayer.new()
+		_missile_sound_player.name = "MissileSound"
+		_missile_sound_player.stream = missile_sound
+		_missile_sound_player.volume_db = missile_sound_volume_db
+		if shot_sound:
+			_missile_sound_player.bus = shot_sound.bus
+		add_child(_missile_sound_player)
 	# 跳ね返した弾の威力: 反射弾の設定(IgniteParams)を、この機体用に写して倍にする(PHOENIX の設定は変えない)
 	if ignite_aura and ignite_aura.params:
 		ignite_aura.params = ignite_aura.params.duplicate()
@@ -99,11 +136,11 @@ func _shoot(_delta : float) -> void:
 	if not Input.is_action_pressed("UI_Shoot") or not _is_alive:
 		return
 	if shoot_timer.time_left <= 0.0:
-		shoot_timer.start(option_interval / boost_rate_scale())
+		shoot_timer.start((missile_interval if is_focusing else option_interval) / boost_rate_scale())
 		_fire_options()
 	# ショットガンは、子機とは別の間隔で撃つ(Lv で間隔が変わる)
 	if _pellet_wait <= 0.0 and bullet_scene:
-		var level := clampi(shot_look_level, 0, 5)
+		var level := shot_level()
 		_pellet_wait += _at(pellet_intervals, level, 0.2) / boost_rate_scale()
 		if _pellet_wait < 0.0:
 			_pellet_wait = 0.0
@@ -118,25 +155,34 @@ func _shoot(_delta : float) -> void:
 				if _is_alive:
 					_fire_shotgun(volley))
 
+## ショットガンの撃ち方のレベル(0〜5)。長押しで発動したイグナイトの間は、消費したレベル(今のゲージの Lv より高ければ)
+func shot_level() -> int:
+	var level := shot_look_level
+	if is_igniting:
+		level = maxi(level, ignite_shot_level)
+	return clampi(level, 0, 5)
+
 ## ショットガン1回(弾 Pellet Count 発)の威力の合計。Lv の毎秒の火力 ÷ 1秒に撃つ回数
 func _volley_damage(level : int) -> float:
 	if pellet_dps.is_empty():
 		return pellet_damage * pellet_count
 	var per_second := _at(pellet_bursts, level, 1) / maxf(_at(pellet_intervals, level, 0.2), 0.01)
-	return _at(pellet_dps, level, 280.0) / maxf(per_second, 0.01)
+	var dps := _at(ignite_pellet_dps, level, 950.0) if is_igniting and not ignite_pellet_dps.is_empty() else _at(pellet_dps, level, 280.0)
+	return dps / maxf(per_second, 0.01)
 
 func _at(values : Array, index : int, fallback : float) -> float:
 	if values.is_empty():
 		return fallback
 	return float(values[clampi(index, 0, values.size() - 1)])
 
+## 子機の威力の倍率(イグナイト中は Ignite Option Scale 倍)
 func _power() -> float:
-	return (ignite_shot_scale if is_igniting else 1.0) * boost_power_scale()
+	return (ignite_option_scale if is_igniting else 1.0) * boost_power_scale()
 
 func _fire_shotgun(volley_damage : float) -> void:
 	var size := pellet_scale * (ignite_pellet_size if is_igniting else 1.0)
-	# 合計を弾に分ける(割り切れない分は、はじめの弾に1ずつ足す)。イグナイト中は倍になる
-	var total := maxi(roundi(volley_damage * _power()), pellet_count)
+	# 合計を弾に分ける(割り切れない分は、はじめの弾に1ずつ足す)。イグナイト中は Ignite Pellet Dps の火力
+	var total := maxi(roundi(volley_damage * boost_power_scale()), pellet_count)
 	for i in pellet_count:
 		var each : int = total / pellet_count + (1 if i < total % pellet_count else 0)
 		var t := 0.5 if pellet_count <= 1 else float(i) / (pellet_count - 1)
@@ -150,18 +196,44 @@ func _fire_shotgun(volley_damage : float) -> void:
 		bullet.modulate = Color(1.4, 1.25, 1.1, 1.0) if is_igniting else Color(1.0, 1.0, 1.0, pellet_alpha)
 
 ## 子機: ふだんは自機のまわりを回り、外向き(自機から子機の向き)に 2way で撃つ。
-## Shift 中は今までどおり、自機の横に並んで、進む向きへ1発ずつ撃つ。ロックはしない
+## Shift 中は、自機の横に並んで、斜め上へミサイルを1発ずつ撃つ(左入力で右上、右入力で左上。ロックはしない)
 func _fire_options() -> void:
 	if options.is_empty() or bullet_scene == null:
 		return
+	if is_focusing:
+		_fire_missiles()
+		return
 	for option in options:
-		if is_focusing:
-			_style_option_bullet(option.fire(bullet_scene, shot_speed, option_damage * _power(), null, 0.0, _aim_dir))
-			continue
 		var out := Vector2.from_angle(option.orbit_angle())
 		for side in [-0.5, 0.5]:
 			var dir := out.rotated(deg_to_rad(option_way_spread * side))
 			_style_option_bullet(option.fire(bullet_scene, shot_speed, option_damage * 0.5 * _power(), null, 0.0, dir))
+
+func _fire_missiles() -> void:
+	_missile_flip = not _missile_flip
+	var damage := option_damage * missile_interval / maxf(option_interval, 0.01) * missile_power * _power()
+	SoundManager.play_on_channel(&"bastion_missile", _missile_sound_player, randf_range(0.95, 1.05))
+	var x := move_input().x
+	for i in options.size():
+		var side := -1.0 if (i % 2 == 0) == _missile_flip else 1.0 # 入力なし: 左上・右上へ交互に
+		if x < -0.2:
+			side = 1.0 # 左に入力 → 右上へ
+		elif x > 0.2:
+			side = -1.0 # 右に入力 → 左上へ
+		var dir := Vector2.UP.rotated(deg_to_rad(missile_angle * side))
+		var bullet := options[i].fire(bullet_scene, shot_speed * missile_start_speed, damage, null, 0.0, dir)
+		if bullet == null:
+			continue
+		# 少し進んで止まりかけてから、勢いよく飛んでいく
+		bullet.accel = 0.0
+		var boost := bullet.create_tween()
+		boost.tween_property(bullet, "speed", missile_coast_speed, missile_coast_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		boost.tween_callback(func() -> void: bullet.accel = missile_accel)
+		bullet.scale = missile_scale * (ignite_pellet_size if is_igniting else 1.0)
+		bullet.modulate = Color(1.4, 0.95, 0.6, 1.0) if is_igniting else missile_color
+		var tail := Node2D.new()
+		tail.set_script(_MissileTail)
+		bullet.add_child(tail)
 
 func _style_option_bullet(bullet : Bullet) -> void:
 	if bullet == null:

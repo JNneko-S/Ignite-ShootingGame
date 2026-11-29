@@ -469,7 +469,7 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("e9")
 tag = "midboss"
 is_boss = true
-boss_name = "破壊兵器輸送列車[快速]"
+boss_name = "兵器輸送列車リソウィキア[快速]"
 camera_lane = 0
 time = 9.0
 
@@ -824,7 +824,7 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("e19")
 tag = "midboss"
 is_boss = true
-boss_name = "壊滅兵器輸送列車[急行]"
+boss_name = "兵器輸送列車カメルス[急行]"
 camera_lane = 2
 time = 43.5
 
@@ -1164,7 +1164,7 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("e26")
 tag = "boss"
 is_boss = true
-boss_name = "殺戮兵器輸送列車[特急]"
+boss_name = "殺戮兵器輸送列車バクリアー[特急]"
 boss_phase_thresholds = Array[float]([0.66, 0.33])
 boss_time_bonus = true
 camera_lane = 1

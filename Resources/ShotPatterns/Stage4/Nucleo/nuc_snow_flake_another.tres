@@ -13,7 +13,6 @@ speed_trans = 4
 [sub_resource type="Resource" id="split"]
 script = ExtResource("shot")
 bullet_scene = ExtResource("split_bullet")
-marker_only = null
 shot_count = 8
 interval = 0.05
 loop = false
@@ -21,12 +20,10 @@ bullet_count = 6
 spread_angle = 360.0
 aim_at_player = false
 bullet_speed = 90.0
-break_hp = null
 
 [resource]
 script = ExtResource("shot")
 bullet_scene = ExtResource("bullet")
-marker_only = null
 start_delay = 0.3
 shot_count = 3
 interval = 0.75
@@ -38,7 +35,6 @@ spread_angle = 360.0
 aim_at_player = false
 rotate_per_shot = 20.0
 bullet_speed = 155.0
-break_hp = null
 motion = Array[ExtResource("step")]([SubResource("m0")])
 split_time = 0.8
 split_pattern = SubResource("split")

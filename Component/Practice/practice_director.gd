@@ -1,7 +1,8 @@
 extends Node
 ## プラクティスのミッションを、ステージの中で進める(GameManager が、プラクティス中だけ置く)。
 ##   道中        … 区間の終わり(End Time)まで生き残れば成功
-##   ボスの攻撃  … ボスは削れず、主な砲口は選んだ攻撃だけを撃つ。撃ち始めてから SURVIVE_TIME 秒、生き残れば成功
+##   ボスの攻撃  … ボスは削れず、主な砲口は選んだ攻撃だけを撃つ。撃ち始めてから、選んだ秒数(標準 SURVIVE_TIME 秒)生き残れば成功。
+##                 耐久(秒数 0)は、やられるまで続け、生き残った秒数を記録する(SURVIVE_TIME 秒以上ならクリア)
 ##   カウンター大技 … すぐ大技を始め、大技が終わるまで生き残れば成功
 ##   Union       … ステージの最後に、裏ボス Union を呼び出して、同じように戦う
 ## 残機が尽きたら失敗。成功・失敗のあと、結果を見せて、プラクティスの一覧に戻る
@@ -11,17 +12,22 @@ const _Records := preload("res://Component/Practice/practice_records.gd")
 const _Catalog := preload("res://Component/Practice/practice_catalog.gd")
 const _ENTRANCE_BLAST := preload("res://Component/Boss/entrance_blast.gd")
 
-## ボスの攻撃を、何秒生き残れば成功か
+## ボスの攻撃を、何秒生き残れば成功か(標準。始める前の設定で変えられる)
 const SURVIVE_TIME := 20.0
+const _Rating := preload("res://Component/Practice/practice_rating.gd")
 
 var _mission : Dictionary
 var _gm : GameManager
 var _runner : StageRunner
 var _done : bool = false
-## 0 より大きいあいだ、成功までの残り時間を数える
-var _survive_left : float = -1.0
+## 始めたときの総合レート(結果で、上がった分を見せる)
+var _rate_before : float = 0.0
 ## 数えはじめる準備ができた(攻撃を撃ちはじめた)。登場の演出が終わったら、数えはじめる
 var _armed : bool = false
+## 数えている(攻撃が始まってから)。_elapsed は生き残った秒数、_goal は成功までの秒数(0 なら耐久)
+var _counting : bool = false
+var _elapsed : float = 0.0
+var _goal : float = SURVIVE_TIME
 var _boss : Enemy
 var _hud : Label
 
@@ -32,6 +38,7 @@ func _ready() -> void:
 	if _gm == null or _runner == null:
 		return
 	_gm.game_over_handler = _on_failed
+	_rate_before = _Rating.overall()
 	_setup_player.call_deferred()
 	_make_hud()
 	var kind : String = _mission.get("kind", "")
@@ -61,15 +68,26 @@ func _physics_process(delta : float) -> void:
 		_hud.text = "道中  あと %.1f 秒" % maxf(left, 0.0)
 		if left <= 0.0:
 			_succeed()
-	elif _armed and _survive_left < 0.0:
+	elif _armed and not _counting:
 		_hud.text = "登場中"
 		if _entrance_over():
-			_survive_left = SURVIVE_TIME # 登場の演出が終わってから数える
-	elif _survive_left > 0.0:
-		_survive_left -= delta
-		_hud.text = "生き残れ  あと %.1f 秒" % maxf(_survive_left, 0.0)
-		if _survive_left <= 0.0:
-			_succeed()
+			_counting = true # 登場の演出が終わってから数える
+			_elapsed = 0.0
+			_goal = _Run.duration if _Run.has_duration(_mission) else SURVIVE_TIME
+	elif _counting:
+		_elapsed += delta
+		if _goal <= 0.0:
+			var best := _Records.best_time(str(_mission["key"]))
+			_hud.text = "耐久  %s%s" % [_clock(_elapsed), ("    BEST %s" % _clock(best)) if best > 0.0 else ""]
+		else:
+			var left := maxf(_goal - _elapsed, 0.0)
+			_hud.text = "生き残れ  あと %s" % (("%.1f 秒" % left) if left < 60.0 else _clock(left))
+			if _elapsed >= _goal:
+				_succeed()
+
+## 秒数を「1:23.4」の形に
+static func _clock(seconds : float) -> String:
+	return "%d:%04.1f" % [int(seconds) / 60, fmod(seconds, 60.0)]
 
 # ---------------------------------------------------------------- ボス
 
@@ -227,23 +245,51 @@ func _succeed() -> void:
 	if _done:
 		return
 	_done = true
-	var kind := _Records.CLEAR_NORMAL
-	if _Run.lives > 0:
-		kind = _Records.CLEAR_ASSIST
-	elif _Run.plus:
-		kind = _Records.CLEAR_PLUS
-	_Records.set_clear(str(_mission["key"]), kind)
+	var kind := _clear_kind()
+	_record_clear(kind)
 	var text : String = {"clear": "MISSION CLEAR", "plus": "PRACTICE+ CLEAR", "assist": "ASSIST CLEAR"}[kind]
 	var color : Color = {"clear": Color(1.0, 0.95, 0.7), "plus": Color(1.0, 0.25, 0.2), "assist": Color(0.4, 1.0, 0.5)}[kind]
-	_finish(text, color)
+	var sub := ""
+	if _counting and _goal > SURVIVE_TIME:
+		sub = "%s 生存" % _Run.duration_text(_goal)
+		if _Records.set_best_time(str(_mission["key"]), _goal):
+			sub += "    NEW RECORD"
+	_finish(text, color, sub)
+
+func _clear_kind() -> String:
+	if _Run.lives > 0:
+		return _Records.CLEAR_ASSIST
+	if _Run.plus:
+		return _Records.CLEAR_PLUS
+	return _Records.CLEAR_NORMAL
+
+func _record_clear(kind : String) -> void:
+	_Records.set_clear(str(_mission["key"]), kind)
 
 func _on_failed() -> void:
 	if _done:
 		return
 	_done = true
+	if _counting and _elapsed > 0.0:
+		# 生き残った秒数を記録する。耐久で標準の秒数を超えていれば、クリアにもなる
+		var key := str(_mission["key"])
+		var record := _Records.set_best_time(key, _elapsed)
+		var sub := "%s 生存%s" % [_clock(_elapsed), "    NEW RECORD" if record else ""]
+		if _goal <= 0.0 and _elapsed >= SURVIVE_TIME:
+			_record_clear(_clear_kind())
+			_finish("ENDURANCE", Color(1.0, 0.75, 0.3), sub)
+			return
+		_finish("FAILED", Color(0.7, 0.7, 0.8), sub)
+		return
 	_finish("FAILED", Color(0.7, 0.7, 0.8))
 
-func _finish(text : String, color : Color) -> void:
+func _finish(text : String, color : Color, sub : String = "") -> void:
+	var lines : Array[String] = []
+	if sub != "":
+		lines.append(sub)
+	var rate_after := _Rating.overall()
+	if rate_after > _rate_before + 0.001:
+		lines.append("RATE  %.2f → %.2f" % [_rate_before, rate_after])
 	var tree := get_tree()
 	EnemyShooter.hold_fire(30.0)
 	tree.call_group("enemy_bullet", "vanish", 0.2)
@@ -264,6 +310,24 @@ func _finish(text : String, color : Color) -> void:
 	layer.add_child(label)
 	label.modulate.a = 0.0
 	create_tween().tween_property(label, "modulate:a", 1.0, 0.25)
+	if not lines.is_empty():
+		# 生き残った秒数・総合レートの上がり方は、小さく下に
+		label.offset_top = -24.0
+		label.offset_bottom = -24.0
+		var detail := Label.new()
+		detail.text = "\n".join(lines)
+		detail.set_anchors_preset(Control.PRESET_FULL_RECT)
+		detail.offset_top = 40.0
+		detail.offset_bottom = 40.0
+		detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		detail.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		detail.add_theme_font_size_override("font_size", 13)
+		detail.add_theme_color_override("font_color", Color(1, 1, 1))
+		detail.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.02))
+		detail.add_theme_constant_override("outline_size", 5)
+		layer.add_child(detail)
+		detail.modulate.a = 0.0
+		create_tween().tween_property(detail, "modulate:a", 1.0, 0.25).set_delay(0.2)
 	await tree.create_timer(2.6, true, false, true).timeout
 	_Run.finish(tree)
 

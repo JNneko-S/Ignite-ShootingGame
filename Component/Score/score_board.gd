@@ -2,6 +2,7 @@ extends RefCounted
 class_name ScoreBoard
 const _RunState := preload("res://Component/Settings/run_state.gd")
 const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
+const _Rating := preload("res://Component/Practice/practice_rating.gd")
 ## スコアボード(過去 MAX_ENTRIES 回のプレイの記録)。user://scores.cfg に保存する。シーンを切り替えても残る(static)。
 ##
 ## 記録するとき:
@@ -16,6 +17,14 @@ const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
 ##   撃破数        : RATE_KILL_WEIGHT 点(RATE_KILL_TARGET で満点)
 ##   被弾数        : RATE_HIT_WEIGHT 点(0 回で満点。1 回ごとに RATE_HIT_PENALTY 点ずつ減る)
 ##   ボム使用数    : RATE_BOMB_WEIGHT 点(0 回で満点。1 回ごとに RATE_BOMB_PENALTY 点ずつ減る)
+## この点数は「プレイの評価」(S〜D)に使う(実績や ANOTHER の解禁の条件)。
+##
+## プレイのレート(0〜16。プラクティスのレートと同じ基準・同じ色の段階):
+##   どこまで進んだか(難易度・周回・到達ステージ。クリアすると +PLAY_CLEAR_BONUS)× 評価の点数の倍率(PLAY_PERF_MIN〜1)
+##   2nd ANOTHER(BLACK ANOTHER)を全部クリアして満点なら 16
+## ゲームレート: 直近 GAME_RATE_SLOTS 回(RECENT)と、スコアの上位 GAME_RATE_SLOTS 回(HIGH SCORE)のプレイのレートの平均。
+##   ふつうは下がらない(上がったときだけ更新)。オプションの RATE DOWN をオンにすると、
+##   RECENT のうち RATE_DOWN_COUNT 回以上が、今のゲームレートより低かったとき、下がる
 
 const PATH : String = "user://scores.cfg"
 const MAX_ENTRIES : int = 20
@@ -31,6 +40,14 @@ const RATE_BOMB_WEIGHT : float = 10.0
 const RATE_BOMB_PENALTY : float = 0.5
 ## 難易度ごとの、レートの倍率(EASY, NORMAL, HARD, ANOTHER)
 const RATE_DIFFICULTY_SCALES : Array[float] = [0.8, 1.0, 1.1, 1.2]
+## プレイのレート: 到達ステージ1つごとに足す量と、クリアしたときに足す量。評価の点数が 0 のときの倍率
+const PLAY_STAGE_STEP : float = 0.5
+const PLAY_CLEAR_BONUS : float = 3.0
+const PLAY_PERF_MIN : float = 0.55
+## ゲームレートに使う、RECENT と HIGH SCORE の枠の数
+const GAME_RATE_SLOTS : int = 15
+## RECENT のうち、この数が今のゲームレートより低いと、ゲームレートが下がる(オプションの RATE DOWN がオンのとき)
+const RATE_DOWN_COUNT : int = 5
 ## この点数以上で、その評価(S, A, B, C。届かなければ D)
 const GRADES : Array = [["S", 90.0], ["A", 75.0], ["B", 60.0], ["C", 40.0]]
 
@@ -115,14 +132,21 @@ static func _stage_name(tree : SceneTree) -> String:
 
 # ---------------------------------------------------------------- 保存
 
-## 記録を足す(新しい順に MAX_ENTRIES 件まで)
+## 記録を足す(新しい順に MAX_ENTRIES 件まで)。スコアの上位 GAME_RATE_SLOTS 件は、古くなっても別に残す。
+## そのあと、ゲームレートを更新する
 static func record(entry : Dictionary) -> void:
+	var config := ConfigFile.new()
+	config.load(PATH)
 	var entries := load_entries()
 	entries.push_front(entry)
 	if entries.size() > MAX_ENTRIES:
 		entries.resize(MAX_ENTRIES)
-	var config := ConfigFile.new()
+	var high := load_high_scores()
+	high.append(entry)
+	high = _top_scores(high)
 	config.set_value("scores", "entries", entries)
+	config.set_value("scores", "high", high)
+	config.set_value("rate", "game", _next_game_rate(float(config.get_value("rate", "game", -1.0)), entries, high))
 	config.save(PATH)
 
 ## 記録(新しい順)
@@ -133,7 +157,80 @@ static func load_entries() -> Array:
 	var entries = config.get_value("scores", "entries", [])
 	return entries if entries is Array else []
 
-# ---------------------------------------------------------------- レート
+## スコアの上位 GAME_RATE_SLOTS 件(スコアの高い順)。前の版の記録しかなければ、今の記録から選ぶ
+static func load_high_scores() -> Array:
+	var config := ConfigFile.new()
+	if config.load(PATH) != OK:
+		return []
+	if config.has_section_key("scores", "high"):
+		var high = config.get_value("scores", "high", [])
+		if high is Array:
+			return high
+	return _top_scores(load_entries())
+
+static func _top_scores(list : Array) -> Array:
+	var unique := {}
+	for e in list:
+		if e is Dictionary:
+			unique["%s|%s" % [str(e.get("time", "")), str(e.get("score", 0))]] = e
+	var sorted : Array = unique.values()
+	sorted.sort_custom(func(a : Dictionary, b : Dictionary) -> bool: return int(a.get("score", 0)) > int(b.get("score", 0)))
+	if sorted.size() > GAME_RATE_SLOTS:
+		sorted.resize(GAME_RATE_SLOTS)
+	return sorted
+
+# ---------------------------------------------------------------- ゲームレート
+
+## プレイのレート(0〜16、0.01 きざみ)
+static func play_rate(entry : Dictionary) -> float:
+	var difficulty := clampi(int(entry.get("difficulty", 1)), 0, 3)
+	var loop := clampi(int(entry.get("loop", 1)), 1, 2)
+	var result := result_of(entry)
+	var reach : float = _Rating.BASE[difficulty][loop - 1]
+	var cleared := result == ALL_CLEAR or (loop == 1 and result == CLEAR)
+	if cleared:
+		reach += PLAY_CLEAR_BONUS
+	else:
+		reach += PLAY_STAGE_STEP * maxi(stage_number(entry) - 1, 0)
+	var perf := lerpf(PLAY_PERF_MIN, 1.0, rate_value(entry) / 100.0)
+	return snappedf(clampf(reach * perf, 0.0, _Rating.MAX_RATE), 0.01)
+
+## 到達ステージの番号("STAGE 3" → 3。分からなければ 1)
+static func stage_number(entry : Dictionary) -> int:
+	var digits := str(entry.get("stage", "")).to_upper().replace("STAGE", "").strip_edges()
+	return maxi(int(digits), 1) if digits.is_valid_int() else 1
+
+## RECENT と HIGH SCORE から出した、今のゲームレート(下がらない決まりを入れる前)
+static func computed_game_rate(entries : Array, high : Array) -> float:
+	var total := 0.0
+	for i in mini(entries.size(), GAME_RATE_SLOTS):
+		total += play_rate(entries[i])
+	for i in mini(high.size(), GAME_RATE_SLOTS):
+		total += play_rate(high[i])
+	return snappedf(total / (GAME_RATE_SLOTS * 2), 0.01)
+
+## 新しい記録を足したあとのゲームレート。上がったら更新、下がるのは RATE DOWN がオンで、RECENT の多くが低いときだけ
+static func _next_game_rate(current : float, entries : Array, high : Array) -> float:
+	var now := computed_game_rate(entries, high)
+	if current < 0.0 or now >= current:
+		return now
+	if not GameSettings.rate_can_drop:
+		return current
+	var below := 0
+	for i in mini(entries.size(), GAME_RATE_SLOTS):
+		if play_rate(entries[i]) < current:
+			below += 1
+	return now if below >= RATE_DOWN_COUNT else current
+
+## 今のゲームレート(保存したもの。前の版の記録しかなければ、記録から出す)
+static func game_rate() -> float:
+	var config := ConfigFile.new()
+	if config.load(PATH) != OK:
+		return 0.0
+	var stored := float(config.get_value("rate", "game", -1.0))
+	return stored if stored >= 0.0 else computed_game_rate(load_entries(), load_high_scores())
+
+# ---------------------------------------------------------------- 評価
 
 ## レートの点数(0〜100)
 static func rate_value(entry : Dictionary) -> float:

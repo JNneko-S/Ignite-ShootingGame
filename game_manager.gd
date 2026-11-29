@@ -474,6 +474,7 @@ func _on_ignite_requested(full : bool) -> void:
 	if full and used >= IgniteGauge.MAX_LEVEL:
 		full_use_count += 1
 		RunConfig.loop_full_uses += 1
+	player.ignite_shot_level = used if full else 0
 	_start_ignite_effect(used)
 	# Lv5 のイグナイト(全部使った)で、ショットが1段階強くなる(被弾すると失う)
 	if used >= IgniteGauge.MAX_LEVEL:
@@ -529,6 +530,7 @@ func _on_ignite_toggled(on : bool) -> void:
 	_ignite_time_left = 0.0
 	_extend_left = 0.0
 	ignite_level_in_use = 0
+	player.ignite_shot_level = 0
 	if score_system:
 		score_system.end_burn() # 「238 BURN!」の表示を締める
 	EnemyBullet.set_chain_allowed(false)

@@ -68,6 +68,8 @@ var shake_percent : int = 100
 var flash_percent : int = 100
 var hitbox_mode : int = Hitbox.FOCUS
 var slow_mode : bool = false
+## オンなら、ゲームレートが下がることがある(直近のプレイの多くが、今のゲームレートより低いとき)
+var rate_can_drop : bool = false
 ## アクション名 → {"key": physical_keycode(0 ならなし), "pad": ボタンの番号(-1 ならなし)}
 var bindings : Dictionary = {}
 
@@ -112,6 +114,7 @@ func load_settings() -> void:
 	flash_percent = _nearest_step(int(config.get_value("game", "flash", flash_percent)))
 	hitbox_mode = clampi(config.get_value("game", "hitbox", hitbox_mode), 0, HITBOX_NAMES.size() - 1)
 	slow_mode = config.get_value("game", "slow_mode", slow_mode)
+	rate_can_drop = config.get_value("game", "rate_can_drop", rate_can_drop)
 	for entry in BINDABLE:
 		var action : StringName = entry[0]
 		var saved = config.get_value("keys", String(action), null)
@@ -129,6 +132,7 @@ func save_settings() -> void:
 	config.set_value("game", "flash", flash_percent)
 	config.set_value("game", "hitbox", hitbox_mode)
 	config.set_value("game", "slow_mode", slow_mode)
+	config.set_value("game", "rate_can_drop", rate_can_drop)
 	for action in bindings:
 		config.set_value("keys", String(action), bindings[action])
 	config.save(PATH)
@@ -144,6 +148,7 @@ func reset_to_defaults() -> void:
 	flash_percent = 100
 	hitbox_mode = Hitbox.FOCUS
 	slow_mode = false
+	rate_can_drop = false
 	bindings = _default_bindings.duplicate(true)
 	apply_all()
 
