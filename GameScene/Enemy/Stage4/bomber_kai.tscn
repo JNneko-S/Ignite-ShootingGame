@@ -20,6 +20,7 @@ patterns = Array[ExtResource("shot")]([ExtResource("trail")])
 
 [node name="Sprite2D" parent="."]
 scale = Vector2(1.6, 1.6)
+flip_v = true
 texture = ExtResource("t0")
 
 [node name="KaiCycle" type="Node" parent="Sprite2D"]

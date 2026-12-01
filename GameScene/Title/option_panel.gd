@@ -18,8 +18,8 @@ class_name OptionPanel
 ## キーの入力を待つ時間(秒)
 @export var capture_time : float = 5.0
 
-enum Row { BGM, SE, GRAPHIC, MODE, VSYNC, SHAKE, FLASH, HITBOX, SLOW, RATE_DOWN, KEY_CONFIG, RESET, QUIT }
-const ROW_NAMES : Array[String] = ["BGM", "SE VOL", "GRAPHIC", "MODE", "VSYNC", "SHAKE", "FLASH", "HITBOX",
+enum Row { BGM, SE, GRAPHIC, MODE, VSYNC, SHAKE, FLASH, HITBOX, UI_STYLE, SLOW, RATE_DOWN, KEY_CONFIG, RESET, QUIT }
+const ROW_NAMES : Array[String] = ["BGM", "SE VOL", "GRAPHIC", "MODE", "VSYNC", "SHAKE", "FLASH", "HITBOX", "UI",
 	"SLOW MODE", "RATE DOWN", "KEY CONFIG", "RESET", "QUIT"]
 const ROW_HELP : Array[String] = [
 	"BGM の音量を調整します。",
@@ -30,6 +30,7 @@ const ROW_HELP : Array[String] = [
 	"爆発などでの、画面の揺れの強さを変更します。\n0% で揺れなくなります。",
 	"画面全体が光る演出の明るさを変更します。\nまぶしいときは下げてください。",
 	"自機の当たり判定の表示を切り替えます。\nFOCUS: 低速移動中 / ALWAYS: 常に / OFF: なし",
+	"ゲーム中の画面表示を切り替えます。\nNEW: ゲージは画面の下 / OLD: 以前の配置(左上)",
 	"敵弾が増えたときに、意図的に処理落ちさせます。\n有効にすると、スコアやリプレイが保存されません。",
 	"ゲームレートが下がるようにします。直近15回の\nうち5回以上が今のレートより低いと下がります。",
 	"ショット・イグナイト・低速移動・ポーズ・\n方向移動の割り当てを変更します。",
@@ -84,10 +85,10 @@ func _build() -> void:
 	# 説明の欄と、操作の案内
 	var line := ColorRect.new()
 	line.color = Color(accent_color, 0.5)
-	line.position = Vector2(28.0, size.y - 112.0)
+	line.position = Vector2(28.0, size.y - 98.0) # 項目(UI を足して14行)と重ならない高さ
 	line.size = Vector2(size.x - 56.0, 1.0)
 	add_child(line)
-	_help = make_label("", 11, ink_color, Vector2(28.0, size.y - 104.0), size.x - 56.0)
+	_help = make_label("", 11, ink_color, Vector2(28.0, size.y - 90.0), size.x - 56.0)
 	_help.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_hint = make_label("↑↓ 選択   ←→ 変更   SHOT 決定   IGNITE 戻る", 10, dim_color, Vector2(margin, size.y - margin - 22.0),
 		size.x - margin * 2.0, HORIZONTAL_ALIGNMENT_CENTER)
@@ -179,6 +180,8 @@ func _change(direction : int) -> void:
 			GameSettings.flash_percent = GameSettings.step_effect(GameSettings.flash_percent, direction)
 		Row.HITBOX:
 			GameSettings.hitbox_mode = wrapi(GameSettings.hitbox_mode + direction, 0, GameSettings.HITBOX_NAMES.size())
+		Row.UI_STYLE:
+			GameSettings.ui_style = wrapi(GameSettings.ui_style + direction, 0, GameSettings.UI_STYLE_NAMES.size())
 		Row.SLOW:
 			GameSettings.slow_mode = not GameSettings.slow_mode
 		Row.RATE_DOWN:
@@ -202,7 +205,7 @@ func _decide() -> void:
 			_help.text = "すべての設定を、初期状態に戻しました。"
 		Row.QUIT:
 			_quit()
-		Row.SLOW, Row.RATE_DOWN, Row.VSYNC, Row.HITBOX:
+		Row.SLOW, Row.RATE_DOWN, Row.VSYNC, Row.HITBOX, Row.UI_STYLE:
 			_change(1)
 		_:
 			pass
@@ -278,6 +281,7 @@ func _refresh() -> void:
 	_values[Row.SHAKE].text = "<  %d%%  >" % GameSettings.shake_percent
 	_values[Row.FLASH].text = "<  %d%%  >" % GameSettings.flash_percent
 	_values[Row.HITBOX].text = "<  %s  >" % GameSettings.HITBOX_NAMES[GameSettings.hitbox_mode]
+	_values[Row.UI_STYLE].text = "<  %s  >" % GameSettings.UI_STYLE_NAMES[GameSettings.ui_style]
 	_values[Row.SLOW].text = "<  %s  >" % ("ON" if GameSettings.slow_mode else "OFF")
 	_values[Row.RATE_DOWN].text = "<  %s  >" % ("ON" if GameSettings.rate_can_drop else "OFF")
 	for i in _names.size():

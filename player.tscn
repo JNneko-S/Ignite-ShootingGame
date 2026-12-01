@@ -71,8 +71,7 @@ ignite_hold_time = 1.0
 charge_ring_radius = 30.0
 clear_bullets_on_death = false
 max_ignite_power_scale = 1.1
-max_ignite_lv5_power_scale = 0.82
-max_ignite_low_power_scale = 0.7
+max_ignite_level_power_scales = Array[float]([0.505, 0.58, 0.7, 1.0, 0.737])
 max_ignite_full_focus_power = true
 max_ignite_laser = true
 

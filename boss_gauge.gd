@@ -63,6 +63,8 @@ var _intro_held : bool = false
 func _ready() -> void:
 	_root.visible = false
 	add_to_group("boss_gauge")
+	if GameSettings.ui_style == GameSettings.UiStyle.OLD:
+		_apply_old_style()
 	_root_base = _root.position
 	var back := $Root/Back as ColorRect
 	_bar_width = back.size.x
@@ -178,6 +180,7 @@ func _play_intro() -> void:
 	_intro_ratio = _target_ratio
 	_root.visible = true
 	_root.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	_push_hud(true)
 	_root.position = _root_base + Vector2(0.0, -36.0)
 	_set_main(0.0)
 	_set_damage(0.0)
@@ -331,6 +334,7 @@ func _play_outro() -> void:
 	_outro_tween.tween_callback(_finish_outro)
 
 func _finish_outro() -> void:
+	_push_hud(false)
 	_root.visible = false
 	_root.position = _root_base
 	_unbind(false)
@@ -342,3 +346,46 @@ func release_intro() -> void:
 	_intro_held = false
 	_target_ratio = _ratio_of(_hp) if _hp else _target_ratio
 	_play_intro()
+
+## 以前の配置(オプションの UI: OLD STYLE): 画面の上の真ん中に、幅 300 の太めのゲージ
+func _apply_old_style() -> void:
+	_set_offsets(_root, -150.0, 84.0, 150.0, 88.0)
+	_set_offsets($Root/Frame, -6.0, 7.0, 300.0, 8.0)
+	_set_offsets($Root/Back, 0.0, 0.0, 300.0, 4.0)
+	for path in ["Root/DamageBar", "Root/MainBar", "Root/Pulse", "Root/Flash"]:
+		var bar := get_node(path) as Control
+		bar.offset_bottom = 4.0
+	_set_offsets($Root/Mark, -6.0, -1.0, -3.0, 5.0)
+	_set_offsets(_name_label, 0.0, -19.0, 300.0, -3.0)
+	_name_label.pivot_offset = Vector2(300, 8)
+	_name_label.add_theme_font_size_override("font_size", 12)
+	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_old_style = true
+
+func _set_offsets(control : Control, left : float, top : float, right : float, bottom : float) -> void:
+	control.offset_left = left
+	control.offset_top = top
+	control.offset_right = right
+	control.offset_bottom = bottom
+
+# ---------------------------------------------------------------- ほかの UI を押し下げる(新しい配置)
+
+## ゲージが出ているあいだ、ほかの UI(残機・クリスタル・スコア)をこれだけ下げる(px)。ゲージと名前の高さ
+const HUD_PUSH : float = 22.0
+var _old_style : bool = false
+var _push : float = 0.0
+var _push_tween : Tween
+
+## 新しい配置では、ゲージが画面のいちばん上に出るので、ほかの UI を下へ押し出す(消えたら戻す)。
+## 受け取る側は "boss_push" グループに入り、set_boss_push(px) を持つ
+func _push_hud(on : bool) -> void:
+	if _old_style:
+		return
+	_kill(_push_tween)
+	_push_tween = create_tween()
+	_push_tween.tween_method(_apply_push, _push, HUD_PUSH if on else 0.0, 0.4 if on else 0.5)\
+		.set_trans(Tween.TRANS_BACK if on else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT if on else Tween.EASE_IN_OUT)
+
+func _apply_push(value : float) -> void:
+	_push = value
+	get_tree().call_group("boss_push", "set_boss_push", value)

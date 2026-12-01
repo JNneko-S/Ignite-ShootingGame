@@ -183,7 +183,7 @@ anchors_preset = 0
 offset_left = 4.0
 offset_top = 24.0
 offset_right = 26.0
-offset_bottom = 70.0
+offset_bottom = 92.0
 mouse_filter = 2
 script = ExtResource("crystal_lamps")
 

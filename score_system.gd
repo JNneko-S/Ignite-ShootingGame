@@ -147,6 +147,8 @@ signal burn_finished(count : int)
 
 @export_group("ステージクリア")
 @export var no_miss_bonus : int = 1000000
+## 一度も被弾せずにクリアしたときのボーナス(ノーミスの何倍か。ノーミスのボーナスとは別に入る)
+@export var no_damage_bonus_scale : float = 2.5
 @export var graze_bonus_each : int = 1000
 ## 残っているゲージ 1 レベル分の点(途中の進捗も割合で入る)
 @export var gauge_bonus_per_level : int = 200000
@@ -562,6 +564,9 @@ func _on_stage_cleared() -> void:
 	var deaths := game_manager.death_count if game_manager else 0
 	if deaths == 0:
 		lines.append(["NO MISS", no_miss_bonus])
+		var hits := game_manager.hit_count if game_manager else 0
+		if hits == 0:
+			lines.append(["NO DAMAGE", roundi(no_miss_bonus * no_damage_bonus_scale)])
 	var grazes := player.graze_count if is_instance_valid(player) else 0
 	lines.append(["GRAZE %d" % grazes, grazes * graze_bonus_each])
 	if game_manager:

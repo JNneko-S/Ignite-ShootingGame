@@ -30,13 +30,23 @@ var _pop_tween : Tween          # ラベルが弾む
 var _glow_tween : Tween         # 満タンの間の脈動
 
 func _ready() -> void:
+	if GameSettings.ui_style == GameSettings.UiStyle.OLD:
+		_apply_old_style()
 	bar.max_value = 1.0
 	bar.step = 0.001
 	_bar_pos = bar.position
 	_setup_pivots.call_deferred() # レイアウト確定後に、拡大の中心を決める
+	add_to_group("boss_push") # ボスのゲージ(新しい配置)が出ているあいだ、残機とクリスタルが下へずれる
+	for path in ["CanvasLayer/Label2", "CanvasLayer/CrystalLamps"]:
+		var node := get_node_or_null(path) as Control
+		if node:
+			_push_bases[node] = node.position.y
 
 func _setup_pivots() -> void:
-	# 左下から弾む(文字が長くなっても、左の端はずれない)
+	# 左下から弾む(文字が長くなっても、左の端はずれない)。以前の配置は、真ん中から
+	if old_style:
+		label.pivot_offset = label.size / 2.0
+		return
 	label.pivot_offset = Vector2(0.0, label.size.y)
 
 ## 自機が画面の下(ゲージのあたり)にいるあいだは、ゲージを薄くして、弾や自機を隠さない
@@ -50,6 +60,8 @@ func _process(delta : float) -> void:
 		var area := CameraView.visible_rect(_player)
 		if _player.global_position.y > area.end.y - area.size.y * near_bottom_ratio:
 			wanted = near_bottom_alpha
+	if old_style:
+		wanted = 1.0 # 以前の配置はゲージが上にあるので、薄くするのは HudFader に任せる
 	_near_alpha = move_toward(_near_alpha, wanted, 4.0 * delta)
 	for item in [bar, label, percent_label]:
 		if item:
@@ -106,7 +118,7 @@ func _set_shown(value : float, pop : bool) -> void:
 	if lv != _shown_level:
 		var first := _shown_level < 0
 		_shown_level = lv
-		label.text = "IGNITE Lv%d" % lv
+		label.text = ("IGNITE %d" if old_style else "IGNITE Lv%d") % lv
 		if pop and not first:
 			_pop_label(1.4)
 
@@ -176,3 +188,58 @@ func _stop_glow() -> void:
 		_glow_tween.kill()
 		_glow_tween = null
 		bar.modulate = Color.WHITE
+
+# ---------------------------------------------------------------- UI の OLD STYLE
+
+const _MINCHO := preload("res://Assets/Fonts/ShitataruMinchoShogo-EB.otf")
+## 以前の配置(オプションの UI: OLD STYLE)か
+var old_style : bool = false
+
+## 以前の配置にする: ゲージは左上(「IGNITE 3」と、% の入ったバー)、その下に残機、さらに下にクリスタルを横に並べる
+func _apply_old_style() -> void:
+	old_style = true
+	bar.position = Vector2(5, 24)
+	bar.size = Vector2(88, 27)
+	bar.show_percentage = true
+	bar.add_theme_font_override("font", _MINCHO)
+	bar.add_theme_font_size_override("font_size", 12)
+	bar.add_theme_color_override("font_color", Color(1, 0.97, 0.92))
+	bar.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.05))
+	bar.add_theme_constant_override("outline_size", 3)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.85, 0.2, 0.08)
+	fill.border_width_bottom = 2
+	fill.border_color = Color(1, 0.55, 0.35)
+	bar.add_theme_stylebox_override("fill", fill)
+	label.material = null
+	var settings := LabelSettings.new()
+	settings.font = _MINCHO
+	settings.font_size = 14
+	settings.font_color = Color(1, 0.4, 0.22)
+	settings.outline_size = 4
+	settings.outline_color = Color(0.08, 0.05, 0.05)
+	label.label_settings = settings
+	label.position = Vector2(5, 6)
+	label.size = Vector2(57, 18)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	if percent_label:
+		percent_label.visible = false
+	var lives := get_node_or_null("CanvasLayer/Label2") as Control
+	if lives:
+		lives.position = Vector2(6, 54)
+	var lamps := get_node_or_null("CanvasLayer/CrystalLamps") as Control
+	if lamps:
+		lamps.position = Vector2(97, 26) # ゲージの右(ボスのゲージと重ならない高さ)
+		lamps.size = Vector2(70, 22)
+		lamps.set("horizontal", true)
+
+# ---------------------------------------------------------------- ボスのゲージ
+
+## 押し下げる前の高さ(残機・クリスタル → y)
+var _push_bases : Dictionary = {}
+
+## ボスのゲージ(新しい配置)が、画面のいちばん上に出ているあいだ、残機とクリスタルを px だけ下げる
+func set_boss_push(px : float) -> void:
+	for node in _push_bases:
+		if is_instance_valid(node):
+			(node as Control).position.y = _push_bases[node] + px

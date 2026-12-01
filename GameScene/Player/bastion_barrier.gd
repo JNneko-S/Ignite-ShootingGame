@@ -28,6 +28,9 @@ var _center : Vector2
 var _flash : float = 1.0
 var _shell : Polygon2D
 var _mat : ShaderMaterial
+## このバリアではね返した弾の数(実績「鏡の城」)
+var reflected_count : int = 0
+const MIRROR_CASTLE_COUNT : int = 100
 
 func _ready() -> void:
 	top_level = true
@@ -117,6 +120,9 @@ func _reflect_bullets() -> void:
 		if d > -reach and d < reach:
 			bullet.ignite(params, until, false)
 			_flash = maxf(_flash, 0.35)
+			reflected_count += 1
+			if reflected_count == MIRROR_CASTLE_COUNT:
+				Achievements.unlock("mirror_castle")
 
 ## 敵のレーザーが、この盾に当たるまでの距離(当たらなければ INF)。盾の帯を、折れ線にして調べる
 func block_distance(origin : Vector2, dir : Vector2, max_len : float) -> float:

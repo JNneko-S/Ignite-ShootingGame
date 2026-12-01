@@ -36,6 +36,8 @@ var _query_shape := RectangleShape2D.new()
 var _embers : Array = []
 var _hit_points : Array[Vector2] = []
 var _spark_wait : float = 0.0
+## この MAXイグナイトで、敵のレーザーを打ち消したか(実績「焔の一閃」)
+var blocked_beam : bool = false
 
 func _ready() -> void:
 	top_level = true
@@ -61,6 +63,7 @@ func _ready() -> void:
 func start(level : int) -> void:
 	_level = clampi(level, 1, 5)
 	_active = true
+	blocked_beam = false
 	visible = true
 	_tick_wait = 0.0
 	var camera := StageCamera.of(self)
@@ -147,8 +150,13 @@ func _damage_enemies(muzzle : Vector2) -> void:
 		var area := hit.get("collider") as Hurtbox
 		if area == null or not area.monitorable:
 			continue
+		var enemy := area._owner_enemy()
+		var was_alive := is_instance_valid(enemy) and not enemy._is_dead
 		area.current_area = null # 弾ではなく、レーザーで受けたダメージ
 		area.recieved_damage.emit(amount)
+		# 敵のレーザーを打ち消しながら、このレーザーでボスにとどめを刺した
+		if blocked_beam and was_alive and is_instance_valid(enemy) and enemy._is_dead and enemy.boss_reach_time >= 0.0:
+			Achievements.unlock("flame_flash")
 		_hit_points.append(Vector2(muzzle.x + clampf(area.global_position.x - muzzle.x, -_half_width, _half_width), area.global_position.y))
 	_spark_wait -= TICK
 	if not _hit_points.is_empty() and _spark_wait <= 0.0:
@@ -158,6 +166,12 @@ func _damage_enemies(muzzle : Vector2) -> void:
 
 ## 敵のレーザーが、この光線(縦の長方形)に当たるまでの距離(当たらなければ INF)
 func block_distance(origin : Vector2, dir : Vector2, max_len : float) -> float:
+	var d := _block_distance(origin, dir, max_len)
+	if d < max_len:
+		blocked_beam = true
+	return d
+
+func _block_distance(origin : Vector2, dir : Vector2, max_len : float) -> float:
 	if not is_firing():
 		return INF
 	var muzzle := _muzzle()

@@ -15,6 +15,8 @@ const _SmokePuff := preload("res://GameScene/Effect/smoke_puff.gd")
 @export var smoke_size : float = 12.0
 ## 消えるのは、ボスの位置が画面の下からこれだけ出たとき(px)
 @export var free_margin : float = 260.0
+## 倒されたとき、爆発して吹き飛ぶ部位(砲台など)。土台だけが残骸として残る
+@export var destroy_parts : Array[CanvasItem] = []
 
 var _enemy : Enemy
 var _ground : Node2D
@@ -40,6 +42,11 @@ func _ready() -> void:
 func _on_died(_e : Enemy) -> void:
 	_wrecked = true
 	_stop_everything(_enemy, self)
+	for part in destroy_parts:
+		if is_instance_valid(part):
+			var at : Vector2 = (part as Node2D).global_position if part is Node2D else _enemy.global_position
+			Explosion.spawn(get_tree(), Explosion.EXPLOSIVE, at, 1.6)
+			part.hide()
 	for node in _visuals(_enemy):
 		var tween : Tween = node.create_tween()
 		tween.tween_property(node, "modulate", wreck_color, 1.2)

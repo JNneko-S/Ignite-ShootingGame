@@ -1,26 +1,33 @@
 extends Control
 class_name CrystalLamps
 ## 画面の左上(残機の下)に並ぶ、クリスタルのランプ。GameManager の UI に置く。
-##   ・ノーミスランプ : このステージでまだ死んでいなければ、澄んで光っている。中に自機の影が入っている。
-##                     死ぬと、ひびが入って割れるように光ってから、くすんだ灰色になる
-##   ・ANOTHER ランプ: ANOTHER のときだけ出る。ハザードランクが上がるほど、クリスタルが段々と濁っていく
-##                     (黒い弾幕・ANOTHER の弾幕に入るランクを越えると、ひと揺れして知らせる)
-## 絵は全てコードで描く(六角形のクリスタル)。
+##   ・ノーミスランプ    : このステージでまだ死んでいなければ、澄んで光っている。中に自機の影が入っている。
+##                        死ぬと、ひびが入って割れるように光ってから、くすんだ灰色になる
+##   ・ノーダメージランプ: このステージでまだ一度も被弾していなければ、金色に光っている。中に星の印。
+##                        被弾すると(死ななくても)、同じように割れて灰色になる
+##   ・ANOTHER ランプ    : ANOTHER のときだけ出る。ハザードランクが上がるほど、クリスタルが段々と濁っていく
+##                        (黒い弾幕・ANOTHER の弾幕に入るランクを越えると、ひと揺れして知らせる)
+## 絵は全てコードで描く(六角形のクリスタル)。Horizontal なら横に並べる(UI の OLD STYLE)。
 
 ## 未設定なら、シーンのルート(GameManager)を使う
 @export var game_manager : GameManager
 ## 自機の影に使う絵。機体選択を通って出撃したときは、選んだ機体の絵に変わる
 @export var ship_icon : Texture2D = preload("res://Assets/PHOENIX.png")
-## クリスタルの半径(px)と、2つのランプの間隔(px)
+## クリスタルの半径(px)と、ランプの間隔(px)
 @export var radius : float = 8.0
 @export var spacing : float = 21.0
+## true なら横に並べる(false なら縦)
+@export var horizontal : bool = false
 
 const RIM := Color(0.08, 0.05, 0.05, 0.95)
 const RED_RIM := Color(0.85, 0.16, 0.07)
-## 澄んだクリスタル(上・下の色)
+## ノーミス: 澄んだクリスタル(上・下の色)
 const CLEAR_TOP := Color(1.0, 0.97, 0.94)
 const CLEAR_BOTTOM := Color(1.0, 0.45, 0.3)
-## ノーミスを逃したクリスタル
+## ノーダメージ: 金色のクリスタル
+const GOLD_TOP := Color(1.0, 0.98, 0.84)
+const GOLD_BOTTOM := Color(1.0, 0.7, 0.18)
+## 逃したクリスタル
 const DEAD_TOP := Color(0.42, 0.4, 0.4)
 const DEAD_BOTTOM := Color(0.18, 0.16, 0.17)
 ## ANOTHER のランプ(澄んでいるとき → 濁りきったとき)
@@ -29,10 +36,14 @@ const ANOTHER_CLEAR_BOTTOM := Color(0.55, 0.75, 1.0)
 const ANOTHER_MURKY_TOP := Color(0.32, 0.22, 0.36)
 const ANOTHER_MURKY_BOTTOM := Color(0.06, 0.03, 0.08)
 
+enum Emblem { SHIP, STAR }
+
 var _time : float = 0.0
 var _no_miss : bool = true
+var _no_damage : bool = true
 ## 割れたときの光(1 → 0)
-var _break_flash : float = 0.0
+var _miss_flash : float = 0.0
+var _damage_flash : float = 0.0
 ## ANOTHER: いま表示している濁り(0〜1。ランクの値に、ゆっくり追いつく)
 var _murk : float = 0.0
 var _rank_step : int = 0
@@ -65,9 +76,14 @@ func _process(delta : float) -> void:
 	if is_instance_valid(game_manager):
 		var alive := game_manager.death_count == 0
 		if _no_miss and not alive:
-			_break_flash = 1.0
+			_miss_flash = 1.0
 		_no_miss = alive
-	_break_flash = maxf(_break_flash - delta * 1.6, 0.0)
+		var unhurt := game_manager.hit_count == 0 and alive
+		if _no_damage and not unhurt:
+			_damage_flash = 1.0
+		_no_damage = unhurt
+	_miss_flash = maxf(_miss_flash - delta * 1.6, 0.0)
+	_damage_flash = maxf(_damage_flash - delta * 1.6, 0.0)
 	if HazardRank.active:
 		_murk = move_toward(_murk, _murk_target(), delta * 0.25)
 		var step := _rank_stage()
@@ -88,37 +104,51 @@ func _rank_stage() -> int:
 	return 0
 
 func _draw() -> void:
-	var center := Vector2(radius + 2.0, radius + 2.0)
-	_draw_no_miss(center)
+	var at := Vector2(radius + 2.0, radius + 2.0)
+	var step := Vector2(spacing, 0.0) if horizontal else Vector2(0.0, spacing)
+	_draw_badge(at, _no_miss, _miss_flash, CLEAR_TOP, CLEAR_BOTTOM, Color(1.0, 0.4, 0.2), Emblem.SHIP)
+	_draw_badge(at + step, _no_damage, _damage_flash, GOLD_TOP, GOLD_BOTTOM, Color(1.0, 0.8, 0.3), Emblem.STAR)
 	if HazardRank.active:
-		_draw_another(center + Vector2(0.0, spacing))
+		_draw_another(at + step * 2.0)
 
-# ---------------------------------------------------------------- ノーミス
+# ---------------------------------------------------------------- ノーミス・ノーダメージ
 
-func _draw_no_miss(at : Vector2) -> void:
-	var shake := Vector2.ZERO
-	if _break_flash > 0.0:
-		shake = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 2.0 * _break_flash
-	at += shake
-	var glow := 0.5 + 0.5 * sin(_time * 2.2)
-	if _no_miss:
-		_draw_glow(at, Color(1.0, 0.4, 0.2, 0.18 + 0.12 * glow))
-		_draw_crystal(at, CLEAR_TOP, CLEAR_BOTTOM, 1.0)
+## 保っていれば澄んで光り、逃すと割れて灰色になるランプ
+func _draw_badge(at : Vector2, kept : bool, flash : float, top : Color, bottom : Color, glow_color : Color, emblem : Emblem) -> void:
+	if flash > 0.0:
+		at += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 2.0 * flash
+	var glow := 0.5 + 0.5 * sin(_time * 2.2 + (1.3 if emblem == Emblem.STAR else 0.0))
+	if kept:
+		var c := glow_color
+		c.a = 0.18 + 0.12 * glow
+		_draw_glow(at, c)
+		_draw_crystal(at, top, bottom, 1.0)
 	else:
 		_draw_crystal(at, DEAD_TOP, DEAD_BOTTOM, 0.35)
-	# 中の自機の影
-	if ship_icon:
-		var s := radius * 1.25
-		var shadow := Color(0.12, 0.04, 0.03, 0.85) if _no_miss else Color(0.05, 0.05, 0.05, 0.7)
-		draw_texture_rect(ship_icon, Rect2(at - Vector2(s, s) * 0.5 + Vector2(0.0, 0.5), Vector2(s, s)), false, shadow)
-	if not _no_miss:
+	match emblem:
+		Emblem.SHIP:
+			if ship_icon:
+				var s := radius * 1.25
+				var shadow := Color(0.12, 0.04, 0.03, 0.85) if kept else Color(0.05, 0.05, 0.05, 0.7)
+				draw_texture_rect(ship_icon, Rect2(at - Vector2(s, s) * 0.5 + Vector2(0.0, 0.5), Vector2(s, s)), false, shadow)
+		Emblem.STAR:
+			_draw_star(at, radius * 0.6, Color(0.45, 0.22, 0.02, 0.85) if kept else Color(0.05, 0.05, 0.05, 0.7))
+	if not kept:
 		_draw_cracks(at)
-	if _break_flash > 0.0:
-		var r := radius * (1.0 + 1.2 * (1.0 - _break_flash))
-		draw_arc(at, r, 0.0, TAU, 20, Color(1.0, 0.85, 0.7, _break_flash), 1.5)
-		_draw_hexagon_fill(at, radius, Color(1.0, 0.9, 0.8, _break_flash * 0.8))
-	_draw_shine(at, 1.0 if _no_miss else 0.25)
+	if flash > 0.0:
+		var r := radius * (1.0 + 1.2 * (1.0 - flash))
+		draw_arc(at, r, 0.0, TAU, 20, Color(1.0, 0.85, 0.7, flash), 1.5)
+		_draw_hexagon_fill(at, radius, Color(1.0, 0.9, 0.8, flash * 0.8))
+	_draw_shine(at, 1.0 if kept else 0.25)
 	_draw_rim(at)
+
+## 4つの尖りの星(ノーダメージの印)
+func _draw_star(at : Vector2, r : float, color : Color) -> void:
+	var points := PackedVector2Array()
+	for i in 8:
+		var length := r if i % 2 == 0 else r * 0.32
+		points.append(at + Vector2.from_angle(-PI / 2.0 + TAU * i / 8.0) * length)
+	draw_colored_polygon(points, color)
 
 func _draw_cracks(at : Vector2) -> void:
 	for crack in _cracks:

@@ -32,6 +32,9 @@ enum Mode { WINDOW, FULLSCREEN, BORDERLESS }
 ## 画面の揺れ・フラッシュの強さの目盛り(%)
 const EFFECT_STEPS : Array[int] = [0, 25, 50, 75, 100]
 const HITBOX_NAMES : Array[String] = ["FOCUS", "ALWAYS", "OFF"]
+## ゲーム中の画面表示(UI)の配置。NEW = ゲージは画面の下・クリスタルのランプ / OLD = 以前の配置(ゲージは左上)
+enum UiStyle { NEW, OLD }
+const UI_STYLE_NAMES : Array[String] = ["NEW STYLE", "OLD STYLE"]
 ## 当たり判定の表示: 低速移動中だけ / いつも / 出さない
 enum Hitbox { FOCUS, ALWAYS, OFF }
 
@@ -67,6 +70,7 @@ var vsync : bool = true
 var shake_percent : int = 100
 var flash_percent : int = 100
 var hitbox_mode : int = Hitbox.FOCUS
+var ui_style : int = UiStyle.NEW
 var slow_mode : bool = false
 ## オンなら、ゲームレートが下がることがある(直近のプレイの多くが、今のゲームレートより低いとき)
 var rate_can_drop : bool = false
@@ -113,6 +117,7 @@ func load_settings() -> void:
 	shake_percent = _nearest_step(int(config.get_value("game", "shake", shake_percent)))
 	flash_percent = _nearest_step(int(config.get_value("game", "flash", flash_percent)))
 	hitbox_mode = clampi(config.get_value("game", "hitbox", hitbox_mode), 0, HITBOX_NAMES.size() - 1)
+	ui_style = clampi(config.get_value("game", "ui_style", ui_style), 0, UI_STYLE_NAMES.size() - 1)
 	slow_mode = config.get_value("game", "slow_mode", slow_mode)
 	rate_can_drop = config.get_value("game", "rate_can_drop", rate_can_drop)
 	for entry in BINDABLE:
@@ -131,6 +136,7 @@ func save_settings() -> void:
 	config.set_value("game", "shake", shake_percent)
 	config.set_value("game", "flash", flash_percent)
 	config.set_value("game", "hitbox", hitbox_mode)
+	config.set_value("game", "ui_style", ui_style)
 	config.set_value("game", "slow_mode", slow_mode)
 	config.set_value("game", "rate_can_drop", rate_can_drop)
 	for action in bindings:
@@ -147,6 +153,7 @@ func reset_to_defaults() -> void:
 	shake_percent = 100
 	flash_percent = 100
 	hitbox_mode = Hitbox.FOCUS
+	ui_style = UiStyle.NEW
 	slow_mode = false
 	rate_can_drop = false
 	bindings = _default_bindings.duplicate(true)

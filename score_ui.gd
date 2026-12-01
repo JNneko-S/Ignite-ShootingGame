@@ -41,9 +41,13 @@ func _enter_tree() -> void:
 	add_to_group("hud")
 
 func _ready() -> void:
+	add_to_group("boss_push") # ボスのゲージ(新しい配置)が出ているあいだ、下へずれる
 	_extend_label.visible = false
 	_result.visible = false
 	_connect.call_deferred()
+	(func() -> void:
+		for label in [_hi_label, _score_label, _mult_label, _chain_label]:
+			_push_bases[label] = label.position.y).call_deferred()
 
 func _connect() -> void:
 	if score_system == null:
@@ -219,3 +223,13 @@ func _on_burn_finished(count : int) -> void:
 	_burn_fade.tween_interval(0.8)
 	_burn_fade.tween_property(_burn_label, "modulate:a", 0.0, 0.4)
 	_burn_fade.tween_callback(func() -> void: _burn_label.visible = false)
+
+# ---------------------------------------------------------------- ボスのゲージ
+
+## 押し下げる前の高さ(ラベル → y)
+var _push_bases : Dictionary = {}
+
+## ボスのゲージ(新しい配置)が、画面のいちばん上に出ているあいだ、スコアの表示を px だけ下げる
+func set_boss_push(px : float) -> void:
+	for label in _push_bases:
+		(label as Control).position.y = _push_bases[label] + px

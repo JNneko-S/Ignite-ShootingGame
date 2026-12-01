@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
 [ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="drop"]
 [ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="phase_controller"]
+[ext_resource type="Script" uid="uid://bd3ellp23413i" path="res://Component/Death/boss_wreck.gd" id="wreck"]
 [ext_resource type="Resource" uid="uid://baqit7ar6353j" path="res://Resources/ShotPatterns/Stage1/s1_aim_single.tres" id="p_aim"]
 [ext_resource type="Resource" uid="uid://gjb722fvwt40" path="res://Resources/ShotPatterns/Enemies/shot_pod_spiral.tres" id="p_pod_l"]
 [ext_resource type="Resource" uid="uid://d03d5hh87wr7y" path="res://Resources/ShotPatterns/Enemies/shot_pod_spiral_r.tres" id="p_pod_r"]
@@ -119,3 +120,7 @@ phases = Array[ExtResource("boss_phase")]([SubResource("phase_1"), SubResource("
 [node name="MapAnchor" type="Node" parent="." index="14" unique_id=521401358]
 script = ExtResource("anchor")
 anchor = Vector2(234, -5499)
+
+[node name="BossWreck" type="Node" parent="." index="15" node_paths=PackedStringArray("destroy_parts")]
+script = ExtResource("wreck")
+destroy_parts = [NodePath("../Turret")]

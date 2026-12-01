@@ -481,6 +481,8 @@ func _fire_charge_shot(stage : int) -> void:
 		return
 	var color : Color = VespaChargeOrb.STAGE_COLORS[clampi(stage, 0, 3)]
 	bullet.modulate = color
+	if stage >= 3:
+		bullet.set_meta(&"charge_kills", 0) # この弾で倒した数(実績「三段目の一撃」)
 	# 波動: 弾に軌跡がつき、軌跡のまわりに輪が広がる
 	var trail := VespaChargeOrb.WaveTrail.new()
 	trail.bullet = bullet

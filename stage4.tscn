@@ -3,6 +3,7 @@
 [ext_resource type="Resource" uid="uid://blkm2cc1bvajc" path="res://Resources/StageData/Stage4.tres" id="2_ai6t2"]
 [ext_resource type="AudioStream" uid="uid://db16gftfe8xra" path="res://Assets/Sounds/Music/AS_1609786_ゲーム／ループ・疾走感あるバトルBGM.mp3" id="10_32ul0"]
 [ext_resource type="AudioStream" uid="uid://b7nyt2vw5sw71" path="res://Assets/Sounds/Music/AS_1059216_◣WARNING！攻撃的で激しいロック◥.mp3" id="10_x3par"]
+[ext_resource type="AudioStream" uid="uid://bu5bsfp8lynd7" path="res://Assets/Sounds/8_exile.mp3" id="18_kgi3d"]
 [ext_resource type="Script" uid="uid://cyfaycsma447k" path="res://Component/Stage/nucleo_ambience.gd" id="ambience"]
 [ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
 [ext_resource type="Script" uid="uid://b0dwis407fneo" path="res://Component/Ground/ground_block_area.gd" id="block_area"]
@@ -17,7 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://7sqho837pqpw" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Nucleo Stage/BG/Stage_BG_Layer2_strip6.png" id="nucleo2"]
 [ext_resource type="Resource" uid="uid://crm1kb55h6s1i" path="res://Resources/StageData/Stage4_Loop1.tres" id="stage"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
-[ext_resource type="Script" path="res://Component/Stage/background_tile_loop.gd" id="tile_loop"]
+[ext_resource type="Script" uid="uid://drnphotqeaul" path="res://Component/Stage/background_tile_loop.gd" id="tile_loop"]
 
 [node name="Stage4" unique_id=1476515919 instance=ExtResource("base")]
 
@@ -82,7 +83,7 @@ hframes = 6
 script = ExtResource("cycle")
 fps = 6.0
 
-[node name="RoadLoop" type="Sprite2D" parent="Scroller" index="7" node_paths=PackedStringArray("source")]
+[node name="RoadLoop" type="Sprite2D" parent="Scroller" index="7" unique_id=2016024186 node_paths=PackedStringArray("source")]
 script = ExtResource("tile_loop")
 source = NodePath("../NucleoLayer2")
 tile_top = 3100
@@ -92,6 +93,9 @@ end_boss_name = "ブラッドスワン"
 [node name="BackgroundSway" parent="." index="6" unique_id=418265093 node_paths=PackedStringArray("targets")]
 targets = [NodePath("../Scroller/Sprite2D3"), NodePath("../Scroller/Sprite2D2"), NodePath("../Scroller/LoopThisAtTheEnd"), NodePath("../Scroller/NucleoLayer0"), NodePath("../Scroller/NucleoLayer1"), NodePath("../Scroller/NucleoLayer2")]
 depth_scales = Array[float]([0.7, 1.0, 0.7, 0.7, 0.7, 0.7])
+
+[node name="Player" parent="." index="9" unique_id=1981584153]
+max_ignite_level_power_scales = Array[float]([0.8, 0.8, 0.8, 1.0, 1.0])
 
 [node name="AudioStreamPlayer" parent="." index="11" unique_id=1308156288]
 stage_music = ExtResource("music_stage4")
@@ -114,6 +118,7 @@ next_arrive_time = 212.5
 
 [node name="EndingSequence" type="Node" parent="." index="16" unique_id=472167731]
 script = ExtResource("ending")
+union_music = ExtResource("18_kgi3d")
 
 [node name="NucleoAmbience" type="Node2D" parent="." index="17" unique_id=1747991681]
 script = ExtResource("ambience")

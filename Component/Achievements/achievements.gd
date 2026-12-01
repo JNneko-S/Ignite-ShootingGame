@@ -42,6 +42,11 @@ const LIST : Array = [
 	["perfect_ignite", "パーフェクトイグナイト", "一回のイグナイトで、敵を 10 体以上倒す", false],
 	["max_phoenix", "MAX・ザ・フェニックス", "Lv MAX になってから、一度も被弾せずに 5 分以上生き残る", false],
 	["phoenix_revival", "不死鳥、起死回生。", "一度のゲームで、Lv0 から Lv MAX まで戻した回数が 10 回以上になる", false],
+	["flame_flash", "焔の一閃", "PHOENIX のレーザーで敵のレーザーを打ち消しつつ、ボスにとどめを刺す", false],
+	["mirror_castle", "鏡の城", "BASTION の反射バリア1回で、敵の弾を 100 発以上はね返す", false],
+	["third_strike", "三段目の一撃", "VESPA の赤(3段目)のチャージショット1発で、敵を 5 体以上倒す", false],
+	["pure_skill", "完全地力主義", "子機を一度も取らずに、NORMAL 以上で一周をノーミスでクリアする", false],
+	["crystal", "クリスタルは砕けない", "一周を、一度も被弾せず(ノーダメージ・ノーミス)にクリアする", false],
 	["daioujou", "大往生", "二周目をノーダメージで進み、隠しボスを撃破する", true],
 	["title_wait_10", "ここで何を待っているの？", "タイトル画面で 10 分間、何も操作しない", true],
 	["title_wait_30", "だから何を待っているの？", "タイトル画面で 30 分間、何も操作しない", true],
@@ -93,6 +98,8 @@ func unlocked_count() -> int:
 
 ## 実績を解除する(もう解除していたら、何もしない)
 func unlock(id : String) -> void:
+	if DebugTools.used and not _unlocked.has(id) and OS.is_debug_build():
+		print("[Achievements] 条件を満たした(デバッグ機能を使ったので解除しない): %s" % id)
 	if _unlocked.has(id) or DebugTools.used or _PracticeRun.active: # プラクティス中は、実績を解除しない
 		return
 	var entry := _entry(id)
@@ -248,6 +255,13 @@ func on_ignite_started() -> void:
 
 ## 敵を倒した(ScoreSystem が呼ぶ)。イグナイトで倒したなら数える(発動中、またはとどめが返した弾)
 func on_enemy_killed(enemy : Enemy, gm : GameManager) -> void:
+	# VESPA の3段目のチャージショット: 弾が倒した数を、弾に覚えさせて数える(三段目の一撃)
+	var area : Area2D = enemy.hurtbox.current_area if enemy.hurtbox else null
+	if is_instance_valid(area) and area.has_meta(&"charge_kills"):
+		var n := int(area.get_meta(&"charge_kills")) + 1
+		area.set_meta(&"charge_kills", n)
+		if n >= 5:
+			unlock("third_strike")
 	if gm == null or not gm._killed_by_ignite(enemy):
 		return
 	_ignite_kills += 1
@@ -288,6 +302,12 @@ func on_round_clear() -> void:
 	if RunConfig.loop >= 2 and RunConfig.has_selection and not another_run and not DebugTools.used and not RunConfig.difficulty in loop2_cleared:
 		loop2_cleared.append(RunConfig.difficulty) # プラクティスの「2nd ○○」を出す
 		_save()
+	# この周をノーミスで: 子機なしで NORMAL 以上なら「完全地力主義」、被弾もなければ「クリスタルは砕けない」
+	if RunConfig.loop_misses == 0 and RunConfig.continues_used == 0:
+		if not RunConfig.option_taken and RunConfig.has_selection and RunConfig.difficulty >= 1:
+			unlock("pure_skill")
+		if RunConfig.loop_hits == 0:
+			unlock("crystal")
 	if RunConfig.loop >= 2:
 		unlock("another_round")
 		if RunConfig.hidden_boss_defeated:

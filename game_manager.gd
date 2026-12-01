@@ -374,6 +374,7 @@ func _on_player_damaged() -> void:
 		score_system.on_player_hit(dead) # 被弾で倍率が下がる。撃墜なら倍率がなくなる
 	if dead:
 		death_count += 1
+		RunConfig.loop_misses += 1
 		if RunConfig.loop == 1:
 			RunConfig.loop1_missed = true
 		Achievements.on_player_died(get_tree())
@@ -685,7 +686,7 @@ func _show_loop_mark() -> void:
 	layer.layer = 10
 	var label := Label.new()
 	label.text = "%s:%s" % [_ordinal(RunConfig.loop), names[clampi(chosen, 0, names.size() - 1)]]
-	label.position = Vector2(6.0, 74.0)
+	label.position = Vector2(6.0, 74.0) if GameSettings.ui_style == GameSettings.UiStyle.OLD else Vector2(6.0, 118.0) # 新しい配置は、クリスタル(縦に3つ。ボスのゲージで下がる分も)の下
 	label.add_theme_font_size_override("font_size", 12)
 	label.add_theme_color_override("font_color", Color(1.0, 0.32, 0.22))
 	label.add_theme_color_override("font_outline_color", Color(0.1, 0.0, 0.0))

@@ -48,6 +48,10 @@ class_name BastionPlayer
 @export var option_angles : Array[float] = [-45.0, 45.0, -70.0, 70.0]
 ## 子機の撃つ間隔(秒)と、1回の威力(2way の2発に分ける)
 @export var option_interval : float = 0.1
+## 子機が回りながら外向きに撃つ弾の、1発の威力の倍率(Option Damage に掛ける。2way なので 0.5 で1発分)
+@export var option_shot_power : float = 0.5
+## MAXイグナイト中、子機が自機の前に並んで撃つ弾の、1発の威力の倍率(Option Damage に掛ける)
+@export var max_option_shot_power : float = 0.5
 @export var option_damage : float = 8.0
 
 @export_group("BASTION: 低速移動のミサイル")
@@ -211,7 +215,7 @@ func _fire_options() -> void:
 		for option in options:
 			for side in [-0.5, 0.5]:
 				var dir := Vector2.UP.rotated(deg_to_rad(option_way_spread * 0.5 * side))
-				_style_option_bullet(option.fire(bullet_scene, shot_speed, option_damage * 0.5 * _power(), null, 0.0, dir))
+				_style_option_bullet(option.fire(bullet_scene, shot_speed, option_damage * max_option_shot_power * _power(), null, 0.0, dir))
 		return
 	if is_focusing:
 		_fire_missiles()
@@ -220,7 +224,7 @@ func _fire_options() -> void:
 		var out := Vector2.from_angle(option.orbit_angle())
 		for side in [-0.5, 0.5]:
 			var dir := out.rotated(deg_to_rad(option_way_spread * side))
-			_style_option_bullet(option.fire(bullet_scene, shot_speed, option_damage * 0.5 * _power(), null, 0.0, dir))
+			_style_option_bullet(option.fire(bullet_scene, shot_speed, option_damage * option_shot_power * _power(), null, 0.0, dir))
 
 func _fire_missiles() -> void:
 	_missile_flip = not _missile_flip

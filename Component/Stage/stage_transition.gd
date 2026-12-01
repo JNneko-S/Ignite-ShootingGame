@@ -2,6 +2,7 @@ extends Node
 class_name StageTransition
 ## (新しく足したクラスは、エディタがクラス名を覚える前でも動くように、ファイルを直接読み込んで使う)
 const _CloudOverlay := preload("res://Component/Stage/cloud_overlay.gd")
+const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
 ## ステージとステージをつなぐ部品。ステージのシーンに置く。
 ##
 ## このステージをクリアしたとき(Next Stage を設定してあれば):
@@ -26,6 +27,10 @@ const _CloudOverlay := preload("res://Component/Stage/cloud_overlay.gd")
 ## クリアのボーナス表示は、この秒数たったら、ショットで先へ進める(待たされないように)
 @export var clear_skip_after : float = 1.0
 @export var skip_action : StringName = &"UI_Shoot"
+## クリアしたら、ゲームクリアと同じリザルト画面(STAGE n CLEAR)を出す。オフなら、いつものボーナス表示(Clear Wait 秒)
+@export var show_result : bool = true
+## クリアしてから、リザルト画面が出るまでの時間(秒)
+@export var result_delay : float = 0.6
 ## 霧が降りてくる時間・覆われたまま飛ぶ時間(秒)
 @export var fog_in_time : float = 2.0
 @export var fog_hold_time : float = 0.6
@@ -62,6 +67,7 @@ func _ready() -> void:
 
 func _connect() -> void:
 	if next_stage == "":
+		ScoreUI.suppress_stage_bonus = false
 		# 最後のステージ: クリアしたら、全クリアとしてスコアボードに記録する
 		var last_runner := get_tree().get_first_node_in_group("stage_runner") as StageRunner
 		if last_runner:
@@ -70,6 +76,12 @@ func _connect() -> void:
 	var runner := get_tree().get_first_node_in_group("stage_runner") as StageRunner
 	if runner:
 		runner.stage_cleared.connect(_on_stage_cleared, CONNECT_ONE_SHOT)
+	# リザルト画面を出すときは、いつものボーナス表示は出さない。ボーナスの内訳はリザルト画面に渡す
+	ScoreUI.suppress_stage_bonus = _use_result()
+	var score_system := get_tree().get_first_node_in_group("score_system") as ScoreSystem
+	if score_system:
+		score_system.stage_bonus.connect(func(lines : Array, total : int) -> void:
+			_bonus = {"lines": lines, "total": total}, CONNECT_ONE_SHOT)
 
 ## 最後のステージのクリアを記録する: 二周目のクリアは ALL CLEAR。ノーコンティニューの一周目は、二周目へ続くので記録しない
 func _record_final_clear() -> void:
@@ -81,7 +93,10 @@ func _record_final_clear() -> void:
 # ---------------------------------------------------------------- 出ていく
 
 func _on_stage_cleared() -> void:
-	await _wait_or_skip(clear_wait, clear_skip_after)
+	if _use_result():
+		await _show_stage_result()
+	else:
+		await _wait_or_skip(clear_wait, clear_skip_after)
 	if not is_inside_tree():
 		return
 	var player := StageCarry.find_player(get_tree())
@@ -216,9 +231,65 @@ func _unlock_player(player : Player) -> void:
 	player.z_as_relative = true
 	player.set_physics_process(true)
 
-func _fade_music() -> void:
+func _fade_music(time : float = -1.0, stop : bool = false) -> void:
+	if time < 0.0:
+		time = music_fade_time
 	for node in get_tree().current_scene.find_children("*", "AudioStreamPlayer", true, false):
 		var music := node as AudioStreamPlayer
 		if music.playing and music.get_script() and music.get_script().resource_path.ends_with("stage_bgm.gd"):
 			var tween := create_tween()
-			tween.tween_property(music, "volume_db", -60.0, music_fade_time)
+			tween.tween_property(music, "volume_db", -60.0, time)
+			if stop:
+				tween.tween_callback(music.stop)
+
+# ---------------------------------------------------------------- リザルト画面
+
+## ステージクリアのボーナスの内訳(ScoreSystem の stage_bonus)
+var _bonus : Dictionary = {}
+
+func _use_result() -> bool:
+	return show_result and not _PracticeRun.active
+
+## 「STAGE n CLEAR」のリザルト画面を出して、終わる(10 秒たつか、Space で飛ばす)まで待つ。そのあと、白い光ごと消える
+func _show_stage_result() -> void:
+	var tree := get_tree()
+	_fade_music(0.6, true) # リザルトのあいだは、ステージの曲を止める(サウンドロゴだけ鳴らす)
+	await tree.create_timer(result_delay, false).timeout
+	if not is_inside_tree():
+		return
+	var score_system := tree.get_first_node_in_group("score_system") as ScoreSystem
+	var gm := tree.current_scene as GameManager
+	var entry := {
+		"hits": ScoreBoard.carried_hits + (gm.hit_count if gm else 0),
+		"bombs": ScoreBoard.carried_bombs + (gm.ignite_activation_count if gm else 0),
+		"kills": ScoreBoard.carried_kills + (score_system.kill_count if score_system else 0),
+		"difficulty": RunConfig.difficulty,
+	}
+	entry["score"] = score_system.score if score_system else 0
+	var data := {
+		"title": "STAGE %s CLEAR" % _stage_number(),
+		"score": score_system.score if score_system else 0,
+		"hi_score": score_system.hi_score if score_system else 0,
+		"lines": _bonus.get("lines", []),
+		"bonus": _bonus.get("total", 0),
+		"kills": entry["kills"],
+		"misses": entry["hits"],
+		"ignites": entry["bombs"],
+		"grade": ScoreBoard.grade(entry),
+		"difficulty": ScoreBoard.difficulty_name(entry),
+		"ship": RunConfig.ship.ship_name if RunConfig.ship else "",
+		"banner": "%s ROUND" % ("ANOTHER" if RunConfig.loop >= 2 else "NORMAL"),
+	}
+	var screen := ResultScreen.show_result(tree, data)
+	await screen.finished
+	await screen.close()
+
+## ステージの番号(シーンのファイル名 stage3.tscn の 3)。わからなければ空
+func _stage_number() -> String:
+	var scene := get_tree().current_scene
+	var file := scene.scene_file_path.get_file().get_basename() if scene else ""
+	var digits := ""
+	for c in file:
+		if c >= "0" and c <= "9":
+			digits += c
+	return digits

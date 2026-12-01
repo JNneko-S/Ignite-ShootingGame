@@ -148,12 +148,11 @@ const POWER_UP_LOCK_PATH := "res://GameScene/Item/power_up_lock.tscn"
 @export var max_ignite_time_scale : float = 1.0
 ## MAXイグナイト中、ショット・子機の威力をさらにこの倍にする
 @export var max_ignite_power_scale : float = 1.0
-## Lv5 で出した MAXイグナイトのときだけ、さらに掛ける威力の倍率(ショット・子機・レーザー・溜め撃ちの全部)。いちばん強い状態の火力を、機体ごとに合わせる
-@export var max_ignite_lv5_power_scale : float = 1.0
-## Lv3 以下で出した MAXイグナイトの威力の倍率(低いレベルで何度も出して、いつも高い火力を出し続けられないように)
-@export var max_ignite_low_power_scale : float = 0.8
-## この Lv 以下の MAXイグナイトに、Max Ignite Low Power Scale を掛ける
-const MAX_IGNITE_LOW_LEVEL : int = 3
+## MAXイグナイトを出したレベル(Lv1〜Lv5 の順)ごとに、さらに掛ける威力の倍率(ショット・子機・レーザー・溜め撃ちの全部)。
+## 機体ごとの火力をここで合わせる。低いレベルは下げて、いつも高い火力を出し続けられないようにする
+@export var max_ignite_level_power_scales : Array[float] = [0.8, 0.8, 0.8, 1.0, 1.0]
+## 単押しのイグナイト(MAXイグナイトでないとき)の、威力の倍率
+@export var ignite_tap_power_scale : float = 1.0
 ## オンなら、MAXイグナイト中は、低速移動(ロックショット)でも威力が下がらない
 @export var max_ignite_full_focus_power : bool = false
 ## オンなら、MAXイグナイト中に、イグナイトレーザーを撃つ(PHOENIX)
@@ -267,17 +266,18 @@ func boost_power_scale() -> float:
 func ignite_power_scale() -> float:
 	if not is_igniting:
 		return 1.0
-	return ignite_damage_scale * (max_ignite_power_scale * max_ignite_level_scale() if is_max_ignite() else 1.0)
+	return ignite_damage_scale * (max_ignite_power_scale if is_max_ignite() else 1.0) * max_ignite_level_scale()
 
-## MAXイグナイトの、使ったレベルによる威力の倍率: Lv5 は Max Ignite Lv5 Power Scale、Lv3 以下は Max Ignite Low Power Scale、それ以外(Lv4・MAXイグナイトでないとき)は 1
+## イグナイトの種類による威力の倍率: MAXイグナイトは、使ったレベルの Max Ignite Level Power Scales、
+## 単押しのイグナイトは Ignite Tap Power Scale、イグナイト中でなければ 1
 func max_ignite_level_scale() -> float:
-	if not is_max_ignite():
+	if not is_igniting:
 		return 1.0
-	if max_ignite_level >= IgniteGauge.MAX_LEVEL:
-		return max_ignite_lv5_power_scale
-	if max_ignite_level <= MAX_IGNITE_LOW_LEVEL:
-		return max_ignite_low_power_scale
-	return 1.0
+	if not is_max_ignite():
+		return ignite_tap_power_scale
+	if max_ignite_level_power_scales.is_empty():
+		return 1.0
+	return max_ignite_level_power_scales[clampi(max_ignite_level - 1, 0, max_ignite_level_power_scales.size() - 1)]
 
 # ---------------------------------------------------------------- MAXイグナイト
 
@@ -550,6 +550,7 @@ func apply_power_up(kind : PowerUpItem.Kind) -> bool:
 	match kind:
 		PowerUpItem.Kind.OPTION:
 			if add_option():
+				RunConfig.option_taken = true # 子機を取った(実績「完全地力主義」は取れなくなる)
 				HazardRank.add(5, 5, "OPTION")
 				return true
 			return false

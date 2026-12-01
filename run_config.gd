@@ -40,6 +40,10 @@ static var loop_ignite_only_stage : bool = false
 static var loop1_missed : bool = false
 ## 今のステージで、ショットで敵にダメージを与えたか(ステージが始まるたびに戻す)
 static var stage_shot_damage_used : bool = false
+## この周のミス(撃墜)の数(実績「完全地力主義」「クリスタルは砕けない」)
+static var loop_misses : int = 0
+## この出撃で、子機(オプション)のアイテムを取ったか(実績「完全地力主義」。周が変わっても残す)
+static var option_taken : bool = false
 
 ## 周の記録を戻す。whole_run なら、一周目のミスの記録も戻す(出撃し直したとき)
 static func reset_loop_stats(whole_run : bool) -> void:
@@ -48,8 +52,10 @@ static func reset_loop_stats(whole_run : bool) -> void:
 	loop_hits = 0
 	loop_ignite_only_stage = false
 	stage_shot_damage_used = false
+	loop_misses = 0
 	if whole_run:
 		loop1_missed = false
+		option_taken = false
 
 ## 二周目の作り直し(二周目用のステージ・弾幕・雑魚の隊列)を使うか。二周目で、ANOTHER でないとき
 ## (ANOTHER の二周目は BLACK ANOTHER なので、ANOTHER の弾幕のまま)

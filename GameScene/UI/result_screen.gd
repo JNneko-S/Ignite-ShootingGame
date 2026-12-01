@@ -6,7 +6,8 @@ class_name ResultScreen
 ##   ・出てから 10 秒たつか、Space(決定・ショットのボタンも)を押すと、終わる(アニメーションの途中でも飛ばせる)
 ## 使い方: var screen := ResultScreen.show_result(get_tree(), data); await screen.finished
 ## data: "score" / "hi_score" / "lines"(ScoreSystem の stage_bonus の行: [名前, 点か文字]) / "bonus" / "kills" / "misses" /
-##       "ignites" / "grade" / "difficulty" / "ship" / "banner"
+##       "ignites" / "grade" / "difficulty" / "ship" / "banner" / "title"(見出し。なければ GAME CLEAR)
+## ステージクリアでも使う(StageTransition)。終わったら close() で、白い光ごと消えてゲームの画面に戻る
 
 signal finished
 
@@ -105,7 +106,8 @@ func _build() -> void:
 	logo.name = "Logo"
 	_root.add_child(logo)
 	# 見出し
-	var title := _gradient_label("GAME CLEAR", 30, size.x)
+	var title_text := str(_data.get("title", "GAME CLEAR"))
+	var title := _gradient_label(title_text, 30 if title_text.length() <= 10 else 24, size.x) # 長い見出し(STAGE 1 CLEAR)は、左上のロゴに重ならないよう小さく
 	title.position = Vector2(0, 26)
 	title.name = "Title"
 	_root.add_child(title)
@@ -500,3 +502,10 @@ class _Plate extends Control:
 		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w - 10, 0), Vector2(w, h), Vector2(0, h)]), ResultScreen.INK)
 		draw_line(Vector2(0, h - 2), Vector2(w - 1, h - 2), ResultScreen.RED, 2.0)
 		draw_line(Vector2(4, 3), Vector2(w - 12, 3), Color(1, 1, 1, 0.25), 1.0)
+
+## 終わったあと(finished のあと)に、白い光ごと消えて、ゲームの画面に戻る(ステージクリアのとき)
+func close(time : float = 0.5) -> void:
+	var t := create_tween()
+	t.tween_property(_root, "modulate:a", 0.0, time)
+	await t.finished
+	queue_free()
