@@ -28,6 +28,9 @@ signal finished
 ## 撃つ位置の目安にする砲口。空なら、ボスの EnemyShooterComponent の位置。
 ## 大技は、この位置に置いた大技専用の砲口から撃つ(ボスのステートが、いつもの砲口を動かしても、大技は邪魔されない)
 @export var shooter : EnemyShooter
+## 0 以上なら、大技の砲口を、ボスではなく画面のこの位置(見えている範囲の割合。(0.5, 0.4) なら真ん中の少し上)に置いたままにする。
+## ボスが大技のあいだも動く(列車が車両を移るなど)ときに、大技の形が崩れたり、画面の外から撃ったりしないように
+@export var screen_anchor : Vector2 = Vector2(-1.0, -1.0)
 ## 大技のあいだ止めておくもの(ボスを動かすステートや、移動の部品など)
 @export var freeze_nodes : Array[Node] = []
 ## 大技のあいだにイグナイトで焼いた弾1発あたり、最後に落ちるスコアアイテムの点(0 なら落とさない)と、アイテムの数の上限
@@ -115,6 +118,9 @@ func _start() -> void:
 	_spell_shooter.name = "CounterSpellShooter"
 	_enemy.add_child(_spell_shooter)
 	_spell_shooter.global_position = shooter.global_position if is_instance_valid(shooter) else _enemy.global_position
+	if _anchored():
+		_spell_shooter.top_level = true # ボスが動いても、ついていかない
+		_spell_shooter.global_position = _anchor_point()
 	_spell_shooter.set_patterns(patterns, [], false, true) # どの難易度でも、残留弾・軽い攻撃・カウンター弾をそろえて撃つ
 	_burned_at_start = EnemyBullet.burned_total
 	await tree.create_timer(duration, false).timeout
@@ -132,6 +138,18 @@ func _drop_burn_reward() -> void:
 		return
 	var count := clampi(ceili(burned / 3.0), 4, burn_reward_max_items)
 	score_system.spawn_items(_enemy.global_position, burned * burn_reward_points, count, 2.4)
+
+func _anchored() -> bool:
+	return screen_anchor.x >= 0.0 and screen_anchor.y >= 0.0
+
+## Screen Anchor の、今の画面での位置
+func _anchor_point() -> Vector2:
+	var view := CameraView.visible_rect(_enemy)
+	return view.position + view.size * screen_anchor
+
+func _physics_process(_delta : float) -> void:
+	if _active and _anchored() and is_instance_valid(_spell_shooter):
+		_spell_shooter.global_position = _anchor_point() # 画面が動いても(縦に流れるステージなど)、画面の同じ位置に
 
 func _still_alive() -> bool:
 	return is_inside_tree() and is_instance_valid(_enemy) and not _enemy._is_dead

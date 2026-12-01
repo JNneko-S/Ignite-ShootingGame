@@ -1,23 +1,29 @@
 [gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://knnfunu6rh0f"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="e2"]
+[ext_resource type="PackedScene" uid="uid://c7s461oab2s80" path="res://GameScene/Bullet/E_Bermuda.tscn" id="e2"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="e3"]
 
 [sub_resource type="Resource" id="st1"]
 script = ExtResource("e3")
-duration = 1.2
+duration = 2.6
+turn_mode = 1
+turn_angle = 180.0
 speed_trans = 0
+angular_velocity = 14.0
 
 [sub_resource type="Resource" id="st2"]
 script = ExtResource("e3")
+duration = 0.45
 change_speed = false
 
 [sub_resource type="Resource" id="st3"]
 script = ExtResource("e3")
-duration = 4.5
-turn_mode = 2
-target_speed = 28.32
+duration = 1.1
+turn_mode = 1
+turn_angle = 160.0
+target_speed = 155.0
+speed_trans = 4
 speed_ease = 0
 
 [resource]
@@ -28,13 +34,12 @@ skip_auto_tuning = true
 another_made = true
 start_delay = 0.2
 shot_count = 2
-interval = 0.195
-pause = 1.584
-bullet_count = 42
+interval = 1.3
+pause = 1.3
+bullet_count = 26
 spread_angle = 360.0
 aim_at_player = false
-launch_speed_step = 0.4
-random_angle = 4.0
-random_seed = 67
-bullet_speed = 159.3
+rotate_per_shot = 6.92308
+spawn_radius = 220.0
+bullet_speed = 138.0
 motion = Array[ExtResource("e3")]([SubResource("st1"), SubResource("st2"), SubResource("st3")])

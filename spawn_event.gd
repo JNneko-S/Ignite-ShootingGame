@@ -61,6 +61,8 @@ class_name SpawnEvent
 @export var count_by_difficulty : Array[int] = []
 ## オンなら、選んだ難易度が HARD か ANOTHER のときだけ出す(隠しボスなど)。EASY / NORMAL では、この敵は出ない
 @export var hard_and_above_only : bool = false
+## オンなら、選んだ難易度が EASY か NORMAL のときだけ出す(HARD・ANOTHER では、ほかの敵(Hard And Above Only の敵)に置き換えるときに使う)
+@export var normal_and_below_only : bool = false
 
 @export_group("背景から出てくる")
 ## 0: ふつうに出る / 1: 背景から近づいてくる(小さく暗い姿から大きく濃くなって前に出る) /
@@ -77,6 +79,8 @@ class_name SpawnEvent
 
 func unit_count() -> int:
 	if hard_and_above_only and DifficultyTuning.chosen() < 2:
+		return 0
+	if normal_and_below_only and DifficultyTuning.chosen() >= 2:
 		return 0
 	if not count_by_difficulty.is_empty() and not HazardRank.active:
 		return clampi(count_by_difficulty[clampi(DifficultyTuning.chosen(), 0, count_by_difficulty.size() - 1)], 0, maxi(count, 1))

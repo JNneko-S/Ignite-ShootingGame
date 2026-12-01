@@ -28,7 +28,26 @@ static func _cfg() -> ConfigFile:
 	if _config == null:
 		_config = ConfigFile.new()
 		_config.load(_path())
+		_migrate_phase_keys()
 	return _config
+
+## 前の版は、ボスの攻撃を弾幕1つずつのミッションにしていた(key の最後が弾幕の名前)。
+## 今は形態1つずつ(最後が "phase")なので、弾幕を1つでも解禁していた形態は、その形態のミッションを解禁したことにする
+static func _migrate_phase_keys() -> void:
+	if not _config.has_section("unlocked"):
+		return
+	var changed := false
+	for key in _config.get_section_keys("unlocked"):
+		var parts : PackedStringArray = key.split("|")
+		if parts.size() != 7 or parts[3] != "atk" or parts[6] == "phase" or not bool(_config.get_value("unlocked", key, false)):
+			continue
+		parts[6] = "phase"
+		var phase_key := "|".join(parts)
+		if not bool(_config.get_value("unlocked", phase_key, false)):
+			_config.set_value("unlocked", phase_key, true)
+			changed = true
+	if changed:
+		_config.save(_path())
 
 static func _save() -> void:
 	_cfg().save(_path())

@@ -565,7 +565,7 @@ func _on_stage_cleared() -> void:
 	var grazes := player.graze_count if is_instance_valid(player) else 0
 	lines.append(["GRAZE %d" % grazes, grazes * graze_bonus_each])
 	if game_manager:
-		var gauge := minf(float(game_manager.ignite.level) + game_manager.ignite.ratio(), float(IgniteGauge.MAX_LEVEL)) # Lv5 が満タンでも 5.0 まで
+		var gauge := game_manager.result_gauge() # ボスを倒した瞬間のレベル(MAXイグナイト中ならそのレベル)。Lv5 が満タンでも 5.0 まで
 		lines.append(["GAUGE Lv%.1f" % gauge, roundi(gauge * gauge_bonus_per_level)])
 		var uses := game_manager.ignite_activation_count
 		lines.append(["IGNITE x%d" % uses, uses * ignite_use_bonus_each])

@@ -453,7 +453,7 @@ func _physics_process(delta : float) -> void:
 					return
 			if _motion.is_empty():
 				speed = maxf(speed + accel * delta, 0.0)
-				global_position += direction * speed * delta
+				global_position += direction * speed * _launch_ease(delta) * delta
 			else:
 				_update_motion(delta)
 			if _ring_pattern:
@@ -531,3 +531,19 @@ func _find_nearest_enemy() -> Node2D:
 func _check_far_away() -> void:
 	if not CameraView.visible_rect(self).grow(FAR_AWAY_DISTANCE).has_point(global_position):
 		queue_free()
+
+# ---------------------------------------------------------------- 撃ち出しのイージング
+
+## 撃ち出した直後は、この倍の速さで勢いよく飛び出し、Launch Time 秒かけて、ふつうの速さへなめらかに落ち着く
+## (弾幕が「バッ」と広がってから、決まった速さで流れる)。Motion を持つ弾(自分で速さを決める弾)には効かない
+const LAUNCH_BOOST : float = 1.7
+const LAUNCH_TIME : float = 0.25
+static var launch_easing : bool = true
+var _launch_age : float = 0.0
+
+func _launch_ease(delta : float) -> float:
+	if not launch_easing or _launch_age >= LAUNCH_TIME or accel != 0.0: # 加速・減速する弾(1点へ集める弾など)は、決めた動きのまま
+		return 1.0
+	_launch_age += delta
+	var u := clampf(_launch_age / LAUNCH_TIME, 0.0, 1.0)
+	return lerpf(LAUNCH_BOOST, 1.0, 1.0 - (1.0 - u) * (1.0 - u))

@@ -4,9 +4,12 @@
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/g_tank_aim_kai.tres" id="p1"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Exclusive/ex_h_zako_ketsui.tres" id="ex_ex_h_zako_ketsui"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rdb_0.png" id="b0"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rdb_1.png" id="b1"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rd_head.png" id="head"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rd_rip.png" id="wreck"]
 
 [node name="TankSmallKai" instance=ExtResource("base")]
-modulate = Color(1, 0.72, 0.68, 1)
 
 [node name="HPComponent" parent="."]
 max_hp = 100
@@ -14,3 +17,15 @@ hp = 100
 
 [node name="EnemyShooterComponent" parent="."]
 patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("ex_ex_h_zako_ketsui")])
+
+[node name="Sprite2D" parent="."]
+scale = Vector2(1.45, 1.45)
+texture = ExtResource("b0")
+
+[node name="Turret" parent="."]
+scale = Vector2(1.45, 1.45)
+texture = ExtResource("head")
+
+[node name="GroundUnit" parent="."]
+drive_textures = Array[Texture2D]([ExtResource("b0"), ExtResource("b1")])
+wreck_texture = ExtResource("wreck")

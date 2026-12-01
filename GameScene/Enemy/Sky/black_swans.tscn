@@ -23,6 +23,20 @@
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/sw_ring_e.tres" id="l2_sw_ring_e"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/sw_ring_n.tres" id="l2_sw_ring_n"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/sw_ring_h.tres" id="l2_sw_ring_h"]
+[ext_resource type="Script" path="res://Component/Part/enemy_part.gd" id="part_script"]
+[ext_resource type="Script" path="res://Component/Hurtbox/Hurtbox.gd" id="hurtbox_script"]
+[ext_resource type="Script" path="res://Component/Boss/swan_resupply.gd" id="resupply_script"]
+[ext_resource type="Script" path="res://Component/Boss/boss_scroll_boost.gd" id="scroll_boost"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/RFJet Style Boss/Wings_turrets.png" id="turret_tex"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swans_aimed_winder.tres" id="p_aimed_winder"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl29.png" id="supply_0"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl30.png" id="supply_1"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl31.png" id="supply_2"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl32.png" id="supply_3"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl33.png" id="supply_4"]
+
+[sub_resource type="CircleShape2D" id="turret_shape"]
+radius = 11.0
 
 [sub_resource type="RectangleShape2D" id="ram_shape"]
 size = Vector2(110, 78)
@@ -120,7 +134,8 @@ wait_clear_before_phase = 0
 script = ExtResource("st_cross")
 shooters = [NodePath("../../CannonL"), NodePath("../../CannonR")]
 cross_fire = ExtResource("p_cross")
-aimed_from_phase = 99
+aimed_cross_fire = ExtResource("p_aimed_winder")
+aimed_from_phase = 0
 random_from_phase = 99
 shift_steps = Array[float]([6.0])
 shift_max = Array[float]([24.0])
@@ -160,3 +175,71 @@ next_state = "CrossFire"
 
 [node name="CrashFall" type="Node" parent="."]
 script = ExtResource("crash_fall")
+
+[node name="TurretLPart" type="Node2D" parent="." node_paths=PackedStringArray("shooters")]
+z_index = 3
+position = Vector2(-22, 22)
+script = ExtResource("part_script")
+max_hp = 700
+destroyed_look = 1
+shooters = [NodePath("../CannonL")]
+break_score = 1000
+
+[node name="Sprite2D" type="Sprite2D" parent="TurretLPart"]
+texture_filter = 1
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("turret_tex")
+region_enabled = true
+region_rect = Rect2(100, 95, 18, 26)
+
+[node name="Hurtbox" type="Area2D" parent="TurretLPart"]
+collision_layer = 64
+collision_mask = 8
+script = ExtResource("hurtbox_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TurretLPart/Hurtbox"]
+shape = SubResource("turret_shape")
+
+[node name="Timer" type="Timer" parent="TurretLPart/Hurtbox"]
+wait_time = 0.2
+one_shot = true
+
+[node name="TurretRPart" type="Node2D" parent="." node_paths=PackedStringArray("shooters")]
+z_index = 3
+position = Vector2(22, 22)
+script = ExtResource("part_script")
+max_hp = 700
+destroyed_look = 1
+shooters = [NodePath("../CannonR")]
+break_score = 1000
+
+[node name="Sprite2D" type="Sprite2D" parent="TurretRPart"]
+texture_filter = 1
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("turret_tex")
+region_enabled = true
+region_rect = Rect2(261, 96, 18, 26)
+
+[node name="Hurtbox" type="Area2D" parent="TurretRPart"]
+collision_layer = 64
+collision_mask = 8
+script = ExtResource("hurtbox_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TurretRPart/Hurtbox"]
+shape = SubResource("turret_shape")
+
+[node name="Timer" type="Timer" parent="TurretRPart/Hurtbox"]
+wait_time = 0.2
+one_shot = true
+
+[node name="SwanResupply" type="Node" parent="."]
+script = ExtResource("resupply_script")
+trigger_phase = -1
+trigger_hp_ratio = 0.4
+frames = Array[Texture2D]([ExtResource("supply_0"), ExtResource("supply_1"), ExtResource("supply_2"), ExtResource("supply_3"), ExtResource("supply_4")])
+plane_scale = 1.1
+dock_offset = Vector2(0, -52)
+
+[node name="BossScrollBoost" type="Node" parent="."]
+script = ExtResource("scroll_boost")
+boost = 10.0

@@ -143,6 +143,22 @@ const POWER_UP_LOCK_PATH := "res://GameScene/Item/power_up_lock.tscn"
 ## 0 以上なら、補給アイテムが出る最低のレベル(ステージの Hit Item Min Level の代わり)
 @export var hit_item_min_level_override : int = -1
 
+@export_group("MAXイグナイト(長押しで全レベルを使ったイグナイト)")
+## MAXイグナイトの効果時間の倍率(1 なら、使ったレベル 1 につき 1 秒)
+@export var max_ignite_time_scale : float = 1.0
+## MAXイグナイト中、ショット・子機の威力をさらにこの倍にする
+@export var max_ignite_power_scale : float = 1.0
+## Lv5 で出した MAXイグナイトのときだけ、さらに掛ける威力の倍率(ショット・子機・レーザー・溜め撃ちの全部)。いちばん強い状態の火力を、機体ごとに合わせる
+@export var max_ignite_lv5_power_scale : float = 1.0
+## Lv3 以下で出した MAXイグナイトの威力の倍率(低いレベルで何度も出して、いつも高い火力を出し続けられないように)
+@export var max_ignite_low_power_scale : float = 0.8
+## この Lv 以下の MAXイグナイトに、Max Ignite Low Power Scale を掛ける
+const MAX_IGNITE_LOW_LEVEL : int = 3
+## オンなら、MAXイグナイト中は、低速移動(ロックショット)でも威力が下がらない
+@export var max_ignite_full_focus_power : bool = false
+## オンなら、MAXイグナイト中に、イグナイトレーザーを撃つ(PHOENIX)
+@export var max_ignite_laser : bool = false
+
 @export_group("残機")
 ## 残機の数(0のとき死亡するとゲームオーバー)
 @export var lives : int = 3
@@ -247,9 +263,65 @@ func boost_rate_scale() -> float:
 func boost_power_scale() -> float:
 	return 1.0 + (BOOST_MAX_SCALE - 1.0) * float(power_boost) / BOOST_MAX
 
-## イグナイト中のショットの威力の倍率(イグナイト中でなければ 1)
+## イグナイト中のショットの威力の倍率(イグナイト中でなければ 1)。MAXイグナイト中は Max Ignite Power Scale も掛ける
 func ignite_power_scale() -> float:
-	return ignite_damage_scale if is_igniting else 1.0
+	if not is_igniting:
+		return 1.0
+	return ignite_damage_scale * (max_ignite_power_scale * max_ignite_level_scale() if is_max_ignite() else 1.0)
+
+## MAXイグナイトの、使ったレベルによる威力の倍率: Lv5 は Max Ignite Lv5 Power Scale、Lv3 以下は Max Ignite Low Power Scale、それ以外(Lv4・MAXイグナイトでないとき)は 1
+func max_ignite_level_scale() -> float:
+	if not is_max_ignite():
+		return 1.0
+	if max_ignite_level >= IgniteGauge.MAX_LEVEL:
+		return max_ignite_lv5_power_scale
+	if max_ignite_level <= MAX_IGNITE_LOW_LEVEL:
+		return max_ignite_low_power_scale
+	return 1.0
+
+# ---------------------------------------------------------------- MAXイグナイト
+
+## MAXイグナイト(長押しで全レベルを使って発動)で使ったレベル。MAXイグナイト中でなければ 0
+var max_ignite_level : int = 0
+signal max_ignite_changed(level : int)
+var _ignite_laser : IgniteLaser
+
+## MAXイグナイト中か
+func is_max_ignite() -> bool:
+	return max_ignite_level > 0 and is_igniting
+
+## MAXイグナイトの開始(level = 使ったレベル)・終了(0)。GameManager が呼ぶ
+func set_max_ignite(level : int) -> void:
+	if level == max_ignite_level:
+		return
+	max_ignite_level = level
+	if max_ignite_laser:
+		if level > 0:
+			if not is_instance_valid(_ignite_laser):
+				_ignite_laser = IgniteLaser.new()
+				_ignite_laser.player = self
+				_ignite_laser.muzzle_offset = muzzle_offset
+				add_child(_ignite_laser)
+			_ignite_laser.start(level)
+		elif is_instance_valid(_ignite_laser):
+			_ignite_laser.stop()
+	_on_max_ignite(level)
+	max_ignite_changed.emit(level)
+
+## 機体ごとの、MAXイグナイトの開始・終了(BASTION・VESPA が上書きする)
+func _on_max_ignite(_level : int) -> void:
+	pass
+
+## ロックショット(低速移動)の威力の倍率。MAXイグナイト中で Max Ignite Full Focus Power なら下がらない
+func lock_power() -> float:
+	return 1.0 if max_ignite_full_focus_power and is_max_ignite() else lock_damage_scale
+
+## MAXイグナイト中の、自機と子機の弾の見た目(少し大きく、炎の色に光る)
+func style_max_bullet(bullet : Node2D) -> void:
+	if bullet == null or not is_max_ignite() or max_ignite_power_scale <= 1.0:
+		return
+	bullet.scale *= 1.15
+	bullet.modulate = Color(1.6, 1.15, 0.75, bullet.modulate.a)
 
 func _ready() -> void:
 	add_to_group("player") # 敵の狙い撃ち用
@@ -361,6 +433,7 @@ func _fire_volley(angles : Array) -> void:
 			if shot_inherit_forward_speed:
 				speed += maxf(velocity.dot(direction), 0.0) # 弾の向きに進んでいる速度だけ足す
 			bullet.setup(direction, speed, roundi(damage), 0) # 切り捨てだと 0 ダメージになるので四捨五入
+		style_max_bullet(bullet)
 
 ## ショットの見た目のレベル(1〜5)。イグナイトのレベルで決まる(Lv0 は Lv1 と同じ)。威力は変わらない
 func _shot_look() -> int:
@@ -384,6 +457,7 @@ func _fire_parallel(look : int, total : int) -> void:
 		# 合計が Lv1 の3発とぴったり同じになるように、割り切れない分は、はじめの弾に1ずつ足す
 		var each : int = total / offsets.size() + (1 if i < total % offsets.size() else 0)
 		bullet.setup(Vector2.UP, speed, each, 0)
+		style_max_bullet(bullet)
 		if beam:
 			bullet.get_node("Sprite2D").visible = false # 当たり判定だけ(見た目はビーム)
 	if beam and _beam:
@@ -458,9 +532,10 @@ func _fire_lock_volley() -> void:
 		bullet.global_position = global_position + muzzle_offset
 		var spread := (i - (count - 1) / 2.0) * 25.0
 		var direction := Vector2.UP.rotated(deg_to_rad(spread))
-		bullet.setup(direction, shot_speed, shot_damage * shot_power * level_power_scale * lock_damage_scale * ignite_power_scale(), 0)
+		bullet.setup(direction, shot_speed, shot_damage * shot_power * level_power_scale * lock_power() * ignite_power_scale(), 0)
 		bullet.set_homing(target, lock_turn_rate)
 		bullet.modulate = lock_color.lerp(Color.WHITE, 0.4)
+		style_max_bullet(bullet)
 
 ## 1体ロックするのにかかる時間(ロック速度のパワーアップを反映した値)
 func current_lock_time() -> float:
@@ -571,10 +646,10 @@ func _fire_options() -> void:
 	if options.is_empty():
 		return
 	var locking := is_locking_on()
-	var damage := shot_damage * shot_power * level_power_scale * (lock_damage_scale if locking else 1.0) * ignite_power_scale()
+	var damage := shot_damage * shot_power * level_power_scale * (lock_power() if locking else 1.0) * ignite_power_scale()
 	for i in options.size():
 		var target : Node2D = lock_targets[i % lock_targets.size()] if locking else null
-		options[i].fire(bullet_scene, shot_speed, damage, target, lock_turn_rate)
+		style_max_bullet(options[i].fire(bullet_scene, shot_speed, damage, target, lock_turn_rate))
 
 ## ショットの段階(power_up_shot)で撃ち方が変わる機体か。撃ち方が別の機体(BASTION など)は false にする
 func uses_shot_stage() -> bool:

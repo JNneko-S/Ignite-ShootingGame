@@ -50,6 +50,13 @@ signal counter_requested
 @export var vulcan_ways : Array[int] = [1, 1, 1, 1, 2, 2]
 @export var vulcan_way_spread : float = 8.0
 
+@export_group("VESPA: MAXイグナイトのチャージショット")
+## MAXイグナイト中、撃つボタンを押し続けると(低速移動に関係なく)溜まる。威力は、そのレベル相当のスナイパー1回分(続けて撃つ数も含む)に、段階の倍率を掛ける。離すと撃つ(溜めている途中で MAXイグナイトが切れても、離すまで続く)。
+## 段階が上がるまでの時間(秒)・威力の倍率(スナイパーに対して)・弾の大きさの倍率(1段階 → 3段階の順)
+@export var charge_times : Array[float] = [0.35, 0.9, 1.5]
+@export var charge_powers : Array[float] = [2.0, 2.5, 3.0]
+@export var charge_sizes : Array[float] = [1.6, 2.1, 2.7]
+
 @export_group("VESPA: カウンターの跳ね返し")
 ## カウンターでイグナイトが出たとき、跳ね返す弾(反射弾)の威力の倍率。ANOTHER ではこちら。ふつうのイグナイトでは変わらない
 @export var counter_reflect_scale : float = 2.0
@@ -121,6 +128,7 @@ func _ready() -> void:
 func _physics_process(delta : float) -> void:
 	_game_time += delta
 	super._physics_process(delta)
+	_update_charge(delta)
 	_sniper_wait = maxf(_sniper_wait - delta, 0.0)
 	_option_wait = maxf(_option_wait - delta, 0.0)
 	_vulcan_wait = maxf(_vulcan_wait - delta, -0.05) if Input.is_action_pressed("UI_Shoot") and not is_focusing else 0.0
@@ -132,7 +140,9 @@ func _shoot(_delta : float) -> void:
 	if not Input.is_action_pressed("UI_Shoot") or not _is_alive or bullet_scene == null:
 		return
 	var boosted := _graze_boosted()
-	if is_focusing:
+	if _charging or is_max_ignite():
+		pass # MAXイグナイト中は、低速移動に関係なく、スナイパーを溜めて撃つ(_update_charge)
+	elif is_focusing:
 		if _sniper_wait <= 0.0:
 			_sniper_wait = sniper_interval / boost_rate_scale()
 			_fire_sniper_burst(boosted)
@@ -405,3 +415,77 @@ func _boost_counter_reflect() -> void:
 				ignite_aura.params.base_damage = _reflect_base)
 	var scale := counter_reflect_scale_another if HazardRank.active else counter_reflect_scale
 	ignite_aura.params.base_damage = _reflect_base * scale
+
+# ---------------------------------------------------------------- MAXイグナイトのチャージショット
+
+var _charging : bool = false
+var _charge_time : float = 0.0
+var _charge_stage : int = 0
+var _charge_level : int = 0
+var _orb : VespaChargeOrb
+
+## 溜める・撃つ。溜め始めるのは MAXイグナイト中だけ。溜めている途中で MAXイグナイトが切れても、離すまで続く
+func _update_charge(delta : float) -> void:
+	var holding := Input.is_action_pressed("UI_Shoot") and _is_alive # 低速移動に関係なく溜まる
+	if not _charging:
+		if holding and is_max_ignite():
+			_charging = true
+			_charge_time = 0.0
+			_charge_stage = 0
+			# 威力のもとにするレベル: MAXイグナイトで使ったレベル(ゲージは 0 になっているので)
+			_charge_level = maxi(max_ignite_level, shot_look_level)
+			_orb = VespaChargeOrb.new()
+			_orb.follow = self
+			_orb.offset = muzzle_offset
+			_orb.global_position = global_position + muzzle_offset
+			add_child(_orb)
+		return
+	if holding:
+		_charge_time += delta
+		var stage := 0
+		for i in charge_times.size():
+			if _charge_time >= charge_times[i]:
+				stage = i + 1
+		if stage != _charge_stage:
+			_charge_stage = stage
+			if is_instance_valid(_orb):
+				_orb.set_stage(stage) # 光が玉に集まって、色が変わる
+			SoundManager.play_on_channel(&"vespa_charge", center_hit_sound, 0.8 + 0.25 * stage)
+		if is_instance_valid(_orb):
+			var last : float = charge_times.back() if not charge_times.is_empty() else 1.0
+			_orb.ratio = clampf(_charge_time / last, 0.0, 1.0)
+		return
+	# 離した: 撃つ
+	_charging = false
+	if is_instance_valid(_orb):
+		_orb.queue_free()
+	_orb = null
+	if not _is_alive:
+		return
+	if _charge_stage <= 0:
+		_fire_sniper_burst(_graze_boosted()) # 溜まる前に離した: ふつうのスナイパー
+		return
+	_fire_charge_shot(_charge_stage)
+
+func _fire_charge_shot(stage : int) -> void:
+	var i := clampi(stage - 1, 0, 2)
+	var power := _at(charge_powers, i, 2.0)
+	var size := _at(charge_sizes, i, 1.6)
+	# そのレベル相当のショット(スナイパーの1回分: 威力の倍率 × 続けて撃つ数)に、段階の倍率を掛ける
+	var level := clampi(_charge_level, 0, 5)
+	var volley := sniper_damage * _at(sniper_power_scales, level, 1.0) * maxf(_at(sniper_bursts, level, 1.0), 1.0)
+	var damage := volley * power
+	SoundManager.play_on_channel(&"player_shot", shot_sound, 0.55 - 0.05 * stage, 2.0)
+	var bullet := _fire_sniper(global_position + muzzle_offset, Vector2.UP, damage, false, size)
+	if bullet == null:
+		return
+	var color : Color = VespaChargeOrb.STAGE_COLORS[clampi(stage, 0, 3)]
+	bullet.modulate = color
+	# 波動: 弾に軌跡がつき、軌跡のまわりに輪が広がる
+	var trail := VespaChargeOrb.WaveTrail.new()
+	trail.bullet = bullet
+	trail.color = color
+	get_tree().current_scene.add_child(trail)
+	var camera := StageCamera.of(self)
+	if camera:
+		camera.shake(2.0 + stage, 0.2)

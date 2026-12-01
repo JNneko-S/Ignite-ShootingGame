@@ -70,6 +70,11 @@ lock_sound = NodePath("LockSound")
 ignite_hold_time = 1.0
 charge_ring_radius = 30.0
 clear_bullets_on_death = false
+max_ignite_power_scale = 1.1
+max_ignite_lv5_power_scale = 0.82
+max_ignite_low_power_scale = 0.7
+max_ignite_full_focus_power = true
+max_ignite_laser = true
 
 [node name="Ignite" parent="." unique_id=1104348565 instance=ExtResource("3_1jxqw")]
 z_index = 1

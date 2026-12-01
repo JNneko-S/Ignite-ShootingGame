@@ -9,6 +9,13 @@ class_name IgniteUI
 
 @onready var bar : ProgressBar = $CanvasLayer/ProgressBar
 @onready var label : Label = $CanvasLayer/Label
+## レベル内の進捗(%)。Lv5 は MAX(なくてもよい)
+@onready var percent_label : Label = get_node_or_null("CanvasLayer/PercentLabel")
+## 自機がゲージ(画面の下)に近づいたら、ゲージを薄くする: 画面の下からこの割合より下にいたら
+@export_range(0.0, 1.0, 0.01) var near_bottom_ratio : float = 0.07
+@export_range(0.0, 1.0, 0.05) var near_bottom_alpha : float = 0.45
+var _near_alpha : float = 1.0
+var _player : Node2D
 
 var _gauge : IgniteGauge
 var _shown : float = 0.0        # 画面に出ている値(Tweenで動く)
@@ -29,7 +36,24 @@ func _ready() -> void:
 	_setup_pivots.call_deferred() # レイアウト確定後に、拡大の中心を決める
 
 func _setup_pivots() -> void:
-	label.pivot_offset = label.size / 2.0
+	# 左下から弾む(文字が長くなっても、左の端はずれない)
+	label.pivot_offset = Vector2(0.0, label.size.y)
+
+## 自機が画面の下(ゲージのあたり)にいるあいだは、ゲージを薄くして、弾や自機を隠さない
+func _process(delta : float) -> void:
+	if not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group("player") as Node2D
+		if not (_player is Player):
+			_player = null
+	var wanted := 1.0
+	if _player and _player.visible and _player.is_inside_tree():
+		var area := CameraView.visible_rect(_player)
+		if _player.global_position.y > area.end.y - area.size.y * near_bottom_ratio:
+			wanted = near_bottom_alpha
+	_near_alpha = move_toward(_near_alpha, wanted, 4.0 * delta)
+	for item in [bar, label, percent_label]:
+		if item:
+			item.self_modulate.a = _near_alpha
 
 func bind(gauge : IgniteGauge) -> void:
 	_gauge = gauge
@@ -77,10 +101,12 @@ func _set_shown(value : float, pop : bool) -> void:
 	_shown = value
 	var lv := mini(int(floorf(value + 0.0001)), IgniteGauge.MAX_LEVEL)
 	bar.value = 1.0 if lv >= IgniteGauge.MAX_LEVEL else clampf(value - lv, 0.0, 1.0)
+	if percent_label:
+		percent_label.text = "MAX" if lv >= IgniteGauge.MAX_LEVEL else "%d%%" % int(floorf(bar.value * 100.0))
 	if lv != _shown_level:
 		var first := _shown_level < 0
 		_shown_level = lv
-		label.text = "IGNITE %d" % lv
+		label.text = "IGNITE Lv%d" % lv
 		if pop and not first:
 			_pop_label(1.4)
 

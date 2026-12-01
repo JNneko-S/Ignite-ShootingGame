@@ -1,0 +1,121 @@
+[gd_scene format=3 uid="uid://gwuslekn28n2"]
+
+[ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="16_hsjky"]
+[ext_resource type="Script" uid="uid://dn854gamshogv" path="res://Component/Ground/turret_aim.gd" id="aim"]
+[ext_resource type="Script" uid="uid://k58yv6owdj4w" path="res://Component/Ground/map_anchor.gd" id="anchor"]
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
+[ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
+[ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="drop"]
+[ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="phase_controller"]
+[ext_resource type="Resource" uid="uid://baqit7ar6353j" path="res://Resources/ShotPatterns/Stage1/s1_aim_single.tres" id="p_aim"]
+[ext_resource type="Resource" uid="uid://gjb722fvwt40" path="res://Resources/ShotPatterns/Enemies/shot_pod_spiral.tres" id="p_pod_l"]
+[ext_resource type="Resource" uid="uid://d03d5hh87wr7y" path="res://Resources/ShotPatterns/Enemies/shot_pod_spiral_r.tres" id="p_pod_r"]
+[ext_resource type="Resource" uid="uid://dinoq0tgh1iam" path="res://Resources/ShotPatterns/Stage1/s1_mb_spiral.tres" id="p_spiral"]
+[ext_resource type="Script" uid="uid://5e6refxj3qvq" path="res://shooter_phase.gd" id="shooter_phase"]
+[ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+[ext_resource type="Texture2D" uid="uid://biyxj68kra1qc" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Train Stage/Big_Enm_strip2.png" id="tex_body"]
+[ext_resource type="Texture2D" uid="uid://3bq5mheo74eg" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Train Stage/Big_Enm_Head.png" id="tex_head"]
+
+[sub_resource type="RectangleShape2D" id="hurt_shape"]
+size = Vector2(266, 170)
+
+[sub_resource type="Resource" id="main_p1"]
+script = ExtResource("shooter_phase")
+patterns = Array[ExtResource("shot_script")]([ExtResource("p_spiral"), ExtResource("p_aim")])
+
+[sub_resource type="Resource" id="main_p2"]
+script = ExtResource("shooter_phase")
+patterns = Array[ExtResource("shot_script")]([ExtResource("p_spiral"), ExtResource("p_aim")])
+
+[sub_resource type="Resource" id="side_off"]
+script = ExtResource("shooter_phase")
+
+[sub_resource type="Resource" id="side_l_on"]
+script = ExtResource("shooter_phase")
+patterns = Array[ExtResource("shot_script")]([ExtResource("p_pod_l")])
+
+[sub_resource type="Resource" id="side_r_on"]
+script = ExtResource("shooter_phase")
+patterns = Array[ExtResource("shot_script")]([ExtResource("p_pod_r")])
+
+[sub_resource type="Resource" id="phase_1"]
+script = ExtResource("boss_phase")
+
+[sub_resource type="Resource" id="phase_2"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.5
+boss_modulate = Color(1, 0.8, 0.75, 1)
+
+[node name="MidbossBigEnm" unique_id=1618260502 instance=ExtResource("base")]
+pattern = null
+another_hp_scale = 0.6
+
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
+z_index = 1
+texture_filter = 1
+position = Vector2(-0.67417717, 0.45454788)
+rotation = -1.5707964
+scale = Vector2(2.7441573, 2.7441576)
+texture = ExtResource("tex_body")
+
+[node name="TextureCycle" type="Node" parent="Sprite2D" index="0" unique_id=162227580]
+script = ExtResource("cycle")
+fps = 4.0
+
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
+position = Vector2(0, 0)
+shape = SubResource("hurt_shape")
+
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
+max_hp = 5000
+hp = 5000
+
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
+z_index = 3
+phases = Array[ExtResource("shooter_phase")]([SubResource("main_p1"), SubResource("main_p2")])
+
+[node name="DeathExplosion" parent="." index="6" unique_id=301000002]
+area = Rect2(-136, -90, 272, 180)
+
+[node name="ItemDrop" parent="." index="7" unique_id=301000003]
+item_scene = ExtResource("drop")
+
+[node name="ScoreReward" parent="." index="8" unique_id=301000004]
+score_value = 1000
+ignite_kill_bonus = 5000
+
+[node name="Turret" type="Sprite2D" parent="." index="9" unique_id=1870506021]
+z_index = 2
+texture_filter = 1
+position = Vector2(-40, -5)
+scale = Vector2(3.2247193, 3.224719)
+texture = ExtResource("tex_head")
+offset = Vector2(0, 14)
+
+[node name="TurretAim" type="Node" parent="." index="10" unique_id=1943025766 node_paths=PackedStringArray("turret", "muzzle")]
+script = ExtResource("aim")
+turret = NodePath("../Turret")
+art_angle_deg = 90.0
+turn_speed = 70.0
+muzzle = NodePath("../EnemyShooterComponent")
+barrel_length = 90.0
+
+[node name="SideShooterL" parent="." index="11" unique_id=506885178 instance=ExtResource("shooter_scene")]
+z_index = 3
+position = Vector2(-143, -1)
+phases = Array[ExtResource("shooter_phase")]([SubResource("side_off"), SubResource("side_l_on")])
+
+[node name="SideShooterR" parent="." index="12" unique_id=557968080 instance=ExtResource("shooter_scene")]
+z_index = 3
+position = Vector2(139, 0)
+phases = Array[ExtResource("shooter_phase")]([SubResource("side_off"), SubResource("side_r_on")])
+
+[node name="BossPhaseController" type="Node" parent="." index="13" unique_id=1883055702]
+script = ExtResource("phase_controller")
+phases = Array[ExtResource("boss_phase")]([SubResource("phase_1"), SubResource("phase_2")])
+
+[node name="MapAnchor" type="Node" parent="." index="14" unique_id=521401358]
+script = ExtResource("anchor")
+anchor = Vector2(234, -5499)

@@ -140,6 +140,10 @@ var _ignite_time_left : float = 0.0
 var _extend_left : float = 0.0
 ## このフレームで延びたか(演出の残り時間を、1フレームに1回だけ合わせ直す)
 var _extended : bool = false
+## 今のイグナイトが MAXイグナイト(長押しで全レベル)なら、使ったレベル。そうでなければ 0
+var _max_levels : int = 0
+const MAX_IGNITE_SECONDS_PER_LEVEL := 1.0
+const MAX_IGNITE_RANGE_LEVEL := 4
 var _screen_effect : IgniteScreenEffect
 
 func _enter_tree() -> void:
@@ -283,6 +287,7 @@ func _ready() -> void:
 	# ステージの最後のボスを倒したら、クリアの演出が終わるまでイグナイトを使えない
 	var runner := get_tree().get_first_node_in_group("stage_runner") as StageRunner
 	if runner:
+		runner.final_boss_defeated.connect(_record_boss_kill_gauge) # イグナイトを止めるより先に、撃破の瞬間のゲージを覚える
 		runner.final_boss_defeated.connect(_lock_ignite)
 		runner.stage_cleared.connect(_lock_ignite)
 		# エンドBの記録: 中ボス・ボスをイグナイトで倒したか、ショットを使わずにステージをクリアしたか
@@ -475,10 +480,28 @@ func _on_ignite_requested(full : bool) -> void:
 		full_use_count += 1
 		RunConfig.loop_full_uses += 1
 	player.ignite_shot_level = used if full else 0
+	_max_levels = used if full else 0 # 長押し(全レベル)は MAXイグナイト
 	_start_ignite_effect(used)
 	# Lv5 のイグナイト(全部使った)で、ショットが1段階強くなる(被弾すると失う)
 	if used >= IgniteGauge.MAX_LEVEL:
 		player.power_up_shot(true)
+
+## ステージの最後のボスを倒した瞬間のゲージ(リザルトの GAUGE に使う)。まだ倒していなければ -1
+var boss_kill_gauge : float = -1.0
+
+## ボスを倒した瞬間の、ゲージのレベル(+ 進捗)を覚える。
+## MAXイグナイトを撃っている最中に倒したなら、そのMAXイグナイトのレベル(Lv5 で撃っていたら Lv5)にする
+func _record_boss_kill_gauge() -> void:
+	var gauge := minf(float(ignite.level) + ignite.ratio(), float(IgniteGauge.MAX_LEVEL))
+	if is_instance_valid(player) and player.is_igniting and _max_levels > 0:
+		gauge = maxf(gauge, float(mini(_max_levels, IgniteGauge.MAX_LEVEL)))
+	boss_kill_gauge = gauge
+
+## リザルトの GAUGE: ボスを倒した瞬間の値。ボスのいないステージでは、クリアした時の値
+func result_gauge() -> float:
+	if boss_kill_gauge >= 0.0:
+		return boss_kill_gauge
+	return minf(float(ignite.level) + ignite.ratio(), float(IgniteGauge.MAX_LEVEL))
 
 ## 演出に入った: これ以降、イグナイトを使えない(溜めている途中なら取り消す)
 func _lock_ignite() -> void:
@@ -492,22 +515,29 @@ func _on_counter_requested() -> void:
 		return
 	if player.is_igniting:
 		return
+	_max_levels = 0
 	_start_ignite_effect(1)
 
 func _start_ignite_effect(levels : int) -> void:
-	var max_radius : float = _at_level(burn_max_radius, levels - 1)
+	# MAXイグナイト: 範囲は Lv4 より大きくしない(Lv5 は、画面全体ではなく Lv4 と同じ)
+	var range_level := mini(levels, MAX_IGNITE_RANGE_LEVEL) if _max_levels > 0 else levels
+	var max_radius : float = _at_level(burn_max_radius, range_level - 1)
 	if max_radius <= 0.0:
 		max_radius = CameraView.visible_rect(self).size.length() # 画面(Camera2D に映っている範囲)全体を覆う半径
-	var final_radius : float = _at_level(burn_final_radius, levels - 1)
+	var final_radius : float = _at_level(burn_final_radius, range_level - 1)
 	if final_radius <= 0.0:
 		final_radius = max_radius * 0.5
 	var duration : float = _at_level(player.ignite_durations_override if not player.ignite_durations_override.is_empty() else ignite_durations, levels - 1)
+	if _max_levels > 0:
+		duration = levels * MAX_IGNITE_SECONDS_PER_LEVEL * player.max_ignite_time_scale # MAXイグナイト: 使ったレベル 1 につき 1 秒
 	if debug_ignite:
 		print("[Ignite] 発動 %dレベル消費 → 残りLv%d / 範囲%.0f→%.0f / %.1f秒" % [
 			levels, ignite.level, max_radius, final_radius, duration])
 
 	_ignite_time_left = duration
 	_extend_left = duration * burn_extend_max_ratio
+	if _max_levels > 0:
+		_extend_left = 0.0 # MAXイグナイトは、弾を焼いても延びない(決まった時間、ずっとイグナイト)
 	_extended = false
 	ignite_level_in_use = levels
 	ignite_activation_count += 1
@@ -517,6 +547,7 @@ func _start_ignite_effect(levels : int) -> void:
 		score_system.burn_item_scale = first_ignite_item_scale if ignite_activation_count == 1 else 1
 	EnemyBullet.set_chain_allowed(levels >= chain_min_level)
 	player.set_igniting(true)
+	player.set_max_ignite(_max_levels if player.is_igniting else 0)
 	if player.ignite_aura:
 		player.ignite_aura.apply_level(levels, max_radius, final_radius, duration)
 	if _screen_effect:
@@ -530,6 +561,8 @@ func _on_ignite_toggled(on : bool) -> void:
 	_ignite_time_left = 0.0
 	_extend_left = 0.0
 	ignite_level_in_use = 0
+	_max_levels = 0
+	player.set_max_ignite(0)
 	player.ignite_shot_level = 0
 	if score_system:
 		score_system.end_burn() # 「238 BURN!」の表示を締める

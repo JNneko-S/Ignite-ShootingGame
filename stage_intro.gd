@@ -98,9 +98,11 @@ signal finished
 @onready var _detach_sparks : GPUParticles2D = $DetachSparks
 @onready var _detach_twinkle : GPUParticles2D = $DetachTwinkle
 
-const BURST_SOUND : AudioStream = preload("res://Assets/Sounds/Explosive/AS_1474525_爆発01-1（短）.mp3")
 const SPARKLE_SOUND : AudioStream = preload("res://Assets/Sounds/Score/AS_897229_ポチン（報酬獲得・クーポン・エントリー）.mp3")
 const BEEP_SOUND : AudioStream = preload("res://Assets/Sounds/Rockon/AS_119891_コックピットなどの細かい電子音_10.mp3")
+## ゲートから母艦が現れる(テレポート)音と、自機を切り離す音
+const TELEPORT_SOUND : AudioStream = preload("res://Assets/Sounds/Start/AS_75293_敵ユニット出現.mp3")
+const DETACH_SOUND : AudioStream = preload("res://Assets/Sounds/Start/AS_1432437_ワイヤー打ち出し＿バンヂリヂリヂリ.mp3")
 
 var _thrusters : Array[GPUParticles2D] = []
 var _cloud_material : ShaderMaterial
@@ -227,7 +229,7 @@ func _play() -> void:
 	_gate.flash()
 	_gate_streak.restart() # 光の筋が放射状に飛び散る
 	_flash_screen(0.55, 0.3)
-	_play_sound(BURST_SOUND, 1.5, -2.0)
+	_play_sound(TELEPORT_SOUND, 1.0, -2.0)
 	for n in 3: # キラキラ…
 		get_tree().create_timer(0.12 + n * 0.11).timeout.connect(_play_sound.bind(SPARKLE_SOUND, 1.7 + n * 0.25, -12.0))
 	_mothership.visible = true
@@ -431,8 +433,7 @@ func _fit_clouds(area : Rect2) -> void:
 func _detach(spawn : Vector2) -> void:
 	_detach_sparks.global_position = player.global_position + Vector2(0.0, cable_hook.y)
 	_detach_sparks.restart()
-	_play_sound(BURST_SOUND, 2.6, -8.0)
-	_play_sound(BEEP_SOUND, 0.55, -4.0)
+	_play_sound(DETACH_SOUND, 1.0, -4.0)
 	_flash_screen(0.25, 0.15)
 	SpriteShake.shake(_mothership, 5.0)
 	# 切り離された自機のまわりで、星がまたたく

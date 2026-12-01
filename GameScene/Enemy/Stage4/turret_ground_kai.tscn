@@ -3,9 +3,14 @@
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/turret_ground.tscn" id="base"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/g_turret_burst_kai.tres" id="p1"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Turret_b_sl_0.png" id="b0"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Turret_b_sl_1.png" id="b1"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Turret_b_sl_2.png" id="b2"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Turret_b_sl_3.png" id="b3"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Turre_head_silver_0.png" id="head"]
+[ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
 
 [node name="TurretGroundKai" instance=ExtResource("base")]
-modulate = Color(1, 0.72, 0.68, 1)
 
 [node name="HPComponent" parent="."]
 max_hp = 170
@@ -13,3 +18,14 @@ hp = 170
 
 [node name="EnemyShooterComponent" parent="."]
 patterns = Array[ExtResource("shot")]([ExtResource("p1")])
+
+[node name="Sprite2D" parent="."]
+texture = ExtResource("b0")
+
+[node name="KaiCycle" type="Node" parent="Sprite2D"]
+script = ExtResource("cycle")
+textures = Array[Texture2D]([ExtResource("b0"), ExtResource("b1"), ExtResource("b2"), ExtResource("b3")])
+fps = 8.0
+
+[node name="Turret" parent="."]
+texture = ExtResource("head")

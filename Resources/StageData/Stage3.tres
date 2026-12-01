@@ -33,6 +33,17 @@
 [ext_resource type="PackedScene" uid="uid://t26vdwy8qwct" path="res://GameScene/Enemy/Sky/black_swans.tscn" id="swans"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="wait"]
 [ext_resource type="Resource" uid="uid://t03sy2b52ev6" path="res://Resources/ShotPatterns/Stage2/s2_z_fighter.tres" id="z_fighter"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_ac_fan5.tres" id="ac_fan5"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_ac_slow3.tres" id="ac_slow3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_st3_armored_fan.tres" id="st3_armored"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_st3_flak_wall.tres" id="st3_flak"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_st3_front_storm.tres" id="st3_storm"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_front_stream.tres" id="st3_stream"]
+[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage3/m3_ac_swoop.tres" id="ac_swoop"]
+[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage3/m3_ac_loop.tres" id="ac_loop"]
+[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage3/m3_ac_cross.tres" id="ac_cross"]
+[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage3/m3_ac_zigzag.tres" id="ac_zigzag"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/laser_drone.tscn" id="laser_drone"]
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("scroll")
@@ -74,6 +85,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("p_side")])
 count = 4
 interval = 0.22
 offset_step = Vector2(44, 30)
+normal_and_below_only = true
 time = 15.5
 
 [sub_resource type="Resource" id="e6"]
@@ -146,6 +158,7 @@ time = 25.0
 [sub_resource type="Resource" id="e12"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("strike")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_storm"), ExtResource("st3_stream")])
 emerge = 1
 emerge_time = 1.0
 time = 26.5
@@ -153,6 +166,7 @@ time = 26.5
 [sub_resource type="Resource" id="e13"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("carrier")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_armored")])
 offset = Vector2(-70, 0)
 time = 29.0
 
@@ -231,6 +245,7 @@ time = 42.0
 [sub_resource type="Resource" id="e22"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("strike")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_storm"), ExtResource("st3_stream")])
 emerge = 1
 emerge_time = 1.0
 time = 44.0
@@ -561,6 +576,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("p_side")])
 count = 5
 interval = 0.22
 offset_step = Vector2(44, 30)
+normal_and_below_only = true
 time = 69.0
 
 [sub_resource type="Resource" id="e32"]
@@ -588,6 +604,7 @@ time = 70.5
 [sub_resource type="Resource" id="e34"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("ship")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_flak")])
 count = 2
 interval = 0.0
 offset = Vector2(-120, 0)
@@ -635,6 +652,7 @@ time = 76.5
 [sub_resource type="Resource" id="e38"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("strike")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_storm"), ExtResource("st3_stream")])
 emerge = 1
 emerge_time = 1.0
 time = 78.0
@@ -642,6 +660,7 @@ time = 78.0
 [sub_resource type="Resource" id="e39"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("carrier")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_armored")])
 offset = Vector2(80, 0)
 time = 80.5
 
@@ -730,6 +749,7 @@ time = 95.7
 [sub_resource type="Resource" id="e48"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("strike")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_storm"), ExtResource("st3_stream")])
 count = 2
 interval = 0.0
 offset = Vector2(-110, 0)
@@ -815,6 +835,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("p_side")])
 count = 5
 interval = 0.22
 offset_step = Vector2(44, 30)
+normal_and_below_only = true
 time = 108.0
 
 [sub_resource type="Resource" id="e58"]
@@ -860,6 +881,7 @@ time = 110.5
 [sub_resource type="Resource" id="e61"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("strike")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_storm"), ExtResource("st3_stream")])
 emerge = 1
 emerge_time = 1.0
 time = 112.5
@@ -867,6 +889,7 @@ time = 112.5
 [sub_resource type="Resource" id="e62"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("carrier")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_armored")])
 time = 114.0
 
 [sub_resource type="Resource" id="e63"]
@@ -881,12 +904,12 @@ time = 117.0
 [sub_resource type="Resource" id="e64"]
 script = ExtResource("wait")
 timeout = 8.0
-time = 119.0
+time = 149.0
 
 [sub_resource type="Resource" id="e65"]
 script = ExtResource("signal")
 signal_name = "warning"
-time = 120.0
+time = 150.0
 
 [sub_resource type="Resource" id="e66"]
 script = ExtResource("spawn")
@@ -896,12 +919,12 @@ is_boss = true
 boss_name = "ブラックスワン -改-"
 boss_phase_thresholds = Array[float]([0.66, 0.33])
 boss_time_bonus = true
-time = 123.0
+time = 153.0
 
 [sub_resource type="Resource" id="e67"]
 script = ExtResource("wait")
 tag = "boss"
-time = 124.0
+time = 154.0
 
 [sub_resource type="Resource" id="ignite_chance_1"]
 script = ExtResource("spawn")
@@ -923,9 +946,254 @@ offset = Vector2(-90, 30)
 offset_step = Vector2(90, 0)
 time = 75.5
 
+[sub_resource type="Resource" id="ac_c1"]
+script = ExtResource("curve")
+shape = 3
+center = Vector2(240, 200)
+radius = Vector2(200, 90)
+k = 2
+period = 5.0
+phase_step = 0.06
+
+[sub_resource type="Resource" id="ac_c2"]
+script = ExtResource("curve")
+shape = 1
+center = Vector2(240, 220)
+radius = Vector2(150, 150)
+period = 5.0
+phase_step = 0.16666666666666666
+spin = 20.0
+
+[sub_resource type="Resource" id="ac1"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_swoop")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_fan5")])
+count = 4
+interval = 0.25
+count_by_difficulty = Array[int]([2,3,4])
+time = 119.0
+
+[sub_resource type="Resource" id="ac2"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_swoop")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_fan5")])
+count = 4
+interval = 0.25
+mirror_x = true
+count_by_difficulty = Array[int]([2,3,4])
+time = 120.5
+
+[sub_resource type="Resource" id="ac3"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_loop")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_slow3")])
+count = 5
+interval = 0.3
+count_by_difficulty = Array[int]([2,3,5])
+time = 122.5
+
+[sub_resource type="Resource" id="ac4"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_loop")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_slow3")])
+count = 5
+interval = 0.3
+mirror_x = true
+count_by_difficulty = Array[int]([2,3,5])
+time = 124.0
+
+[sub_resource type="Resource" id="ac5"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_cross")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_fan5")])
+count = 3
+interval = 0.35
+count_by_difficulty = Array[int]([1,2,3])
+time = 126.0
+
+[sub_resource type="Resource" id="ac6"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_cross")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_fan5")])
+count = 3
+interval = 0.35
+mirror_x = true
+count_by_difficulty = Array[int]([1,2,3])
+time = 126.6
+
+[sub_resource type="Resource" id="ac7"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("strike")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_storm"), ExtResource("st3_stream")])
+count = 1
+interval = 0.0
+emerge = 1
+emerge_time = 1.0
+count_by_difficulty = Array[int]([0,1,1])
+time = 128.5
+
+[sub_resource type="Resource" id="ac8"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("bomber")
+count = 6
+interval = 0.0
+flight_curve = SubResource("ac_c1")
+count_by_difficulty = Array[int]([3,4,6])
+time = 130.0
+
+[sub_resource type="Resource" id="ac9"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_zigzag")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_slow3")])
+count = 6
+interval = 0.3
+count_by_difficulty = Array[int]([3,4,6])
+time = 132.0
+
+[sub_resource type="Resource" id="ac10"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_zigzag")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_slow3")])
+count = 6
+interval = 0.3
+mirror_x = true
+count_by_difficulty = Array[int]([3,4,6])
+time = 133.5
+
+[sub_resource type="Resource" id="ac11"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("carrier")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_armored")])
+count = 1
+interval = 0.0
+offset = Vector2(60, 0)
+count_by_difficulty = Array[int]([1,1,1])
+time = 135.5
+
+[sub_resource type="Resource" id="ac12"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_swoop")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_fan5")])
+count = 3
+interval = 0.25
+count_by_difficulty = Array[int]([2,2,3])
+time = 137.0
+
+[sub_resource type="Resource" id="ac13"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_swoop")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_fan5")])
+count = 3
+interval = 0.25
+mirror_x = true
+count_by_difficulty = Array[int]([2,2,3])
+time = 137.0
+
+[sub_resource type="Resource" id="ac14"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_loop")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_slow3")])
+count = 4
+interval = 0.3
+count_by_difficulty = Array[int]([2,3,4])
+time = 139.5
+
+[sub_resource type="Resource" id="ac15"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_loop")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_slow3")])
+count = 4
+interval = 0.3
+mirror_x = true
+count_by_difficulty = Array[int]([2,3,4])
+time = 139.5
+
+[sub_resource type="Resource" id="ac16"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("bomber")
+count = 6
+interval = 0.0
+flight_curve = SubResource("ac_c2")
+count_by_difficulty = Array[int]([3,4,6])
+time = 142.0
+
+[sub_resource type="Resource" id="ac17"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_cross")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_fan5")])
+count = 3
+interval = 0.35
+count_by_difficulty = Array[int]([1,2,3])
+time = 144.0
+
+[sub_resource type="Resource" id="ac18"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("formation")
+move_pattern = ExtResource("ac_cross")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_fan5")])
+count = 3
+interval = 0.35
+mirror_x = true
+count_by_difficulty = Array[int]([1,2,3])
+time = 144.0
+
+[sub_resource type="Resource" id="ac19"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("ship")
+shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_flak")])
+count = 2
+interval = 0.0
+offset = Vector2(-120, 0)
+offset_step = Vector2(240, 0)
+count_by_difficulty = Array[int]([1,1,2])
+time = 145.0
+
+[sub_resource type="Resource" id="ld_s3a"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("laser_drone")
+count = 2
+interval = 0.4
+offset = Vector2(-110, 0)
+offset_step = Vector2(220, 0)
+hard_and_above_only = true
+time = 15.5
+
+[sub_resource type="Resource" id="ld_s3b"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("laser_drone")
+count = 2
+interval = 0.4
+offset = Vector2(-110, 0)
+offset_step = Vector2(220, 0)
+hard_and_above_only = true
+time = 69.0
+
+[sub_resource type="Resource" id="ld_s3c"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("laser_drone")
+count = 2
+interval = 0.4
+offset = Vector2(-110, 0)
+offset_step = Vector2(220, 0)
+hard_and_above_only = true
+time = 108.0
+
 [resource]
 script = ExtResource("data")
 stage_name = "Stage 3"
-events = Array[ExtResource("event")]([SubResource("e1"), SubResource("e2"), SubResource("sky_phase_1"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("e8"), SubResource("e9"), SubResource("e10"), SubResource("e11"), SubResource("e12"), SubResource("e13"), SubResource("Resource_58da7"), SubResource("Resource_p15fs"), SubResource("Resource_q7f36"), SubResource("Resource_x3gml"), SubResource("Resource_441jl"), SubResource("Resource_o7j5x"), SubResource("Resource_s8xme"), SubResource("e22"), SubResource("e23"), SubResource("e24"), SubResource("e25"), SubResource("e26"), SubResource("e27"), SubResource("e28"), SubResource("sky_phase_2"), SubResource("e29"), SubResource("Resource_y32b2"), SubResource("Resource_2181a"), SubResource("Resource_wq42m"), SubResource("Resource_akd68"), SubResource("Resource_ixama"), SubResource("Resource_fq7rf"), SubResource("Resource_8s5lw"), SubResource("Resource_lpk2e"), SubResource("Resource_kw1ew"), SubResource("Resource_tnjie"), SubResource("Resource_3frt2"), SubResource("Resource_bwvay"), SubResource("Resource_smf0q"), SubResource("Resource_4olo3"), SubResource("Resource_jbwio"), SubResource("Resource_rxxra"), SubResource("Resource_72j23"), SubResource("Resource_mf72h"), SubResource("Resource_0xpx4"), SubResource("Resource_jqv86"), SubResource("Resource_cqs6l"), SubResource("Resource_2ye6s"), SubResource("Resource_5o84p"), SubResource("Resource_yuf8c"), SubResource("e30"), SubResource("e31"), SubResource("e32"), SubResource("e33"), SubResource("e34"), SubResource("e35"), SubResource("e36"), SubResource("e37"), SubResource("e38"), SubResource("e39"), SubResource("Resource_5rnv4"), SubResource("Resource_tf1j2"), SubResource("Resource_do38r"), SubResource("Resource_x6uah"), SubResource("Resource_770st"), SubResource("Resource_ueefj"), SubResource("Resource_wm3d5"), SubResource("Resource_s32yp"), SubResource("e48"), SubResource("e49"), SubResource("e50"), SubResource("e51"), SubResource("e52"), SubResource("e53"), SubResource("e54"), SubResource("sky_phase_3"), SubResource("e55"), SubResource("e56"), SubResource("e57"), SubResource("e58"), SubResource("e59"), SubResource("e60"), SubResource("e61"), SubResource("e62"), SubResource("e63"), SubResource("e64"), SubResource("e65"), SubResource("e66"), SubResource("e67"), SubResource("ignite_chance_1"), SubResource("ignite_chance_2")])
-another_zako_rate_ratio = 0.35
+events = Array[ExtResource("event")]([SubResource("e1"), SubResource("e2"), SubResource("sky_phase_1"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("e8"), SubResource("e9"), SubResource("e10"), SubResource("e11"), SubResource("e12"), SubResource("e13"), SubResource("Resource_58da7"), SubResource("Resource_p15fs"), SubResource("Resource_q7f36"), SubResource("Resource_x3gml"), SubResource("Resource_441jl"), SubResource("Resource_o7j5x"), SubResource("Resource_s8xme"), SubResource("e22"), SubResource("e23"), SubResource("e24"), SubResource("e25"), SubResource("e26"), SubResource("e27"), SubResource("e28"), SubResource("sky_phase_2"), SubResource("e29"), SubResource("Resource_y32b2"), SubResource("Resource_2181a"), SubResource("Resource_wq42m"), SubResource("Resource_akd68"), SubResource("Resource_ixama"), SubResource("Resource_fq7rf"), SubResource("Resource_8s5lw"), SubResource("Resource_lpk2e"), SubResource("Resource_kw1ew"), SubResource("Resource_tnjie"), SubResource("Resource_3frt2"), SubResource("Resource_bwvay"), SubResource("Resource_smf0q"), SubResource("Resource_4olo3"), SubResource("Resource_jbwio"), SubResource("Resource_rxxra"), SubResource("Resource_72j23"), SubResource("Resource_mf72h"), SubResource("Resource_0xpx4"), SubResource("Resource_jqv86"), SubResource("Resource_cqs6l"), SubResource("Resource_2ye6s"), SubResource("Resource_5o84p"), SubResource("Resource_yuf8c"), SubResource("e30"), SubResource("e31"), SubResource("e32"), SubResource("e33"), SubResource("e34"), SubResource("e35"), SubResource("e36"), SubResource("e37"), SubResource("e38"), SubResource("e39"), SubResource("Resource_5rnv4"), SubResource("Resource_tf1j2"), SubResource("Resource_do38r"), SubResource("Resource_x6uah"), SubResource("Resource_770st"), SubResource("Resource_ueefj"), SubResource("Resource_wm3d5"), SubResource("Resource_s32yp"), SubResource("e48"), SubResource("e49"), SubResource("e50"), SubResource("e51"), SubResource("e52"), SubResource("e53"), SubResource("e54"), SubResource("sky_phase_3"), SubResource("e55"), SubResource("e56"), SubResource("e57"), SubResource("e58"), SubResource("e59"), SubResource("e60"), SubResource("e61"), SubResource("e62"), SubResource("e63"), SubResource("e64"), SubResource("e65"), SubResource("e66"), SubResource("e67"), SubResource("ignite_chance_1"), SubResource("ignite_chance_2"), SubResource("ac1"), SubResource("ac2"), SubResource("ac3"), SubResource("ac4"), SubResource("ac5"), SubResource("ac6"), SubResource("ac7"), SubResource("ac8"), SubResource("ac9"), SubResource("ac10"), SubResource("ac11"), SubResource("ac12"), SubResource("ac13"), SubResource("ac14"), SubResource("ac15"), SubResource("ac16"), SubResource("ac17"), SubResource("ac18"), SubResource("ac19"), SubResource("ld_s3a"), SubResource("ld_s3b"), SubResource("ld_s3c")])
 second_loop = ExtResource("l2_second_loop")
+another_zako_rate_ratio = 0.35

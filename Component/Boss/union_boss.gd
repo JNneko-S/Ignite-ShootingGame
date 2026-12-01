@@ -169,10 +169,16 @@ func begin_fight(home : Vector2) -> void:
 	_start_with_chain_curtain()
 	fight_started.emit()
 
-## 戦いの最初の攻撃を、鎖のすだれにする(登場の演出のあいだも、主砲の順番は黙って進んでいるので、ここで合わせ直す)
+## 戦いの最初の攻撃を、鎖のすだれにする(登場の演出のあいだも、主砲の順番は黙って進んでいるので、ここで合わせ直す)。
+## すでに第一形態より先の形態なら(プラクティスで形態を選んだとき)、その形態の最初の攻撃から撃ち直す
 func _start_with_chain_curtain() -> void:
 	var main := _enemy.get_node_or_null("EnemyShooterComponent") as EnemyShooter
-	if main == null or not main.has_phases() or chain_trigger_prefix == "":
+	if main == null or not main.has_phases():
+		return
+	if _phase > 0:
+		main.set_phase(_phase)
+		return
+	if chain_trigger_prefix == "":
 		return
 	var sequence : Array[ShotPattern] = main.phases[0].sequence_for_difficulty()
 	for i in sequence.size():

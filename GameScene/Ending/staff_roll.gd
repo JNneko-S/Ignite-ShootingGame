@@ -34,6 +34,7 @@ var _rolling : bool = false
 var _leaving : bool = false
 
 func _ready() -> void:
+	_play_ending_music()
 	_banner.text = banner
 	_banner.label_settings = _banner.label_settings.duplicate()
 	_banner.label_settings.font_color = banner_color
@@ -85,3 +86,13 @@ func _leave() -> void:
 	await fade.finished
 	await get_tree().create_timer(0.5).timeout
 	SceneSwitcher.change(next_scene, 0.8)
+
+## エンディングの曲
+const ENDING_MUSIC := preload("res://Assets/Sounds/Music/AS_815435_SF宇宙、未来、近代的シューティングa.mp3")
+
+func _play_ending_music() -> void:
+	var music := AudioStreamPlayer.new()
+	music.name = "EndingMusic" # 曲の音量(BGM)で鳴らす
+	music.stream = ENDING_MUSIC
+	add_child(music)
+	music.play()

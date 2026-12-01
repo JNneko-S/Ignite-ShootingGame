@@ -1688,5 +1688,6 @@ script = ExtResource("counter_spell")
 spell_name = "蟻地獄 -アリジゴク-"
 trigger_phase = 2
 duration = 14.0
+screen_anchor = Vector2(0.5, 0.38)
 shooter = NodePath("../Gun_m_top")
 patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("ct_sp2_sp2_sand_slide_e"), ExtResource("ct_sp2_sp2_light_line_e"), ExtResource("ct_sp2_sp2_jaw_e"), ExtResource("ct_sp2_sp2_sand_slide_n"), ExtResource("ct_sp2_sp2_light_line_n"), ExtResource("ct_sp2_sp2_jaw_n"), ExtResource("ct_sp2_sp2_sand_slide_h"), ExtResource("ct_sp2_sp2_light_line_h"), ExtResource("ct_sp2_sp2_jaw_h"), ExtResource("ct_sp2_extra1_h"), ExtResource("ct_sp2_sp2_sand_slide_a"), ExtResource("ct_sp2_sp2_light_line_a"), ExtResource("ct_sp2_sp2_jaw_a"), ExtResource("ct_sp2_extra1_a"), ExtResource("ct_sp2_extra2_a")])

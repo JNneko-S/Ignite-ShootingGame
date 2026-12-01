@@ -75,6 +75,7 @@ func _ready() -> void:
 		_mirror_children()
 	if pattern:
 		_run_pattern()
+	SpriteAutoAnim.apply(self) # 連番の画像の敵は、コマを送ってアニメーションさせる
 
 ## 子ノードの位置を左右反転して、Sprite2D は反転表示にする
 func _mirror_children() -> void:
@@ -182,7 +183,7 @@ func _convert_relative(offset : Vector2) -> Vector2:
 func _on_hurtbox_damage(damage : float, _knockback_dir : Vector2 = Vector2.ZERO) -> void:
 	if _is_dead:
 		return
-	killed_by_reflect = hurtbox.current_area is EnemyBullet # 反射弾は EnemyBullet のまま当たる
+	killed_by_reflect = is_instance_valid(hurtbox.current_area) and hurtbox.current_area is EnemyBullet # 反射弾は EnemyBullet のまま当たる
 	hp_component.apply_damage(ceili(damage))
 	if not _is_dead and _hit_flash:
 		_hit_flash.flash()
@@ -227,6 +228,9 @@ func _die() -> void:
 func _become_wreck() -> void:
 	var sprite := get_node_or_null("Sprite2D") as Sprite2D
 	if sprite and wreck_texture:
+		for child in sprite.get_children():
+			if child is TextureCycle:
+				child.queue_free() # コマ送りを止める(残骸の絵が、上書きされないように)
 		sprite.texture = wreck_texture
 		sprite.modulate = wreck_modulate
 	hurtbox.set_deferred("monitoring", false)

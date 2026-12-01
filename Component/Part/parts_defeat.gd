@@ -171,12 +171,44 @@ func _update_armor() -> void:
 				armored = true
 				break
 	if armored == _armored:
+		if armored:
+			# 装甲のあいだに直った部位にも、バリアを張る
+			for part in parts:
+				if is_instance_valid(part) and not part.is_destroyed() and _barrier_of(part) == null:
+					PartBarrier.attach(part, _part_radius(part))
 		return
 	_armored = armored
-	# 装甲が付いた: 水色に光る / なくなった: 赤く光って、壊せるようになった合図
+	# 装甲が付いた: 水色に光り、バリアを張る / なくなった: バリアが砕けて、赤く光る(壊せるようになった合図)
 	for part in parts:
-		if is_instance_valid(part) and not part.is_destroyed():
+		if not is_instance_valid(part):
+			continue
+		var barrier := _barrier_of(part)
+		if armored and not part.is_destroyed():
+			if barrier == null:
+				PartBarrier.attach(part, _part_radius(part))
+		elif barrier:
+			barrier.break_apart()
+		if not part.is_destroyed():
 			part.pulse(Color(0.8, 1.5, 2.0) if armored else Color(2.2, 1.2, 1.0))
+
+## 部位に張ったバリア(砕けている途中のものは除く)
+static func _barrier_of(part : Node) -> PartBarrier:
+	for child in part.get_children():
+		if child is PartBarrier and not child._breaking and child.role == "armor":
+			return child
+	return null
+
+## バリアの大きさ: 部位の当たり判定(円・四角)を包むくらい
+static func _part_radius(part : Node2D) -> float:
+	for node in part.find_children("*", "CollisionShape2D", true, false):
+		var shape := (node as CollisionShape2D).shape
+		var s := (node as Node2D).global_scale.x / maxf(part.global_scale.x, 0.001)
+		if shape is CircleShape2D:
+			return (shape as CircleShape2D).radius * s * 1.35
+		if shape is RectangleShape2D:
+			var size := (shape as RectangleShape2D).size
+			return maxf(size.x, size.y) * 0.5 * s * 0.95
+	return 30.0
 
 func _physics_process(_delta : float) -> void:
 	if _hp == null or _hp.hp <= 0:

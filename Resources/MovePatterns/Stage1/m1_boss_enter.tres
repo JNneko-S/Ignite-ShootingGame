@@ -5,19 +5,15 @@
 
 [sub_resource type="Resource" id="step_charge"]
 script = ExtResource("2")
-target = Vector2(240, 280)
-wait_after = 0.25
+target = Vector2(240, 170)
+duration = 1.4
+wait_after = 99999.0
+x_trans = 1
+x_ease = 0
 y_trans = 3
 y_ease = 1
 
-[sub_resource type="Resource" id="step_back"]
-script = ExtResource("2")
-target = Vector2(240, 170)
-duration = 2.2
-wait_after = 99999.0
-y_trans = 1
-
 [resource]
 script = ExtResource("1")
-start_position = Vector2(240, -260)
-steps = Array[ExtResource("2")]([SubResource("step_charge"), SubResource("step_back")])
+start_position = Vector2(90, 880)
+steps = Array[ExtResource("2")]([SubResource("step_charge")])

@@ -29,6 +29,14 @@ const ROAR_SOUNDS : Array[AudioStream] = [
 	preload("res://Assets/Sounds/Explosive/AS_833264_フィルターが掛かったような爆破音.mp3"),
 	preload("res://Assets/Sounds/Explosive/AS_1373492_爆発／攻撃／破壊／爆破／ドカーン.mp3"),
 ]
+## Union の登場(UnionScene のフォルダ): 母艦が砕ける爆発、噛みつく金属音、叫び声(幼児の叫びを加工したもの + 断末魔)
+const MOTHERSHIP_BLAST_SOUND : AudioStream = preload("res://Assets/Sounds/UnionScene/AS_40934_ドーン（リバーヴ長め）破壊系.mp3")
+const BITE_SOUNDS : Array[AudioStream] = [
+	preload("res://Assets/Sounds/UnionScene/AS_1424516_金属の衝撃音_03.mp3"),
+	preload("res://Assets/Sounds/UnionScene/AS_1424517_金属の衝撃音_04.mp3"),
+]
+const SCREAM_SOUND : AudioStream = preload("res://Assets/Sounds/UnionScene/AS_398219_幼児の叫び.mp3")
+const DEATH_CRY_SOUND : AudioStream = preload("res://Assets/Sounds/UnionScene/AS_1041319_シリアス＿断末魔の叫びテイスト.mp3")
 
 ## 脱出(ステージの最初まで戻る)にかける時間(秒)
 @export var escape_time : float = 40.0
@@ -296,10 +304,8 @@ func _pickup() -> void:
 	away.tween_property(mothership, "global_position:y", stop.y - view.size.y * 1.3, 2.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	away.tween_property(_player, "global_position:y", stop.y + 70.0 - view.size.y * 1.3, 2.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	away.tween_property(self, "_cloud_speed", 4.0, 2.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-	# 雲の上で、ステージのボーナスの集計を見せる(スコアボードへの記録もここ)
-	if _runner:
-		_runner.stage_cleared.emit()
-	await tree.create_timer(4.0, false).timeout
+	# 雲の上で、リザルト画面(ボーナスの集計もここ。スコアボードへの記録も)。機体が上へ抜けたところで出す
+	await _show_result(1.8)
 	# 5. 白くなって、ゲームクリア
 	var white := ColorRect.new()
 	white.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -596,6 +602,8 @@ func _bite_hit(mothership : Node2D, at : Vector2, travel : Vector2, final : bool
 			cable.visible = false
 		_cables.clear()
 	HitStop.apply(tree, 0.08 if not final else 0.15)
+	if not final:
+		_play_sfx(BITE_SOUNDS[count % BITE_SOUNDS.size()], randf_range(0.85, 1.0), -2.0) # 金属を噛み砕く音
 	var camera := StageCamera.of(get_tree().current_scene)
 	if camera:
 		camera.shake(9.0 if not final else 15.0, 0.35)
@@ -656,6 +664,8 @@ func _destroy_mothership(mothership : Node2D) -> void:
 	_cables.clear()
 	ScreenFlash.play(tree, 1.0)
 	HitStop.apply(tree, 0.15)
+	_play_sfx(MOTHERSHIP_BLAST_SOUND, 0.9, 4.0) # ドーン…と、長く響く爆発
+	_play_sfx(ROAR_SOUNDS[1], 0.7, -2.0)
 	var camera := StageCamera.of(get_tree().current_scene)
 	if camera:
 		camera.shake(14.0, 1.2)
@@ -700,16 +710,9 @@ func _roar(union : Enemy, uview : Node) -> void:
 	if uview:
 		uview.play(&"Open", 0.05)
 	await tree.create_timer(0.35, false).timeout
-	var pitches := [0.42, 0.55]
-	for i in ROAR_SOUNDS.size():
-		var roar := AudioStreamPlayer.new()
-		roar.stream = ROAR_SOUNDS[i]
-		roar.pitch_scale = pitches[i]
-		roar.volume_db = 2.0
-		roar.bus = &"SFX"
-		add_child(roar)
-		roar.play()
-		roar.finished.connect(roar.queue_free)
+	# 叫び: 幼児の叫びを低く・歪ませ・長く響かせて怖くし、断末魔の叫びを同時に鳴らす
+	_play_sfx(SCREAM_SOUND, 0.82, 4.0, _scream_bus())
+	_play_sfx(DEATH_CRY_SOUND, 1.0, 0.0)
 	var camera := StageCamera.of(get_tree().current_scene)
 	if camera:
 		camera.shake(16.0, 2.4)
@@ -732,6 +735,47 @@ func _roar(union : Enemy, uview : Node) -> void:
 	if uview:
 		uview.play(&"Close", 0.1) # 叫び終わったら、口を閉じる
 	await tree.create_timer(0.4, false).timeout
+
+## 効果音を1回鳴らす(鳴り終わったら消える)
+func _play_sfx(stream : AudioStream, pitch : float = 1.0, volume_db : float = 0.0, bus : StringName = &"SFX") -> void:
+	if stream == null:
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.pitch_scale = pitch
+	player.volume_db = volume_db
+	player.bus = bus
+	add_child(player)
+	player.play()
+	player.finished.connect(player.queue_free)
+
+## Union の叫び用のバス(なければ作る): 声を低くし、歪ませ、長く響かせる。出力は SFX(音量の設定が効く)
+const SCREAM_BUS : StringName = &"UnionScream"
+func _scream_bus() -> StringName:
+	if AudioServer.get_bus_index(SCREAM_BUS) >= 0:
+		return SCREAM_BUS
+	AudioServer.add_bus()
+	var index := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, SCREAM_BUS)
+	AudioServer.set_bus_send(index, &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master")
+	var shift := AudioEffectPitchShift.new()
+	shift.pitch_scale = 0.62 # 速さは変えずに、声だけ低く(化け物の声に)
+	AudioServer.add_bus_effect(index, shift)
+	var distortion := AudioEffectDistortion.new()
+	distortion.mode = AudioEffectDistortion.MODE_OVERDRIVE
+	distortion.drive = 0.45
+	distortion.post_gain = -6.0
+	AudioServer.add_bus_effect(index, distortion)
+	var chorus := AudioEffectChorus.new() # 何人もの声が重なったように
+	chorus.wet = 0.45
+	AudioServer.add_bus_effect(index, chorus)
+	var reverb := AudioEffectReverb.new()
+	reverb.room_size = 0.9
+	reverb.damping = 0.3
+	reverb.wet = 0.45
+	reverb.dry = 0.85
+	AudioServer.add_bus_effect(index, reverb)
+	return SCREAM_BUS
 
 ## 裏ボス戦を始める: 自機を動かせるようにして、イグナイトを使えるようにし、Union が撃ち始める
 func _start_union_fight(union : Enemy, ub : Node, home : Vector2) -> void:
@@ -854,3 +898,51 @@ func _darken_sky(time : float) -> void:
 		var from : Color = current if current is Color else defaults[param] # 未設定ならシェーダーの初期値
 		tween.tween_method(func(c : Color) -> void: _cloud_material.set_shader_parameter(param, c),
 			from, targets[param], time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+# ---------------------------------------------------------------- リザルト画面
+
+## ステージクリアの集計をして(ボーナスの点が入り、スコアボードに記録される)、wait 秒あとに、ゲームクリアのリザルト画面を出す。
+## リザルト画面が終わる(10 秒たつか、Space で飛ばす)まで待つ
+func _show_result(wait : float) -> void:
+	var tree := get_tree()
+	var score_system := tree.get_first_node_in_group("score_system") as ScoreSystem
+	var gm := tree.current_scene as GameManager
+	var bonus := {"lines": [], "total": 0}
+	var on_bonus := func(lines : Array, total : int) -> void:
+		bonus["lines"] = lines
+		bonus["total"] = total
+	if score_system:
+		score_system.stage_bonus.connect(on_bonus, CONNECT_ONE_SHOT)
+	# 評価(RANK)は、スコアボードと同じ決まりで出す(集計で、持ち越しの数が数え直される前に覚えておく)
+	var entry := {
+		"hits": ScoreBoard.carried_hits + (gm.hit_count if gm else 0),
+		"bombs": ScoreBoard.carried_bombs + (gm.ignite_activation_count if gm else 0),
+		"kills": ScoreBoard.carried_kills + (score_system.kill_count if score_system else 0),
+		"difficulty": RunConfig.difficulty,
+	}
+	ScoreUI.suppress_stage_bonus = true # いつものステージクリアの表示は出さない
+	if _runner:
+		_runner.stage_cleared.emit()
+	ScoreUI.suppress_stage_bonus = false
+	if score_system and score_system.stage_bonus.is_connected(on_bonus):
+		score_system.stage_bonus.disconnect(on_bonus)
+	entry["score"] = score_system.score if score_system else 0
+	await tree.create_timer(wait, false).timeout
+	var banner := "NORMAL ROUND CLEAR!"
+	if RunConfig.loop >= 2:
+		banner = "congratulation!" if RunConfig.hidden_boss_defeated else "ANOTHER ROUND CLEAR!"
+	var data := {
+		"score": entry["score"],
+		"hi_score": score_system.hi_score if score_system else 0,
+		"lines": bonus["lines"],
+		"bonus": bonus["total"],
+		"kills": entry["kills"],
+		"misses": entry["hits"],
+		"ignites": entry["bombs"],
+		"grade": ScoreBoard.grade(entry),
+		"difficulty": ScoreBoard.difficulty_name(entry),
+		"ship": RunConfig.ship.ship_name if RunConfig.ship else "",
+		"banner": banner,
+	}
+	var screen := ResultScreen.show_result(tree, data)
+	await screen.finished

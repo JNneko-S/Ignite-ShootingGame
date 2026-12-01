@@ -24,6 +24,8 @@
 [ext_resource type="Script" uid="uid://betsud25wihtg" path="res://stage_bgm.gd" id="stage_bgm"]
 [ext_resource type="PackedScene" path="res://GameScene/Intro/stage_intro.tscn" id="stage_intro"]
 [ext_resource type="PackedScene" path="res://GameScene/UI/warning_display.tscn" id="warning_display"]
+[ext_resource type="Shader" path="res://Component/UI/logo_gradient_text.gdshader" id="logo_text_shader"]
+[ext_resource type="Script" path="res://Component/UI/crystal_lamps.gd" id="crystal_lamps"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jhy2k"]
 bg_color = Color(0.08, 0.05, 0.05, 0.72)
@@ -33,15 +35,38 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.8, 0.14, 0.06, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5hoxb"]
-bg_color = Color(0.85, 0.2, 0.08, 1)
-border_width_bottom = 2
-border_color = Color(1, 0.55, 0.35, 1)
+[sub_resource type="Gradient" id="Gradient_ignite_fill"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 0.62, 0.4, 1, 0.9, 0.22, 0.08, 1, 0.42, 0.06, 0.03, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ignite_fill"]
+gradient = SubResource("Gradient_ignite_fill")
+width = 4
+height = 16
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_5hoxb"]
+texture = SubResource("GradientTexture2D_ignite_fill")
 
 [sub_resource type="LabelSettings" id="LabelSettings_ri2fp"]
 font = ExtResource("30_mincho")
-font_size = 14
-font_color = Color(1, 0.4, 0.22, 1)
+font_size = 11
+outline_size = 4
+outline_color = Color(0.08, 0.05, 0.05, 1)
+shadow_size = 3
+shadow_color = Color(0.85, 0.16, 0.07, 0.35)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_logo_text"]
+shader = ExtResource("logo_text_shader")
+shader_parameter/top_color = Color(1, 0.88, 0.66, 1)
+shader_parameter/bottom_color = Color(1, 0.36, 0.16, 1)
+shader_parameter/top_y = 7.0
+shader_parameter/bottom_y = 16.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_ignite_pct"]
+font = ExtResource("11_32fuh")
+font_size = 10
+font_color = Color(1, 0.82, 0.6, 1)
 outline_size = 4
 outline_color = Color(0.08, 0.05, 0.05, 1)
 
@@ -109,38 +134,58 @@ script = ExtResource("2_n7bgm")
 [node name="CanvasLayer" type="CanvasLayer" parent="UI" unique_id=380880432]
 
 [node name="ProgressBar" type="ProgressBar" parent="UI/CanvasLayer" unique_id=2113409768]
-offset_left = 5.0
-offset_top = 24.0
-offset_right = 93.0
-offset_bottom = 51.0
-theme_override_colors/font_color = Color(1, 0.97, 0.92, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.05, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("30_mincho")
-theme_override_font_sizes/font_size = 12
+offset_left = 3.0
+offset_top = 438.0
+offset_right = 333.0
+offset_bottom = 445.0
 theme_override_styles/background = SubResource("StyleBoxFlat_jhy2k")
 theme_override_styles/fill = SubResource("StyleBoxFlat_5hoxb")
 value = 25.36
+show_percentage = false
 
 [node name="Label" type="Label" parent="UI/CanvasLayer" unique_id=624918176]
+material = SubResource("ShaderMaterial_logo_text")
 offset_left = 5.0
-offset_top = 6.0
-offset_right = 62.0
-offset_bottom = 24.0
-text = "IGNITE"
+offset_top = 419.0
+offset_right = 105.0
+offset_bottom = 437.0
+pivot_offset = Vector2(30, 9)
+text = "IGNITE Lv0"
 label_settings = SubResource("LabelSettings_ri2fp")
+vertical_alignment = 2
+
+[node name="PercentLabel" type="Label" parent="UI/CanvasLayer" unique_id=624918177]
+offset_left = 233.0
+offset_top = 423.0
+offset_right = 332.0
+offset_bottom = 437.0
+text = "0%"
+label_settings = SubResource("LabelSettings_ignite_pct")
+horizontal_alignment = 2
+vertical_alignment = 2
 
 [node name="Label2" type="Control" parent="UI/CanvasLayer" unique_id=237769609]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 6.0
-offset_top = 54.0
-offset_right = 126.0
-offset_bottom = 72.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 125.0
+offset_bottom = 23.0
 mouse_filter = 2
 script = ExtResource("3_n7bgm")
 font = ExtResource("30_mincho")
 font_size = 14
+max_icons = 5
+
+[node name="CrystalLamps" type="Control" parent="UI/CanvasLayer" unique_id=624918178]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 24.0
+offset_right = 26.0
+offset_bottom = 70.0
+mouse_filter = 2
+script = ExtResource("crystal_lamps")
 
 [node name="WarningDisplay" parent="UI" unique_id=1400875786 instance=ExtResource("warning_display")]
 

@@ -1,7 +1,7 @@
 extends Node
 ## プラクティスのミッションを、ステージの中で進める(GameManager が、プラクティス中だけ置く)。
 ##   道中        … 区間の終わり(End Time)まで生き残れば成功
-##   ボスの攻撃  … ボスは削れず、主な砲口は選んだ攻撃だけを撃つ。撃ち始めてから、選んだ秒数(標準 SURVIVE_TIME 秒)生き残れば成功。
+##   ボスの攻撃  … ボスは削れず倒れず、選んだ形態の行動を本番どおりにまるごと行う。登場が済んでから、選んだ秒数(標準 SURVIVE_TIME 秒)生き残れば成功。
 ##                 耐久(秒数 0)は、やられるまで続け、生き残った秒数を記録する(SURVIVE_TIME 秒以上ならクリア)
 ##   カウンター大技 … すぐ大技を始め、大技が終わるまで生き残れば成功
 ##   Union       … ステージの最後に、裏ボス Union を呼び出して、同じように戦う
@@ -30,6 +30,11 @@ var _elapsed : float = 0.0
 var _goal : float = SURVIVE_TIME
 var _boss : Enemy
 var _hud : Label
+## 形態に入ったときの HP(ダメージが積もって次の形態へ移らないように、ここへ戻す)
+var _phase_hp : int = 0
+## 部位が全部壊れてからの秒数と、直すまでの秒数
+var _parts_gone : float = 0.0
+const PARTS_REVIVE_DELAY := 2.0
 
 func _ready() -> void:
 	_mission = _Run.mission
@@ -63,6 +68,8 @@ func _physics_process(delta : float) -> void:
 	if _Run.plus and is_instance_valid(_gm.player):
 		_gm.player.ignite_locked = true # プラクティス+: イグナイトなし
 	var kind : String = _mission.get("kind", "")
+	if kind != "zako":
+		_hold_phase(delta)
 	if kind == "zako":
 		var left : float = float(_mission["end_time"]) - _runner.stage_time
 		_hud.text = "道中  あと %.1f 秒" % maxf(left, 0.0)
@@ -112,54 +119,86 @@ func _on_boss_spawned(enemy : Enemy, _boss_name : String, _t : Array[float]) -> 
 		return
 	var hp := enemy.get_node_or_null("HPComponent") as HPComponent
 	if hp:
-		hp.damage_lock = true # 形態が進まないように(ダメージは 1 だけ入る)
+		hp.damage_lock = true # 削れない(ダメージは 1 だけ入る)
+		hp.hp_floor = 1 # 倒れない(列車の砲台を全部壊しても、ミッションは秒数で終わる)
 	for spell in _Catalog.spells_of(enemy):
 		spell.queue_free() # 攻撃の練習では、カウンター大技は出さない
-	_focus_attack.call_deferred()
+	_enter_phase()
 
-## 主な砲口に、選んだ攻撃だけを撃たせて、選んだ形態にする
-func _focus_attack() -> void:
-	if not is_instance_valid(_boss):
+## 選んだ形態にする。本番と同じく、HP をその形態の境目まで減らして、ボス自身に形態を移らせる
+## (砲口の弾幕だけでなく、列車が中央へ移る・部位が直る・援護を呼ぶなどの、形態ごとの行動も本番どおりになる)
+func _enter_phase() -> void:
+	# ボスの部品(列車の動き・部位・段階の管理)が、段階の合図をつなぎ終えるのを待つ(先に移ると、合図を受け取れない)
+	for i in 4:
+		await get_tree().physics_frame
+	if _done or not is_instance_valid(_boss):
 		return
-	var main := _Catalog.main_shooter(_boss)
 	var phase := int(_mission.get("phase", 0))
-	var pattern := load(str(_mission.get("pattern", ""))) as ShotPattern if str(_mission.get("pattern", "")) != "" else null
-	if main and pattern and not bool(_mission.get("whole", false)):
-		var only : Array[ShotPattern] = [pattern]
-		if not main.phases.is_empty():
-			var phases : Array[ShooterPhase] = []
-			phases.assign(main.phases)
-			var src : ShooterPhase = phases[clampi(phase, 0, phases.size() - 1)]
-			var one := src.duplicate() as ShooterPhase if src else ShooterPhase.new()
-			one.sequence = only
-			one.loop2_sequence = only
-			one.another_sequence = only
-			one.easy_sequence = only
-			phases[clampi(phase, 0, phases.size() - 1)] = one
-			main.phases = phases
+	# 列車のボスは、入ってきて止まってから形態を移す(本番も、戦いの途中で移る。入ってくる途中で移ると、
+	# 形態の始めの演出(援護を呼ぶカメラの切り替えなど)が、入ってくる動きと重なって、長いあいだ撃たなくなる)
+	if phase > 0:
+		var early := _controller()
+		if early:
+			for i in phase:
+				early._summoned[i] = true # 前の形態の援護は呼ばない(本番では、もう済んでいる)
+		var waited := 0.0
+		while waited < 15.0 and is_instance_valid(_boss) and not _done and _boss.get_children().any(
+				func(c) -> bool: return c is TrainBossMover and not c.entered):
+			await get_tree().create_timer(0.1, false).timeout
+			waited += 0.1
+		if _done or not is_instance_valid(_boss):
+			return
+	var controller := _controller()
+	var hp := _boss.get_node_or_null("HPComponent") as HPComponent
+	if phase > 0:
+		if controller and phase < controller.phases.size():
+			if hp and hp.max_hp > 0:
+				hp.hp = clampi(floori(hp.max_hp * controller.phases[phase].hp_ratio), 1, hp.max_hp)
+			if controller.current_phase() != phase:
+				controller._start_phase(phase)
 		else:
-			main.sequence = only
-			main.loop2_sequence = only
-			main.another_sequence = only
-		main.pattern_started.connect(_on_main_pattern)
-	var controller : BossPhaseController = null
+			var main := _Catalog.main_shooter(_boss)
+			if main and main.has_phases():
+				main.set_phase(phase)
+	if hp:
+		_phase_hp = hp.hp
+	_armed = true
+
+func _controller() -> BossPhaseController:
+	if not is_instance_valid(_boss):
+		return null
 	for child in _boss.get_children():
 		if child is BossPhaseController:
-			controller = child
-	if controller and phase > 0:
-		controller._start_phase(phase)
-	elif main:
-		if main.has_phases():
-			main.set_phase(phase)
-		else:
-			var lists := _Catalog.shooter_lists(main, 0, int(_mission["difficulty"]), int(_mission["loop"]))
-			var pats : Array[ShotPattern] = []
-			pats.assign(lists["patterns"])
-			var seq : Array[ShotPattern] = []
-			seq.assign(main.sequence if not bool(_mission.get("whole", false)) else lists["sequence"])
-			main.set_patterns(pats, seq, false, int(_mission["loop"]) >= 2)
-	if main == null or bool(_mission.get("whole", false)) or pattern == null:
-		_armed = true # 攻撃を選べないときは、出てきてからの時間で数える
+			return child
+	return null
+
+## 形態のミッションのあいだ、ボスを選んだ形態のままにする:
+##   ・ダメージ(1 ずつ)が積もって次の形態の境目に近づいたら、HP を戻す
+##   ・部位(列車の砲台など)が全部壊れたら、少し待って直す(本番なら倒れるところ。耐久を続けられるように)
+func _hold_phase(delta : float) -> void:
+	if not is_instance_valid(_boss) or _mission.has("spell") and str(_mission["spell"]) != "":
+		return
+	var hp := _boss.get_node_or_null("HPComponent") as HPComponent
+	var controller := _controller()
+	var phase := int(_mission.get("phase", 0))
+	if hp and controller and _phase_hp > 0 and phase + 1 < controller.phases.size() and hp.max_hp > 0:
+		if float(hp.hp) / hp.max_hp <= controller.phases[phase + 1].hp_ratio + 0.02:
+			hp.hp = _phase_hp
+	var defeat := PartsDefeat.of(_boss)
+	if defeat == null:
+		return
+	var alive := false
+	for part in defeat.parts:
+		if is_instance_valid(part) and not part.is_destroyed() and part.is_breakable():
+			alive = true
+			break
+	if alive:
+		_parts_gone = 0.0
+		return
+	_parts_gone += delta
+	if _parts_gone >= PARTS_REVIVE_DELAY:
+		_parts_gone = 0.0
+		defeat._revive_all()
 
 ## ボスの登場の演出が終わったか: 撃つのを止める演出(ラスボスの目覚め・入場の爆発・列車の走り込み)と、
 ## 画面に入って光る演出が、どれも済んでいる
@@ -171,7 +210,7 @@ func _entrance_over() -> bool:
 	for child in _boss.get_children():
 		if child is BossEntranceFx and not child._done:
 			return false
-		if child.get_script() == _ENTRANCE_BLAST and child.holding:
+		if (child.get_script() == _ENTRANCE_BLAST or child is TankRushEntry) and child.holding:
 			return false
 	return true
 

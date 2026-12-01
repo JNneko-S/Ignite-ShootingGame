@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://7sqho837pqpw" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Nucleo Stage/BG/Stage_BG_Layer2_strip6.png" id="nucleo2"]
 [ext_resource type="Resource" uid="uid://crm1kb55h6s1i" path="res://Resources/StageData/Stage4_Loop1.tres" id="stage"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
+[ext_resource type="Script" path="res://Component/Stage/background_tile_loop.gd" id="tile_loop"]
 
 [node name="Stage4" unique_id=1476515919 instance=ExtResource("base")]
 
@@ -80,6 +81,13 @@ hframes = 6
 [node name="TextureCycle" type="Node" parent="Scroller/NucleoLayer2" index="0" unique_id=314892798]
 script = ExtResource("cycle")
 fps = 6.0
+
+[node name="RoadLoop" type="Sprite2D" parent="Scroller" index="7" node_paths=PackedStringArray("source")]
+script = ExtResource("tile_loop")
+source = NodePath("../NucleoLayer2")
+tile_top = 3100
+tile_height = 205
+end_boss_name = "ブラッドスワン"
 
 [node name="BackgroundSway" parent="." index="6" unique_id=418265093 node_paths=PackedStringArray("targets")]
 targets = [NodePath("../Scroller/Sprite2D3"), NodePath("../Scroller/Sprite2D2"), NodePath("../Scroller/LoopThisAtTheEnd"), NodePath("../Scroller/NucleoLayer0"), NodePath("../Scroller/NucleoLayer1"), NodePath("../Scroller/NucleoLayer2")]

@@ -7,7 +7,7 @@ extends RefCounted
 ##   stage      … ステージの番号(1〜4)、scene … ステージのシーン
 ##   difficulty … 0〜3(EASY〜ANOTHER)、loop … 1 か 2(二周目)
 ##   start_time … ステージのどの時刻から始めるか、end_time … 道中の区間が終わる時刻
-##   boss_scene / boss_name / phase / pattern / spell … ボスのミッション
+##   boss_scene / boss_name / phase / spell … ボスのミッション(攻撃は形態1つずつ。本番と同じ行動を、まるごと耐久する)
 ## 一覧は、ステージのデータ(StageData)と、ボスのシーンの砲口の段階(ShooterPhase)から、その場で組み立てる。
 
 const STAGES : Array = [
@@ -124,6 +124,24 @@ static func zako_key(stage_no : int, loop : int, difficulty : int, index : int) 
 static func attack_key(stage_no : int, loop : int, difficulty : int, boss_file : String, phase : int, pattern_file : String) -> String:
 	return "%d|%d|%d|atk|%s|%d|%s" % [stage_no, loop, difficulty, boss_file, phase, pattern_file]
 
+## 形態1つ(本番と同じ行動をまるごと)のミッションの key。前の版の「弾幕1つ」の key の、弾幕の名前を PHASE_MARK にしたもの
+const PHASE_MARK := "phase"
+static func phase_key(stage_no : int, loop : int, difficulty : int, boss_file : String, phase : int) -> String:
+	return attack_key(stage_no, loop, difficulty, boss_file, phase, PHASE_MARK)
+
+## ボスの形態の数(段階の管理 BossPhaseController・主な砲口の Phases・ステージの Boss Phase Thresholds の、いちばん多いもの)
+static func phase_count_of(boss : Node, event : SpawnEvent) -> int:
+	var count := 1
+	var main := main_shooter(boss)
+	if main:
+		count = maxi(count, main.phases.size())
+	for child in boss.get_children():
+		if child is BossPhaseController:
+			count = maxi(count, child.phases.size())
+	if event and not event.boss_phase_thresholds.is_empty():
+		count = maxi(count, event.boss_phase_thresholds.size() + 1)
+	return count
+
 static func spell_key(stage_no : int, loop : int, difficulty : int, boss_file : String, spell_name : String) -> String:
 	return "%d|%d|%d|spell|%s|%s" % [stage_no, loop, difficulty, boss_file, spell_name]
 
@@ -161,28 +179,14 @@ static func _boss_missions(stage_no : int, scene_path : String, event : SpawnEve
 	var file := event.enemy_scene.resource_path.get_file().get_basename()
 	var kind := "midboss" if event.tag.begins_with("midboss") else "boss"
 	var name := event.boss_name if event.boss_name != "" else file
-	var level := _level(difficulty, loop, stage)
 	var main := main_shooter(boss)
 	if main:
-		var phase_count := maxi(main.phases.size(), 1)
+		var phase_count := phase_count_of(boss, event)
 		for ph in phase_count:
-			var lists := shooter_lists(main, ph, difficulty, loop)
-			var seq : Array = lists["sequence"].filter(func(p) -> bool: return p and allows(p, difficulty, level))
-			var pats : Array = lists["patterns"].filter(func(p) -> bool: return p and allows(p, difficulty, level))
-			var used := {}
-			var attacks : Array = seq if not seq.is_empty() else pats.slice(0, 1)
-			for p in attacks:
-				var pfile := pattern_file(p)
-				if used.has(pfile):
-					continue
-				used[pfile] = true
-				var label := ("第%d形態  " % (ph + 1)) if phase_count > 1 else ""
-				label += pretty(pfile) if not seq.is_empty() else "全体"
-				out.append({"key": attack_key(stage_no, loop, difficulty, file, ph, pfile), "kind": kind,
-					"title": "%s  %s" % [name, label], "stage": stage_no, "scene": scene_path,
-					"difficulty": difficulty, "loop": loop, "start_time": maxf(event.time - 1.5, 0.1),
-					"boss_scene": event.enemy_scene.resource_path, "boss_time": event.time, "boss_name": name,
-					"phase": ph, "pattern": p.resource_path, "whole": seq.is_empty()})
+			out.append({"key": phase_key(stage_no, loop, difficulty, file, ph), "kind": kind,
+				"title": name + (("  第%d形態" % (ph + 1)) if phase_count > 1 else ""), "stage": stage_no, "scene": scene_path,
+				"difficulty": difficulty, "loop": loop, "start_time": maxf(event.time - 1.5, 0.1),
+				"boss_scene": event.enemy_scene.resource_path, "boss_time": event.time, "boss_name": name, "phase": ph})
 	for spell in spells_of(boss):
 		if spell.patterns.is_empty() or (spell.trigger_hp_ratio <= 0.0 and spell.trigger_phase < 0 and not spell.lethal):
 			continue
@@ -204,20 +208,11 @@ static func _union_missions(stage_no : int, scene_path : String, difficulty : in
 	var main := main_shooter(boss)
 	var file := UNION_SCENE.get_file().get_basename()
 	if main:
-		for ph in main.phases.size():
-			var lists := shooter_lists(main, ph, difficulty, 1)
-			var used := {}
-			for p in lists["sequence"]:
-				if p == null or not allows(p, difficulty, 2):
-					continue
-				var pfile := pattern_file(p)
-				if used.has(pfile):
-					continue
-				used[pfile] = true
-				out.append({"key": attack_key(stage_no, 1, difficulty, file, ph, pfile), "kind": "union",
-					"title": "UNION  第%d形態  %s" % [ph + 1, pretty(pfile)], "stage": stage_no, "scene": scene_path,
-					"difficulty": difficulty, "loop": 1, "start_time": 9999.0, "boss_scene": UNION_SCENE,
-					"boss_time": -1.0, "boss_name": "UNION", "phase": ph, "pattern": p.resource_path, "whole": false})
+		for ph in phase_count_of(boss, null):
+			out.append({"key": phase_key(stage_no, 1, difficulty, file, ph), "kind": "union",
+				"title": "UNION  第%d形態" % (ph + 1), "stage": stage_no, "scene": scene_path,
+				"difficulty": difficulty, "loop": 1, "start_time": 9999.0, "boss_scene": UNION_SCENE,
+				"boss_time": -1.0, "boss_name": "UNION", "phase": ph})
 	for spell in spells_of(boss):
 		out.append({"key": spell_key(stage_no, 1, difficulty, file, spell.spell_name), "kind": "union",
 			"title": "UNION  %s" % spell.spell_name, "stage": stage_no, "scene": scene_path, "difficulty": difficulty,
@@ -325,7 +320,7 @@ static func note_attack(shooter : EnemyShooter, pattern : ShotPattern) -> void:
 			phase = child.current_phase()
 	var file := enemy.scene_file_path.get_file().get_basename()
 	var loop := 1 if file == UNION_SCENE.get_file().get_basename() else _loop_key()
-	_PracticeRecords.unlock(attack_key(stage_no, loop, DifficultyTuning.chosen(), file, phase, pattern_file(pattern)))
+	_PracticeRecords.unlock(phase_key(stage_no, loop, DifficultyTuning.chosen(), file, phase))
 
 ## カウンター大技が始まった(CounterSpell が呼ぶ)
 static func note_spell(enemy : Enemy, spell_name : String) -> void:

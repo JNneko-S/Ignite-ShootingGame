@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dsohsb4fxunaw"]
 
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Enm_Model0/0Orange.png" id="tex"]
+[ext_resource type="Script" uid="uid://dp85fp6w51s3i" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Hazard/hz_drone_boomerang.tres" id="pat"]
-[ext_resource type="Script" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+[ext_resource type="Texture2D" uid="uid://dew6k24cvdnss" path="res://Assets/Full Shmup Asset Pack/Enm_Model0/0Orange.png" id="tex"]
 
 [sub_resource type="CircleShape2D" id="body_shape"]
 radius = 20.0
@@ -15,11 +15,10 @@ pattern = null
 [node name="Sprite2D" parent="." index="0" unique_id=430556030]
 modulate = Color(1, 0.62, 0.55, 1)
 texture_filter = 1
-scale = Vector2(0.8, 0.8)
 texture = ExtResource("tex")
 hframes = 1
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0" unique_id=38672095]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0, 0)
 shape = SubResource("body_shape")
 
@@ -30,5 +29,5 @@ hp = 80
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot_script")]([ExtResource("pat")])
 
-[node name="MotionTilt" type="Node" parent="." unique_id=1850000002]
+[node name="MotionTilt" type="Node" parent="." index="9" unique_id=1850000002]
 script = ExtResource("motion_tilt")

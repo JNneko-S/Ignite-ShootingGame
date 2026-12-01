@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/gunship.tscn" id="e_gunship"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_heavy.tscn" id="e_heavy"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/ignite_bait.tscn" id="e_ignite_bait"]
-[ext_resource type="PackedScene" uid="uid://dcaufucsn0tn5" path="res://GameScene/Enemy/Zako/midboss_split.tscn" id="e_midboss_split"]
+[ext_resource type="PackedScene" uid="uid://gwuslekn28n2" path="res://GameScene/Enemy/Zako/midboss_big_enm.tscn" id="e_midboss_big"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_squad.tscn" id="e_squad"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_small.tscn" id="e_tank"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/turret_ground.tscn" id="e_turret"]
@@ -23,10 +23,8 @@
 [ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="spawn_script"]
 [ext_resource type="Script" uid="uid://ceg02jlh6ynpy" path="res://stage_data.gd" id="stage_script"]
 [ext_resource type="Resource" uid="uid://ds6sjihumi2wf" path="res://Resources/ShotPatterns/Stage1/s1_aim_3way.tres" id="s_aim_3way"]
-[ext_resource type="Resource" uid="uid://baqit7ar6353j" path="res://Resources/ShotPatterns/Stage1/s1_aim_single.tres" id="s_aim_single"]
 [ext_resource type="Resource" uid="uid://dsmnfqv4lr0mb" path="res://Resources/ShotPatterns/Stage1/s1_graze_lane.tres" id="s_graze_lane"]
 [ext_resource type="Resource" uid="uid://ciqnnmxorfut8" path="res://Resources/ShotPatterns/Stage1/s1_ignite_wall.tres" id="s_ignite_wall"]
-[ext_resource type="Resource" uid="uid://dinoq0tgh1iam" path="res://Resources/ShotPatterns/Stage1/s1_mb_spiral.tres" id="s_mb_spiral"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="wait_script"]
 
 [sub_resource type="Resource" id="scroll_start"]
@@ -71,14 +69,13 @@ time = 66.0
 
 [sub_resource type="Resource" id="scroll_midboss"]
 script = ExtResource("scroll_script")
-speed_multiplier = 0.4
+speed_multiplier = 1.6
 duration = 1.5
 time = 54.0
 
 [sub_resource type="Resource" id="midboss"]
 script = ExtResource("spawn_script")
-enemy_scene = ExtResource("e_midboss_split")
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_mb_spiral"), ExtResource("s_aim_single")])
+enemy_scene = ExtResource("e_midboss_big")
 tag = "midboss"
 is_boss = true
 boss_name = "分離砲台"

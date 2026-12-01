@@ -7,12 +7,14 @@
 [resource]
 script = ExtResource("2_ad6ir")
 bullet_scene = ExtResource("b_aim")
-shot_count = 56
+shot_count = 80
 interval = 0.05
 loop = false
 warning_time = 0.8
 bullet_count = 7
 spread_angle = 70.0
+angle_wave_amplitude = 10.0
+angle_wave_shots = 28
 aim_once_per_burst = true
 random_angle = 0.2
 bullet_speed = 700.0

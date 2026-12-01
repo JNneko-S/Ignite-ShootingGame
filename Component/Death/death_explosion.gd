@@ -94,6 +94,8 @@ func _play_big(body : Node2D) -> void:
 		HitStop.apply(get_tree(), HitStop.BOSS_KILL) # ボスを倒した瞬間に、ぐっと止まる
 	elif is_midboss:
 		HitStop.apply(get_tree(), HitStop.MIDBOSS_KILL)
+	if is_boss or is_midboss:
+		_shake_screen(body, SHAKE_SMALL) # 倒した瞬間(爆発し始め)に、画面が小さく揺れる
 	if burn_bullets:
 		get_tree().call_group("enemy_bullet", "burn") # 画面の敵弾は燃えて消える
 	if drift != Vector2.ZERO:
@@ -126,6 +128,7 @@ func _play_big(body : Node2D) -> void:
 	if is_boss:
 		HitStop.apply(tree, HitStop.BOSS_FINISH)
 		HitStop.flash(tree) # 画面が白く光る(ボスだけ)
+		_shake_screen(body, SHAKE_BIG) # 大爆発で、画面が大きく揺れる
 	Explosion.spawn(tree, Explosion.WAVE, center, big_scale * 0.8)
 	for i in 8:
 		Explosion.spawn(tree, Explosion.ZAKO, center + Vector2.from_angle(TAU * i / 8.0) * rect.size.length() * 0.25, big_scale * 0.5)
@@ -138,6 +141,15 @@ func _play_big(body : Node2D) -> void:
 	else:
 		fade.tween_property(body, "modulate", after, 0.35) # 光って元に戻る(姿は残す)
 	await fade.finished
+
+## 画面の揺れ: [強さ(px), おさまるまでの秒数]
+const SHAKE_SMALL : Array[float] = [3.0, 0.35]
+const SHAKE_BIG : Array[float] = [10.0, 0.9]
+
+func _shake_screen(body : Node, shake : Array[float]) -> void:
+	var camera := StageCamera.of(body)
+	if camera:
+		camera.shake(shake[0], shake[1], true) # ヒットストップ中も、実際の時間で揺れる
 
 ## 撃つのをやめ、当たり判定(部位も含めて)を消す
 func _disable(body : Node) -> void:

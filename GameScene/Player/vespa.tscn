@@ -8,6 +8,12 @@
 
 [node name="Player" unique_id=257047966 node_paths=PackedStringArray("center_hit_sound", "counter_sound") instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+max_ignite_power_scale = 1.0
+max_ignite_lv5_power_scale = 1.66
+max_ignite_low_power_scale = 0.8
+max_ignite_full_focus_power = false
+max_ignite_laser = false
+max_ignite_time_scale = 0.5
 vulcan_interval = 0.08
 vulcan_damage = 6.0
 vulcan_speed = 800.0

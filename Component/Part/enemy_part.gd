@@ -41,6 +41,8 @@ var _destroyed : bool = false
 ## 壊れる前に、ロックオンの対象("lock_target" グループ)だったか(直したときに戻す)
 var _was_lock_target : bool = false
 var _breakable : bool = true
+## 段階を待っているあいだのバリア(壊せるようになると、剥がれ落ちる)
+var _phase_barrier : PartBarrier
 var _flash_tween : Tween
 ## 最後に「はじいた」火花を出した時刻(ミリ秒)
 var _last_deflect_msec : int = 0
@@ -96,13 +98,33 @@ func _watch_phase() -> void:
 	if controller == null:
 		_set_breakable() # 段階のない敵なら、最初から壊せる
 		return
+	# 壊せるようになるまで、バリアを重ねて張っておく(段階が進むたびに1枚ずつ剥がれ落ち、最後の1枚で壊せるようになる)
+	var layers := breakable_from_phase - controller.current_phase()
+	if layers > 0:
+		_phase_barrier = PartBarrier.attach(self, PartsDefeat._part_radius(self), layers, "phase")
 	controller.phase_started.connect(func(index : int) -> void:
 		if index >= breakable_from_phase:
-			_set_breakable())
+			_set_breakable()
+		elif is_instance_valid(_phase_barrier) and _phase_barrier.layers > breakable_from_phase - index:
+			_peel_barrier(false))
+
+## 段階のバリアを1枚(all なら全部)剥がす。剥がれ落ちる瞬間に、部位が光って、小さく揺れる
+func _peel_barrier(all : bool) -> void:
+	if not is_instance_valid(_phase_barrier):
+		return
+	if all:
+		_phase_barrier.peel_off()
+	else:
+		_phase_barrier.peel_layer()
+	Explosion.spawn(get_tree(), Explosion.WAVE, global_position, 1.1)
+	var camera := StageCamera.of(self)
+	if camera:
+		camera.shake(4.0, 0.3)
 
 func _set_breakable() -> void:
 	if _breakable or _destroyed:
 		return
+	_peel_barrier(true)
 	_breakable = true
 	# 壊せるようになった合図: 赤く光って戻る
 	var tween := create_tween()
@@ -122,6 +144,8 @@ func _on_damage(damage : float, _knockback_dir : Vector2 = Vector2.ZERO) -> void
 		body.hp_component.apply_damage(ceili(damage * damage_to_body))
 	if not _breakable:
 		_flash(Color(1.15, 1.15, 1.25)) # 壊せないあいだは、弱く光るだけ(弾を弾いている)
+		if is_instance_valid(_phase_barrier):
+			_phase_barrier.ripple() # 守っているバリアが、一瞬見える
 		return
 	hp -= ceili(damage)
 	if hp <= 0:
@@ -131,6 +155,9 @@ func _on_damage(damage : float, _knockback_dir : Vector2 = Vector2.ZERO) -> void
 
 func _destroy() -> void:
 	_destroyed = true
+	for child in get_children():
+		if child is PartBarrier:
+			child.break_apart() # 壊れた: バリアも砕ける
 	if String(name).contains("MiniCannon"):
 		Achievements.unlock("hidden_gunner") # タンクの副砲を壊した
 	_was_lock_target = is_in_group("lock_target")
@@ -205,6 +232,9 @@ func _deflect(defeat : PartsDefeat) -> void:
 	DeflectSpark.spawn(get_tree(), at, away if away.length() > 1.0 else Vector2.DOWN)
 	defeat.play_deflect()
 	_flash(Color(0.8, 1.4, 1.8))
+	for child in get_children():
+		if child is PartBarrier:
+			child.ripple() # バリアが弾を受け止めて光る
 
 ## 一瞬だけ、color に光ってから戻る(装甲が付いた・外れた合図など)
 func pulse(color : Color) -> void:

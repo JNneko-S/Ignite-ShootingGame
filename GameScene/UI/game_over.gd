@@ -2,56 +2,55 @@ extends CanvasLayer
 class_name GameOverScreen
 const _RunState := preload("res://Component/Settings/run_state.gd")
 ## ゲームオーバーの画面。シーン(GameScene/UI/game_over.tscn)を GameManager が出す(Game Over Scene)。
+## 見た目はタイトル画面に合わせる(白い紙に墨の滲み、回る赤いリング、明朝体の赤いグラデーションの文字)。
 ##
 ## 流れ:
 ##   1. 自機が最後の残機で撃墜される → Appear Delay 秒(爆発を見せる)のあいだ、ゲームはそのまま動く。BGM は消えていく
-##   2. 上下からシャッターが降りてきて、真ん中でガシャンと閉まる(画面が揺れる)。同時に画面にノイズが掛かり、周りが暗くなる
-##   3. ゲームが止まり、閉まったシャッターの真ん中に電光掲示板が出て、GAME OVER が右から流れてきて、点滅する
-##   4. スコアと「PRESS SHOT TO RETRY」が出る。Retry Action を押すと、ステージを最初からやり直す:
-##      映像が大きく乱れて掲示板が消え → ステージを読み直し → シャッターが開いて、新しいステージが見える
-##
-## 見た目(シャッターの色・板の高さ・警告の帯、ノイズの強さ、掲示板の色・文字)は、シーンの中のノードとシェーダーの値で変える。
+##   2. 画面が白い紙で覆われていき、四隅に墨が落ちて滲む。タイトルの背景(街の線画)とリングが浮かび上がる
+##   3. ゲームが止まり、GAME OVER が大きく現れて、スコアと操作の案内が出る
+##   4. ショット(Continue Action)  : 墨が画面を塗りつぶし → ステージを読み直し → 墨が引いて、新しいステージが見える
+##      ポーズ(Title Action)       : 墨が画面を塗りつぶし → タイトル画面へ戻る
 
-## 撃墜されてから、シャッターが降り始めるまでの時間(秒)
+## 撃墜されてから、画面が覆われ始めるまでの時間(秒)
 @export var appear_delay : float = 1.2
-## シャッターが閉まるまでの時間(秒)。最後に少し跳ねる
-@export var shutter_time : float = 0.75
-## 閉まったときの揺れの強さ(px)
-@export var shake_strength : float = 6.0
-## 掲示板の文字が流れる速さ(1秒に進む点の列の数)と、止まってから点滅する回数
-@export var marquee_speed : float = 75.0
-@export var blink_count : int = 3
+## 白い紙で覆われるまでの時間(秒)
+@export var wash_time : float = 0.7
 ## BGM が消えていく時間(秒)
 @export var music_fade_time : float = 1.5
-## やり直すボタン(Input Map のアクション名)
-@export var retry_action : StringName = &"UI_Shoot"
-## やり直すときに、映像が乱れている時間と、シャッターが開くまでの時間(秒)
-@export var glitch_time : float = 0.35
+## コンティニューするボタン・タイトルへ戻るボタン(Input Map のアクション名)
+@export var continue_action : StringName = &"UI_Shoot"
+@export var title_action : StringName = &"UI_Pause"
+@export_file("*.tscn") var title_scene : String = "res://title.tscn"
+## 墨が画面を塗りつぶす時間と、読み直したあとに引いていく時間(秒)
+@export var flood_time : float = 0.45
 @export var open_time : float = 0.6
-## シャッターが閉まった音と、掲示板が点いた音(シーンに置いた AudioStreamPlayer)
+## 墨が落ちた音と、文字が出た音(シーンに置いた AudioStreamPlayer)
 @export var slam_sound : AudioStreamPlayer
 @export var board_sound : AudioStreamPlayer
-## やり直すと決めたとき(UI の決定音)
+## 決めたとき(UI の決定音)
 @export var confirm_sound : AudioStreamPlayer
 
+const RING_SPEEDS : Array[float] = [-8.0, 13.0]
+const DIFFICULTY_NAMES : Array[String] = ["EASY", "NORMAL", "HARD"]
+
 @onready var _root : Control = $Root
-@onready var _top : ColorRect = $Root/ShutterTop
-@onready var _bottom : ColorRect = $Root/ShutterBottom
-@onready var _board : LedBoard = $Root/Board
+@onready var _wash : ColorRect = $Root/Wash
+@onready var _paper : TextureRect = $Root/Paper
+@onready var _rings : Array[TextureRect] = [$Root/Ring, $Root/Ring2]
+@onready var _ink : InkLayer = $Root/Ink
+@onready var _title : Label = $Root/TitleLabel
+@onready var _line : ColorRect = $Root/Line
 @onready var _score_label : Label = $Root/ScoreLabel
 @onready var _prompt_label : Label = $Root/PromptLabel
-@onready var _fx : ColorRect = $Root/ScreenFx
+@onready var _title_prompt : Label = $Root/TitlePrompt
 
 var _started : bool = false
-var _can_retry : bool = false
+var _can_input : bool = false
+var _leaving : bool = false
 var _prompt_blink : Tween
-var _fx_defaults : Dictionary = {}
-var _retrying : bool = false
 var _difficulty : int = 1
 ## 難易度を下げてやり直すか
 var _ease_down : bool = false
-
-const DIFFICULTY_NAMES : Array[String] = ["EASY", "NORMAL", "HARD"]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # ゲームを止めたあとも動く
@@ -67,81 +66,91 @@ func play(score : int, difficulty : int = 1) -> void:
 	_difficulty = difficulty
 	_ease_down = RunConfig.consecutive_game_overs >= RunConfig.EASE_AFTER_GAME_OVERS and difficulty > 0 and not HazardRank.active # ANOTHER は下げない
 	if _ease_down:
-		_prompt_label.text = "PRESS SHOT TO RETRY ON %s" % DIFFICULTY_NAMES[difficulty - 1]
+		_prompt_label.text = "SHOT [SPACE] : CONTINUE ON %s" % DIFFICULTY_NAMES[difficulty - 1]
 	_fade_music()
 	await _wait(appear_delay)
-	_layout()
 	_score_label.text = "SCORE %09d" % score
-	_score_label.visible = false
-	_prompt_label.visible = false
-	_board.visible = false
+	for item in [_title, _line, _score_label, _prompt_label, _title_prompt]:
+		item.modulate.a = 0.0
+	_paper.modulate.a = 0.0
+	for ring in _rings:
+		ring.modulate.a = 0.0
+	_wash.color.a = 0.0
+	_ink.grow = 0.0
+	_ink.flood = 0.0
 	visible = true
 
-	# ノイズと暗さが、だんだん掛かる
-	_set_fx(0.0)
-	create_tween().tween_method(_set_fx, 0.0, 1.0, shutter_time + 0.3)
-
-	# シャッターが降りる(最後にガシャンと跳ねる)
-	var half := _top.size.y
-	_top.position.y = -half
-	_bottom.position.y = half * 2.0
-	var shutter := create_tween().set_parallel(true).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	shutter.tween_property(_top, "position:y", 0.0, shutter_time)
-	shutter.tween_property(_bottom, "position:y", half, shutter_time)
-	await _wait(shutter_time * 0.36) # 跳ねる動きで、最初に閉まりきる時刻
+	# 白い紙で覆われていき、四隅に墨が落ちて滲む
+	var wash := create_tween().set_parallel(true)
+	wash.tween_property(_wash, "color:a", 0.93, wash_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	wash.tween_property(_ink, "grow", 1.0, wash_time * 1.1).set_delay(wash_time * 0.35)\
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	wash.tween_property(_paper, "modulate:a", 1.0, wash_time).set_delay(wash_time * 0.5)
+	for ring in _rings:
+		wash.tween_property(ring, "modulate:a", 1.0, wash_time).set_delay(wash_time * 0.7)
+	await _wait(wash_time * 0.4)
 	SoundManager.play(slam_sound)
-	_shake()
-	await shutter.finished
+	_shake(4.0)
+	await wash.finished
 
 	get_tree().paused = true # ゲームを止める
-	# ここからは、GAME OVER が流れている途中でも、ショットですぐやり直せる
-	_score_label.visible = true
-	_prompt_label.visible = true
-	for key in _GLITCH:
-		_fx_default(key) # 乱す前の値を覚えておく
-	_prompt_blink = create_tween().set_loops()
-	_prompt_blink.tween_property(_prompt_label, "modulate:a", 0.15, 0.5)
-	_prompt_blink.tween_property(_prompt_label, "modulate:a", 1.0, 0.5)
-	_can_retry = true
-	await _wait(0.15)
-	if _retrying:
-		return
-
-	# 電光掲示板が点いて、GAME OVER が流れてくる
-	_board.visible = true
-	_board.scale = Vector2(1.0, 0.0)
-	var pop := create_tween()
-	pop.tween_property(_board, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await pop.finished
-	if _retrying:
-		return
+	_can_input = true # ここからは、文字が出ている途中でも、すぐ選べる
+	# GAME OVER が大きく現れて、締まる
 	SoundManager.play(board_sound)
-	await _board.run_marquee(marquee_speed)
-	if _retrying:
+	_title.pivot_offset = _title.size * 0.5
+	_title.scale = Vector2.ONE * 1.35
+	var pop := create_tween().set_parallel(true)
+	pop.tween_property(_title, "modulate:a", 1.0, 0.25)
+	pop.tween_property(_title, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	# 文字の下の赤い線が、真ん中から伸びる
+	var line_width := _line.size.x
+	var line_x := _line.position.x
+	_line.size.x = 0.0
+	_line.position.x = line_x + line_width * 0.5
+	pop.tween_property(_line, "modulate:a", 1.0, 0.2).set_delay(0.2)
+	pop.tween_property(_line, "size:x", line_width, 0.4).set_delay(0.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	pop.tween_property(_line, "position:x", line_x, 0.4).set_delay(0.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	pop.tween_property(_score_label, "modulate:a", 1.0, 0.3).set_delay(0.4)
+	pop.tween_property(_prompt_label, "modulate:a", 1.0, 0.3).set_delay(0.55)
+	pop.tween_property(_title_prompt, "modulate:a", 1.0, 0.3).set_delay(0.65)
+	await pop.finished
+	if _leaving:
 		return
-	_board.blink(blink_count)
+	_prompt_blink = create_tween().set_loops()
+	_prompt_blink.tween_property(_prompt_label, "modulate:a", 0.25, 0.6)
+	_prompt_blink.tween_property(_prompt_label, "modulate:a", 1.0, 0.6)
 
-func _process(_delta : float) -> void:
-	if _can_retry and InputMap.has_action(retry_action) and Input.is_action_just_pressed(retry_action):
-		_can_retry = false
-		_retrying = true
-		_retry()
+func _process(delta : float) -> void:
+	if visible:
+		for i in _rings.size():
+			_rings[i].rotation_degrees += RING_SPEEDS[i % RING_SPEEDS.size()] * delta
+	if not _can_input:
+		return
+	if InputMap.has_action(continue_action) and Input.is_action_just_pressed(continue_action):
+		_can_input = false
+		_leaving = true
+		_continue()
+	elif InputMap.has_action(title_action) and Input.is_action_just_pressed(title_action):
+		_can_input = false
+		_leaving = true
+		_to_title()
 
-## やり直し: 映像が乱れて掲示板が消え、ステージを読み直してから、シャッターが開いて新しいステージが見える
-func _retry() -> void:
+## 墨が広がって、画面を塗りつぶす
+func _flood() -> void:
 	if _prompt_blink:
 		_prompt_blink.kill()
-	_score_label.visible = false
-	_prompt_label.visible = false
 	SoundManager.play(confirm_sound)
-	SoundManager.play(board_sound, 0.55)
-	# 映像が大きく乱れる
-	var glitch := create_tween().set_parallel(true)
-	for key in _GLITCH:
-		glitch.tween_method(_set_fx_param.bind(key), _fx_default(key), _GLITCH[key], glitch_time)
-	_board.flicker_off()
-	await _wait(glitch_time + 0.15)
+	var fade := create_tween().set_parallel(true)
+	for item in [_title, _line, _score_label, _prompt_label, _title_prompt]:
+		fade.tween_property(item, "modulate:a", 0.0, flood_time * 0.5)
+	var flood := create_tween()
+	flood.tween_property(_ink, "flood", 1.0, flood_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	await flood.finished
 
+## コンティニュー: 墨で塗りつぶし、ステージを読み直してから、墨が引いて新しいステージが見える
+func _continue() -> void:
+	await _flood()
+	await _wait(0.1)
 	# 次のステージは、出撃の演出を飛ばしてすぐ始める。続けて負けたときは、難易度を1つ下げる
 	StageIntro.skip_next = true
 	# 長いステージの救済: 中ボスなどを越えていたら、そこから始め直す(StageData の Continue Checkpoint Tag)
@@ -163,71 +172,31 @@ func _retry() -> void:
 	get_tree().reload_current_scene()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_board.visible = false
 
-	# シャッターが開く(上は上へ、下は下へ。巻き上げるように、だんだん速く)。乱れは収まっていく
-	SoundManager.play(slam_sound, 1.4, -6.0)
-	var half := _top.size.y
-	var open := create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	open.tween_property(_top, "position:y", -half - 4.0, open_time)
-	open.tween_property(_bottom, "position:y", half * 2.0 + 4.0, open_time)
-	var calm := create_tween().set_parallel(true)
-	for key in _GLITCH:
-		calm.tween_method(_set_fx_param.bind(key), _GLITCH[key], _fx_default(key), open_time * 0.6)
-	calm.chain().tween_method(_set_fx, 1.0, 0.0, open_time * 0.6)
+	# 紙と墨が、すっと引いていく
+	var open := create_tween().set_parallel(true)
+	open.tween_property(_root, "modulate:a", 0.0, open_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	open.tween_property(_ink, "flood", 0.6, open_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await open.finished
-	await calm.finished
 	queue_free()
 
-## やり直すときの、乱れたときのシェーダーの値
-const _GLITCH : Dictionary = {
-	"noise_amount": 0.5,
-	"tear_amount": 0.09,
-	"tear_chance": 0.55,
-	"desaturate": 0.8,
-}
+## タイトルへ戻る: 墨で塗りつぶしてから、タイトル画面へ
+func _to_title() -> void:
+	await _flood()
+	if RunConfig.continues_used > 0:
+		ScoreBoard.discard_run() # コンティニューしたあとは、記録は残さない(ゲームオーバーの時点で、記録するものは記録済み)
+	RunConfig.loop = 1
+	get_tree().paused = false
+	HitStop.reset()
+	Engine.time_scale = 1.0
+	SceneSwitcher.change(title_scene)
 
-## シーンに入れてある、シェーダーのもとの値
-func _fx_default(key : String) -> float:
-	if not _fx_defaults.has(key):
-		_fx_defaults[key] = float((_fx.material as ShaderMaterial).get_shader_parameter(key))
-	return _fx_defaults[key]
-
-func _set_fx_param(value : float, key : String) -> void:
-	(_fx.material as ShaderMaterial).set_shader_parameter(key, value)
-
-## 画面の大きさに合わせて、シャッター・掲示板・文字を並べる
-func _layout() -> void:
-	var view := get_viewport().get_visible_rect().size
-	var half := ceilf(view.y * 0.5)
-	for shutter in [_top, _bottom]:
-		shutter.size = Vector2(view.x, half)
-		shutter.position.x = 0.0
-		(shutter.material as ShaderMaterial).set_shader_parameter("rect_size", shutter.size)
-	var board_width := view.x - 24.0
-	_board.size = Vector2(board_width, _board.height_for(board_width))
-	_board.position = Vector2((view.x - board_width) * 0.5, half - _board.size.y * 0.5)
-	_board.pivot_offset = _board.size * 0.5
-	var below := _board.position.y + _board.size.y
-	for label in [_score_label, _prompt_label]:
-		label.position.x = 0.0
-		label.size.x = view.x
-	_score_label.position.y = below + 14.0
-	_prompt_label.position.y = below + 36.0
-	_fx.position = Vector2.ZERO
-	_fx.size = view
-
-func _set_fx(value : float) -> void:
-	(_fx.material as ShaderMaterial).set_shader_parameter("strength", value)
-
-## 閉まった衝撃で、だんだん弱く揺れる
-func _shake() -> void:
-	if shake_strength <= 0.0:
-		return
+## 墨が落ちた衝撃で、だんだん弱く揺れる
+func _shake(strength : float) -> void:
 	var tween := create_tween()
 	for i in 6:
-		var power := shake_strength * (1.0 - i / 6.0)
-		tween.tween_property(_root, "position", Vector2(randf_range(-0.4, 0.4) * power, randf_range(-1.0, 1.0) * power), 0.035)
+		var power := strength * (1.0 - i / 6.0)
+		tween.tween_property(_root, "position", Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * power, 0.035)
 	tween.tween_property(_root, "position", Vector2.ZERO, 0.04)
 
 ## ステージの BGM(ステージ直下で鳴っている AudioStreamPlayer)を消していく

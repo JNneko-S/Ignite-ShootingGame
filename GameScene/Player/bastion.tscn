@@ -8,6 +8,11 @@
 
 [node name="Player" unique_id=257047965 instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+max_ignite_power_scale = 1.0
+max_ignite_lv5_power_scale = 2.15
+max_ignite_low_power_scale = 0.8
+max_ignite_full_focus_power = false
+max_ignite_laser = false
 pellet_count = 10
 pellet_spread = 10.0
 pellet_speed = 500.0

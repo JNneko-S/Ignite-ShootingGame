@@ -157,13 +157,14 @@ func _freeze_player(player : Player, frozen : bool) -> void:
 		player.start_invincibility(1.0) # 戻った直後に、すぐ当たらないように
 
 ## 画面を揺らす(strength px、time 秒かけておさまる)。オプションの揺れの強さ(GameSettings.shake_scale)を掛ける
-func shake(strength : float, time : float) -> void:
+## real_time = true なら、ヒットストップ(ゲームの速さを落とす)のあいだも、実際の時間でおさまる
+func shake(strength : float, time : float, real_time : bool = false) -> void:
 	strength *= GameSettings.shake_scale()
 	if strength <= 0.0:
 		return
 	if _shake_tween and _shake_tween.is_valid():
 		_shake_tween.kill()
-	_shake_tween = create_tween()
+	_shake_tween = create_tween().set_ignore_time_scale(real_time)
 	_shake_tween.tween_method(func(k : float) -> void:
 		offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength * k, 1.0, 0.0, time)
 	_shake_tween.tween_callback(func() -> void: offset = Vector2.ZERO)

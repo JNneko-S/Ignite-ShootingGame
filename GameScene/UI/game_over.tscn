@@ -1,43 +1,28 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://GameScene/UI/game_over.gd" id="1_script"]
-[ext_resource type="Script" path="res://GameScene/UI/led_board.gd" id="2_board"]
-[ext_resource type="Shader" path="res://GameScene/UI/shutter.gdshader" id="3_shutter"]
-[ext_resource type="Shader" path="res://GameScene/UI/game_over_screen_fx.gdshader" id="4_fx"]
+[ext_resource type="Script" path="res://GameScene/UI/ink_layer.gd" id="2_ink"]
+[ext_resource type="Texture2D" uid="uid://d00nq6kgqrfh0" path="res://Assets/1106_20261120122130.png" id="3_paper"]
+[ext_resource type="Texture2D" uid="uid://3q23ry7o3wbp" path="res://Assets/1106_20261120122200.png" id="4_ring"]
+[ext_resource type="Texture2D" uid="uid://b7ucwdnclxd3t" path="res://Assets/1106_20261120122203.png" id="4_ring2"]
 [ext_resource type="FontFile" uid="uid://c6l5nx7okgnhu" path="res://Assets/Fonts/ShitataruMinchoShogo-EB.otf" id="5_font"]
+[ext_resource type="Shader" path="res://Component/UI/logo_gradient_text.gdshader" id="5_logo_shader"]
 [ext_resource type="AudioStream" path="res://Assets/Sounds/Explosive/AS_1634288_ボン！爆発音_中_01.mp3" id="6_slam"]
 [ext_resource type="AudioStream" path="res://Assets/Sounds/Rockon/AS_119891_コックピットなどの細かい電子音_10.mp3" id="7_beep"]
 [ext_resource type="AudioStream" path="res://Assets/Sounds/UI/AS_1213023_ゲームスタート（SFシューティング）10.mp3" id="8_ui_decide"]
 
-[sub_resource type="ShaderMaterial" id="mat_top"]
-shader = ExtResource("3_shutter")
-shader_parameter/rect_size = Vector2(336, 224)
-shader_parameter/edge_at_bottom = true
-shader_parameter/metal_color = Color(0.86, 0.84, 0.8, 1)
-shader_parameter/slat_height = 14.0
-shader_parameter/edge_height = 16.0
-shader_parameter/stripe_color = Color(0.8, 0.14, 0.06, 1)
-shader_parameter/stripe_dark = Color(0.1, 0.07, 0.07, 1)
+[sub_resource type="ShaderMaterial" id="mat_title"]
+shader = ExtResource("5_logo_shader")
+shader_parameter/top_color = Color(1, 0.33, 0.14, 1)
+shader_parameter/bottom_color = Color(0.3, 0.05, 0.03, 1)
+shader_parameter/top_y = 10.0
+shader_parameter/bottom_y = 40.0
 
-[sub_resource type="ShaderMaterial" id="mat_bottom"]
-shader = ExtResource("3_shutter")
-shader_parameter/rect_size = Vector2(336, 224)
-shader_parameter/edge_at_bottom = false
-shader_parameter/metal_color = Color(0.86, 0.84, 0.8, 1)
-shader_parameter/slat_height = 14.0
-shader_parameter/edge_height = 16.0
-shader_parameter/stripe_color = Color(0.8, 0.14, 0.06, 1)
-shader_parameter/stripe_dark = Color(0.1, 0.07, 0.07, 1)
-
-[sub_resource type="ShaderMaterial" id="mat_fx"]
-shader = ExtResource("4_fx")
-shader_parameter/strength = 0.0
-shader_parameter/noise_amount = 0.13
-shader_parameter/scanline_amount = 0.18
-shader_parameter/tear_amount = 0.02
-shader_parameter/tear_chance = 0.04
-shader_parameter/desaturate = 0.35
-shader_parameter/vignette = 0.6
+[sub_resource type="LabelSettings" id="ls_title"]
+font = ExtResource("5_font")
+font_size = 36
+shadow_size = 6
+shadow_color = Color(0.9, 0.2, 0.08, 0.3)
 
 [sub_resource type="LabelSettings" id="ls_score"]
 font = ExtResource("5_font")
@@ -48,8 +33,15 @@ outline_color = Color(1, 0.99, 0.97, 1)
 
 [sub_resource type="LabelSettings" id="ls_prompt"]
 font = ExtResource("5_font")
-font_size = 11
+font_size = 12
 font_color = Color(0.8, 0.14, 0.06, 1)
+outline_size = 5
+outline_color = Color(1, 0.99, 0.97, 1)
+
+[sub_resource type="LabelSettings" id="ls_title_prompt"]
+font = ExtResource("5_font")
+font_size = 11
+font_color = Color(0.25, 0.2, 0.2, 1)
 outline_size = 5
 outline_color = Color(1, 0.99, 0.97, 1)
 
@@ -65,65 +57,104 @@ confirm_sound = NodePath("ConfirmSound")
 [node name="Root" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0
-mouse_filter = 2
-
-[node name="ShutterTop" type="ColorRect" parent="Root"]
-material = SubResource("mat_top")
-layout_mode = 0
-offset_right = 336.0
-offset_bottom = 224.0
-mouse_filter = 2
-
-[node name="ShutterBottom" type="ColorRect" parent="Root"]
-material = SubResource("mat_bottom")
-layout_mode = 0
-offset_top = 224.0
 offset_right = 336.0
 offset_bottom = 448.0
 mouse_filter = 2
 
-[node name="Board" type="Control" parent="Root"]
+[node name="Wash" type="ColorRect" parent="Root"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 190.0
-offset_right = 324.0
-offset_bottom = 258.0
+offset_right = 336.0
+offset_bottom = 448.0
 mouse_filter = 2
-script = ExtResource("2_board")
-lit_color = Color(1, 0.3, 0.14, 1)
-dim_color = Color(0.2, 0.05, 0.04, 1)
-housing_color = Color(0.09, 0.07, 0.07, 1)
-frame_color = Color(0.8, 0.14, 0.06, 1)
+color = Color(0.99, 0.98, 0.96, 0)
+
+[node name="Paper" type="TextureRect" parent="Root"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_right = 336.0
+offset_bottom = 448.0
+mouse_filter = 2
+texture = ExtResource("3_paper")
+expand_mode = 1
+
+[node name="Ring" type="TextureRect" parent="Root"]
+layout_mode = 0
+offset_top = -52.0
+offset_right = 336.0
+offset_bottom = 396.0
+pivot_offset = Vector2(168, 224)
+mouse_filter = 2
+texture = ExtResource("4_ring")
+expand_mode = 1
+
+[node name="Ring2" type="TextureRect" parent="Root"]
+layout_mode = 0
+offset_top = -52.0
+offset_right = 336.0
+offset_bottom = 396.0
+pivot_offset = Vector2(168, 224)
+mouse_filter = 2
+texture = ExtResource("4_ring2")
+expand_mode = 1
+
+[node name="Ink" type="Control" parent="Root"]
+layout_mode = 0
+offset_right = 336.0
+offset_bottom = 448.0
+mouse_filter = 2
+script = ExtResource("2_ink")
+
+[node name="TitleLabel" type="Label" parent="Root"]
+material = SubResource("mat_title")
+layout_mode = 0
+offset_top = 148.0
+offset_right = 336.0
+offset_bottom = 196.0
+text = "GAME OVER"
+label_settings = SubResource("ls_title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Line" type="ColorRect" parent="Root"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 200.0
+offset_right = 278.0
+offset_bottom = 201.0
+mouse_filter = 2
+color = Color(0.8, 0.14, 0.06, 1)
 
 [node name="ScoreLabel" type="Label" parent="Root"]
 layout_mode = 0
-offset_top = 272.0
+offset_top = 214.0
 offset_right = 336.0
-offset_bottom = 290.0
+offset_bottom = 234.0
 text = "SCORE 000000000"
 label_settings = SubResource("ls_score")
 horizontal_alignment = 1
 
 [node name="PromptLabel" type="Label" parent="Root"]
 layout_mode = 0
-offset_top = 294.0
+offset_top = 276.0
 offset_right = 336.0
-offset_bottom = 310.0
-text = "PRESS SHOT TO RETRY"
+offset_bottom = 294.0
+text = "SHOT [SPACE] : CONTINUE"
 label_settings = SubResource("ls_prompt")
 horizontal_alignment = 1
 
-[node name="ScreenFx" type="ColorRect" parent="Root"]
-material = SubResource("mat_fx")
+[node name="TitlePrompt" type="Label" parent="Root"]
 layout_mode = 0
+offset_top = 296.0
 offset_right = 336.0
-offset_bottom = 448.0
-mouse_filter = 2
+offset_bottom = 312.0
+text = "PAUSE [ESC] : TITLE"
+label_settings = SubResource("ls_title_prompt")
+horizontal_alignment = 1
 
 [node name="SlamSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6_slam")
-volume_db = -4.0
-pitch_scale = 0.6
+volume_db = -6.0
+pitch_scale = 0.5
 
 [node name="ConfirmSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("8_ui_decide")

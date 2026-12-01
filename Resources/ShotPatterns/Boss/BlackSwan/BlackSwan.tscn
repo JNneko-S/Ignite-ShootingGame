@@ -33,6 +33,14 @@
 [ext_resource type="Script" uid="uid://hlk5r7h3h1bl" path="res://Component/Boss/States/boss_dive_state.gd" id="st_dive"]
 [ext_resource type="Script" uid="uid://ds7744w0iej0f" path="res://Component/Boss/States/boss_shoot_state.gd" id="st_shoot"]
 [ext_resource type="Script" path="res://Component/Death/crash_fall.gd" id="crash_fall"]
+[ext_resource type="Script" path="res://Component/Part/enemy_part.gd" id="part_script"]
+[ext_resource type="Script" path="res://Component/Hurtbox/Hurtbox.gd" id="hurtbox_script"]
+[ext_resource type="Script" path="res://Component/Boss/swan_resupply.gd" id="resupply_script"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl29.png" id="supply_0"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl30.png" id="supply_1"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl31.png" id="supply_2"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl32.png" id="supply_3"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl33.png" id="supply_4"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_aimfan_e.tres" id="l2_k1_aimfan_e"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_aimfan_n.tres" id="l2_k1_aimfan_n"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_aimfan_h.tres" id="l2_k1_aimfan_h"]
@@ -66,6 +74,9 @@ size = Vector2(6.122448, 23.663261)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6di3i"]
 size = Vector2(263, 154)
+
+[sub_resource type="CircleShape2D" id="wing_turret_shape"]
+radius = 13.0
 
 [sub_resource type="Resource" id="main_p1"]
 script = ExtResource("shooter_phase")
@@ -193,7 +204,7 @@ hframes = 6
 [node name="Sprite2D6" type="Sprite2D" parent="." index="5" unique_id=818101113]
 z_index = 2
 scale = Vector2(1.4, 1.4)
-texture = ExtResource("7_xjkgf")
+texture = null
 
 [node name="CannonL" parent="Sprite2D6" index="0" unique_id=601000001 instance=ExtResource("shooter_scene")]
 z_index = 2
@@ -204,6 +215,59 @@ autostart = false
 z_index = 2
 position = Vector2(79.576, -8.966)
 autostart = false
+
+[node name="WingTurretLPart" type="Node2D" parent="Sprite2D6" node_paths=PackedStringArray("shooters")]
+z_index = 2
+position = Vector2(-81, -16.5)
+script = ExtResource("part_script")
+max_hp = 2600
+destroyed_look = 1
+shooters = [NodePath("../CannonL")]
+break_score = 3000
+
+[node name="Sprite2D" type="Sprite2D" parent="Sprite2D6/WingTurretLPart"]
+texture = ExtResource("7_xjkgf")
+region_enabled = true
+region_rect = Rect2(100, 95, 18, 26)
+
+[node name="Hurtbox" type="Area2D" parent="Sprite2D6/WingTurretLPart"]
+collision_layer = 64
+collision_mask = 8
+script = ExtResource("hurtbox_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sprite2D6/WingTurretLPart/Hurtbox"]
+shape = SubResource("wing_turret_shape")
+
+[node name="Timer" type="Timer" parent="Sprite2D6/WingTurretLPart/Hurtbox"]
+wait_time = 0.2
+one_shot = true
+
+[node name="WingTurretRPart" type="Node2D" parent="Sprite2D6" node_paths=PackedStringArray("shooters")]
+z_index = 2
+position = Vector2(80, -15.5)
+script = ExtResource("part_script")
+max_hp = 2600
+destroyed_look = 1
+shooters = [NodePath("../CannonR")]
+break_score = 3000
+
+[node name="Sprite2D" type="Sprite2D" parent="Sprite2D6/WingTurretRPart"]
+texture = ExtResource("7_xjkgf")
+region_enabled = true
+region_rect = Rect2(261, 96, 18, 26)
+
+[node name="Hurtbox" type="Area2D" parent="Sprite2D6/WingTurretRPart"]
+collision_layer = 64
+collision_mask = 8
+script = ExtResource("hurtbox_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sprite2D6/WingTurretRPart/Hurtbox"]
+shape = SubResource("wing_turret_shape")
+
+[node name="Timer" type="Timer" parent="Sprite2D6/WingTurretRPart/Hurtbox"]
+wait_time = 0.2
+one_shot = true
+
 
 [node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0.5, -22)
@@ -305,6 +369,7 @@ start_delay = 5.0
 
 [node name="BossScrollBoost" type="Node" parent="." unique_id=701000001]
 script = ExtResource("scroll_boost")
+boost = 10.0
 
 [node name="ShadowFlyby" type="Node" parent="." unique_id=701000002]
 script = ExtResource("shadow_flyby")
@@ -312,3 +377,8 @@ texture = ExtResource("tex_escort")
 
 [node name="CrashFall" type="Node" parent="."]
 script = ExtResource("crash_fall")
+
+[node name="SwanResupply" type="Node" parent="."]
+script = ExtResource("resupply_script")
+frames = Array[Texture2D]([ExtResource("supply_0"), ExtResource("supply_1"), ExtResource("supply_2"), ExtResource("supply_3"), ExtResource("supply_4")])
+dock_offset = Vector2(0, -40)

@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="enter"]
 script = ExtResource("2")
-target = Vector2(240, 245)
+target = Vector2(240, 210)
 duration = 5.5
 wait_after = 1.5
 y_trans = 4
@@ -13,7 +13,7 @@ y_ease = 1
 
 [sub_resource type="Resource" id="drift_1"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -21,7 +21,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_2"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -29,7 +29,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_3"]
 script = ExtResource("2")
-target = Vector2(215, 255)
+target = Vector2(215, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -37,7 +37,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_4"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -45,7 +45,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_5"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -53,7 +53,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_6"]
 script = ExtResource("2")
-target = Vector2(265, 255)
+target = Vector2(265, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -61,7 +61,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_7"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -69,7 +69,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_8"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -77,7 +77,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_9"]
 script = ExtResource("2")
-target = Vector2(215, 255)
+target = Vector2(215, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -85,7 +85,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_10"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -93,7 +93,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_11"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -101,7 +101,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_12"]
 script = ExtResource("2")
-target = Vector2(265, 255)
+target = Vector2(265, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -109,7 +109,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_13"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -117,7 +117,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_14"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -125,7 +125,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_15"]
 script = ExtResource("2")
-target = Vector2(215, 255)
+target = Vector2(215, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -133,7 +133,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_16"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -141,7 +141,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_17"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -149,7 +149,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_18"]
 script = ExtResource("2")
-target = Vector2(265, 255)
+target = Vector2(265, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -157,7 +157,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_19"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -165,7 +165,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_20"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -173,7 +173,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_21"]
 script = ExtResource("2")
-target = Vector2(215, 255)
+target = Vector2(215, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -181,7 +181,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_22"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -189,7 +189,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_23"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -197,7 +197,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_24"]
 script = ExtResource("2")
-target = Vector2(265, 255)
+target = Vector2(265, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -205,7 +205,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_25"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -213,7 +213,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_26"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -221,7 +221,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_27"]
 script = ExtResource("2")
-target = Vector2(215, 255)
+target = Vector2(215, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -229,7 +229,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_28"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -237,7 +237,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_29"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -245,7 +245,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_30"]
 script = ExtResource("2")
-target = Vector2(265, 255)
+target = Vector2(265, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -253,7 +253,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_31"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -261,7 +261,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_32"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -269,7 +269,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_33"]
 script = ExtResource("2")
-target = Vector2(215, 255)
+target = Vector2(215, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -277,7 +277,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_34"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -285,7 +285,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_35"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -293,7 +293,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_36"]
 script = ExtResource("2")
-target = Vector2(265, 255)
+target = Vector2(265, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -301,7 +301,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_37"]
 script = ExtResource("2")
-target = Vector2(215, 240)
+target = Vector2(215, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -309,7 +309,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_38"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -317,7 +317,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_39"]
 script = ExtResource("2")
-target = Vector2(215, 255)
+target = Vector2(215, 220)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1
@@ -325,7 +325,7 @@ y_trans = 1
 
 [sub_resource type="Resource" id="drift_40"]
 script = ExtResource("2")
-target = Vector2(265, 240)
+target = Vector2(265, 205)
 duration = 3.6
 wait_after = 0.5
 x_trans = 1

@@ -5,9 +5,9 @@
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/shot_gunship_3way_l_kai.tres" id="p1"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/shot_gunship_3way_r_kai.tres" id="p2"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Exclusive/ex_e_zako_ring3d.tres" id="ex_ex_e_zako_ring3d"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MT3.png" id="t0"]
 
 [node name="GunshipKai" instance=ExtResource("base")]
-modulate = Color(1, 0.72, 0.68, 1)
 
 [node name="HPComponent" parent="."]
 max_hp = 1800
@@ -18,3 +18,16 @@ patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("ex_ex_e_z
 
 [node name="EnemyShooterComponent" parent="GunRight"]
 patterns = Array[ExtResource("shot")]([ExtResource("p2"), ExtResource("ex_ex_e_zako_ring3d")])
+
+[node name="Sprite2D" parent="."]
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("t0")
+
+[node name="Thruster" parent="."]
+visible = false
+
+[node name="Sprite2D" parent="GunLeft"]
+visible = false
+
+[node name="Sprite2D" parent="GunRight"]
+visible = false

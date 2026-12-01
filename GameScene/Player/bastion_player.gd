@@ -80,6 +80,10 @@ class_name BastionPlayer
 ## イグナイトで跳ね返した弾(反射弾)の威力の倍率(PHOENIX の反射弾に対して)
 @export var reflect_damage_scale : float = 2.0
 
+@export_group("BASTION: MAXイグナイト")
+## MAXイグナイト中の、ショットガンの届く距離の倍率(威力は変わらない)
+@export var max_ignite_range_scale : float = 1.5
+
 @export_group("BASTION: イグナイトのあと")
 ## イグナイトが終わったあとの無敵が切れてから、その無敵と同じ秒数のあいだ、グレイズで入るゲージがこの倍になる。
 ## 無敵中はグレイズしないので、危ないところでグレイズしたときだけ得をする。そのあいだ、機体が水色に脈打つ
@@ -177,12 +181,12 @@ func _at(values : Array, index : int, fallback : float) -> float:
 
 ## 子機の威力の倍率(イグナイト中は Ignite Option Scale 倍)
 func _power() -> float:
-	return (ignite_option_scale if is_igniting else 1.0) * boost_power_scale()
+	return (ignite_option_scale if is_igniting else 1.0) * boost_power_scale() * max_ignite_level_scale()
 
 func _fire_shotgun(volley_damage : float) -> void:
 	var size := pellet_scale * (ignite_pellet_size if is_igniting else 1.0)
 	# 合計を弾に分ける(割り切れない分は、はじめの弾に1ずつ足す)。イグナイト中は Ignite Pellet Dps の火力
-	var total := maxi(roundi(volley_damage * boost_power_scale()), pellet_count)
+	var total := maxi(roundi(volley_damage * boost_power_scale() * max_ignite_level_scale()), pellet_count) # MAXイグナイトのレベルによる倍率も掛ける
 	for i in pellet_count:
 		var each : int = total / pellet_count + (1 if i < total % pellet_count else 0)
 		var t := 0.5 if pellet_count <= 1 else float(i) / (pellet_count - 1)
@@ -191,14 +195,23 @@ func _fire_shotgun(volley_damage : float) -> void:
 		get_tree().current_scene.add_child(bullet)
 		bullet.global_position = global_position + muzzle_offset
 		bullet.setup(Vector2.UP.rotated(deg_to_rad(angle)), pellet_speed * randf_range(0.92, 1.05), each, 0)
-		bullet.life = pellet_life
+		bullet.life = pellet_life * (max_ignite_range_scale if is_max_ignite() else 1.0) # MAXイグナイト中は、遠くまで届く
 		bullet.scale = Vector2.ONE * size
 		bullet.modulate = Color(1.4, 1.25, 1.1, 1.0) if is_igniting else Color(1.0, 1.0, 1.0, pellet_alpha)
+		if is_max_ignite():
+			_missile_look(bullet)
 
 ## 子機: ふだんは自機のまわりを回り、外向き(自機から子機の向き)に 2way で撃つ。
 ## Shift 中は、自機の横に並んで、斜め上へミサイルを1発ずつ撃つ(左入力で右上、右入力で左上。ロックはしない)
 func _fire_options() -> void:
 	if options.is_empty() or bullet_scene == null:
+		return
+	if options_in_max_formation():
+		# MAXイグナイト中: 子機は自機の前に並び、まっすぐ前へ 2way で撃つ
+		for option in options:
+			for side in [-0.5, 0.5]:
+				var dir := Vector2.UP.rotated(deg_to_rad(option_way_spread * 0.5 * side))
+				_style_option_bullet(option.fire(bullet_scene, shot_speed, option_damage * 0.5 * _power(), null, 0.0, dir))
 		return
 	if is_focusing:
 		_fire_missiles()
@@ -299,3 +312,56 @@ func _update_boost(delta : float) -> void:
 
 func graze_gain_scale() -> float:
 	return after_ignite_graze_scale if _boost_left > 0.0 else 1.0
+
+# ---------------------------------------------------------------- MAXイグナイト
+
+var _barrier : BastionBarrier
+
+## MAXイグナイト: 前にバリアを押し出して、画面いっぱいに張る(終わったら、たたむ)
+func _on_max_ignite(level : int) -> void:
+	if level > 0:
+		if is_instance_valid(_barrier):
+			_barrier.queue_free()
+		_barrier = BastionBarrier.new()
+		_barrier.player = self
+		add_child(_barrier)
+	elif is_instance_valid(_barrier):
+		_barrier.close()
+		_barrier = null
+
+## 子機を、自機の前に並べる形にするか(MAXイグナイト中。並ぶ前に、自機のまわりをぐるぐる回る)
+func options_in_max_formation() -> bool:
+	return is_max_ignite()
+
+# ---------------------------------------------------------------- MAXイグナイトのミサイル弾
+
+const _MISSILE_TEX := preload("res://Assets/Full Shmup Asset Pack/Bullet Pack/Update/Missiles/Missile6_strip5.png")
+const _TextureCycle := preload("res://Component/Motion/texture_cycle.gd")
+## 当たったときの大爆発の間隔(ミリ秒。弾が多いので、出しすぎないように)
+const MISSILE_BLAST_GAP_MSEC : int = 45
+static var _last_blast_msec : int = 0
+
+## MAXイグナイト中のショットガンの弾: ミサイルの絵(噴射が瞬く)にして、敵に当たると大爆発する(見た目だけ)
+func _missile_look(bullet : Bullet) -> void:
+	var sprite := bullet.get_node_or_null("Sprite2D") as Sprite2D
+	if sprite:
+		if bullet.animation_player:
+			bullet.animation_player.stop()
+		sprite.texture = _MISSILE_TEX
+		sprite.hframes = 5
+		sprite.vframes = 1
+		sprite.frame = randi() % 5
+		var cycle := Node.new()
+		cycle.set_script(_TextureCycle)
+		cycle.set("fps", 18.0)
+		sprite.add_child(cycle)
+	bullet.modulate = Color(1.2, 1.1, 1.0, 1.0)
+	bullet.scale = Vector2.ONE * 1.1
+	bullet.damage_dealt.connect(func(_hurtbox) -> void:
+		var now := Time.get_ticks_msec()
+		if now - _last_blast_msec < MISSILE_BLAST_GAP_MSEC or not is_instance_valid(bullet):
+			return
+		_last_blast_msec = now
+		var at := bullet.global_position
+		Explosion.spawn(get_tree(), Explosion.EXPLOSIVE, at, randf_range(1.6, 2.2))
+		Explosion.spawn(get_tree(), Explosion.WAVE, at, 1.2))

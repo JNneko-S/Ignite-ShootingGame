@@ -51,6 +51,7 @@ var _time : float = 0.0
 var _serial : int = 0
 
 func _ready() -> void:
+	_make_body()
 	if sync_pattern != "":
 		autostart = false
 		_connect_sync.call_deferred()
@@ -131,6 +132,8 @@ var _silenced : bool = false
 func stop_beam() -> void:
 	_serial += 1
 	state = BeamState.IDLE
+	if _body:
+		_body.visible = false
 	_set_hit(false)
 	queue_redraw()
 
@@ -183,6 +186,8 @@ func _process(delta : float) -> void:
 	if part and is_instance_valid(part):
 		global_position = part.global_position
 	if state == BeamState.IDLE:
+		if _body and _body.visible:
+			_body.visible = false
 		return
 	_time += delta
 	if _part_destroyed() or (_owner_enemy() and _owner_enemy().hp_component.hp <= 0) or TrainBossMover.holds_fire(_owner_enemy()) or EnemyShooter.is_holding_fire() or not _in_view_height():
@@ -194,26 +199,30 @@ func _process(delta : float) -> void:
 		var speed := deg_to_rad(sweep_deg) / maxf(fire_time, 0.01)
 		_angle += speed * delta * (1.0 if clockwise else -1.0) # 画面は y が下なので、角度が増えると時計回り
 	_hitbox.global_rotation = _angle
+	_update_cut()
+	_update_body()
 	queue_redraw()
 
 func _draw() -> void:
 	if state == BeamState.IDLE:
 		return
 	var dir := Vector2.from_angle(_angle - global_rotation)
-	var end := dir * length
+	var end := dir * (minf(cut_length, length) if state == BeamState.FIRE else length)
 	if state == BeamState.WARN:
 		# 予告: 細い線が点滅する
 		var blink := 0.35 + 0.35 * absf(sin(_time * 18.0))
 		draw_line(Vector2.ZERO, end, Color(color, blink), 2.0)
 		return
-	# ビーム: 外側の光 → 内側の光 → 白い芯。少しゆらぐ
+	# ビームの本体は、シェーダーの板(_body)が描く。ここでは、撃つところの光の玉だけ
 	var wobble := 1.0 + 0.12 * sin(_time * 40.0)
 	var grow := clampf(_time / 0.12, 0.0, 1.0)
 	var w := width * wobble * grow
-	draw_line(Vector2.ZERO, end, Color(color, 0.25), w * 1.8)
-	draw_line(Vector2.ZERO, end, Color(color, 0.7), w)
-	draw_line(Vector2.ZERO, end, Color(1.0, 0.95, 0.85), w * 0.4)
 	draw_circle(Vector2.ZERO, w * 0.9, Color(1.0, 0.9, 0.8, 0.9))
+	if cut_length < length - 0.5:
+		# 自機のレーザー・バリアとぶつかって、止められているところ: 光がはじける
+		var flick := 0.8 + 0.4 * sin(_time * 60.0)
+		draw_circle(end, w * 1.4 * flick, Color(color, 0.45))
+		draw_circle(end, w * 0.8 * flick, Color(1.0, 0.95, 0.85, 0.9))
 
 ## 撃つ位置の高さが、画面の中か(画面の上下の外にいるときは撃たない)
 func _in_view_height() -> bool:
@@ -242,3 +251,67 @@ func _wait(seconds : float) -> void:
 	if seconds <= 0.0:
 		return
 	await get_tree().create_timer(seconds, false).timeout
+
+# ---------------------------------------------------------------- 自機のレーザー・バリアとの相殺
+
+## 自機のレーザーやバリア("beam_blocker" グループ。block_distance(始点, 向き, 長さ) で、当たるまでの距離を返す)に
+## ぶつかったところまでの長さ。当たり判定も、そこまでにする
+var cut_length : float = INF
+var _clash_wait : float = 0.0
+
+func _update_cut() -> void:
+	var cut := length
+	if state == BeamState.FIRE:
+		var origin := global_position
+		var dir := Vector2.from_angle(_angle)
+		for node in get_tree().get_nodes_in_group("beam_blocker"):
+			if is_instance_valid(node) and node.has_method("block_distance"):
+				cut = minf(cut, float(node.block_distance(origin, dir, length)))
+	cut_length = cut
+	if _shape and _shape.shape is RectangleShape2D:
+		var rect := _shape.shape as RectangleShape2D
+		rect.size.x = maxf(cut, 1.0)
+		_shape.position = Vector2(cut * 0.5, 0.0)
+	if cut < length - 0.5:
+		_clash_wait -= get_process_delta_time()
+		if _clash_wait <= 0.0:
+			_clash_wait = 0.06
+			var at := global_position + Vector2.from_angle(_angle) * cut
+			SparkBurst.spawn(get_tree().current_scene, at, 4, color.lerp(Color.WHITE, 0.4))
+
+# ---------------------------------------------------------------- 見た目(シェーダー)
+
+const _BEAM_SHADER := preload("res://Component/Beam/enemy_beam.gdshader")
+var _body : Polygon2D
+var _body_mat : ShaderMaterial
+
+## ビームの本体を描く板(シェーダー)
+func _make_body() -> void:
+	_body_mat = ShaderMaterial.new()
+	_body_mat.shader = _BEAM_SHADER
+	_body = Polygon2D.new()
+	var img := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	_body.texture = ImageTexture.create_from_image(img)
+	_body.material = _body_mat
+	_body.show_behind_parent = true # 撃つところの光の玉は、ビームの上に描く
+	_body.visible = false
+	add_child(_body)
+
+## 撃っているあいだ、ビームの向き・長さ(止められていれば、そこまで)・太さに合わせる
+func _update_body() -> void:
+	if _body == null:
+		return
+	if state != BeamState.FIRE:
+		_body.visible = false
+		return
+	_body.visible = true
+	var wobble := 1.0 + 0.12 * sin(_time * 40.0)
+	var grow := clampf(_time / 0.12, 0.0, 1.0)
+	var half := width * wobble * grow * 1.1
+	var len := maxf(minf(cut_length, length), 1.0)
+	_body.polygon = PackedVector2Array([Vector2(0, -half), Vector2(len, -half), Vector2(len, half), Vector2(0, half)])
+	_body.uv = PackedVector2Array([Vector2(0, 0), Vector2(2, 0), Vector2(2, 2), Vector2(0, 2)])
+	_body.rotation = _angle - global_rotation
+	_body_mat.set_shader_parameter("color", color)
+	_body_mat.set_shader_parameter("length_px", len)

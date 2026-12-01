@@ -158,6 +158,8 @@
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp4h_fin_residue_spiral_a.tres" id="ct_sp4h_fin_residue_spiral_a"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp4h_extra1_a.tres" id="ct_sp4h_extra1_a"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp4h_extra2_a.tres" id="ct_sp4h_extra2_a"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Final/fin_hydra_missile.tres" id="fin_hydra_missile"]
+[ext_resource type="Script" path="res://Component/Boss/missile_laser_launcher.gd" id="missile_launcher"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(104.0, 260.0)
@@ -186,7 +188,7 @@ loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_nr1_terraces
 script = ExtResource("shooter_phase")
 loop2_replace = true
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_nr2_net_e"), ExtResource("l2_nr2_net_n"), ExtResource("l2_nr2_net_h"), ExtResource("l2_n2_rows_e"), ExtResource("l2_n2_rows_n"), ExtResource("l2_n2_rows_h"), ExtResource("l2_nr2_footprint_e"), ExtResource("l2_nr2_footprint_n"), ExtResource("l2_nr2_footprint_h"), ExtResource("l2_n2_q_freezering_e"), ExtResource("l2_n2_q_freezering_n"), ExtResource("l2_n2_q_freezering_h")])
-sequence = Array[ExtResource("shot_script")]([ExtResource("fin_spider_web"), ExtResource("fin_aim_lace"), ExtResource("fin_washer_easy"), ExtResource("fin_residue_spiral"), ExtResource("ex_n_residue_net"), ExtResource("ex_h_residue_turncoat"), ExtResource("ex_frozen"), ExtResource("fin_residue_terraces"), ExtResource("fin_aim_lace"), ExtResource("n_blizzard_fall")])
+sequence = Array[ExtResource("shot_script")]([ExtResource("fin_spider_web"), ExtResource("fin_hydra_missile"), ExtResource("fin_aim_lace"), ExtResource("fin_washer_easy"), ExtResource("fin_residue_spiral"), ExtResource("ex_n_residue_net"), ExtResource("ex_h_residue_turncoat"), ExtResource("ex_frozen"), ExtResource("fin_residue_terraces"), ExtResource("fin_aim_lace"), ExtResource("n_blizzard_fall")])
 loop2_patterns = Array[ExtResource("shot_script")]([])
 
 
@@ -505,7 +507,7 @@ hp_ratio = 0.12
 boss_modulate = Color(1, 0.42, 0.38, 1)
 
 [node name="NucleoCore" instance=ExtResource("base")]
-scale = Vector2(1.15, 1.15)
+scale = Vector2(1.4, 1.4)
 
 [node name="Sprite2D" parent="." index="0"]
 visible = false
@@ -1392,3 +1394,6 @@ spell_name = "九頭竜 -ヒュドラ-"
 lethal = true
 duration = 16.0
 patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("ct_sp4h_sp4_hydra_heads_e"), ExtResource("ct_sp4h_fin_residue_spiral_e"), ExtResource("ct_sp4h_sp4_hydra_heads_n"), ExtResource("ct_sp4h_fin_residue_spiral_n"), ExtResource("ct_sp4h_sp4_hydra_heads_h"), ExtResource("ct_sp4h_fin_residue_spiral_h"), ExtResource("ct_sp4h_extra1_h"), ExtResource("ct_sp4h_sp4_hydra_heads_a"), ExtResource("ct_sp4h_fin_residue_spiral_a"), ExtResource("ct_sp4h_extra1_a"), ExtResource("ct_sp4h_extra2_a")])
+
+[node name="MissileLaserLauncher" type="Node" parent="."]
+script = ExtResource("missile_launcher")

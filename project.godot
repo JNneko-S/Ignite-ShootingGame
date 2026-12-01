@@ -23,6 +23,7 @@ GameSettings="*res://Component/Settings/game_settings.gd"
 SceneSwitcher="*res://Component/Scene/scene_switcher.gd"
 SoundManager="*res://sound_manager.gd"
 Achievements="*res://Component/Achievements/achievements.gd"
+SideFrame="*res://Component/UI/side_frame.gd"
 
 [display]
 

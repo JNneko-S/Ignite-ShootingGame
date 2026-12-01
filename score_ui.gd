@@ -141,8 +141,13 @@ func _on_extended(_lives : int) -> void:
 	tween.tween_property(_extend_label, "modulate:a", 0.0, 0.3)
 	tween.tween_callback(func() -> void: _extend_label.visible = false)
 
+## オンのあいだは、ステージクリアのボーナスを出さない(ゲームクリアのリザルト画面が、代わりに出すとき)
+static var suppress_stage_bonus : bool = false
+
 ## ステージクリアのボーナスを、1行ずつ出していく
 func _on_stage_bonus(lines : Array, total : int) -> void:
+	if suppress_stage_bonus:
+		return
 	for child in _result.get_children():
 		child.queue_free()
 	_result.visible = true

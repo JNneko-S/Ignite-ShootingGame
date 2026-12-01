@@ -363,6 +363,8 @@ func _fire(pattern : ShotPattern, shot_index : int, aim_angle : float) -> void:
 				angle = (at - origin).angle()
 			spawn_bullets(pattern, shot_index, angle, origin, parent, default_bullet_scene, mirror, deg_to_rad(turn_degrees),
 					0, heading, target)
+	if _boss_fx():
+		AttackFx.muzzle(self, pattern, aim_angle) # ボスの発射の光と火花
 	last_fire_swing = pattern.swing_barrel
 	if pattern.swing_barrel:
 		# 弾の向きの平均(砲身を、そちらへ振る)
@@ -556,3 +558,13 @@ func _run_companion(companion : ShotPattern, generation : int, together : Dictio
 		await _run_once(companion, generation)
 		if is_inside_tree():
 			await get_tree().process_frame
+
+## ボス・中ボスの砲口か(攻撃の光と火花を出す)。ボスの印は出てから付くので、ボスとわかったら覚える(わかるまでは毎回調べる)
+var _boss_fx_known : bool = false
+func _boss_fx() -> bool:
+	if _boss_fx_known:
+		return true
+	var enemy := _owner_enemy()
+	if enemy and (enemy.is_midboss or enemy.boss_reach_time >= 0.0):
+		_boss_fx_known = true
+	return _boss_fx_known

@@ -20,6 +20,8 @@ var slot : int = 0
 ## 弾は向きどおりに撃ち出してから、ロックした敵へ曲がっていく
 @export var lock_slots : Array[Vector2] = [Vector2(-16, -12), Vector2(16, -12), Vector2(-34, 2), Vector2(34, 2)]
 @export var lock_slot_angles : Array[float] = [0.0, 0.0, 0.0, 0.0]
+## MAXイグナイトのフォーメーション(自機が options_in_max_formation() で true を返すとき)の位置。向きは真上
+@export var max_slots : Array[Vector2] = [Vector2(-22, -34), Vector2(22, -34), Vector2(-50, -22), Vector2(50, -22)]
 ## 位置へ追いつく速さ(大きいほどぴったり付いてくる)
 @export var follow_sharpness : float = 14.0
 ## 0 より大きければ、通常のとき(低速移動・ロックオンでないとき)は、自機を中心に、この半径(px)の円の上を回る(BASTION)。
@@ -188,6 +190,7 @@ func _offset_for(mode : int) -> Vector2:
 	match mode:
 		1: list = focus_slots
 		2: list = lock_slots
+		3: list = max_slots
 	if list.is_empty():
 		return Vector2.ZERO
 	return list[slot % list.size()]
@@ -196,14 +199,17 @@ func _offset_for(mode : int) -> Vector2:
 func shot_angle() -> float:
 	var list : Array[float] = slot_angles
 	match _mode():
+		3: return 0.0
 		1: list = focus_slot_angles
 		2: list = lock_slot_angles
 	if list.is_empty():
 		return 0.0
 	return list[slot % list.size()]
 
-## 0: 通常 / 1: 低速移動中(ロックなし) / 2: ロックオン中
+## 0: 通常 / 1: 低速移動中(ロックなし) / 2: ロックオン中 / 3: MAXイグナイトのフォーメーション
 func _mode() -> int:
+	if _player.has_method("options_in_max_formation") and _player.options_in_max_formation() and not max_slots.is_empty():
+		return 3
 	if _player.is_locking_on() and not lock_slots.is_empty():
 		return 2
 	if _player.is_focusing:
