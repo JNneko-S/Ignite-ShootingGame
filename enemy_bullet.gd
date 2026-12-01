@@ -52,6 +52,10 @@ var _split_in : float = -1.0 # 割れるまでの残り秒数。マイナスな�
 var _split_depth : int = 0
 ## 撃った敵が、撃ったときに動いていた向き(ラジアン)。Split Across Motion の弾幕で、割れる向きの基準にする。NAN なら使わない
 var split_heading : float = NAN
+## 超巨大弾(GigaAura を持つ弾)は、割れる CONDENSE_TIME 秒前から縮んで光を吸い込み(凝縮)、割れるときに爆発する
+const CONDENSE_TIME : float = 0.45
+const _CondenseFx := preload("res://GameScene/Effect/condense_fx.gd")
+var _condensing : bool = false
 ## 集合弾(ShotPattern の Cluster Layers)の、群れの真ん中からのずれ。群れで向きを変える(AIM_GROUP)ときに使う
 var group_offset : Vector2 = Vector2.ZERO
 ## 立体弾幕(ShotPattern の Ring3d): 回る輪の中の位置。弾はふつうに飛びながら、輪の中の位置のずれを足す
@@ -206,10 +210,34 @@ static func _emit_sequence(parent : Node, pattern : ShotPattern, aim : float, at
 	if is_instance_valid(emitter):
 		emitter.queue_free()
 
+## 凝縮: 止まりながら縮んで白く光り、まわりの光を吸い込む(割れる直前の合図)
+func _begin_condense() -> void:
+	_condensing = true
+	var left := maxf(_split_in, 0.05)
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(self, "speed", 0.0, left).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "scale", scale * 0.55, left).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tween.tween_property(self, "modulate", Color(2.2, 1.9, 1.6, modulate.a), left)
+	var parent := get_parent()
+	if parent:
+		var fx := Node2D.new()
+		fx.set_script(_CondenseFx)
+		fx.set("target", self)
+		fx.set("time", left)
+		fx.set("radius", 40.0 + 30.0 * global_scale.x)
+		parent.add_child(fx)
+		fx.global_position = global_position
+
 ## 割れて、Split Pattern の弾を出し、自分は消える
 func _split() -> void:
 	_split_in = -1.0
 	var parent := get_parent()
+	if _condensing:
+		# 凝縮したあとは、爆発して割れる
+		Explosion.spawn(get_tree(), Explosion.WAVE, global_position, 1.6 + 0.4 * global_scale.x)
+		var camera := StageCamera.of(self)
+		if camera:
+			camera.shake(5.0, 0.25)
 	if _split_pattern.split_vanish or _split_pattern.split_pattern == null:
 		vanish(0.0) # 割れずに光って消える(巨大弾に吸い込まれる弾など)
 		return
@@ -448,6 +476,8 @@ func _physics_process(delta : float) -> void:
 		BulletState.NORMAL:
 			if _split_in >= 0.0:
 				_split_in -= delta
+				if not _condensing and _split_in <= CONDENSE_TIME and has_node("GigaAura"):
+					_begin_condense()
 				if _split_in <= 0.0:
 					_split()
 					return

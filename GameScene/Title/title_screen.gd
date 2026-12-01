@@ -69,6 +69,7 @@ var _toast_tween : Tween
 var _start_arrows : StartArrows
 
 func _ready() -> void:
+	_show_rate_tier_up.call_deferred()
 	_menu.visible = false
 	_menu.modulate.a = 0.0
 	_toast.modulate.a = 0.0
@@ -248,8 +249,10 @@ func _decide() -> void:
 	match _index:
 		Item.START:
 			SoundManager.play(confirm_sound)
-			var to := practice_scene if _practice else ship_select_scene
-			_leave(func() -> void: SceneSwitcher.change(to))
+			if _practice:
+				_go_practice()
+				return
+			_leave(func() -> void: SceneSwitcher.change(ship_select_scene))
 		Item.OPTION:
 			_open_panel(_option)
 		Item.SCORE_BOARD:
@@ -309,6 +312,27 @@ func _leave(after : Callable) -> void:
 	await tween.finished
 	after.call()
 
+## PRACTICE: 押した瞬間にロード画面を出し、そのあいだにミッションの一覧(重い)を作ってから、プラクティスの画面へ
+func _go_practice() -> void:
+	_state = Phase.LEAVING
+	if music and music.playing:
+		if music.finished.is_connected(music.play):
+			music.finished.disconnect(music.play)
+		create_tween().tween_property(music, "volume_db", -60.0, 0.4)
+	create_tween().tween_property(_fade, "color:a", 1.0, 0.2)
+	var loading = load("res://GameScene/UI/loading_overlay.gd")
+	var done := [false]
+	var wait_loading := func() -> void:
+		await loading.run(get_tree(), true)
+		done[0] = true
+	wait_loading.call()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	(load("res://Component/Practice/practice_rating.gd") as GDScript).missions() # 全部のミッションの一覧(プラクティスの画面で使う)
+	while not done[0]:
+		await get_tree().process_frame
+	get_tree().change_scene_to_file(practice_scene)
+
 # ---------------------------------------------------------------- 放置の実績
 
 ## タイトル画面で、何も操作していない時間(秒)
@@ -364,3 +388,12 @@ class StartArrows extends Control:
 		var right := c.x + half_width + wobble
 		draw_colored_polygon(PackedVector2Array([Vector2(left, c.y), Vector2(left + w, c.y - h), Vector2(left + w, c.y + h)]), color)
 		draw_colored_polygon(PackedVector2Array([Vector2(right, c.y), Vector2(right - w, c.y - h), Vector2(right - w, c.y + h)]), color)
+
+## ゲームレートの段階が上がっていたら(前のプレイの記録で)、その演出を見せる
+func _show_rate_tier_up() -> void:
+	var change := ScoreBoard.pending_rate_change
+	ScoreBoard.pending_rate_change = []
+	if change.size() < 2:
+		return
+	await get_tree().create_timer(0.6).timeout
+	RateTierUp.play(get_tree(), "GAME RATE", float(change[0]), float(change[1]), float(change[1]) >= 16.0 and float(change[0]) < 16.0)

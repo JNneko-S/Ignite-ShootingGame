@@ -10,7 +10,8 @@ class_name BastionPlayer
 ##   被弾     : 無敵は短い(1.5秒)。被弾したとき、周りの弾が消える
 ##   ゲージ   : Lvによる威力・移動の速さの補正はない(ショットガンの連発は Lv で増える)。
 ##              補給アイテムは、被弾したときの進み具合を全部取り戻せ、Lv0〜1でも出る
-##   イグナイト: 効果時間が長い(最大8秒)代わりに、弾を焼いても延びない。跳ね返した弾の威力は2倍。
+##   イグナイト: 弾を焼いても延びない。跳ね返した弾の威力は Reflect Damage Scale 倍。
+##              火力の目安は PHOENIX の約1.4倍(単押しも同じ)。MAXイグナイト Lv5 は、子機込みで 3100 を超えないようにする(tools/dps_table.md)。
 ##              長押し(全レベル消費)で発動すると、イグナイト中は、消費したレベルのショットガンを撃てる(Lv3 で発動なら Lv3 の撃ち方)
 ## 機体ごとの決まり(補正・効果時間)は、シーンの「機体ごとの決まり」の値で決める。
 
@@ -66,9 +67,10 @@ class_name BastionPlayer
 @export var missile_coast_time : float = 0.14
 @export var missile_coast_speed : float = 40.0
 @export var missile_accel : float = 3600.0
-## ミサイルの見た目(細長く、橙色)
-@export var missile_scale : Vector2 = Vector2(0.6, 1.5)
-@export var missile_color : Color = Color(1.0, 0.7, 0.35, 0.85)
+## ミサイルの見た目: 絵(横2コマ)・大きさ・色(絵にそのまま掛ける。白なら絵の色のまま)
+@export var missile_texture : Texture2D = preload("res://Assets/Full Shmup Asset Pack/Bullet Pack/Player Bullets/New_P1Bullet_Cian_lvl2_strip2.png")
+@export var missile_scale : Vector2 = Vector2(1.0, 1.0)
+@export var missile_color : Color = Color(1.0, 1.0, 1.0, 0.95)
 
 ## ミサイルの発射音と、その音量(dB)。ショットガンの音とは別に鳴らす(打ち消し合わない)
 @export var missile_sound : AudioStream = preload("res://Assets/Sounds/Shot/AS_1540495_高速移動～通過音・SF・アクション_2.mp3")
@@ -175,7 +177,8 @@ func _volley_damage(level : int) -> float:
 	if pellet_dps.is_empty():
 		return pellet_damage * pellet_count
 	var per_second := _at(pellet_bursts, level, 1) / maxf(_at(pellet_intervals, level, 0.2), 0.01)
-	var dps := _at(ignite_pellet_dps, level, 950.0) if is_igniting and not ignite_pellet_dps.is_empty() else _at(pellet_dps, level, 280.0)
+	# MAXイグナイト中は、出したレベルの Ignite Pellet Dps。単押しのイグナイトは、ふつうの火力に Ignite Tap Power Scale が掛かる
+	var dps := _at(ignite_pellet_dps, level, 950.0) if is_max_ignite() and not ignite_pellet_dps.is_empty() else _at(pellet_dps, level, 280.0)
 	return dps / maxf(per_second, 0.01)
 
 func _at(values : Array, index : int, fallback : float) -> float:
@@ -183,9 +186,9 @@ func _at(values : Array, index : int, fallback : float) -> float:
 		return fallback
 	return float(values[clampi(index, 0, values.size() - 1)])
 
-## 子機の威力の倍率(イグナイト中は Ignite Option Scale 倍)
+## 子機の威力の倍率(MAXイグナイト中は Ignite Option Scale 倍。単押しのイグナイト中は Ignite Tap Power Scale 倍)
 func _power() -> float:
-	return (ignite_option_scale if is_igniting else 1.0) * boost_power_scale() * max_ignite_level_scale()
+	return (ignite_option_scale if is_max_ignite() else 1.0) * boost_power_scale() * max_ignite_level_scale()
 
 func _fire_shotgun(volley_damage : float) -> void:
 	var size := pellet_scale * (ignite_pellet_size if is_igniting else 1.0)
@@ -246,11 +249,27 @@ func _fire_missiles() -> void:
 		var boost := bullet.create_tween()
 		boost.tween_property(bullet, "speed", missile_coast_speed, missile_coast_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		boost.tween_callback(func() -> void: bullet.accel = missile_accel)
-		bullet.scale = missile_scale * (ignite_pellet_size if is_igniting else 1.0)
-		bullet.modulate = Color(1.4, 0.95, 0.6, 1.0) if is_igniting else missile_color
-		var tail := Node2D.new()
-		tail.set_script(_MissileTail)
-		bullet.add_child(tail)
+		_focus_missile_look(bullet)
+
+## 低速移動のミサイルの見た目: 水色の弾の絵(2コマ)を交互に送り、後ろに噴射炎を付ける
+func _focus_missile_look(bullet : Bullet) -> void:
+	var sprite := bullet.get_node_or_null("Sprite2D") as Sprite2D
+	if sprite and missile_texture:
+		if bullet.animation_player:
+			bullet.animation_player.stop()
+		sprite.texture = missile_texture
+		sprite.hframes = 2
+		sprite.vframes = 1
+		sprite.frame = randi() % 2
+		var cycle := Node.new()
+		cycle.set_script(_TextureCycle)
+		cycle.set("fps", 14.0)
+		sprite.add_child(cycle)
+	bullet.scale = missile_scale * (ignite_pellet_size if is_igniting else 1.0)
+	bullet.modulate = Color(1.3, 1.2, 1.1, 1.0) if is_igniting else missile_color
+	var tail := Node2D.new()
+	tail.set_script(_MissileTail)
+	bullet.add_child(tail)
 
 func _style_option_bullet(bullet : Bullet) -> void:
 	if bullet == null:

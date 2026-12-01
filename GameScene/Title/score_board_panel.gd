@@ -157,14 +157,15 @@ func _refresh() -> void:
 func _show_detail(entry : Dictionary) -> void:
 	var stage := str(entry.get("stage", "---"))
 	_detail[0].text = "%s    %s" % [str(entry.get("date", "")).replace("T", " ").left(16), str(entry.get("ship", "---"))]
+	if entry.has("play_time"):
+		_detail[0].text += "    %s" % _format_time(float(entry["play_time"]))
 	_detail[1].text = "%s  /  %s  /  %s" % [ScoreBoard.difficulty_name(entry), ScoreBoard.result_of(entry) + ("" if ScoreBoard.result_of(entry) != ScoreBoard.FAILED else "  (" + stage + ")"),
 		format_score(int(entry.get("score", 0)))]
 	set_color(_detail[1], _result_color(entry))
-	_detail[2].text = "被弾 %d    ボム %d    撃破 %d" % [int(entry.get("hits", 0)), int(entry.get("bombs", 0)), int(entry.get("kills", 0))]
-	if entry.has("play_time"):
-		_detail[2].text += "    TIME %s" % _format_time(float(entry["play_time"]))
+	_detail[2].text = "ミス %s   被弾 %d   グレイズ %s   イグナイト %d" % [str(entry.get("misses", "-")), int(entry.get("hits", 0)),
+		str(entry.get("grazes", "-")), int(entry.get("bombs", 0))]
 	var play := ScoreBoard.play_rate(entry)
-	_detail[3].text = "RATE  %.2f  %s     評価 %s ( %.1f点 )" % [play, _Rating.tier_name(play), ScoreBoard.grade(entry), ScoreBoard.rate_value(entry)]
+	_detail[3].text = "RATE  %.2f  %s    技術 %d点  評価 %s" % [play, _Rating.tier_name(play), roundi(ScoreBoard.skill_value(entry)), ScoreBoard.grade(entry)]
 	set_color(_detail[3], _Rating.color_of(play))
 
 ## 結果の色: 一周目のクリア(CLEAR)は黄色、二周目のクリア(ALL CLEAR)は赤、それ以外は墨

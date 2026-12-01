@@ -9,6 +9,7 @@ class_name PauseMenu
 ## 上下で選び、ショットで決める。
 ## ゲームオーバーの画面が出ているあいだと、自機がいないときは開かない。
 ## 裏ボス Union 戦のあいだ(union_mode)は、RESUME と CONTINUE だけになる(どちらも、続ける)。
+## プラクティス中は、RESUME(続ける)・RETRY(同じミッションを同じ設定でやり直す)・MISSION LIST(ミッションの一覧へ戻る)になる。
 
 ## ポーズの切り替え(Input Map のアクション名。UI_Pause は Esc とゲームパッドの START)。
 @export var pause_action : StringName = &"UI_Pause"
@@ -37,6 +38,9 @@ const CONFIRM_TEXTS_CONTINUED : Array[String] = ["RETIRE", "BACK"]
 const MENU_TEXTS : Array[String] = ["RESUME", "RETRY", "SHIP SELECT", "RETIRE"]
 ## 裏ボス Union 戦のあいだのメニュー(どちらを選んでも、続ける)
 const UNION_TEXTS : Array[String] = ["RESUME", "CONTINUE"]
+## プラクティス中のメニュー
+const PRACTICE_TEXTS : Array[String] = ["RESUME", "RETRY", "MISSION LIST"]
+const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
 ## 裏ボス Union 戦のあいだか(EndingSequence が入れる)。やり直し・機体選択・リタイアはできない
 static var union_mode : bool = false
 
@@ -186,6 +190,15 @@ func _decide() -> void:
 	if union_mode:
 		_close_menu() # Union 戦: RESUME も CONTINUE も、続ける
 		return
+	if _PracticeRun.active:
+		match _index:
+			0:
+				_close_menu()
+			1:
+				_leave_practice(true)
+			2:
+				_leave_practice(false)
+		return
 	match _index:
 		Item.RESUME:
 			_close_menu()
@@ -222,6 +235,23 @@ func _leave(path : String, reopen : bool) -> void:
 	else:
 		get_tree().paused = false
 		SceneSwitcher.change(path)
+
+## プラクティス: 選んだ項目が点滅してから、やり直す(retry)か、ミッションの一覧へ戻る。
+## シャッターの演出は PracticeRun が受け持つ(始めるときと同じ)
+func _leave_practice(retry : bool) -> void:
+	_busy = true
+	SoundManager.play(confirm_sound)
+	for i in 3:
+		_items[_index].modulate = Color.WHITE
+		await get_tree().create_timer(0.06).timeout
+		_items[_index].modulate = normal_color
+		await get_tree().create_timer(0.06).timeout
+	_root.visible = false
+	get_tree().paused = false
+	if retry:
+		_PracticeRun.retry(get_tree())
+	else:
+		_PracticeRun.finish(get_tree())
 
 # ---------------------------------------------------------------- リタイア
 
@@ -271,7 +301,7 @@ func _decide_confirm() -> void:
 
 ## メニューの項目を並べ直す(Union 戦のあいだは、RESUME と CONTINUE だけ)
 func _apply_menu_texts() -> void:
-	var texts : Array[String] = UNION_TEXTS if union_mode else MENU_TEXTS
+	var texts : Array[String] = UNION_TEXTS if union_mode else (PRACTICE_TEXTS if _PracticeRun.active else MENU_TEXTS)
 	for i in _items.size():
 		_items[i].visible = i < texts.size()
 		if i < texts.size():

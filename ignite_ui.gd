@@ -29,6 +29,17 @@ var _shake_tween : Tween        # 揺れる
 var _pop_tween : Tween          # ラベルが弾む
 var _glow_tween : Tween         # 満タンの間の脈動
 
+## 「IGNITE Lv3」の「Lv」(白)と数字(レベルごとの色)。IGNITE だけがグラデーションの文字(新しい配置)
+var _lv_label : Label
+var _num_label : Label
+## MAXイグナイト中に出す「HOLD Lv5」の印
+var _hold_label : Label
+var _hold_time : float = 0.0
+## レベル(0〜5)ごとの数字の色
+const LEVEL_COLORS : Array[Color] = [Color(0.62, 0.66, 0.74), Color(0.45, 0.85, 1.0), Color(0.45, 1.0, 0.55),
+	Color(1.0, 0.92, 0.35), Color(1.0, 0.6, 0.2), Color(1.0, 0.3, 0.45)]
+const HOLD_COLOR : Color = Color(1.0, 0.85, 0.3)
+
 func _ready() -> void:
 	if GameSettings.ui_style == GameSettings.UiStyle.OLD:
 		_apply_old_style()
@@ -36,6 +47,7 @@ func _ready() -> void:
 	bar.step = 0.001
 	_bar_pos = bar.position
 	_setup_pivots.call_deferred() # レイアウト確定後に、拡大の中心を決める
+	_make_level_labels()
 	add_to_group("boss_push") # ボスのゲージ(新しい配置)が出ているあいだ、残機とクリスタルが下へずれる
 	for path in ["CanvasLayer/Label2", "CanvasLayer/CrystalLamps"]:
 		var node := get_node_or_null(path) as Control
@@ -63,9 +75,78 @@ func _process(delta : float) -> void:
 	if old_style:
 		wanted = 1.0 # 以前の配置はゲージが上にあるので、薄くするのは HudFader に任せる
 	_near_alpha = move_toward(_near_alpha, wanted, 4.0 * delta)
-	for item in [bar, label, percent_label]:
+	for item in [bar, label, percent_label, _hold_label, _lv_label, _num_label]:
 		if item:
 			item.self_modulate.a = _near_alpha
+	_update_hold(delta)
+
+## 「Lv」と数字を、IGNITE の文字の子として作る(一緒に弾む)。HOLD の印も作る
+func _make_level_labels() -> void:
+	var base := label.label_settings
+	if not old_style and base:
+		for i in 2:
+			var l := Label.new()
+			var settings := base.duplicate() as LabelSettings
+			settings.font_color = Color.WHITE
+			l.label_settings = settings
+			l.vertical_alignment = label.vertical_alignment
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			label.add_child(l)
+			if i == 0:
+				_lv_label = l
+				l.text = "Lv"
+			else:
+				_num_label = l
+	_hold_label = Label.new()
+	var hold := LabelSettings.new()
+	if base:
+		hold.font = base.font
+	hold.font_size = 9
+	hold.font_color = HOLD_COLOR
+	hold.outline_size = 4
+	hold.outline_color = Color(0.08, 0.05, 0.05)
+	_hold_label.label_settings = hold
+	_hold_label.visible = false
+	_hold_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.get_parent().add_child(_hold_label)
+
+## 「IGNITE」のうしろに「Lv」と数字を並べる
+func _place_level_labels(lv : int) -> void:
+	if _lv_label == null or label.label_settings == null:
+		return
+	var settings := label.label_settings
+	var font := settings.font if settings.font else ThemeDB.fallback_font
+	var head := font.get_string_size("IGNITE ", HORIZONTAL_ALIGNMENT_LEFT, -1, settings.font_size).x
+	var lv_w := font.get_string_size("Lv", HORIZONTAL_ALIGNMENT_LEFT, -1, settings.font_size).x
+	_lv_label.position = Vector2(head, 0.0)
+	_lv_label.size = Vector2(lv_w + 2.0, label.size.y)
+	_num_label.text = str(lv)
+	_num_label.label_settings.font_color = LEVEL_COLORS[clampi(lv, 0, LEVEL_COLORS.size() - 1)]
+	_num_label.position = Vector2(head + lv_w + 1.0, 0.0)
+	_num_label.size = Vector2(16.0, label.size.y)
+
+## MAXイグナイト中: 「HOLD Lv5」が IGNITE の文字の右で点滅する(出したレベルを保っている合図)
+func _update_hold(delta : float) -> void:
+	if _hold_label == null:
+		return
+	var holding := _player is Player and (_player as Player).is_max_ignite()
+	if holding != _hold_label.visible:
+		_hold_label.visible = holding
+		_hold_time = 0.0
+		if holding:
+			var lv : int = (_player as Player).max_ignite_level
+			_hold_label.text = "HOLD Lv%d" % lv
+			_hold_label.label_settings.font_color = LEVEL_COLORS[clampi(lv, 0, LEVEL_COLORS.size() - 1)].lerp(HOLD_COLOR, 0.4)
+	if not holding:
+		return
+	_hold_time += delta
+	var right := label.position.x + label.size.x * label.scale.x
+	if _num_label:
+		right = label.position.x + (_num_label.position.x + 14.0) * label.scale.x
+	_hold_label.position = Vector2(right + 6.0, label.position.y + label.size.y - 13.0)
+	var blink := 0.55 + 0.45 * absf(sin(_hold_time * 5.0))
+	_hold_label.modulate = Color(1.0 + 0.4 * blink, 1.0 + 0.3 * blink, 1.0, blink)
+	_hold_label.scale = Vector2.ONE * (1.0 + (0.25 * maxf(0.3 - _hold_time, 0.0) / 0.3))
 
 func bind(gauge : IgniteGauge) -> void:
 	_gauge = gauge
@@ -118,7 +199,11 @@ func _set_shown(value : float, pop : bool) -> void:
 	if lv != _shown_level:
 		var first := _shown_level < 0
 		_shown_level = lv
-		label.text = ("IGNITE %d" if old_style else "IGNITE Lv%d") % lv
+		if _lv_label:
+			label.text = "IGNITE"
+			_place_level_labels(lv)
+		else:
+			label.text = ("IGNITE %d" if old_style else "IGNITE Lv%d") % lv
 		if pop and not first:
 			_pop_label(1.4)
 

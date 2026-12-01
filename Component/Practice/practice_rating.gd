@@ -28,7 +28,7 @@ const UNION_BASE : Dictionary = {0: 6.0, 1: 8.0, 2: 10.0, 3: 15.0}
 ## クリアの種類ごとの、埋めた量(プラクティス+ は CLEAR と同じ)
 const CLEAR_FILL : Dictionary = {"plus": 1.0, "clear": 1.0, "assist": 0.5}
 ## 生存時間の標準(秒)。これより長い秒数を選ぶと、記録に残る
-const STANDARD_TIME := 20.0
+const STANDARD_TIME := 120.0
 ## 選べる難易度と周回(プラクティスの一覧と同じ)
 const MODES : Array = [[0, 1], [1, 1], [2, 1], [3, 1], [0, 2], [1, 2], [2, 2], [3, 2]]
 

@@ -95,6 +95,9 @@ func _ready() -> void:
 	load_settings()
 	apply_all()
 	get_tree().node_added.connect(_on_node_added)
+	# 起動したときの最初の画面(タイトル)は、ここより先にできているので、node_added が来ない。
+	# 1フレーム後に、もうある音の再生ノードも BGM / SFX に振り分ける(そうしないと Master のままで、音量の設定が効かない)
+	_assign_existing_players.call_deferred()
 
 # ---------------------------------------------------------------- 保存・読み込み
 
@@ -192,6 +195,11 @@ func _on_node_added(node : Node) -> void:
 	if node.bus != &"Master":
 		return
 	node.bus = BGM_BUS if _is_music(node) else SFX_BUS
+
+## もうツリーにある音の再生ノードを、BGM / SFX のバスに振り分ける
+func _assign_existing_players() -> void:
+	for node in get_tree().root.find_children("*", "", true, false):
+		_on_node_added(node)
 
 func _is_music(node : Node) -> bool:
 	if node is StageBGM or node is MusicClock or node.is_in_group(&"bgm"):

@@ -69,6 +69,12 @@ var another_loop2_cleared : bool = false
 var ships_cleared : Array = []
 ## 二周目をクリアした難易度(0〜2)。プラクティスの「2nd ○○」を出すのに使う
 var loop2_cleared : Array = []
+## 二周目に入った難易度(0〜3)。プラクティスの Union の条件「二周目までクリア」を見せるかに使う
+var loop2_entered : Array = []
+## RATE B 以上を取った回数(HARD の Union の条件)
+var rate_b_count : int = 0
+## イグナイトでボス(中ボスも)を倒した回数(HARD の Union の条件)
+var ignite_boss_kills : int = 0
 ## ANOTHER の解禁に要る、RATE A の回数と、実績の数
 const ANOTHER_RATE_A_NEEDED : int = 5
 const ANOTHER_ACHIEVEMENTS_NEEDED : int = 8
@@ -85,6 +91,9 @@ func _ready() -> void:
 		another_loop2_cleared = config.get_value("progress", "another_loop2_cleared", false)
 		ships_cleared = config.get_value("progress", "ships_cleared", [])
 		loop2_cleared = config.get_value("progress", "loop2_cleared", [])
+		loop2_entered = config.get_value("progress", "loop2_entered", [])
+		rate_b_count = config.get_value("progress", "rate_b_count", 0)
+		ignite_boss_kills = config.get_value("progress", "ignite_boss_kills", 0)
 
 func is_unlocked(id : String) -> bool:
 	return _unlocked.has(id)
@@ -124,6 +133,9 @@ func _save() -> void:
 	config.set_value("progress", "another_loop2_cleared", another_loop2_cleared)
 	config.set_value("progress", "ships_cleared", ships_cleared)
 	config.set_value("progress", "loop2_cleared", loop2_cleared)
+	config.set_value("progress", "loop2_entered", loop2_entered)
+	config.set_value("progress", "rate_b_count", rate_b_count)
+	config.set_value("progress", "ignite_boss_kills", ignite_boss_kills)
 	config.save(PATH)
 
 # ---------------------------------------------------------------- 難易度 ANOTHER の解禁
@@ -145,6 +157,8 @@ func on_run_recorded(entry : Dictionary) -> void:
 		rate_a_count += 1
 	if grade == "S":
 		rate_s_count += 1
+	if grade in ["S", "A", "B"]:
+		rate_b_count += 1
 	var all_clear := ScoreBoard.result_of(entry) == ScoreBoard.ALL_CLEAR
 	var no_continue := RunConfig.continues_used == 0
 	var difficulty := int(entry.get("difficulty", 1))
@@ -173,6 +187,13 @@ func _entry(id : String) -> Array:
 	return []
 
 # ---------------------------------------------------------------- 条件(ほかの部品から呼ぶ)
+
+## 二周目に入った(EndingSequence が呼ぶ)
+func on_loop2_entered(difficulty : int) -> void:
+	if DebugTools.used or _PracticeRun.active or difficulty in loop2_entered:
+		return
+	loop2_entered.append(difficulty)
+	_save()
 
 ## ステージをクリアした(ScoreSystem が呼ぶ)
 func on_stage_cleared(tree : SceneTree) -> void:
@@ -262,6 +283,10 @@ func on_enemy_killed(enemy : Enemy, gm : GameManager) -> void:
 		area.set_meta(&"charge_kills", n)
 		if n >= 5:
 			unlock("third_strike")
+	# イグナイトでボスを倒した(発動中に倒した、またはとどめが返した弾): HARD の Union の条件に数える
+	if gm and enemy.has_meta(&"boss") and not DebugTools.used and not _PracticeRun.active 			and (gm._killed_by_ignite(enemy) or (is_instance_valid(gm.player) and gm.player.is_igniting)):
+		ignite_boss_kills += 1
+		_save()
 	if gm == null or not gm._killed_by_ignite(enemy):
 		return
 	_ignite_kills += 1

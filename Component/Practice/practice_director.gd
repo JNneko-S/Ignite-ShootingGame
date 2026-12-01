@@ -13,7 +13,7 @@ const _Catalog := preload("res://Component/Practice/practice_catalog.gd")
 const _ENTRANCE_BLAST := preload("res://Component/Boss/entrance_blast.gd")
 
 ## ボスの攻撃を、何秒生き残れば成功か(標準。始める前の設定で変えられる)
-const SURVIVE_TIME := 20.0
+const SURVIVE_TIME := 120.0
 const _Rating := preload("res://Component/Practice/practice_rating.gd")
 
 var _mission : Dictionary
@@ -22,6 +22,7 @@ var _runner : StageRunner
 var _done : bool = false
 ## 始めたときの総合レート(結果で、上がった分を見せる)
 var _rate_before : float = 0.0
+var _crowned_before : bool = false
 ## 数えはじめる準備ができた(攻撃を撃ちはじめた)。登場の演出が終わったら、数えはじめる
 var _armed : bool = false
 ## 数えている(攻撃が始まってから)。_elapsed は生き残った秒数、_goal は成功までの秒数(0 なら耐久)
@@ -44,6 +45,7 @@ func _ready() -> void:
 		return
 	_gm.game_over_handler = _on_failed
 	_rate_before = _Rating.overall()
+	_crowned_before = _Rating.is_crowned()
 	_setup_player.call_deferred()
 	_make_hud()
 	var kind : String = _mission.get("kind", "")
@@ -368,6 +370,11 @@ func _finish(text : String, color : Color, sub : String = "") -> void:
 		detail.modulate.a = 0.0
 		create_tween().tween_property(detail, "modulate:a", 1.0, 0.25).set_delay(0.2)
 	await tree.create_timer(2.6, true, false, true).timeout
+	# レートの段階が上がった(または全部埋めて王冠が付いた)ら、その演出を見せてから戻る
+	var crowned := _Rating.is_crowned() and not _crowned_before
+	var fx := RateTierUp.play(tree, "PRACTICE RATE", _rate_before, rate_after, crowned)
+	if fx:
+		await fx.finished
 	_Run.finish(tree)
 
 ## 画面の上に、ミッションの名前と残り時間を出す

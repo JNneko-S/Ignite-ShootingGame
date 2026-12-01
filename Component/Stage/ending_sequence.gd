@@ -325,6 +325,7 @@ func _pickup() -> void:
 func _enter_second_loop_if_allowed() -> void:
 	if RunConfig.can_enter_second_loop():
 		StageCarry.save(get_tree())
+		Achievements.on_loop2_entered(RunConfig.difficulty)
 		RunConfig.loop = 2
 		RunConfig.reset_loop_stats(false) # エンドBの条件は、周ごとに数え直す
 		if HazardRank.active:
@@ -913,7 +914,9 @@ func _show_result(wait : float) -> void:
 		bonus["total"] = total
 	if score_system:
 		score_system.stage_bonus.connect(on_bonus, CONNECT_ONE_SHOT)
-	# 評価(RANK)は、スコアボードと同じ決まりで出す(集計で、持ち越しの数が数え直される前に覚えておく)
+	# 評価(RANK)は、スコアボードと同じ決まりで出す(集計で、持ち越しの数が数え直される前に覚えておく)。
+	# 全体のランク = ステージごとの技術点の平均
+	var stages := ScoreBoard.current_stages(tree)
 	var entry := {
 		"hits": ScoreBoard.carried_hits + (gm.hit_count if gm else 0),
 		"bombs": ScoreBoard.carried_bombs + (gm.ignite_activation_count if gm else 0),
@@ -939,7 +942,7 @@ func _show_result(wait : float) -> void:
 		"kills": entry["kills"],
 		"misses": entry["hits"],
 		"ignites": entry["bombs"],
-		"grade": ScoreBoard.grade(entry),
+		"grade": ScoreBoard.grade_of(ScoreBoard.stages_skill(stages, RunConfig.difficulty), RunConfig.difficulty),
 		"difficulty": ScoreBoard.difficulty_name(entry),
 		"ship": RunConfig.ship.ship_name if RunConfig.ship else "",
 		"banner": banner,

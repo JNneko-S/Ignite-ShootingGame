@@ -15,7 +15,7 @@ func _process(_delta : float) -> void:
 
 func _draw() -> void:
 	var length := randf_range(10.0, 16.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(-3.0, 4.0), Vector2(3.0, 4.0), Vector2(0.0, 4.0 + length)]),
-		Color(1.0, 0.55, 0.15, 0.75))
-	draw_colored_polygon(PackedVector2Array([Vector2(-1.5, 4.0), Vector2(1.5, 4.0), Vector2(0.0, 4.0 + length * 0.55)]),
-		Color(1.0, 0.95, 0.7, 0.9))
+	draw_colored_polygon(PackedVector2Array([Vector2(-2.5, 10.0), Vector2(2.5, 10.0), Vector2(0.0, 10.0 + length)]),
+		Color(0.35, 0.85, 1.0, 0.7))
+	draw_colored_polygon(PackedVector2Array([Vector2(-1.2, 10.0), Vector2(1.2, 10.0), Vector2(0.0, 10.0 + length * 0.55)]),
+		Color(0.85, 1.0, 1.0, 0.9))

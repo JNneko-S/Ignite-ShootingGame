@@ -81,7 +81,6 @@ func _ready() -> void:
 		for i in _ships.size():
 			if _ships[i] and _ships[i].resource_path == RunConfig.ship.resource_path:
 				_opt_ship = i
-	_union_open = _Progress.union_unlocked(_ships)
 	for i in MODES.size():
 		if _Progress.mode_visible(MODES[i][0], MODES[i][1]):
 			_modes.append(i)
@@ -96,6 +95,16 @@ func _ready() -> void:
 	_make_sounds()
 	_build_ui()
 	_refresh(_Run.last_key)
+	_center_on_cursor.call_deferred()
+
+## 選んでいるミッションが、一覧の真ん中に来るようにスクロールする(戻ってきたとき)。
+## 行の位置は並べ終わってから決まるので、1フレーム待つ
+func _center_on_cursor() -> void:
+	await get_tree().process_frame
+	if _cursor < 1 or _cursor - 1 >= _rows.size():
+		return
+	var row := _rows[_cursor - 1]
+	_scroll.scroll_vertical = maxi(int(row.position.y + row.size.y * 0.5 - _scroll.size.y * 0.5), 0)
 
 func _process(delta : float) -> void:
 	_age += delta
@@ -215,6 +224,7 @@ func _label(text : String, font : Font, font_size : int, color : Color) -> Label
 ## 難易度・ステージが変わった: 一覧を作り直す(focus_key のミッションにカーソルを合わせる)
 func _refresh(focus_key : String = "") -> void:
 	var mode : Array = MODES[_modes[_mode]]
+	_union_open = _Progress.union_unlocked(_ships, mode[0]) # Union の条件は、難易度(HARD / ANOTHER)ごと
 	var groups := _Catalog.build(mode[0], mode[1])
 	_stage = clampi(_stage, 0, groups.size() - 1)
 	var missions : Array = groups[_stage]["missions"]
@@ -235,7 +245,9 @@ func _refresh(focus_key : String = "") -> void:
 			if not keys.is_empty():
 				_Records.unlock_all(keys)
 		_entries.append({"kind": "union_card", "key": "union_card"})
-		if _union_open or _Records.saved_unlocked(union_list[0]["key"]):
+		# Union のミッションは、今その難易度の条件を満たしているときだけ出す
+		# (記録の解禁だけでは出さない。デバッグの「全部解禁」で記録に残った分で、見えてしまわないように)
+		if _union_open:
 			_entries.append_array(union_list)
 	for row in _rows:
 		row.queue_free()
@@ -322,7 +334,7 @@ func _is_challenge(rec : float) -> bool:
 func _make_union_card() -> Control:
 	var card := UnionCard.new()
 	card.open = _union_open
-	card.conditions = _Progress.union_conditions(_ships)
+	card.conditions = _Progress.union_conditions(_ships, MODES[_modes[_mode]][0])
 	card.font_en = FONT_EN
 	card.font_ja = FONT_JA
 	card.custom_minimum_size = Vector2(304, 66 if _union_open else 192)
@@ -419,8 +431,8 @@ func _leave() -> void:
 
 func _open_options() -> void:
 	_options = PaperFrame.new()
-	_options.position = Vector2(20, 92)
-	_options.size = Vector2(296, 262)
+	_options.position = Vector2(20, 16)
+	_options.size = Vector2(296, 416) # 下に、弾幕の下見の画面を置く
 	add_child(_options)
 	var m : Dictionary = _entries[_cursor - 1]
 	var head := _label(m["title"], FONT_JA, 12, ACCENT)
@@ -451,7 +463,24 @@ func _open_options() -> void:
 	_opt_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_opt_info.set_meta("rec", rec)
 	_options.add_child(_opt_info)
-	_opt_duration = maxi(_Run.DURATIONS.find(_Run.duration), 0)
+	# 弾幕の下見(選んだ攻撃を、小さな画面で撃って見せる)
+	var preview := MissionPreview.new()
+	preview.position = Vector2((296 - 120) * 0.5, 246)
+	preview.size = Vector2(120, 160)
+	_options.add_child(preview)
+	preview.show_mission.call_deferred(m)
+	var tag := _label("下見", FONT_JA, 9, DIM)
+	tag.position = Vector2(preview.position.x - 30, preview.position.y)
+	_options.add_child(tag)
+	# 形態全体のミッションは、攻撃を 1 つずつ流すので、今の攻撃の番号と名前を下見の左に出す
+	var step := _label("", FONT_JA, 8, INK)
+	step.position = Vector2(10, preview.position.y + 16)
+	step.size = Vector2(preview.position.x - 14, 120)
+	step.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	step.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_options.add_child(step)
+	preview.step_changed.connect(func(text : String) -> void: step.text = text)
+	_opt_duration = maxi(_Run.DURATIONS.find(_Run.preferred_duration), 0)
 	_opt_index = OPT_START
 	_opt_lives = 0
 	_opt_plus = false
@@ -484,9 +513,12 @@ func _update_options() -> void:
 
 ## 生き残る秒数の行(ボスの攻撃だけ選べる。道中と大技は、終わりが決まっている)
 func _duration_usable() -> bool:
-	return _cursor >= 1 and _Run.has_duration(_entries[_cursor - 1])
+	return _cursor >= 1 and _Run.has_duration(_entries[_cursor - 1]) and _Run.fixed_duration(_entries[_cursor - 1]) <= 0.0
 
 func _duration_text() -> String:
+	var fixed := _Run.fixed_duration(_entries[_cursor - 1]) if _cursor >= 1 else 0.0
+	if fixed > 0.0:
+		return "生存時間    %s 固定" % _Run.duration_text(fixed) # Union は 3 分
 	if not _duration_usable():
 		return "生存時間    固定"
 	var seconds : float = _Run.DURATIONS[_opt_duration]
@@ -549,9 +581,11 @@ func _start() -> void:
 	var ship : ShipData = _ships[_opt_ship] if not _ships.is_empty() else null
 	set_process_unhandled_input(false)
 	create_tween().tween_property(_music, "volume_db", -60.0, 0.5)
-	var seconds : float = _Run.DURATIONS[_opt_duration] if _Run.has_duration(m) else 20.0
-	if _Run.has_duration(m):
-		_Run.duration = seconds # 次に開いたときも、同じ秒数を選んでおく
+	var seconds : float = _Run.DURATIONS[_opt_duration] if _Run.has_duration(m) else _Run.DEFAULT_DURATION
+	if _Run.fixed_duration(m) > 0.0:
+		seconds = _Run.fixed_duration(m) # Union は 3 分で固定
+	elif _Run.has_duration(m):
+		_Run.preferred_duration = seconds # 次に開いたときも、同じ秒数を選んでおく
 	_Run.begin(get_tree(), m, _opt_lives, _opt_plus, ship, seconds)
 
 ## 機体の選択画面にある機体の一覧(ShipData)

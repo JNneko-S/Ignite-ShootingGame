@@ -266,6 +266,8 @@ func _show_stage_result() -> void:
 		"difficulty": RunConfig.difficulty,
 	}
 	entry["score"] = score_system.score if score_system else 0
+	# ランクは、このステージだけの技術点(ノーミス・ノーダメージ・グレイズ・イグナイト)で決める
+	var stage := ScoreBoard.current_stage(tree)
 	var data := {
 		"title": "STAGE %s CLEAR" % _stage_number(),
 		"score": score_system.score if score_system else 0,
@@ -273,9 +275,9 @@ func _show_stage_result() -> void:
 		"lines": _bonus.get("lines", []),
 		"bonus": _bonus.get("total", 0),
 		"kills": entry["kills"],
-		"misses": entry["hits"],
-		"ignites": entry["bombs"],
-		"grade": ScoreBoard.grade(entry),
+		"misses": stage["hits"],
+		"ignites": stage["ignites"],
+		"grade": ScoreBoard.stage_grade(stage, RunConfig.difficulty),
 		"difficulty": ScoreBoard.difficulty_name(entry),
 		"ship": RunConfig.ship.ship_name if RunConfig.ship else "",
 		"banner": "%s ROUND" % ("ANOTHER" if RunConfig.loop >= 2 else "NORMAL"),

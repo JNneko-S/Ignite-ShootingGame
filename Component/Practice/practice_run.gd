@@ -15,7 +15,12 @@ static var mission : Dictionary = {}
 static var lives : int = 0
 static var plus : bool = false
 ## ボスの攻撃を生き残る秒数(DURATIONS のどれか)。0 なら耐久(やられるまで続け、生き残った秒数を記録する)
-static var duration : float = 20.0
+static var duration : float = DEFAULT_DURATION
+## ボスの攻撃を生き残る秒数の、はじめの値(2 分)と、Union の攻撃の決まった秒数(3 分。変えられない)
+const DEFAULT_DURATION : float = 120.0
+const UNION_DURATION : float = 180.0
+## 一覧で最後に選んだ生き残る秒数(次に開いたとき、同じ秒数を選んでおく。Union の決まった秒数では変えない)
+static var preferred_duration : float = DEFAULT_DURATION
 ## 選べる生き残る秒数(0 = 耐久)
 const DURATIONS : Array[float] = [20.0, 30.0, 60.0, 120.0, 180.0, 240.0, 300.0, 0.0]
 ## 一覧へ戻ったとき、同じ所を選ぶため
@@ -26,7 +31,7 @@ static var last_key : String = ""
 
 ## ミッションを始める(ステージのシーンへ)
 static func begin(tree : SceneTree, m : Dictionary, start_lives : int, practice_plus : bool, ship : ShipData,
-		survive_time : float = 20.0) -> void:
+		survive_time : float = DEFAULT_DURATION) -> void:
 	active = true
 	mission = m
 	lives = start_lives
@@ -55,6 +60,12 @@ static func begin(tree : SceneTree, m : Dictionary, start_lives : int, practice_
 static func has_duration(m : Dictionary) -> bool:
 	return str(m.get("kind", "")) in ["boss", "midboss", "union"] and str(m.get("spell", "")) == ""
 
+## 秒数が決まっていて、変えられないミッションなら、その秒数(Union の攻撃は 3 分)。変えられるなら 0
+static func fixed_duration(m : Dictionary) -> float:
+	if str(m.get("kind", "")) == "union" and str(m.get("spell", "")) == "":
+		return UNION_DURATION
+	return 0.0
+
 ## 秒数の表示(0 は耐久)
 static func duration_text(seconds : float) -> String:
 	if seconds <= 0.0:
@@ -62,6 +73,14 @@ static func duration_text(seconds : float) -> String:
 	if seconds < 60.0:
 		return "%d秒" % int(seconds)
 	return "%d分" % int(seconds / 60.0)
+
+## 同じミッションを、同じ設定(残機・プラクティス＋・機体・生き残る秒数)でやり直す(ポーズの RETRY)
+static func retry(tree : SceneTree) -> void:
+	if mission.is_empty():
+		return
+	Engine.time_scale = 1.0
+	tree.paused = false
+	begin(tree, mission, lives, plus, null, duration)
 
 ## ミッションを終える(一覧へ戻る)
 static func finish(tree : SceneTree) -> void:

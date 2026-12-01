@@ -458,6 +458,7 @@ static func spawn_bullets(pattern : ShotPattern, shot_index : int, aim_angle : f
 			var bullet_mirror : bool = mirror != shot.get("flip", false)
 			if pattern.counter_hp_ratio > 0.0 and "counter_hp_ratio" in bullet:
 				bullet.counter_hp_ratio = pattern.counter_hp_ratio # カウンター弾(返すと、ボスを大きく削れる)
+				bullet.add_child(CounterMarker.new()) # 見分けやすい目印(金色の輪と、回る印)
 			if pattern.break_hp > 0 and bullet.has_method("make_breakable"):
 				bullet.make_breakable(pattern.break_hp) # 壊せる弾(ショットで壊せる。壊せなければ割れる)
 			if bullet.has_method("set_motion"):

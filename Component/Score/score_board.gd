@@ -17,10 +17,18 @@ const _Rating := preload("res://Component/Practice/practice_rating.gd")
 ##   撃破数        : RATE_KILL_WEIGHT 点(RATE_KILL_TARGET で満点)
 ##   被弾数        : RATE_HIT_WEIGHT 点(0 回で満点。1 回ごとに RATE_HIT_PENALTY 点ずつ減る)
 ##   ボム使用数    : RATE_BOMB_WEIGHT 点(0 回で満点。1 回ごとに RATE_BOMB_PENALTY 点ずつ減る)
-## この点数は「プレイの評価」(S〜D)に使う(実績や ANOTHER の解禁の条件)。
+## この点数は「プレイの評価」(S〜D)に使う(実績や ANOTHER の解禁の条件)。スコアはレートには使わない。
 ##
+## 技術点(0〜100。ステージごとに出す。ステージクリアのボーナスと同じ、プレイの腕前だけを見る):
+##   ノーミス      : SKILL_MISS_WEIGHT 点(ミス 1 回ごとに SKILL_MISS_PENALTY 点ずつ減る)
+##   ノーダメージ  : SKILL_HIT_WEIGHT 点(被弾 1 回ごとに、難易度ごとの SKILL_HIT_PENALTY 点ずつ減る)
+##   グレイズ      : SKILL_GRAZE_WEIGHT 点(難易度ごとの SKILL_GRAZE_TARGET 回で満点)
+##   イグナイト    : SKILL_IGNITE_WEIGHT 点(使うほど増える。難易度ごとの SKILL_IGNITE_HALF 回で半分、そのあとも少しずつ増える)
+## ステージのランク(S〜D)は、そのステージの技術点を、難易度ごとの境目(GRADE_LINES)で分ける。EASY は甘め
+## (被弾 3 回以内で、イグナイトを少し使えば S)。
+## プレイ全体の技術点は、遊んだステージの技術点の平均。全体のランク(スコアボードの評価)もこれで決める。
 ## プレイのレート(0〜16。プラクティスのレートと同じ基準・同じ色の段階):
-##   どこまで進んだか(難易度・周回・到達ステージ。クリアすると +PLAY_CLEAR_BONUS)× 評価の点数の倍率(PLAY_PERF_MIN〜1)
+##   どこまで進んだか(難易度・周回・到達ステージ。クリアすると +PLAY_CLEAR_BONUS)× 全体の技術点の倍率(PLAY_PERF_MIN〜1)
 ##   2nd ANOTHER(BLACK ANOTHER)を全部クリアして満点なら 16
 ## ゲームレート: 直近 GAME_RATE_SLOTS 回(RECENT)と、スコアの上位 GAME_RATE_SLOTS 回(HIGH SCORE)のプレイのレートの平均。
 ##   ふつうは下がらない(上がったときだけ更新)。オプションの RATE DOWN をオンにすると、
@@ -44,6 +52,19 @@ const RATE_DIFFICULTY_SCALES : Array[float] = [0.8, 1.0, 1.1, 1.2]
 const PLAY_STAGE_STEP : float = 0.5
 const PLAY_CLEAR_BONUS : float = 3.0
 const PLAY_PERF_MIN : float = 0.55
+## 技術点の配分
+const SKILL_MISS_WEIGHT : float = 35.0
+const SKILL_MISS_PENALTY : float = 12.0
+const SKILL_HIT_WEIGHT : float = 25.0
+const SKILL_GRAZE_WEIGHT : float = 25.0
+const SKILL_IGNITE_WEIGHT : float = 15.0
+## 難易度(EASY, NORMAL, HARD, ANOTHER)ごとの: 被弾 1 回の減点 / グレイズの満点の回数 / イグナイトで半分の点になる回数
+const SKILL_HIT_PENALTY : Array[float] = [3.0, 5.0, 5.0, 5.0]
+const SKILL_GRAZE_TARGET : Array[float] = [120.0, 250.0, 400.0, 500.0]
+const SKILL_IGNITE_HALF : Array[float] = [1.0, 1.5, 2.0, 2.5]
+## 難易度ごとの、ランクの境目(この点数以上で S, A, B, C。届かなければ D)
+const GRADE_LINES : Array = [[70.0, 55.0, 40.0, 25.0], [85.0, 70.0, 55.0, 35.0], [88.0, 72.0, 57.0, 38.0], [90.0, 75.0, 60.0, 40.0]]
+const GRADE_NAMES : Array[String] = ["S", "A", "B", "C"]
 ## ゲームレートに使う、RECENT と HIGH SCORE の枠の数
 const GAME_RATE_SLOTS : int = 15
 ## RECENT のうち、この数が今のゲームレートより低いと、ゲームレートが下がる(オプションの RATE DOWN がオンのとき)
@@ -51,10 +72,17 @@ const RATE_DOWN_COUNT : int = 5
 ## この点数以上で、その評価(S, A, B, C。届かなければ D)
 const GRADES : Array = [["S", 90.0], ["A", 75.0], ["B", 60.0], ["C", 40.0]]
 
+## ゲームレートが上がった記録 [前, 後](タイトル画面が、段階が上がっていれば RateTierUp を見せて空にする)
+static var pending_rate_change : Array = []
+
 ## 前のステージまでに足した数
 static var carried_hits : int = 0
 static var carried_bombs : int = 0
 static var carried_kills : int = 0
+static var carried_misses : int = 0
+static var carried_grazes : int = 0
+## クリアしたステージごとの数({misses, hits, grazes, ignites})。プレイ全体のランクを出すのに使う
+static var carried_stages : Array = []
 ## このプレイ中に Slow Mode(処理落ち)が効いたか
 static var slow_used : bool = false
 
@@ -63,6 +91,9 @@ static func begin_run() -> void:
 	carried_hits = 0
 	carried_bombs = 0
 	carried_kills = 0
+	carried_misses = 0
+	carried_grazes = 0
+	carried_stages = []
 	slow_used = false
 
 ## 次のステージへ移るとき: 今のステージの数を足しておく
@@ -71,6 +102,9 @@ static func carry_stage(tree : SceneTree) -> void:
 	carried_hits += stats["hits"]
 	carried_bombs += stats["bombs"]
 	carried_kills += stats["kills"]
+	carried_misses += stats["misses"]
+	carried_grazes += stats["grazes"]
+	carried_stages.append(_stage_record(stats))
 
 ## 記録の結果の種類(スコアボードに出す)
 const FAILED : String = "FAILED"
@@ -89,6 +123,8 @@ static func finish_run(tree : SceneTree, result : String) -> bool:
 			"hits": carried_hits + stats["hits"],
 			"bombs": carried_bombs + stats["bombs"],
 			"kills": carried_kills + stats["kills"],
+			"misses": carried_misses + stats["misses"],
+			"grazes": carried_grazes + stats["grazes"],
 			"difficulty": stats["difficulty"],
 			"ship": RunConfig.ship.ship_name if RunConfig.ship else "---",
 			"stage": _stage_name(tree),
@@ -96,6 +132,7 @@ static func finish_run(tree : SceneTree, result : String) -> bool:
 			"result": result,
 			"loop": RunConfig.loop,
 			"play_time": _RunState.run_clock, # クリアタイム(出撃してからの、プレイしている時間の合計。秒)
+			"stages": carried_stages + [_stage_record(stats)], # ステージごとの数(全体のランク)
 		}
 		record(entry)
 		Achievements.on_run_recorded(entry) # RATE A の回数と、ANOTHER の解禁
@@ -104,7 +141,7 @@ static func finish_run(tree : SceneTree, result : String) -> bool:
 	return saved
 
 static func _stage_stats(tree : SceneTree) -> Dictionary:
-	var stats := {"score": 0, "hits": 0, "bombs": 0, "kills": 0, "difficulty": RunConfig.difficulty}
+	var stats := {"score": 0, "hits": 0, "bombs": 0, "kills": 0, "misses": 0, "grazes": 0, "difficulty": RunConfig.difficulty}
 	var score_system := tree.get_first_node_in_group(&"score_system") as ScoreSystem
 	if score_system:
 		stats["score"] = score_system.score
@@ -113,9 +150,24 @@ static func _stage_stats(tree : SceneTree) -> Dictionary:
 	if game_manager:
 		stats["hits"] = game_manager.hit_count
 		stats["bombs"] = game_manager.ignite_activation_count
+		stats["misses"] = game_manager.death_count
+		if is_instance_valid(game_manager.player):
+			stats["grazes"] = game_manager.player.graze_count
 		if not RunConfig.has_selection:
 			stats["difficulty"] = int(game_manager.difficulty)
 	return stats
+
+## ステージ 1 つ分の数(ランクに使うものだけ)
+static func _stage_record(stats : Dictionary) -> Dictionary:
+	return {"misses": int(stats["misses"]), "hits": int(stats["hits"]), "grazes": int(stats["grazes"]), "ignites": int(stats["bombs"])}
+
+## 今のステージの数(ステージクリアのリザルト画面で、そのステージのランクを出す)
+static func current_stage(tree : SceneTree) -> Dictionary:
+	return _stage_record(_stage_stats(tree))
+
+## 出撃してから今までのステージごとの数(今のステージも入れる。ゲームクリアのリザルト画面で、全体のランクを出す)
+static func current_stages(tree : SceneTree) -> Array:
+	return carried_stages + [current_stage(tree)]
 
 static func _game_manager(tree : SceneTree) -> GameManager:
 	if tree.current_scene is GameManager:
@@ -146,8 +198,14 @@ static func record(entry : Dictionary) -> void:
 	high = _top_scores(high)
 	config.set_value("scores", "entries", entries)
 	config.set_value("scores", "high", high)
-	config.set_value("rate", "game", _next_game_rate(float(config.get_value("rate", "game", -1.0)), entries, high))
+	var before := float(config.get_value("rate", "game", -1.0))
+	if before < 0.0:
+		before = computed_game_rate(entries.slice(1), _top_scores(load_high_scores()))
+	var after := _next_game_rate(float(config.get_value("rate", "game", -1.0)), entries, high)
+	config.set_value("rate", "game", after)
 	config.save(PATH)
+	if after > before + 0.001:
+		pending_rate_change = [before, after] # タイトルへ戻ったときに、段階が上がっていれば演出を見せる
 
 ## 記録(新しい順)
 static func load_entries() -> Array:
@@ -192,8 +250,56 @@ static func play_rate(entry : Dictionary) -> float:
 		reach += PLAY_CLEAR_BONUS
 	else:
 		reach += PLAY_STAGE_STEP * maxi(stage_number(entry) - 1, 0)
-	var perf := lerpf(PLAY_PERF_MIN, 1.0, rate_value(entry) / 100.0)
+	var perf := lerpf(PLAY_PERF_MIN, 1.0, skill_value(entry) / 100.0)
 	return snappedf(clampf(reach * perf, 0.0, _Rating.MAX_RATE), 0.01)
+
+## ステージ 1 つの技術点(0〜100)。stage = {misses, hits, grazes, ignites}
+static func stage_skill(stage : Dictionary, difficulty : int) -> float:
+	var d := clampi(difficulty, 0, 3)
+	var miss := maxf(SKILL_MISS_WEIGHT - SKILL_MISS_PENALTY * float(stage.get("misses", 0)), 0.0)
+	var hit := maxf(SKILL_HIT_WEIGHT - SKILL_HIT_PENALTY[d] * float(stage.get("hits", 0)), 0.0)
+	var graze := SKILL_GRAZE_WEIGHT * clampf(float(stage.get("grazes", 0)) / SKILL_GRAZE_TARGET[d], 0.0, 1.0)
+	# イグナイト: 使うほど増える(1 - 0.5^(回数 / 半分の回数))。使わなければ 0
+	var ignite := SKILL_IGNITE_WEIGHT * (1.0 - pow(0.5, float(stage.get("ignites", 0)) / SKILL_IGNITE_HALF[d]))
+	return clampf(miss + hit + graze + ignite, 0.0, 100.0)
+
+## ステージ 1 つのランク
+static func stage_grade(stage : Dictionary, difficulty : int) -> String:
+	return grade_of(stage_skill(stage, difficulty), difficulty)
+
+## 技術点を、難易度の境目でランクにする
+static func grade_of(skill : float, difficulty : int) -> String:
+	var lines : Array = GRADE_LINES[clampi(difficulty, 0, 3)]
+	for i in lines.size():
+		if skill >= float(lines[i]) - 0.001:
+			return GRADE_NAMES[i]
+	return "D"
+
+## ステージのリストの技術点の平均
+static func stages_skill(stages : Array, difficulty : int) -> float:
+	if stages.is_empty():
+		return 0.0
+	var total := 0.0
+	for st in stages:
+		total += stage_skill(st, difficulty)
+	return total / stages.size()
+
+## プレイ全体の技術点(0〜100): ステージごとの技術点の平均。
+## ステージごとの数がない前の版の記録は、合計をステージの数で割って、1 ステージ分として出す(ミス・グレイズがなければ、その項目は半分)
+static func skill_value(entry : Dictionary) -> float:
+	var difficulty := int(entry.get("difficulty", 1))
+	var stages = entry.get("stages", null)
+	if stages is Array and not stages.is_empty():
+		return stages_skill(stages, difficulty)
+	var n := float(4 if result_of(entry) != FAILED else stage_number(entry))
+	var avg := {"misses": float(entry.get("misses", 0)) / n, "hits": float(entry.get("hits", 0)) / n,
+		"grazes": float(entry.get("grazes", 0)) / n, "ignites": float(entry.get("bombs", 0)) / n}
+	var value := stage_skill(avg, difficulty)
+	if not entry.has("misses"):
+		value -= SKILL_MISS_WEIGHT * 0.5 # 分からない: ノーミスの点を半分に
+	if not entry.has("grazes"):
+		value += SKILL_GRAZE_WEIGHT * 0.5 # 分からない: グレイズの点を半分に
+	return clampf(value, 0.0, 100.0)
 
 ## 到達ステージの番号("STAGE 3" → 3。分からなければ 1)
 static func stage_number(entry : Dictionary) -> int:
@@ -241,13 +347,9 @@ static func rate_value(entry : Dictionary) -> float:
 	var difficulty := clampi(int(entry.get("difficulty", 1)), 0, RATE_DIFFICULTY_SCALES.size() - 1)
 	return clampf((score + kills + hits + bombs) * RATE_DIFFICULTY_SCALES[difficulty], 0.0, 100.0)
 
-## レートの評価(S / A / B / C / D)
+## プレイ全体のランク(S / A / B / C / D)。全体の技術点を、難易度の境目で分ける(スコアは使わない)
 static func grade(entry : Dictionary) -> String:
-	var value := rate_value(entry)
-	for pair in GRADES:
-		if value >= pair[1]:
-			return pair[0]
-	return "D"
+	return grade_of(skill_value(entry), int(entry.get("difficulty", 1)))
 
 ## 記録の結果(古い記録は cleared から決める)
 static func result_of(entry : Dictionary) -> String:
