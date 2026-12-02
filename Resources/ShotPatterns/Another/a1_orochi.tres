@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://b3j42ohna3qek"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Black_Orb.tscn" id="e2"]
@@ -44,7 +44,7 @@ start_delay = 0.6
 shot_count = 22
 interval = 0.07
 pause = 2.4
+bullet_count = 3
+spread_angle = 34.0
 aim_once_per_burst = true
-muzzle_offsets = Array[Vector2]([Vector2(-120, 40), Vector2(-40, 90), Vector2(40, 90), Vector2(120, 40)])
-bullet_speed = 250.0
 motion = Array[ExtResource("e3")]([SubResource("st1"), SubResource("st2"), SubResource("st3"), SubResource("st4"), SubResource("st5")])

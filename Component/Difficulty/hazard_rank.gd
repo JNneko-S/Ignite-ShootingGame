@@ -1,6 +1,6 @@
 extends Node
 class_name HazardRank
-## 隠し難易度 ANOTHER の「ハザードランク」(0〜500)。遊び方に応じて上がり、上がるほど敵が強くなる。
+## 隠し難易度 ANOTHER の「ハザードランク」(0〜800)。遊び方に応じて上がり、上がるほど敵が強くなる。
 ## 値は static なので、シーンを切り替えても残る(ステージをまたいで持ち越す)。
 ## GameManager が、ANOTHER のときにこのノードを1つ置く(時間とショットボタンでランクを上げる・デバッグ表示)。
 ##
@@ -15,18 +15,18 @@ class_name HazardRank
 ## 下限:
 ##   ボス撃破とアイテムで上がり、次のステージに進むと +10。ランクは下限より下がらない
 ##   コンティニューすると、ランクは下限まで戻る(下限はそのまま)
-## 弾幕: ボス・中ボスは最初から ANOTHER 用、ランク 100 から BLACK ANOTHER 用。雑魚はランク 250 から ANOTHER 用
-## ランクの段階: 25 ごとに 1 段階(0〜20 段階)。段階で敵の強さが変わる(DifficultyTuning・StageRunner・Enemy が読む)
+## 弾幕: ボス・中ボスは最初から ANOTHER 用、ランク 650 から BLACK ANOTHER 用。雑魚はランク 250 から ANOTHER 用(二周目も、ランクで決まる)
+## ランクの段階: 40 ごとに 1 段階(0〜20 段階)。段階で敵の強さが変わる(DifficultyTuning・StageRunner・Enemy が読む)
 
-const MAX_RANK : int = 500
-const STEP_SIZE : int = 25
+const MAX_RANK : int = 800
+const STEP_SIZE : int = 40
 const MAX_STEP : int = 20
 ## 弾幕の切り替え:
 ##   ボス・中ボス(分離砲台・援護の列車なども)… ANOTHER を選んだ時点から ANOTHER 用(Another Version)、
 ##                                              ランク BLACK_BARRAGE_RANK から BLACK ANOTHER 用(Black Version)
 ##   雑魚 … ランク ANOTHER_BARRAGE_RANK から ANOTHER 用
 ##   二周目(BLACK ANOTHER。ANOTHER をクリアしたあと)は、ボス・中ボスは最初から BLACK ANOTHER 用、雑魚は最初から ANOTHER 用
-const BLACK_BARRAGE_RANK : int = 100
+const BLACK_BARRAGE_RANK : int = 650
 const ANOTHER_BARRAGE_RANK : int = 250
 
 ## 弾幕の段階(barrage_tier の値)
@@ -41,8 +41,8 @@ const HAZARD_HP_MAX : float = 1.5
 const MIDBOSS_HP_BASE : float = 2.0
 ## ボスの硬さの、もとの倍率(強化アイテムを最大1.5倍に弱めたので、3倍から半分にした)
 const BOSS_HP_BASE : float = 1.5
-## ボス・中ボスは、ランクが BOSS_HP_GROW_RANK 上がるごとに、硬さが BOSS_HP_GROW 倍ずつ増えていく(ランク 500 で約 10.8 倍)
-const BOSS_HP_GROW_RANK : int = 20
+## ボス・中ボスは、ランクが BOSS_HP_GROW_RANK 上がるごとに、硬さが BOSS_HP_GROW 倍ずつ増えていく(ランク 800 で約 10.8 倍)
+const BOSS_HP_GROW_RANK : int = 32
 const BOSS_HP_GROW : float = 1.1
 ## ボス・中ボスが、イグナイトの反射弾から受けるダメージの倍率(反射弾だけで溶けないように)
 const BOSS_REFLECT_DAMAGE : float = 0.5
@@ -81,6 +81,8 @@ const KILLS_PER_RANK : int = 100
 static var active : bool = false
 ## 二周目(BLACK ANOTHER)か。ANOTHER をクリアしたら入る(最終ステージのクリアから、二周目に入れる)
 static var black_loop : bool = false
+## ANOTHER の二周目に入っているか(雑魚は ANOTHER 用の弾幕。ボスの BLACK への切り替えは、ランクで決まる)
+static var second_loop : bool = false
 static var rank : int = 0
 static var floor_rank : int = 0
 static var _time : float = 0.0
@@ -94,6 +96,7 @@ static var last_reason : String = ""
 static func reset_run() -> void:
 	carriers_off = false
 	black_loop = false
+	second_loop = false
 	rank = 0
 	floor_rank = 0
 	_reset_counters()
@@ -242,7 +245,7 @@ static func item_fall_scale() -> float:
 
 ## スコア倍率に足す量
 static func score_bonus() -> float:
-	return SCORE_BONUS_PER_50 * float(rank / 50) if active else 0.0
+	return SCORE_BONUS_PER_50 * float(rank / 80) if active else 0.0
 
 ## 今撃つ弾幕の段階(boss = ボス・中ボスの砲口か)
 ## 今のステージで、ランクに関係なく BLACK ANOTHER 用の弾幕を撃つか(StageRunner が、ステージの設定から入れる)
@@ -256,14 +259,14 @@ static func barrage_tier(boss : bool) -> Tier:
 	if stage_force_black:
 		return Tier.BLACK
 	if boss:
-		return Tier.BLACK if black_loop or rank >= BLACK_BARRAGE_RANK else Tier.ANOTHER
-	return Tier.ANOTHER if black_loop or rank >= ANOTHER_BARRAGE_RANK else Tier.HARD
+		return Tier.BLACK if black_loop or rank >= BLACK_BARRAGE_RANK else Tier.ANOTHER # 二周目でも、BLACK はランクが BLACK_BARRAGE_RANK を超えたときだけ
+	return Tier.ANOTHER if black_loop or second_loop or rank >= ANOTHER_BARRAGE_RANK else Tier.HARD
 
-## ANOTHER をクリアした: 二周目(BLACK ANOTHER)に入る。ランクと下限はそのまま持ち越す
+## ANOTHER をクリアした: 二周目に入る。ランクと下限はそのまま持ち越す(ランクを抑えて来れば、ボスは BLACK 用にならない。ランクが BLACK_BARRAGE_RANK を超えると BLACK ANOTHER)
 static func start_black_loop() -> void:
 	Achievements.unlock("limit_break")
-	black_loop = true
-	last_reason = "BLACK ANOTHER"
+	second_loop = true
+	last_reason = "2ND ANOTHER"
 
 ## 編隊に足す機数(5 段階ごとに +1)
 static func extra_units() -> int:

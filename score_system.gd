@@ -253,10 +253,12 @@ func current_ignite_multiplier() -> float:
 ## Enemy._die から呼ばれる
 ## 二周目(ANOTHER 以外)で、倒した敵が一周目より多く落とすスコアアイテムの数(最小, 最大)
 const LOOP2_EXTRA_ITEMS := Vector2i(2, 5)
+const _UnionWhisper := preload("res://Component/Stage/union_whisper.gd")
 
 func on_enemy_killed(enemy : Enemy) -> void:
 	kill_count += 1
 	Achievements.on_enemy_killed(enemy, game_manager)
+	_UnionWhisper.on_kill(enemy, game_manager) # ANOTHER 4面: MAXイグナイトで中ボスを倒すと、Union の声がかすかに聞こえる
 	if enemy.boss_reach_time < 0.0 and not enemy.is_midboss:
 		zako_kill_count += 1 # 雑魚を倒した数(実績「今日はボスだけでいいよ」)
 	if enemy.boss_reach_time >= 0.0:

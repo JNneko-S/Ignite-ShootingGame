@@ -28,6 +28,8 @@ var _scroll : float = 0.0
 var _speed_scale : float = 1.0
 ## 覆っている量(0 = 晴れ、1 = 画面がすべて雲)
 var _amount : float = 0.0
+## もやの濃さの倍率(戦闘中に薄く重ねる雲では、小さくして、画面を暗くしすぎない)
+var haze_scale : float = 1.0
 
 func _ready() -> void:
 	z_as_relative = false
@@ -48,9 +50,32 @@ func _ready() -> void:
 		rect.material = material
 		add_child(rect)
 		_layers.append(rect)
-	_set_colors(carried_light, carried_shadow)
+	_haze.color = Color(_haze_base(), 0.0)
+	_set_colors(_start_light(), _start_shadow())
 	_apply()
 	_follow_camera()
+
+## ANOTHER: ステージをクリアしたときの雲は、黒い雲(ふだんの雲の色の代わり)
+const DARK_LIGHT := Color(0.13, 0.11, 0.15)
+const DARK_SHADOW := Color(0.04, 0.03, 0.05)
+const DARK_CLEAR_LIGHT := Color(0.2, 0.19, 0.23)
+const DARK_CLEAR_SHADOW := Color(0.08, 0.08, 0.1)
+const DARK_HAZE := Color(0.09, 0.09, 0.12)
+
+func _start_light() -> Color:
+	return DARK_LIGHT if HazardRank.active else carried_light
+
+func _start_shadow() -> Color:
+	return DARK_SHADOW if HazardRank.active else carried_shadow
+
+func _end_light() -> Color:
+	return DARK_CLEAR_LIGHT if HazardRank.active else clear_light
+
+func _end_shadow() -> Color:
+	return DARK_CLEAR_SHADOW if HazardRank.active else clear_shadow
+
+func _haze_base() -> Color:
+	return DARK_HAZE if HazardRank.active else haze_color
 
 ## 今のステージの空の雲の色を覚える(SkyBackground があれば、その色)。次のステージの雲が、同じ色から始まる
 static func remember_colors(tree : SceneTree) -> void:
@@ -94,7 +119,7 @@ func _apply() -> void:
 		var k := a if i == 0 else clampf(a * 1.3 - 0.15, 0.0, 1.0)
 		material.set_shader_parameter("coverage", lerpf(0.05, 1.0, k))
 		material.set_shader_parameter("opacity", clampf(k * 1.6, 0.0, 1.0))
-	_haze.color.a = clampf(a * 0.85, 0.0, 0.7)
+	_haze.color.a = clampf(a * 0.85, 0.0, 0.7) * haze_scale
 
 func _set_amount(value : float) -> void:
 	_amount = value
@@ -124,10 +149,17 @@ func dissolve(time : float) -> void:
 	var tween := create_tween().set_parallel(true)
 	tween.tween_method(_set_amount, 1.0, 0.0, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tween.tween_property(self, "_speed_scale", 1.0, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_method(func(t : float) -> void: _set_colors(carried_light.lerp(clear_light, t), carried_shadow.lerp(clear_shadow, t)),
+	tween.tween_method(func(t : float) -> void: _set_colors(_start_light().lerp(_end_light(), t), _start_shadow().lerp(_end_shadow(), t)),
 			0.0, 1.0, time * 0.7)
 	await tween.finished
 	queue_free()
+
+## 覆う量を、time 秒かけて target にする(戦闘中に、雲を薄く立ちこめさせるときなど)。free_after なら、終わったら消す
+func roll_to(target : float, time : float, free_after : bool = false) -> void:
+	var tween := create_tween()
+	tween.tween_method(_set_amount, _amount, clampf(target, 0.0, 1.0), time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if free_after:
+		tween.tween_callback(queue_free)
 
 ## FogOverlay と同じ問い合わせ(覆っている量)
 func front_edge() -> float:

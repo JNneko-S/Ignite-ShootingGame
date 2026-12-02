@@ -8,17 +8,17 @@
 [ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
 [ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="drop"]
 [ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="phase_controller"]
-[ext_resource type="Script" uid="uid://bd3ellp23413i" path="res://Component/Death/boss_wreck.gd" id="wreck"]
 [ext_resource type="Resource" uid="uid://baqit7ar6353j" path="res://Resources/ShotPatterns/Stage1/s1_aim_single.tres" id="p_aim"]
+[ext_resource type="Resource" uid="uid://b3j42ohna3qek" path="res://Resources/ShotPatterns/Another/a1_orochi.tres" id="p_orochi"]
 [ext_resource type="Resource" uid="uid://gjb722fvwt40" path="res://Resources/ShotPatterns/Enemies/shot_pod_spiral.tres" id="p_pod_l"]
 [ext_resource type="Resource" uid="uid://d03d5hh87wr7y" path="res://Resources/ShotPatterns/Enemies/shot_pod_spiral_r.tres" id="p_pod_r"]
 [ext_resource type="Resource" uid="uid://dinoq0tgh1iam" path="res://Resources/ShotPatterns/Stage1/s1_mb_spiral.tres" id="p_spiral"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_orochi.tres" id="p_orochi"]
 [ext_resource type="Script" uid="uid://5e6refxj3qvq" path="res://shooter_phase.gd" id="shooter_phase"]
 [ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 [ext_resource type="Texture2D" uid="uid://biyxj68kra1qc" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Train Stage/Big_Enm_strip2.png" id="tex_body"]
 [ext_resource type="Texture2D" uid="uid://3bq5mheo74eg" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Train Stage/Big_Enm_Head.png" id="tex_head"]
+[ext_resource type="Script" uid="uid://bd3ellp23413i" path="res://Component/Death/boss_wreck.gd" id="wreck"]
 
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(266, 170)
@@ -122,6 +122,6 @@ phases = Array[ExtResource("boss_phase")]([SubResource("phase_1"), SubResource("
 script = ExtResource("anchor")
 anchor = Vector2(234, -5499)
 
-[node name="BossWreck" type="Node" parent="." index="15" node_paths=PackedStringArray("destroy_parts")]
+[node name="BossWreck" type="Node" parent="." index="15" unique_id=1756375716 node_paths=PackedStringArray("destroy_parts")]
 script = ExtResource("wreck")
 destroy_parts = [NodePath("../Turret")]

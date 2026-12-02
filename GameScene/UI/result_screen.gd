@@ -146,7 +146,7 @@ func _build() -> void:
 	var record := _Frame.new()
 	record.title = "RECORD"
 	record.position = Vector2(10, bonus.position.y + bonus.size.y + 8)
-	var stats : Array = [["KILLS", str(_data.get("kills", 0))], ["DAMAGE MISS", str(_data.get("misses", 0))], ["IGNITE", str(_data.get("ignites", 0))]]
+	var stats : Array = [["KILLS", str(_data.get("kills", 0))], ["MISS", str(_data.get("misses", 0))], ["IGNITE", str(_data.get("ignites", 0))]]
 	stats.append_array(record_lines)
 	record.size = Vector2(size.x - 20, 24 + 15 * ceili(stats.size() / 2.0))
 	record.name = "RecordFrame"

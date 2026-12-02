@@ -345,7 +345,7 @@ enemy_scene = ExtResource("32_vix8p")
 move_pattern = ExtResource("x4_9")
 tag = "boss1"
 is_boss = true
-boss_name = "改 タンク"
+boss_name = "ディナステス"
 boss_phase_thresholds = Array[float]([0.66, 0.33])
 time = 105.0
 
@@ -834,7 +834,7 @@ enemy_scene = ExtResource("z_final")
 move_pattern = ExtResource("z_m_final")
 tag = "guard"
 is_boss = true
-boss_name = "中枢防衛艦"
+boss_name = "中枢防衛艦アメガプテラ"
 boss_phase_thresholds = Array[float]([0.66, 0.33])
 time = 202.0
 
@@ -854,7 +854,7 @@ enemy_scene = ExtResource("z_core")
 move_pattern = ExtResource("z_m_core")
 tag = "final"
 is_boss = true
-boss_name = "最終兵器 ヌクレオ"
+boss_name = "最終兵器 ヌクレオアスピス"
 boss_phase_thresholds = Array[float]([0.66, 0.33, 0.12])
 boss_time_bonus = true
 time = 212.5

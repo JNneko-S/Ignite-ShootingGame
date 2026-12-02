@@ -266,6 +266,8 @@ func _pickup() -> void:
 	_build_sky()
 	var view := CameraView.visible_rect(get_tree().current_scene as CanvasItem)
 	_cloud_speed = 0.9
+	if HazardRank.active:
+		_darken_sky(0.4, false) # ANOTHER: 雲が黒い
 	var sky := create_tween().set_parallel(true)
 	sky.tween_method(_set_cloud.bind("sky_alpha"), 0.0, 1.0, 1.6)
 	sky.tween_method(_set_cloud.bind("coverage"), 0.0, 0.55, 2.0)
@@ -880,7 +882,7 @@ func _set_cloud(value : float, param : String) -> void:
 		_cloud_material.set_shader_parameter(param, value)
 
 ## 雲の空を、暗く禍々しい色へ変える(Bエンド。Union が来たところから)。空は黒に近い紫、雲は墨色、雲の陰は暗い深紅
-func _darken_sky(time : float) -> void:
+func _darken_sky(time : float, whole_sky : bool = true) -> void:
 	if _cloud_material == null:
 		return
 	var targets := {
@@ -888,6 +890,12 @@ func _darken_sky(time : float) -> void:
 		"cloud_color": Color(0.27, 0.21, 0.3),
 		"shadow_color": Color(0.11, 0.04, 0.09),
 	}
+	if not whole_sky:
+		# ANOTHER のクリア: 空はそのままで、雲だけが黒くなる
+		targets = {
+			"cloud_color": Color(0.13, 0.11, 0.15),
+			"shadow_color": Color(0.04, 0.03, 0.05),
+		}
 	var defaults := {
 		"sky_color": Color(0.17, 0.21, 0.23),
 		"cloud_color": Color(0.94, 0.95, 0.97),

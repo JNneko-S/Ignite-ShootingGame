@@ -51,6 +51,10 @@ var _time : float = 0.0
 var _serial : int = 0
 
 func _ready() -> void:
+	# 敵のレーザーは、列車や敵の絵より手前に描く(弾と同じ高さ)。外から Z を決めてあるときは、それに従う
+	if z_index == 0 and z_as_relative:
+		z_as_relative = false
+		z_index = 5
 	_make_body()
 	if sync_pattern != "":
 		autostart = false

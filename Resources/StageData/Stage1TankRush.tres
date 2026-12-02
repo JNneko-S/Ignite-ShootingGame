@@ -78,7 +78,7 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_midboss_big")
 tag = "midboss"
 is_boss = true
-boss_name = "分離砲台"
+boss_name = "分離砲台 スコーピオン"
 boss_phase_thresholds = Array[float]([0.5])
 time = 55.0
 
@@ -139,7 +139,7 @@ enemy_scene = ExtResource("32_vix8p")
 move_pattern = ExtResource("m_boss_enter")
 tag = "boss"
 is_boss = true
-boss_name = "ボス"
+boss_name = "殲滅戦車 ディステス"
 boss_phase_thresholds = Array[float]([0.7, 0.4])
 boss_time_bonus = true
 time = 125.0

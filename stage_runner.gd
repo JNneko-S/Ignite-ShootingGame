@@ -431,7 +431,6 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 	if event.tag != "":
 		register_tag(enemy, event.tag)
 	if event.is_boss:
-		enemy.set_meta(&"boss", true) # イグナイトでボスを倒した回数(実績の記録)に使う
 		var death := DeathExplosion.of(enemy)
 		if death:
 			death.big = true # 連鎖爆発 → 大爆発してから消える

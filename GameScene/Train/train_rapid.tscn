@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Component/Stage/black_cloud_roll.gd" id="black_cloud"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="x0"]
 [ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="x1"]
 [ext_resource type="Script" path="res://Component/Part/enemy_part.gd" id="x2"]
@@ -781,3 +782,6 @@ label = ""
 script = ExtResource("x6")
 visual = NodePath("../VisualRoot")
 top_extent = 0
+
+[node name="BlackCloudRoll" type="Node" parent="."]
+script = ExtResource("black_cloud")

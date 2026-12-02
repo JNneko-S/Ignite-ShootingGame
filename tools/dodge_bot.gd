@@ -56,6 +56,9 @@ func _ready() -> void:
 	w.set("HORIZON_STEPS", int(a[10]) if a.size() > 10 else 9)
 	w.set("_see", float(a[11]) if a.size() > 11 else 150.0)
 	w.set("_norefill", a.size() > 12 and str(a[12]) == "norefill")
+	w.set("_boss_hp", float(a[13]) if a.size() > 13 else -1.0)
+	w.set("_laser_from", float(a[14]) if a.size() > 14 else -1.0)
+	w.set("_shot_prefix", str(a[15]) if a.size() > 15 else "")
 	get_tree().root.add_child.call_deferred(w)
 	SceneSwitcher.change.call_deferred(str(a[0]))
 
@@ -63,6 +66,12 @@ var _start_rank : int = 0
 var _scale : float = 4.0
 var _norefill : bool = false
 var _deaths : int = 0
+var _boss_hp : float = -1.0
+var _laser_from : float = -1.0
+var _shot_prefix : String = ""
+var _next_shot : float = 0.0
+var _next_ignite : float = 0.0
+var _boss_hp_done : bool = false
 var _seed : int = 1
 var _inited := false
 
@@ -91,6 +100,22 @@ func _physics_process(delta : float) -> void:
 		if not _norefill:
 			gm.refill_ignite(5) # 死なないように、満タンに戻す
 	_deaths = gm.death_count
+	if _laser_from >= 0.0 and _t >= _laser_from:
+		if _t >= _next_ignite and not p.is_igniting:
+			_next_ignite = _t + 3.0
+			gm.refill_ignite(5)
+			gm._on_ignite_requested(true)
+		if _shot_prefix != "" and _t >= _next_shot:
+			_next_shot = _t + 1.0
+			var img := get_viewport().get_texture().get_image()
+			if img:
+				img.save_png("%s_%05.1f.png" % [_shot_prefix, _t])
+	if _boss_hp > 0.0 and not _boss_hp_done:
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if e is Enemy and e.boss_reach_time >= 0.0 and not e._is_dead:
+				_boss_hp_done = true
+				e.hp_component.hp = int(e.hp_component.max_hp * _boss_hp)
+				e.hp_component.hp_changed.emit()
 	if p.lives < 3:
 		p.lives = 3
 	_scan_wait -= delta

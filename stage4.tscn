@@ -101,7 +101,7 @@ max_ignite_level_power_scales = Array[float]([0.8, 0.8, 0.8, 1.0, 1.0])
 stage_music = ExtResource("music_stage4")
 boss_music = ExtResource("10_x3par")
 boss_music_by_name = Dictionary[String, AudioStream]({
-"最終兵器 ヌクレオ": ExtResource("music_final")
+"最終兵器 ヌクレオアスピス": ExtResource("music_final")
 })
 another_boss_music = ExtResource("10_32ul0")
 resume_after_midboss = true

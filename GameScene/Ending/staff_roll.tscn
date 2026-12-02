@@ -1,8 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bvmbcj64t3yly"]
 
-[ext_resource type="Script" path="res://GameScene/Ending/staff_roll.gd" id="script"]
-[ext_resource type="FontFile" uid="uid://c6l5nx7okgnhu" path="res://Assets/Fonts/ShitataruMinchoShogo-EB.otf" id="font"]
 [ext_resource type="Texture2D" uid="uid://d00nq6kgqrfh0" path="res://Assets/1106_20261120122130.png" id="bg"]
+[ext_resource type="FontFile" uid="uid://c6l5nx7okgnhu" path="res://Assets/Fonts/ShitataruMinchoShogo-EB.otf" id="font"]
+[ext_resource type="Script" uid="uid://b4jmqttnhe8we" path="res://GameScene/Ending/staff_roll.gd" id="script"]
+
+[sub_resource type="LabelSettings" id="ls_banner"]
+font = ExtResource("font")
+font_size = 30
+outline_size = 6
+outline_color = Color(0.08, 0.05, 0.05, 1)
+shadow_size = 0
+
+[sub_resource type="LabelSettings" id="ls_title"]
+font = ExtResource("font")
+font_size = 30
+font_color = Color(0.1, 0.07, 0.07, 1)
 
 [sub_resource type="LabelSettings" id="ls_heading"]
 font = ExtResource("font")
@@ -14,19 +26,7 @@ font = ExtResource("font")
 font_size = 15
 font_color = Color(0.1, 0.07, 0.07, 1)
 
-[sub_resource type="LabelSettings" id="ls_title"]
-font = ExtResource("font")
-font_size = 30
-font_color = Color(0.1, 0.07, 0.07, 1)
-
-[sub_resource type="LabelSettings" id="ls_banner"]
-font = ExtResource("font")
-font_size = 30
-outline_size = 6
-outline_color = Color(0.08, 0.05, 0.05, 1)
-shadow_size = 0
-
-[node name="StaffRoll" type="Control"]
+[node name="StaffRoll" type="Control" unique_id=1202192205]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -35,7 +35,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("script")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=1369551973]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -46,7 +46,7 @@ mouse_filter = 2
 texture = ExtResource("bg")
 expand_mode = 1
 
-[node name="Wash" type="ColorRect" parent="."]
+[node name="Wash" type="ColorRect" parent="." unique_id=462454166]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -56,7 +56,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 0.99, 0.97, 0.72)
 
-[node name="BannerBand" type="ColorRect" parent="."]
+[node name="BannerBand" type="ColorRect" parent="." unique_id=667395566]
 layout_mode = 1
 anchors_preset = 14
 anchor_top = 0.5
@@ -69,7 +69,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.08, 0.05, 0.05, 0.88)
 
-[node name="Banner" type="Label" parent="."]
+[node name="Banner" type="Label" parent="." unique_id=368282018]
 layout_mode = 1
 anchors_preset = 14
 anchor_top = 0.5
@@ -84,229 +84,258 @@ label_settings = SubResource("ls_banner")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Credits" type="VBoxContainer" parent="."]
+[node name="Credits" type="VBoxContainer" parent="." unique_id=546617913]
 layout_mode = 0
 offset_right = 336.0
 offset_bottom = 800.0
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Title1" type="Label" parent="Credits"]
+[node name="Title1" type="Label" parent="Credits" unique_id=301215267]
 layout_mode = 2
 text = "IGNITE"
 label_settings = SubResource("ls_title")
 horizontal_alignment = 1
 
-[node name="Spacer2" type="Control" parent="Credits"]
+[node name="Spacer2" type="Control" parent="Credits" unique_id=877968051]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading3" type="Label" parent="Credits"]
+[node name="Heading3" type="Label" parent="Credits" unique_id=1666969114]
 layout_mode = 2
 text = "DIRECTOR"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Name4" type="Label" parent="Credits"]
+[node name="Name4" type="Label" parent="Credits" unique_id=828619384]
 layout_mode = 2
-text = "(名前)"
+text = "Kumori"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Spacer5" type="Control" parent="Credits"]
+[node name="Spacer5" type="Control" parent="Credits" unique_id=228158002]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading6" type="Label" parent="Credits"]
+[node name="Heading6" type="Label" parent="Credits" unique_id=1832289788]
 layout_mode = 2
 text = "GAME DESIGN"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Name7" type="Label" parent="Credits"]
+[node name="Name7" type="Label" parent="Credits" unique_id=1009853093]
 layout_mode = 2
-text = "(名前)"
+text = "Kumori"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Spacer8" type="Control" parent="Credits"]
+[node name="Spacer8" type="Control" parent="Credits" unique_id=1254074229]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading9" type="Label" parent="Credits"]
+[node name="Heading9" type="Label" parent="Credits" unique_id=462249842]
 layout_mode = 2
 text = "PROGRAM"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Name10" type="Label" parent="Credits"]
+[node name="Name10" type="Label" parent="Credits" unique_id=1943806790]
 layout_mode = 2
-text = "(名前)"
+text = "Kumori"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Spacer11" type="Control" parent="Credits"]
+[node name="Spacer11" type="Control" parent="Credits" unique_id=253677918]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading12" type="Label" parent="Credits"]
+[node name="Heading12" type="Label" parent="Credits" unique_id=2085437305]
 layout_mode = 2
 text = "ENEMY & BARRAGE DESIGN"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Name13" type="Label" parent="Credits"]
+[node name="Name13" type="Label" parent="Credits" unique_id=1829978604]
 layout_mode = 2
-text = "(名前)"
+text = "J i m"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Spacer14" type="Control" parent="Credits"]
+[node name="Spacer14" type="Control" parent="Credits" unique_id=19561857]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading15" type="Label" parent="Credits"]
+[node name="Heading15" type="Label" parent="Credits" unique_id=1659478343]
 layout_mode = 2
 text = "GRAPHICS"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Name16" type="Label" parent="Credits"]
+[node name="Name16" type="Label" parent="Credits" unique_id=162137688]
 layout_mode = 2
-text = "(名前)"
+text = "J i m, Kumori"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Spacer17" type="Control" parent="Credits"]
+[node name="Spacer17" type="Control" parent="Credits" unique_id=1233531940]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading18" type="Label" parent="Credits"]
+[node name="Heading18" type="Label" parent="Credits" unique_id=1552943894]
 layout_mode = 2
 text = "MUSIC"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Name19" type="Label" parent="Credits"]
+[node name="Name19" type="Label" parent="Credits" unique_id=1879857979]
 layout_mode = 2
-text = "(名前)"
+text = "-45
+コドモサイズ クリエイション
+青木 しんたろう
+Negative Headphone
+いぷしろん
+INST FREAK
+hasu"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Spacer20" type="Control" parent="Credits"]
+[node name="Spacer20" type="Control" parent="Credits" unique_id=2095195067]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading21" type="Label" parent="Credits"]
+[node name="Heading21" type="Label" parent="Credits" unique_id=586030841]
 layout_mode = 2
 text = "SOUND EFFECTS"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Name22" type="Label" parent="Credits"]
+[node name="Name22" type="Label" parent="Credits" unique_id=617174163]
 layout_mode = 2
-text = "(名前)"
+text = "studio Remy
+Finnolia
+new_field
+AttaQ
+ぴぐみょんスタジオ
+Killy
+SoundIdeas
+SR400
+SAKURA Music & Voice
+MATSU
+S_R
+ISAo"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Spacer23" type="Control" parent="Credits"]
+[node name="Spacer23" type="Control" parent="Credits" unique_id=5748316]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading24" type="Label" parent="Credits"]
+[node name="Heading24" type="Label" parent="Credits" unique_id=991430374]
 layout_mode = 2
 text = "ASSETS"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Name25" type="Label" parent="Credits"]
+[node name="Name25" type="Label" parent="Credits" unique_id=1146808204]
 layout_mode = 2
 text = "Full Shmup Asset Pack"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Name26" type="Label" parent="Credits"]
+[node name="Name26" type="Label" parent="Credits" unique_id=1392761700]
 layout_mode = 2
-text = "(作者名)"
+text = "Score Items and Powerups Assets"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Spacer27" type="Control" parent="Credits"]
+[node name="Spacer27" type="Control" parent="Credits" unique_id=149540003]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading28" type="Label" parent="Credits"]
+[node name="Heading28" type="Label" parent="Credits" unique_id=1846888506]
 layout_mode = 2
 text = "FONTS"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Name29" type="Label" parent="Credits"]
+[node name="Name29" type="Label" parent="Credits" unique_id=932847049]
 layout_mode = 2
-text = "(フォント名・作者名)"
+text = "DIGTEK"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Spacer30" type="Control" parent="Credits"]
+[node name="Name30" type="Label" parent="Credits" unique_id=1617204283]
+layout_mode = 2
+text = "KuroHanaMincho-ExtraBold"
+label_settings = SubResource("ls_name")
+horizontal_alignment = 1
+
+[node name="Name31" type="Label" parent="Credits" unique_id=1269189298]
+layout_mode = 2
+text = "ShitataruMinchoShogo-EB"
+label_settings = SubResource("ls_name")
+horizontal_alignment = 1
+
+[node name="Spacer30" type="Control" parent="Credits" unique_id=69192693]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading31" type="Label" parent="Credits"]
+[node name="Heading31" type="Label" parent="Credits" unique_id=2020860995]
 layout_mode = 2
 text = "ENGINE"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Name32" type="Label" parent="Credits"]
+[node name="Name32" type="Label" parent="Credits" unique_id=2083699658]
 layout_mode = 2
-text = "Godot Engine"
+text = "Godot Engine 4.7"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Spacer33" type="Control" parent="Credits"]
+[node name="Spacer33" type="Control" parent="Credits" unique_id=329835575]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading34" type="Label" parent="Credits"]
+[node name="Heading34" type="Label" parent="Credits" unique_id=1296379168]
 layout_mode = 2
 text = "SPECIAL THANKS"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Name35" type="Label" parent="Credits"]
+[node name="Name35" type="Label" parent="Credits" unique_id=508262660]
 layout_mode = 2
 text = "(名前)"
 label_settings = SubResource("ls_name")
 horizontal_alignment = 1
 
-[node name="Spacer36" type="Control" parent="Credits"]
+[node name="Spacer36" type="Control" parent="Credits" unique_id=1037711694]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Heading37" type="Label" parent="Credits"]
+[node name="Heading37" type="Label" parent="Credits" unique_id=1327724073]
 layout_mode = 2
 text = "AND YOU"
 label_settings = SubResource("ls_heading")
 horizontal_alignment = 1
 
-[node name="Spacer38" type="Control" parent="Credits"]
+[node name="Spacer38" type="Control" parent="Credits" unique_id=735458533]
 custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="White" type="ColorRect" parent="."]
+[node name="White" type="ColorRect" parent="." unique_id=538050165]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -314,9 +343,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 1)
 
-[node name="Black" type="ColorRect" parent="."]
+[node name="Black" type="ColorRect" parent="." unique_id=469208213]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
