@@ -26,9 +26,9 @@ signal score_changed(score : int)
 
 @export var difficulty : Difficulty = Difficulty.NORMAL
 
-@export_group("難易度別(EASY, NORMAL, HARD の順)")
+@export_group("難易度別(EASY, NORMAL, HARD, ANOTHER の順。足りない分は、最後の値を使う)")
 ## 開始・復活時のレベル
-@export var start_levels : Array[int] = [5, 3, 0]
+@export var start_levels : Array[int] = [5, 3, 0, 1]
 ## 被弾1回で減るレベル。1ならレベルの数 = 耐えられる被弾回数。減らした結果が0未満なら死亡
 @export var miss_penalties : Array[int] = [1, 1, 1]
 ## Lv1 に到達するのに必要なグレイズ量(Lv n に上がるには n 倍)。
@@ -136,6 +136,8 @@ var death_count : int = 0
 var full_use_count : int = 0
 
 var _ignite_time_left : float = 0.0
+## 今のイグナイトの全体の長さ(秒。延びたら足す)。ゲージに、残り時間の割合を出すのに使う
+var _ignite_total : float = 0.0
 ## 今の発動で、まだ延ばせる時間(秒)
 var _extend_left : float = 0.0
 ## このフレームで延びたか(演出の残り時間を、1フレームに1回だけ合わせ直す)
@@ -333,6 +335,8 @@ func _physics_process(delta : float) -> void:
 		_ignite_time_left -= delta
 		if _ignite_time_left <= 0.0:
 			player.set_igniting(false) # → _on_ignite_toggled(false) で効果が止まる
+	if ui:
+		ui.set_ignite_time(maxf(_ignite_time_left, 0.0) if player.is_igniting else 0.0, _ignite_total)
 	# Lv1以上で、効果中でなければ、発動できる(Player が入力を受け付ける)
 	player.ignite_available = ignite.level >= 1 and not player.is_igniting
 
@@ -349,8 +353,8 @@ func _on_player_graze_hit(_bullet_position : Vector2, density : int) -> void:
 	if gain > 1.0:
 		ignite.add_value((gain - 1.0) * (1.0 + density_bonus * maxi(density - 1, 0)) * ignite.graze_gain_scale)
 
-## ANOTHER でボス・中ボスが生きているあいだのグレイズの溜まり方。1レベル上げるのに、グレイズが2倍要る。ほかは 1
-const HAZARD_BOSS_GRAZE_SCALE : float = 0.5
+## ANOTHER でボス・中ボスが生きているあいだのグレイズの溜まり方(1 より小さいほど、レベルを上げるのに多くのグレイズが要る)。ほかは 1
+const HAZARD_BOSS_GRAZE_SCALE : float = 0.6
 var _hazard_bosses : Array = []
 
 func _graze_scale_now() -> float:
@@ -536,6 +540,7 @@ func _start_ignite_effect(levels : int) -> void:
 			levels, ignite.level, max_radius, final_radius, duration])
 
 	_ignite_time_left = duration
+	_ignite_total = duration
 	_extend_left = duration * burn_extend_max_ratio
 	if _max_levels > 0:
 		_extend_left = 0.0 # MAXイグナイトは、弾を焼いても延びない(決まった時間、ずっとイグナイト)
@@ -586,6 +591,7 @@ func _on_bullet_burned(bullet_position : Vector2) -> void:
 		var add := minf(burn_extend_time, _extend_left)
 		_extend_left -= add
 		_ignite_time_left += add
+		_ignite_total += add
 		_extended = true
 
 ## 延びた残り時間に、画面のふちの光とオーラの点滅(終わり際の合図)を合わせ直す
@@ -637,7 +643,9 @@ func end_b_optional_count() -> int:
 ## 最終兵器を倒した瞬間に呼ぶ。エンドBの条件(難易度・イグナイトでのボス撃破・選択条件)を満たすか
 func end_b_conditions_met() -> bool:
 	_count_dead_bosses() # 倒したばかりのラスボスも、ここで数える
-	return DifficultyTuning.chosen() >= 2 \
+	# 裏ボス Union は、二周目(Another Round)だけに出る。一周目は、条件を満たしても A エンド
+	return RunConfig.loop >= 2 \
+		and DifficultyTuning.chosen() >= 2 \
 		and RunConfig.loop_ignite_boss_kills >= end_b_boss_ignite_kills_required \
 		and end_b_optional_count() >= end_b_optional_required
 

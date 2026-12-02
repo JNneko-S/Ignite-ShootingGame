@@ -41,6 +41,7 @@
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_fence_l.tres" id="an_a1_fence_l"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_fence_r.tres" id="an_a1_fence_r"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_firework.tres" id="an_a1_firework"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_orochi.tres" id="an_a1_orochi"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_freeze_aim.tres" id="an_a1_freeze_aim"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_gate_wall.tres" id="an_a1_gate_wall"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_key_core.tres" id="an_a1_key_core"]
@@ -129,7 +130,7 @@ patterns = Array[ExtResource("shot_script")]([ExtResource("s_converge")])
 sequence = Array[ExtResource("shot_script")]([ExtResource("ex_ex_e_meteor_shower"), ExtResource("ex_ex_n_gyroscope"), ExtResource("ex_ex_h_prism_break"), ExtResource("t_circle"), ExtResource("t_washer"), ExtResource("t_shot"), ExtResource("t_firework_easy")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_script")]([])
-another_sequence = Array[ExtResource("shot_script")]([ExtResource("an_a1_firework"), ExtResource("an_a1_corridor"), ExtResource("an_a1_corridor_push"), ExtResource("an_a1_ignite_crush"), ExtResource("an_a1_cage_net"), ExtResource("an_a1_key_core"), ExtResource("an_a1_gate_wall"), ExtResource("an_a1_lattice"), ExtResource("an_a1_combo_spiral_aim"), ExtResource("an_a1_yfork_sweep")])
+another_sequence = Array[ExtResource("shot_script")]([ExtResource("an_a1_orochi"), ExtResource("an_a1_firework"), ExtResource("an_a1_corridor"), ExtResource("an_a1_corridor_push"), ExtResource("an_a1_ignite_crush"), ExtResource("an_a1_cage_net"), ExtResource("an_a1_key_core"), ExtResource("an_a1_gate_wall"), ExtResource("an_a1_lattice"), ExtResource("an_a1_combo_spiral_aim"), ExtResource("an_a1_yfork_sweep")])
 loop2_replace = true
 loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_t2_rows_e"), ExtResource("l2_t2_rows_n"), ExtResource("l2_t2_rows_h"), ExtResource("l2_t2_spiral_e"), ExtResource("l2_t2_spiral_n"), ExtResource("l2_t2_spiral_h"), ExtResource("l2_t2_q_pendulum_e"), ExtResource("l2_t2_q_pendulum_n"), ExtResource("l2_t2_q_pendulum_h")])
@@ -141,7 +142,7 @@ patterns = Array[ExtResource("shot_script")]([ExtResource("s_rage_converge")])
 sequence = Array[ExtResource("shot_script")]([ExtResource("t_firework"), ExtResource("ex_ex_e_meteor_shower"), ExtResource("ex_ex_n_gyroscope"), ExtResource("ex_ex_h_prism_break"), ExtResource("t_circle"), ExtResource("t_washer")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_script")]([])
-another_sequence = Array[ExtResource("shot_script")]([ExtResource("an_a1_rampage"), ExtResource("an_a1_combo_rain_cross"), ExtResource("an_a1_spiral_storm"), ExtResource("an_a1_shell_bloom"), ExtResource("an_a1_ignite_crush"), ExtResource("an_a1_yfork_sweep"), ExtResource("an_a1_lattice")])
+another_sequence = Array[ExtResource("shot_script")]([ExtResource("an_a1_rampage"), ExtResource("an_a1_orochi"),ExtResource("an_a1_combo_rain_cross"), ExtResource("an_a1_spiral_storm"), ExtResource("an_a1_shell_bloom"), ExtResource("an_a1_ignite_crush"), ExtResource("an_a1_yfork_sweep"), ExtResource("an_a1_lattice")])
 loop2_replace = true
 loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_t3_burst_e"), ExtResource("l2_t3_burst_n"), ExtResource("l2_t3_burst_h"), ExtResource("l2_t3_lace_e"), ExtResource("l2_t3_lace_n"), ExtResource("l2_t3_lace_h"), ExtResource("l2_t3_q_turncoat_e"), ExtResource("l2_t3_q_turncoat_n"), ExtResource("l2_t3_q_turncoat_h")])

@@ -90,7 +90,7 @@ func _process(delta : float) -> void:
 
 func _on_final_boss_defeated() -> void:
 	var gm := get_tree().current_scene as GameManager
-	# Bエンド(裏ボス Union)は、HARD と ANOTHER だけ。EASY・NORMAL は、条件を満たしても A エンド
+	# Bエンド(裏ボス Union)は、二周目の HARD と ANOTHER だけ。一周目と、EASY・NORMAL は、条件を満たしても A エンド
 	_b_end = (gm != null and gm.end_b_conditions_met() and DifficultyTuning.chosen() >= 2) or DebugTools.force_b_end
 	DebugTools.force_b_end = false
 	_player = get_tree().get_first_node_in_group("player") as Player

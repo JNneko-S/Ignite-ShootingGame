@@ -244,6 +244,7 @@ _data = {
 }
 
 [node name="TrainRapid" unique_id=1760000001 instance=ExtResource("x0")]
+another_hp_scale = 1.25
 pattern = null
 
 [node name="Sprite2D" parent="." unique_id=430556030]

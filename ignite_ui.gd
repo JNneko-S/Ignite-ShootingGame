@@ -28,6 +28,10 @@ var _fx_tween : Tween           # 光る
 var _shake_tween : Tween        # 揺れる
 var _pop_tween : Tween          # ラベルが弾む
 var _glow_tween : Tween         # 満タンの間の脈動
+## イグナイト中の残り時間(ゲージの上に、金色の帯で出す。右から縮む)
+var _time_fill : ColorRect
+var _time_left : float = 0.0
+var _time_total : float = 0.0
 
 ## 「IGNITE Lv3」の「Lv」(白)と数字(レベルごとの色)。IGNITE だけがグラデーションの文字(新しい配置)
 var _lv_label : Label
@@ -53,6 +57,38 @@ func _ready() -> void:
 		var node := get_node_or_null(path) as Control
 		if node:
 			_push_bases[node] = node.position.y
+
+## 残り時間の帯を作る(ゲージの上に重ねる)
+func _make_time_fill() -> void:
+	_time_fill = ColorRect.new()
+	_time_fill.color = Color(1.0, 0.78, 0.25, 0.95)
+	_time_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_time_fill.visible = false
+	bar.add_child(_time_fill)
+
+## イグナイト中の残り時間(GameManager が毎フレーム入れる)。0 なら、帯を消してゲージの表示にもどす
+func set_ignite_time(left : float, total : float) -> void:
+	_time_left = left
+	_time_total = total
+	_refresh_time()
+
+func _refresh_time() -> void:
+	if _time_fill == null:
+		_make_time_fill()
+	var on := _time_left > 0.0 and _time_total > 0.0
+	_time_fill.visible = on
+	if on:
+		var ratio := clampf(_time_left / _time_total, 0.0, 1.0)
+		_time_fill.position = Vector2.ZERO
+		_time_fill.size = Vector2(bar.size.x * ratio, bar.size.y)
+		# 終わり際は点滅して、もうすぐ終わることを知らせる
+		var warn := _time_left < 1.0 and int(_time_left * 8.0) % 2 == 0
+		_time_fill.color = Color(1.0, 0.35, 0.2, 0.95) if warn else Color(1.0, 0.78, 0.25, 0.95)
+		if percent_label:
+			percent_label.text = "%.1fs" % _time_left
+	elif percent_label and _shown_level >= 0:
+		var lv := mini(_shown_level, IgniteGauge.MAX_LEVEL)
+		percent_label.text = "MAX" if lv >= IgniteGauge.MAX_LEVEL else "%d%%" % int(floorf(bar.value * 100.0))
 
 func _setup_pivots() -> void:
 	# 左下から弾む(文字が長くなっても、左の端はずれない)。以前の配置は、真ん中から

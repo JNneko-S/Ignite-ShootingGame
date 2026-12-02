@@ -151,7 +151,7 @@ static func _tune_another(source : ShotPattern, zako : bool) -> ShotPattern:
 	if pattern != source or pattern.another_made:
 		# 手で作った ANOTHER 用の弾幕は、もともと濃いので、頻度はボスでは上げず、雑魚では上がり方を半分にする
 		rate = 1.0 if not zako else 1.0 + (rate - 1.0) * 0.5
-	var p := _scale_pattern(pattern, rate, HazardRank.bullet_speed_scale())
+	var p := _scale_pattern(pattern, rate, HazardRank.zako_bullet_speed_scale() if zako else HazardRank.bullet_speed_scale())
 	p.set_meta("difficulty_tuned", HARD + step)
 	_cache[key] = p
 	return p

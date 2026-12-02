@@ -3,7 +3,7 @@ class_name ResultScreen
 ## ゲームクリアのリザルト画面(1人用)。タイトルと同じ、白い紙に墨と朱の見た目。
 ##   ・出てすぐに、サウンドロゴ(アイキャッチ)が鳴る
 ##   ・4秒の表示アニメーション: 白く光る → 背景と輪が出る → 「GAME CLEAR」 → ボーナスの欄 → 記録の欄 → スコアが数え上がる → 評価の判子が押される
-##   ・出てから 10 秒たつか、Space(決定・ショットのボタンも)を押すと、終わる(アニメーションの途中でも飛ばせる)
+##   ・Space(決定・ショットのボタンも)を押すと、1回目は全部表示し、全部出たあとの2回目で終わる。出てから 10 秒たっても終わる
 ## 使い方: var screen := ResultScreen.show_result(get_tree(), data); await screen.finished
 ## data: "score" / "hi_score" / "lines"(ScoreSystem の stage_bonus の行: [名前, 点か文字]) / "bonus" / "kills" / "misses" /
 ##       "ignites" / "grade" / "difficulty" / "ship" / "banner" / "title"(見出し。なければ GAME CLEAR)
@@ -37,6 +37,7 @@ var _flash : ColorRect
 var _rings : Array[TextureRect] = []
 var _age : float = 0.0
 var _done : bool = false
+var _anim : Tween
 var _hint : Label
 var _shake : float = 0.0
 
@@ -284,6 +285,7 @@ static func _fmt(n : int) -> String:
 
 func _animate() -> void:
 	var t := create_tween().set_parallel(true)
+	_anim = t
 	t.tween_property(_flash, "color:a", 0.0, 0.5).set_delay(0.05)
 	var sketch := _root.get_node("Sketch")
 	sketch.modulate.a = 0.0
@@ -368,6 +370,7 @@ func _process(delta : float) -> void:
 		_root.position = Vector2.ZERO
 	if _hint:
 		_hint.modulate.a = 0.0 if _age < 0.6 else 0.45 + 0.4 * sin(_age * 4.0)
+		_hint.text = "SPACE  SHOW ALL" if _anim != null and _anim.is_valid() and _anim.is_running() else "SPACE  NEXT"
 	if not _done and _age >= AUTO_END:
 		_finish()
 
@@ -381,7 +384,12 @@ func _input(event : InputEvent) -> void:
 		skip = true
 	if skip:
 		get_viewport().set_input_as_handled()
-		_finish()
+		if _anim != null and _anim.is_valid() and _anim.is_running():
+			# 1回目: アニメーションの途中なら、全部表示する(読めないうちに飛ばない)
+			_anim.custom_step(100.0)
+			_age = maxf(_age, ANIM_TIME + 0.5)
+			return
+		_finish() # 2回目(全部表示したあと): 終わる
 
 ## 終わる: 白くなって消え、終わった合図を出す
 func _finish() -> void:

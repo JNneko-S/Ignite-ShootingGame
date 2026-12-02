@@ -33,7 +33,7 @@ const ANOTHER_BARRAGE_RANK : int = 250
 enum Tier { HARD, ANOTHER, BLACK }
 
 ## ランクが最大(500)のときの倍率。段階ごとに、1 からここまで等分して上がる
-const HP_MAX : float = 4.0            ## 敵の硬さ(雑魚)
+const HP_MAX : float = 2.5            ## 敵の硬さ(雑魚。雑魚のフェーズは HARD と同じくらいにして、ボスで難しくするので控えめ)
 const BOSS_HP_MAX : float = 2.0       ## 敵の硬さ(ボス・中ボス)。長くなりすぎないように、雑魚より控えめ
 ## ハザードの敵(置き換わるドローン・強化アイテムを落とすキャリア)の硬さ。倒して取り返す敵なので、ほかより控えめ
 const HAZARD_HP_MAX : float = 1.5
@@ -232,6 +232,10 @@ static func fire_rate_scale(boss : bool) -> float:
 
 static func bullet_speed_scale() -> float:
 	return scale_for(BULLET_SPEED_MAX)
+
+## 雑魚の弾の速さの上がり方は、ボスの半分(雑魚のフェーズは、HARD より凶悪にしない)
+static func zako_bullet_speed_scale() -> float:
+	return 1.0 + (bullet_speed_scale() - 1.0) * 0.5
 
 static func item_fall_scale() -> float:
 	return scale_for(ITEM_FALL_MAX)

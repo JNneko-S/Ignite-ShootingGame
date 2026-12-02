@@ -173,7 +173,10 @@ func _build_entries() -> void:
 		if event == null:
 			continue
 		for i in event.unit_count():
-			_entries.append({"time": event.unit_time(i), "order": order, "event": event, "unit": i})
+			var at : float = event.unit_time(i)
+			if HazardRank.active and stage.another_tail_delay > 0.0 and at >= stage.another_tail_from and not stage.another_events.has(event):
+				at += stage.another_tail_delay # ANOTHER: 最後の WARNING・ボスを後ろへずらす(足した雑魚の波は、そのままの時刻)
+			_entries.append({"time": at, "order": order, "event": event, "unit": i})
 			order += 1
 	_entries.sort_custom(func(a : Dictionary, b : Dictionary) -> bool:
 		if is_equal_approx(a["time"], b["time"]):
@@ -203,6 +206,14 @@ func upcoming_boss_name() -> String:
 		if event is SpawnEvent and event.is_boss and event.boss_name != "":
 			return event.boss_name
 	return ""
+
+## 今から、次のボス(Is Boss の SpawnEvent)が出るまでの秒数(いなければ -1。BGM のフェードの長さに使う)
+func seconds_to_next_boss() -> float:
+	for i in range(maxi(_next - 1, 0), _entries.size()):
+		var event = _entries[i]["event"]
+		if event is SpawnEvent and event.is_boss:
+			return maxf(float(_entries[i]["time"]) - stage_time, 0.0)
+	return -1.0
 
 ## そのシグナル(StageSignalEvent)の、タイムラインの時刻(なければ -1)
 func signal_time(signal_name : String) -> float:

@@ -184,6 +184,19 @@ func _finish() -> void:
 					(node as EnemyShooter).set_phase(0, true)
 			elif node is BeamShooter:
 				(node as BeamShooter).set_silenced(false)
+	_advance_state_machine()
+
+## ステートで動くボス(ブラックスワンなど)は、大技のあいだに止まっていた攻撃のステートの続きではなく、
+## 次のステートへすぐ移る(続きだと、撃ち損ねたまま、残りの時間だけ何もしなくなる)
+func _advance_state_machine() -> void:
+	var machine := _enemy.get_node_or_null("StateMachine") as StateMachine
+	if machine == null or not machine.current_state is BossState:
+		return
+	var current := machine.current_state as BossState
+	var next_name := current.another_next_state if HazardRank.active and current.another_next_state != "" else current.next_state
+	if next_name == "":
+		return
+	machine.on_child_transition(current, next_name)
 
 ## 大技の名前を、ボスの下に大きく出す
 func _announce() -> void:

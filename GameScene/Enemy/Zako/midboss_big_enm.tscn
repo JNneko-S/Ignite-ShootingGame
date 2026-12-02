@@ -13,6 +13,7 @@
 [ext_resource type="Resource" uid="uid://gjb722fvwt40" path="res://Resources/ShotPatterns/Enemies/shot_pod_spiral.tres" id="p_pod_l"]
 [ext_resource type="Resource" uid="uid://d03d5hh87wr7y" path="res://Resources/ShotPatterns/Enemies/shot_pod_spiral_r.tres" id="p_pod_r"]
 [ext_resource type="Resource" uid="uid://dinoq0tgh1iam" path="res://Resources/ShotPatterns/Stage1/s1_mb_spiral.tres" id="p_spiral"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_orochi.tres" id="p_orochi"]
 [ext_resource type="Script" uid="uid://5e6refxj3qvq" path="res://shooter_phase.gd" id="shooter_phase"]
 [ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
@@ -28,7 +29,7 @@ patterns = Array[ExtResource("shot_script")]([ExtResource("p_spiral"), ExtResour
 
 [sub_resource type="Resource" id="main_p2"]
 script = ExtResource("shooter_phase")
-patterns = Array[ExtResource("shot_script")]([ExtResource("p_spiral"), ExtResource("p_aim")])
+patterns = Array[ExtResource("shot_script")]([ExtResource("p_spiral"), ExtResource("p_aim"), ExtResource("p_orochi")])
 
 [sub_resource type="Resource" id="side_off"]
 script = ExtResource("shooter_phase")

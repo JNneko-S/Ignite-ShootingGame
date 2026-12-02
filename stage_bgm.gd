@@ -57,8 +57,14 @@ func _on_stage_signal(signal_name : String, _text : String) -> void:
 	if _is_playing(_boss_music()):
 		return # もうボスの曲が流れている(中ボスのあとなど): 消さずに、そのまま流す
 	_kill_fade()
+	# 道中の曲は、ボスが出るちょうどそのときに消えきるようにする(消えてからボスの曲までの、音のない空白をなくす)
+	var fade_time := fade_out_time
+	if stage_runner:
+		var until_boss := stage_runner.seconds_to_next_boss()
+		if until_boss > 0.3:
+			fade_time = until_boss
 	_fade = create_tween()
-	_fade.tween_property(self, "volume_db", -60.0, fade_out_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_fade.tween_property(self, "volume_db", -60.0, fade_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_fade.tween_callback(stop)
 
 func _on_boss_spawned(_enemy : Enemy, _boss_name : String, _thresholds : Array[float]) -> void:

@@ -14,9 +14,13 @@ class_name StageData
 @export var second_loop : StageData
 ## 難易度 ANOTHER のときだけ、events に足して実行するイベント(敵の追加など)
 @export var another_events : Array[StageEvent] = []
+## ANOTHER のときだけ、タイムラインの「この秒(Another Tail From)」以降のイベントを、この秒数だけ後ろへずらす(Another Tail Delay)。
+## 最後の WARNING とボスの前に、another_events で雑魚の波を足して、雑魚のフェーズを延ばすのに使う。0 ならずらさない
+@export var another_tail_from : float = 0.0
+@export var another_tail_delay : float = 0.0
 ## ANOTHER で、ランクによって雑魚の撃つ頻度が上がる量の割合(1 でそのまま、0.5 なら半分だけ上がる)。
 ## 雑魚の弾がもともと多いステージで下げる
-@export var another_zako_rate_ratio : float = 1.0
+@export var another_zako_rate_ratio : float = 0.4
 ## このステージの弾幕を、難易度を何段上として扱うか(1 なら EASY は NORMAL 用、NORMAL は HARD 用の弾幕を撃つ)。
 ## 最終面など、集大成として一段難しくしたいステージで使う。HARD より上はない
 @export_range(0, 2) var difficulty_step : int = 0
