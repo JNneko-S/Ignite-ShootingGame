@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_storm_a.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+start_delay = 0.8
+shot_count = 60
+interval = 0.07
+pause = 1.6
+bullet_count = 6
+spread_angle = 140.0
+aim_at_player = false
+bullet_speed = 220.0
+rotate_per_shot = 6.0
+angle_wave_amplitude = 30.0
+angle_wave_shots = 14
+aim_once_per_burst = true
+another_version = ExtResource("3")

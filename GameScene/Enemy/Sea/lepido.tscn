@@ -27,6 +27,11 @@
 [ext_resource type="Shader" path="res://Component/Sea/water_rim.gdshader" id="water_rim"]
 [ext_resource type="Script" path="res://Component/Sea/lepido_dock.gd" id="dock"]
 [ext_resource type="Script" path="res://Component/Sea/lepido_wake.gd" id="wake"]
+[ext_resource type="Script" path="res://Component/Sea/lepido_storm.gd" id="storm"]
+[ext_resource type="Script" path="res://Component/Sea/lepido_attacks.gd" id="attacks"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_compass.tres" id="p_compass"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_waves.tres" id="p_waves"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_storm.tres" id="p_storm"]
 
 [sub_resource type="ShaderMaterial" id="water_mat"]
 shader = ExtResource("water_rim")
@@ -36,15 +41,15 @@ size = Vector2(110, 330)
 
 [sub_resource type="Resource" id="main_p1"]
 script = ExtResource("shooter_phase")
-patterns = Array[ExtResource("shot_script")]([ExtResource("p_torpedo"), ExtResource("p_sonar")])
+patterns = Array[ExtResource("shot_script")]([ExtResource("p_torpedo"), ExtResource("p_compass")])
 
 [sub_resource type="Resource" id="main_p2"]
 script = ExtResource("shooter_phase")
-patterns = Array[ExtResource("shot_script")]([ExtResource("p_torpedo"), ExtResource("p_spiral")])
+patterns = Array[ExtResource("shot_script")]([ExtResource("p_torpedo"), ExtResource("p_waves")])
 
 [sub_resource type="Resource" id="main_p3"]
 script = ExtResource("shooter_phase")
-patterns = Array[ExtResource("shot_script")]([ExtResource("p_surge"), ExtResource("p_vortex")])
+patterns = Array[ExtResource("shot_script")]([ExtResource("p_surge"), ExtResource("p_storm")])
 
 [sub_resource type="Resource" id="rear_off"]
 script = ExtResource("shooter_phase")
@@ -154,3 +159,9 @@ script = ExtResource("dock")
 
 [node name="LepidoWake" type="Node2D" parent="."]
 script = ExtResource("wake")
+
+[node name="LepidoStorm" type="Node" parent="."]
+script = ExtResource("storm")
+
+[node name="LepidoAttacks" type="Node" parent="."]
+script = ExtResource("attacks")

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/formation.tscn" id="base"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/prp_1.png" id="t0"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_rise_aim.tres" id="p1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_ez_fan5.tres" id="p2"]
+
+[node name="StormJet" instance=ExtResource("base")]
+
+[node name="HPComponent" parent="."]
+max_hp = 190
+hp = 190
+
+[node name="EnemyShooterComponent" parent="."]
+patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("p2")])
+
+[node name="Sprite2D" parent="."]
+rotation = 3.1415927
+scale = Vector2(2.1, 2.1)
+texture = ExtResource("t0")

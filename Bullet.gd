@@ -21,10 +21,13 @@ signal center_hit(at : Vector2)
 var homing_target : Node2D
 ## 追いかけるときに曲がる速さ(度/秒)
 var homing_turn_rate : float = 720.0
+## 台風で曲がらない弾(ロックショット・スナイパー・ショットガン)。Typhoon が見る
+var storm_proof : bool = false
 ## 追いかけるときも、真上からこの角度(度)より横へは曲がらない(弾が横向きに飛んで、敵の弾と見まちがえないように)
 const HOMING_MAX_ANGLE : float = 45.0
 
 func _ready() -> void:
+	add_to_group("player_shot") # 台風が、自機の弾を曲げるのに使う
 	if animation_player:
 		animation_player.play("Shoot")
 	if not pierce:
@@ -83,6 +86,7 @@ func _on_damage_dealt(_hurtbox : Hurtbox) -> void:
 ## ロックショットにする。相手を追いかけて曲がり、当たったら消える(通り抜けて何度も当たらないように)
 func set_homing(target : Node2D, turn_rate : float) -> void:
 	homing_target = target
+	storm_proof = true
 	homing_turn_rate = turn_rate
 	if not damage_dealt.is_connected(_on_homing_hit):
 		damage_dealt.connect(_on_homing_hit)

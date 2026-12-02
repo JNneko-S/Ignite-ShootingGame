@@ -82,6 +82,9 @@ func _ready() -> void:
 	_place()
 	_connect_signals.call_deferred()
 
+static func of_tree(tree : SceneTree) -> SeaIceGround:
+	return tree.get_first_node_in_group("sea_ice_ground") as SeaIceGround
+
 static func of(node : Node) -> SeaIceGround:
 	if node == null or not node.is_inside_tree():
 		return null
@@ -214,6 +217,14 @@ func _rect_is_free(center : Vector2, half : Vector2, avoid : Array[Rect2]) -> bo
 				return false
 	return true
 
+## 同じフレームに出す敵が、まだ地面に出ていなくても、重ならないように、置く予定の四角を、地面の中の位置で覚えておく
+var _reserved : Array[Rect2] = []
+
+func reserve(world_rect : Rect2) -> void:
+	var view := CameraView.visible_rect(self)
+	_reserved = _reserved.filter(func(r : Rect2) -> bool: return r.position.y + scrolled < view.end.y + 250.0)
+	_reserved.append(Rect2(world_rect.position - Vector2(0.0, scrolled), world_rect.size))
+
 ## 今いる地上の敵(砲台・戦車)の四角と、氷塊の四角(新しく置くものが、重ならないように避ける)。margin だけ広げる
 static func occupied_rects(tree : SceneTree, margin : float) -> Array[Rect2]:
 	var rects : Array[Rect2] = []
@@ -223,6 +234,10 @@ static func occupied_rects(tree : SceneTree, margin : float) -> Array[Rect2]:
 			rects.append(Rect2(enemy.global_position - Vector2(46, 46), Vector2(92, 92)).grow(margin))
 	for node in tree.get_nodes_in_group("ice_block"):
 		rects.append((node as IceBlock).world_rect().grow(margin))
+	var sea := SeaIceGround.of_tree(tree)
+	if sea != null:
+		for r in sea._reserved:
+			rects.append(Rect2(r.position + Vector2(0.0, sea.scrolled), r.size).grow(margin))
 	return rects
 
 func _connect_signals() -> void:
@@ -253,4 +268,7 @@ func spawn_garage(x : float = 250.0) -> BossGarage:
 	var view := CameraView.visible_rect(self)
 	garage.position = Vector2(x, view.position.y - BossGarage.height_px() - 40.0 - scrolled)
 	garage.set_frame(_frame)
+	var camera := get_viewport().get_camera_2d() as StageCamera
+	if camera:
+		camera.change(StageCamera.Mode.LOCK, 1, 2.2) # 入り江のあいだは、真ん中の画面に戻して固定する
 	return garage

@@ -115,6 +115,9 @@ func _start_leaving() -> void:
 	if _state >= 2:
 		return
 	_state = 2
+	var camera := get_viewport().get_camera_2d() as StageCamera
+	if camera:
+		camera.change(StageCamera.Mode.FOLLOW) # 出港したら、そのまま三画面に戻す
 	if _runner:
 		_runner.set_scroll_speed(1.0, 2.5)
 	_lock(false)

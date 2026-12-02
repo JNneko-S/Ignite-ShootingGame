@@ -109,6 +109,18 @@ func _find_end() -> void:
 		if y < bottom - 8.0 and y > _end_y:
 			_end_y = y
 			_hitting = true
+	# 台風(Sea Ice Stage): 渦の縁でビームが途切れる(その先は、見えるようになった弾が、渦にでたらめに曲げられて飛ぶ)
+	var beam_x := player.global_position.x + muzzle_offset.x
+	var from_y := player.global_position.y + bottom
+	for node in get_tree().get_nodes_in_group("typhoon"):
+		if node.has_method("beam_entry_y"):
+			var entry : float = node.beam_entry_y(beam_x, from_y)
+			if entry != INF:
+				var y := entry - player.global_position.y
+				if y > _end_y:
+					_end_y = y
+					_hitting = false
+					was_hitting = false
 	# 当たっていたのに、このフレームだけ見つからないときは、少しのあいだ前の位置を保つ(ちらつかないように)
 	if _hitting:
 		_lost_time = 0.0

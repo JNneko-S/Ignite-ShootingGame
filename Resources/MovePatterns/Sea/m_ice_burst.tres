@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MovePattern" format=3]
+
+[ext_resource type="Script" uid="uid://dk7uu30dge1ll" path="res://Resources/MovePatterns/move_pattern.gd" id="1"]
+[ext_resource type="Script" uid="uid://e6xjmp17mmgm" path="res://Resources/MovePatterns/move_step.gd" id="2"]
+
+[sub_resource type="Resource" id="chase"]
+script = ExtResource("2")
+mode = 1
+duration = 5.5
+chase_speed = 190.0
+chase_turn_rate = 110.0
+
+[sub_resource type="Resource" id="leave"]
+script = ExtResource("2")
+relative = true
+target = Vector2(0, 700)
+duration = 2.6
+
+[resource]
+script = ExtResource("1")
+override_start_position = false
+steps = Array[ExtResource("2")]([SubResource("chase"), SubResource("leave")])

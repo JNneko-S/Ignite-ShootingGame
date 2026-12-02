@@ -1,0 +1,153 @@
+#!/bin/bash
+# 開発用: Sea Ice Stage のタイムライン(Resources/StageData/StageSeaIce.tres)を作り直す。実行: bash tools/gen_sea_timeline.sh
+out=Resources/StageData/StageSeaIce.tres
+body=$(mktemp); ids=""; ans=""; n=0
+add() { ids="$ids${ids:+, }SubResource(\"$1\")"; }
+addan() { ans="$ans${ans:+, }SubResource(\"$1\")"; }
+# 数 → 難易度ごとの数(EASY, NORMAL, HARD)
+cnt3() { local c=$1; local e=$(( (c*5+9)/10 )); local nn=$(( (c*3+3)/4 )); [ $e -lt 1 ] && e=1; [ $nn -lt 1 ] && nn=1; echo "$e, $nn, $c"; }
+# spawn 敵 時刻 数 間隔 ox oy sx sy [追加の行]
+spawn() {
+  n=$((n+1)); local id="s$n"; add $id
+  { echo "[sub_resource type=\"Resource\" id=\"$id\"]"; echo 'script = ExtResource("spawn_script")'; echo "enemy_scene = ExtResource(\"$1\")"
+    [ -n "${9:-}" ] && echo -e "$9"
+    echo "count = $3"; echo "interval = $4"; echo "offset = Vector2($5, $6)"; echo "offset_step = Vector2($7, $8)"
+    [ "$3" -ge 3 ] && echo "count_by_difficulty = Array[int]([$(cnt3 $3)])"
+    echo "time = $2"; echo; } >> $body; }
+# ANOTHER だけの追加(同じ敵を、左右反転して増やす)
+extra() {
+  n=$((n+1)); local id="x$n"; addan $id
+  { echo "[sub_resource type=\"Resource\" id=\"$id\"]"; echo 'script = ExtResource("spawn_script")'; echo "enemy_scene = ExtResource(\"$1\")"
+    echo "count = $3"; echo "interval = $4"; echo "offset = Vector2($5, $6)"; echo "offset_step = Vector2($7, $8)"; echo "mirror_x = true"; echo "time = $2"; echo; } >> $body; }
+# ice x 時刻 [氷漬けの敵 数]
+ice() {
+  n=$((n+1)); local id="i$n"; add $id
+  { echo "[sub_resource type=\"Resource\" id=\"$id\"]"; echo 'script = ExtResource("ice_script")'; echo "x = $1"
+    [ -n "${3:-}" ] && { echo "payload_scene = ExtResource(\"$3\")"; echo "payload_count = $4"; }
+    echo "time = $2"; echo; } >> $body; }
+# iceturret 敵 時刻 数 間隔 ox sx
+thaw() { n=$((n+1)); local id="h$n"; add $id; { echo "[sub_resource type=\"Resource\" id=\"$id\"]"; echo 'script = ExtResource("thaw_script")'; echo "time = $1"; echo; } >> $body; }
+iceturret() {
+  n=$((n+1)); local id="t$n"; add $id
+  { echo "[sub_resource type=\"Resource\" id=\"$id\"]"; echo 'script = ExtResource("iceturret_script")'; echo "enemy_scene = ExtResource(\"$1\")"; echo "count = $3"; echo "interval = $4"; echo "offset = Vector2($5, 0)"; echo "offset_step = Vector2($6, 0)"; echo "time = $2"; echo; } >> $body; }
+sig() { n=$((n+1)); local id="g$n"; add $id; { echo "[sub_resource type=\"Resource\" id=\"$id\"]"; echo 'script = ExtResource("signal_script")'; echo "signal_name = \"$1\""; [ -n "$3" ] && echo "text = \"$3\""; echo "time = $2"; echo; } >> $body; }
+
+AIM='shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])'
+scout() { spawn e_scout $1 $2 0.35 0 40 0 0 "$AIM\nalternate_mirror = true"; }
+beetle() { spawn e_beetle $1 $2 0.45 -180 0 360 0; }
+jet() { spawn e_jet $1 $2 0.3 -160 0 40 22; }
+crab() { spawn e_crab $1 $2 0.7 -120 0 80 0; }
+lancer() { spawn e_lancer $1 $2 0.9 -110 0 110 0; }
+guard() { spawn e_guard $1 $2 1.2 -60 0 120 0; }
+gun() { spawn e_gunship $1 1 0 -130 0 0 0; spawn e_gunship $(echo "$1 + 0.6" | bc -l) 1 0 130 0 0 0; }
+bomber() { spawn e_bomber $1 $2 0.6 -130 0 130 0; }
+strike() { spawn e_strike $1 $2 0.8 -100 0 200 0; }
+armored() { spawn e_armored $1 $2 1.0 -90 0 180 0; }
+frozen() { iceturret e_frozen $1 $2 0.0 -90 90; }
+tanksL() { iceturret e_lane_r $1 $2 1.3 -200 0; }
+tanksR() { iceturret e_lane_l $1 $2 1.3 190 0; }
+
+# ================= 前半: 氷塊の海(雪) =================
+thaw 34; thaw 99; thaw 127
+scout 2 8; ice 130 6 e_wraith 3; beetle 9 6; frozen 12 3; jet 15 5; gun 19; tanksL 22 4; tanksR 25 4
+ice 200 27; ice 340 28; lancer 29 2; crab 32 4; scout 35 10; ice 250 38 e_wraith 4
+guard 41 1; beetle 43 6; bomber 47 4; strike 50 2; frozen 51 3; jet 54 8; crab 58 5; ice 160 59; ice 360 60
+lancer 61 3; scout 63 8; armored 65 3; ice 250 66 e_wraith 5
+extra e_jet 16 4 0.3 -160 0 40 22; extra e_beetle 44 5 0.45 -180 0 360 0; extra e_scout 36 6 0.35 0 40 0 0
+sig weather 30 "snow=0.6"; sig weather 44 "snow=0.85 wind=0.3"; sig weather 58 "snow=1.0 wind=0.5"
+
+# ================= 中ボス =================
+n=$((n+1)); add mb
+cat >> $body <<'EOT'
+[sub_resource type="Resource" id="mb"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("e_midboss")
+tag = "midboss"
+is_boss = true
+boss_name = "氷海哨戒艦"
+boss_phase_thresholds = Array[float]([0.5])
+time = 70.0
+
+[sub_resource type="Resource" id="mbwait"]
+script = ExtResource("wait_script")
+tag = "midboss"
+timeout = 110.0
+time = 71.0
+
+EOT
+add mbwait
+
+# ================= 後半: 荒れ狂う海(嵐と台風) =================
+sig weather 73 "snow=0.7 rain=0.8 wind=0.6"
+# 台風: 道中で3回(約10秒ずつ)。3回目は2つ同時
+sig typhoon_on 78 "A"; sig typhoon_off 90 "A"
+sig typhoon_on 106 "A"; sig typhoon_off 117 "A"
+sig typhoon_on 130 "A"; sig typhoon_on 130.5 "B"; sig typhoon_off 142 ""
+jet 75 8; scout 77 8; guard 80 2; ice 150 82 e_wraith 4; ice 360 83; lancer 84 3; tanksL 87 5; tanksR 90 5
+crab 91 6; ice 250 93 e_wraith 4; beetle 96 10; gun 99; strike 102 4; frozen 105 3; jet 108 10
+guard 111 2; lancer 113 2; bomber 115 6; crab 118 6; ice 200 120 e_wraith 5; ice 350 121; beetle 124 12
+jet 128 10; lancer 131 4; guard 134 2; tanksL 137 5; tanksR 140 5; scout 142 12; armored 145 4; ice 250 147 e_wraith 5
+extra e_jet 76 6 0.3 -160 0 40 22; extra e_crab 92 4 0.7 -120 0 80 0; extra e_beetle 97 8 0.45 -180 0 360 0; extra e_scout 143 8 0.35 0 40 0 0; extra e_lancer 132 2 0.9 -110 0 110 0
+sig weather 95 "snow=0.4 rain=1.0 wind=0.85"; sig weather 118 "rain=0"; sig weather 123 "snow=0.5 wind=1.0"
+sig sea_open 145 "4.0"; sig garage 150 "250"
+sig warning 160 ""
+n=$((n+1)); add lep_boss
+cat >> $body <<'EOT'
+[sub_resource type="Resource" id="lep_boss"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("e_lepido")
+tag = "boss"
+is_boss = true
+boss_name = "巨大潜水艦 レピド"
+boss_phase_thresholds = Array[float]([0.66, 0.33])
+boss_time_bonus = true
+time = 163.0
+
+[sub_resource type="Resource" id="lep_wait"]
+script = ExtResource("wait_script")
+tag = "boss"
+time = 164.0
+
+EOT
+add lep_wait
+
+{
+cat <<'EOT'
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://stage_data.gd" id="stage_script"]
+[ext_resource type="Script" path="res://stage_event.gd" id="event_script"]
+[ext_resource type="Script" path="res://spawn_event.gd" id="spawn_script"]
+[ext_resource type="Script" path="res://stage_signal_event.gd" id="signal_script"]
+[ext_resource type="Script" path="res://wait_clear_event.gd" id="wait_script"]
+[ext_resource type="Script" path="res://Component/Sea/ice_event.gd" id="ice_script"]
+[ext_resource type="Script" path="res://Component/Sea/ice_turret_event.gd" id="iceturret_script"]
+[ext_resource type="Script" path="res://Component/Sea/thaw_event.gd" id="thaw_script"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/sea_scout.tscn" id="e_scout"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/tide_beetle.tscn" id="e_beetle"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/storm_jet.tscn" id="e_jet"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/deep_crab.tscn" id="e_crab"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/sea_lancer.tscn" id="e_lancer"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/ice_guard.tscn" id="e_guard"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/ice_wraith.tscn" id="e_wraith"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/frozen_turret.tscn" id="e_frozen"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/sea_midboss.tscn" id="e_midboss"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/lepido.tscn" id="e_lepido"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/gunship_kai.tscn" id="e_gunship"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/bomber_kai.tscn" id="e_bomber"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/tank_lane_left_kai.tscn" id="e_lane_l"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/tank_lane_right_kai.tscn" id="e_lane_r"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/strike_gunship.tscn" id="e_strike"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/armored_bomber.tscn" id="e_armored"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1_aim_3way.tres" id="s_aim_3way"]
+
+EOT
+cat $body
+echo '[resource]'; echo 'script = ExtResource("stage_script")'; echo 'stage_name = "Sea Ice"'
+echo "events = Array[ExtResource(\"event_script\")]([$ids])"
+echo "another_events = Array[ExtResource(\"event_script\")]([$ans])"
+echo 'zako_hp_scale = 1.6'
+echo 'another_zako_rate_ratio = 0.4'
+} > $out
+echo "events: $(echo "$ids" | tr ',' '\n' | wc -l)  another: $(echo "$ans" | tr ',' '\n' | wc -l)"

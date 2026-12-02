@@ -51,7 +51,22 @@ func _draw() -> void:
 			_add_merged(left, p.y)
 		elif p.x > view.end.x:
 			_add_merged(right, p.y)
+	# 三つの核(Sea Ice Stage の「雪解けの三つの核」): 左右の画面の外にあるものを、水色の矢印で知らせる
+	var core_left : Array[float] = []
+	var core_right : Array[float] = []
+	for node in get_tree().get_nodes_in_group("thaw_core"):
+		var cp := (node as Node2D).global_position
+		if cp.y < view.position.y - 20.0 or cp.y > view.end.y + 20.0:
+			continue
+		if cp.x < view.position.x:
+			_add_merged(core_left, cp.y)
+		elif cp.x > view.end.x:
+			_add_merged(core_right, cp.y)
 	var pulse := 0.93 + 0.07 * sin(_time * 6.0)
+	for y in core_left:
+		_arrow(Vector2(edge_margin + 22.0, _screen_y(y, view, screen)), -1.0, enemy_size * 1.15 * pulse, Color(0.4, 0.9, 1.0, 0.75))
+	for y in core_right:
+		_arrow(Vector2(screen.x - edge_margin - 22.0, _screen_y(y, view, screen)), 1.0, enemy_size * 1.15 * pulse, Color(0.4, 0.9, 1.0, 0.75))
 	for y in left:
 		_arrow(Vector2(edge_margin, _screen_y(y, view, screen)), -1.0, enemy_size * pulse, enemy_color)
 	for y in right:

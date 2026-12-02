@@ -15,9 +15,10 @@ func execute(runner : StageRunner, unit_index : int) -> void:
 		return
 	var view := CameraView.visible_rect(ground)
 	var world_x := 240.0 + offset.x + offset_step.x * unit_index
-	var spot := ground.find_ice_spot(Vector2(world_x, view.position.y - 40.0), Vector2(56.0, 50.0), search_range, SeaIceGround.occupied_rects(runner.get_tree(), 16.0))
+	var spot := ground.find_ice_spot(Vector2(world_x, view.position.y - 40.0), Vector2(64.0, 58.0), search_range, SeaIceGround.occupied_rects(runner.get_tree(), 14.0))
 	if is_inf(spot.x):
 		return
+	ground.reserve(Rect2(spot - Vector2(64.0, 58.0), Vector2(128.0, 116.0))) # 同じイベントの次の敵が、重ならないように
 	var saved_offset := offset
 	var saved_step := offset_step
 	offset = Vector2(spot.x - 240.0, offset.y)

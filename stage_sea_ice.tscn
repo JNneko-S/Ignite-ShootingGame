@@ -40,6 +40,7 @@ dead_zone = 0.0
 play_intro = false
 
 [node name="AudioStreamPlayer" parent="." index="11"]
+volume_db = -12.5
 stage_music = ExtResource("music_stage")
 boss_music = ExtResource("music_boss")
 
@@ -73,3 +74,9 @@ script = ExtResource("offscreen_arrows")
 
 [editable path="UI/ScoreUI"]
 
+
+[node name="Typhoon2" type="Node2D" parent="." index="19"]
+script = ExtResource("typhoon")
+typhoon_id = "B"
+roam_phase = 3.14
+approach_from = Vector2(-620, -340)
