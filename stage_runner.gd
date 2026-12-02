@@ -64,6 +64,7 @@ var _finished : bool = false
 var _waiting : bool = false
 var _wait_group : String = ""
 var _wait_timeout : float = 0.0
+var _wait_retreat : bool = false
 var _wait_elapsed : float = 0.0
 var _parallax : Array[Parallax2D] = []
 var _base_autoscroll : Array[Vector2] = []
@@ -381,6 +382,13 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 		if hp:
 			hp.max_hp = event.hp_override
 			hp.hp = event.hp_override
+	# このステージの雑魚は、ふつうより強い(全部の難易度で、雑魚のHPに倍率をかける)
+	if stage and not event.is_boss and not is_equal_approx(stage.zako_hp_scale, 1.0):
+		var strong_hp := enemy.get_node_or_null("HPComponent")
+		if strong_hp:
+			var strong := maxi(roundi(strong_hp.max_hp * stage.zako_hp_scale), 1)
+			strong_hp.max_hp = strong
+			strong_hp.hp = strong
 	var soft_scale : float = 1.0
 	if not HazardRank.active and stage:
 		soft_scale = stage.boss_hp_scale_below_another if event.is_boss else stage.zako_hp_scale_below_another
@@ -606,8 +614,9 @@ func _checkpoint_restarted() -> void:
 			pass
 	FloatingText.spawn(get_tree(), player.global_position + Vector2(0, -60), "RESTART", Color(1.0, 0.85, 0.5), 16)
 
-func begin_wait(tag : String, timeout : float, include_trains : bool = false) -> void:
+func begin_wait(tag : String, timeout : float, include_trains : bool = false, retreat : bool = false) -> void:
 	_wait_group = _tag_group(tag) if tag != "" else "enemy"
+	_wait_retreat = retreat
 	_wait_trains = include_trains
 	if include_trains:
 		# 通り過ぎる列車は、急いで画面の外へ去る(中ボスの前など)
@@ -669,6 +678,17 @@ func _update_kill_wait(delta : float) -> void:
 		_loop_time -= length
 		_loop_next = 0
 
+## 時間切れ: 待っていた敵(ブラックスワンズなど)は、倒されずに画面の外へ帰る。二周目で帰らせた回数を数える
+func _retreat_waiting_enemies() -> void:
+	var retreated := 0
+	for node in get_tree().get_nodes_in_group(_wait_group):
+		if node is Enemy and not node._is_dead:
+			node.retreat()
+			retreated += 1
+	if retreated > 0 and RunConfig.loop >= 2:
+		RunConfig.timeout_retreats += 1
+		print("[Stage] 時間切れで帰らせた(二周目) 回数=%d" % RunConfig.timeout_retreats)
+
 func _update_wait(delta : float) -> void:
 	if _kill_wait:
 		_update_kill_wait(delta)
@@ -680,6 +700,8 @@ func _update_wait(delta : float) -> void:
 	var timed_out := _wait_timeout > 0.0 and _wait_elapsed >= _wait_timeout
 	if cleared or timed_out:
 		_waiting = false
+		if timed_out and not cleared and _wait_retreat:
+			_retreat_waiting_enemies()
 		if debug_log:
 			print("[Stage] 待機終了 (%s)" % ("全滅" if cleared else "タイムアウト"))
 		_record_checkpoint()

@@ -42,6 +42,8 @@ static var loop1_missed : bool = false
 static var stage_shot_damage_used : bool = false
 ## この周のミス(撃墜)の数(実績「完全地力主義」「クリスタルは砕けない」)
 static var loop_misses : int = 0
+## この周で、時間切れでブラックスワンズなどを帰らせた回数(隠しステージ Sea Ice の出現条件。二周目だけ数える)
+static var timeout_retreats : int = 0
 ## この出撃で、子機(オプション)のアイテムを取ったか(実績「完全地力主義」。周が変わっても残す)
 static var option_taken : bool = false
 
@@ -53,6 +55,7 @@ static func reset_loop_stats(whole_run : bool) -> void:
 	loop_ignite_only_stage = false
 	stage_shot_damage_used = false
 	loop_misses = 0
+	timeout_retreats = 0
 	if whole_run:
 		loop1_missed = false
 		option_taken = false

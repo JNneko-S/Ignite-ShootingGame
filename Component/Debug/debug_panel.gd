@@ -6,7 +6,7 @@ class_name DebugPanel
 ##   1 無敵 / 2 イグナイト Lv+1 / 3 Lv-1 / 4 全部最大(ゲージ・子機・ロック速度)
 ##   5 中ボスへ / 6 ボスへ(ステージを読み直して、その少し前から。出撃の演出はしない)
 ##   7 ボスを次の形態へ(最後の形態なら倒す) / 8 スロー(1 → 0.5 → 0.25) / 9 当たり判定の表示
-##   0 画面の弾を消す / - 画面の雑魚を倒す / P 次のステージへ(点数・残機・ゲージなどを持ち越して、霧を抜けて入る)
+##   0 画面の弾を消す / - 画面の雑魚を倒す / P 次のステージへ(点数・残機・ゲージなどを持ち越して、霧を抜けて入る) / K 隠しステージ Sea Ice へ(同じく持ち越して入る)
 ## パネルには、FPS・弾と敵の数・ステージの時間・ボスの HP などを出し続ける。
 
 ## ジャンプしたときに、中ボス・ボスが出る何秒前から始めるか
@@ -72,6 +72,7 @@ func _input(event : InputEvent) -> void:
 		KEY_0: _clear_bullets()
 		KEY_MINUS: _kill_zako()
 		KEY_P: _next_stage()
+		KEY_K: _to_sea_ice()
 		KEY_L: _to_final_boss(false)
 		KEY_E: _to_final_boss(true)
 		KEY_O:
@@ -111,6 +112,7 @@ func _build_text() -> String:
 	lines.append("9 当たり判定: %s" % ("ON" if get_tree().debug_collisions_hint else "OFF"))
 	lines.append("0 弾消し  - 雑魚を倒す")
 	lines.append("P 次のステージへ")
+	lines.append("K Sea Ice(隠しステージ)へ")
 	lines.append("L ラスボス戦へ  E エンディングへ  U 裏ボス(Union)戦へ")
 	lines.append("O プラクティス全解禁")
 	lines.append("")
@@ -248,6 +250,20 @@ func _next_stage() -> void:
 	StageCarry.arriving = true
 	StageCarry.cruise_height = 0.6
 	SceneSwitcher.change(next)
+
+## 隠しステージ Sea Ice(3面と4面のあいだ)へ、どのステージからでも進む。今の状態を持ち越す
+func _to_sea_ice() -> void:
+	var target := "res://stage_sea_ice.tscn"
+	if not ResourceLoader.exists(target):
+		_say("Sea Ice のシーンがありません")
+		return
+	DebugTools.used = true
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	StageCarry.save(get_tree())
+	StageCarry.arriving = true
+	StageCarry.cruise_height = 0.6
+	SceneSwitcher.change(target)
 
 func _next_boss_phase() -> void:
 	var boss := _boss()

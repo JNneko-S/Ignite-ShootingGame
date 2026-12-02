@@ -100,11 +100,11 @@ func _physics_process(delta : float) -> void:
 		if not _norefill:
 			gm.refill_ignite(5) # 死なないように、満タンに戻す
 	_deaths = gm.death_count
-	if _laser_from >= 0.0 and _t >= _laser_from:
-		if _t >= _next_ignite and not p.is_igniting:
-			_next_ignite = _t + 3.0
-			gm.refill_ignite(5)
-			gm._on_ignite_requested(true)
+	if _laser_from >= 0.0 and _t >= _laser_from and _t >= _next_ignite and not p.is_igniting:
+		_next_ignite = _t + 3.0
+		gm.refill_ignite(5)
+		gm._on_ignite_requested(true)
+	if true:
 		if _shot_prefix != "" and _t >= _next_shot:
 			_next_shot = _t + 1.0
 			var img := get_viewport().get_texture().get_image()

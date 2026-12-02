@@ -19,6 +19,8 @@ const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
 
 ## 次のステージのシーン。空なら、クリアしても次へは移らない
 @export_file("*.tscn") var next_stage : String = ""
+## 隠しステージのシーン(Sea Ice Stage)。二周目で、ブラックスワンズを時間切れで2回とも帰らせたときだけ、Next Stage の代わりにここへ進む。ファイルがなければ使わない
+@export_file("*.tscn") var secret_stage : String = ""
 ## 次のステージへ、霧ではなく雲を抜けて降りていく(雲の切れ間から、次のステージの地上が見えてくる)。
 ## 出ていくステージで設定する。入ってくるステージは、前のステージがどちらだったかを StageCarry から知る
 @export var through_clouds : bool = false
@@ -64,6 +66,14 @@ var _fog
 func _ready() -> void:
 	_arrive.call_deferred()
 	_connect.call_deferred()
+
+## 次に進むシーン: 隠しステージの出現条件を満たしていれば隠しステージ、そうでなければ Next Stage
+func _next_target() -> String:
+	if secret_stage != "" and RunConfig.loop >= 2 and RunConfig.timeout_retreats >= SECRET_RETREATS_NEEDED and ResourceLoader.exists(secret_stage):
+		return secret_stage
+	return next_stage
+
+const SECRET_RETREATS_NEEDED : int = 2
 
 func _connect() -> void:
 	if next_stage == "":
@@ -139,7 +149,7 @@ func _on_stage_cleared() -> void:
 	StageCarry.through_clouds = through_clouds
 	StageCarry.arriving = true
 	StageCarry.cruise_height = dash_height
-	SceneSwitcher.change(next_stage) # つなぎ目なく(霧の画面のまま)次のステージへ
+	SceneSwitcher.change(_next_target()) # つなぎ目なく(霧の画面のまま)次のステージへ
 
 # ---------------------------------------------------------------- 入ってくる
 

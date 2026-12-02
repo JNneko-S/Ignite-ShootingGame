@@ -14,6 +14,7 @@ func _ready() -> void:
 	DebugTools.used = true
 	RunConfig.has_selection = true
 	RunConfig.difficulty = int(a[3]) if a.size() > 3 else 2
+	RunConfig.loop = int(a[5]) if a.size() > 5 else 1
 	RunConfig.ship = load("res://Resources/Ships/phoenix.tres")
 	DebugTools.pending_start_time = float(a[1])
 	DebugTools.skip_intro_once = true

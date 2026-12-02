@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/Secret/AS_1615220_ピアノ×ブレイクコア.mp3" id="music_stage"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/Secret/AS_1584827_激しくカオスなブレイクコア.mp3" id="music_boss"]
+[ext_resource type="Texture2D" uid="uid://cph1ljbpdgefn" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/BG/Stage_Base_strip3.png" id="sea_tex"]
+[ext_resource type="Script" path="res://Component/Sea/sea_ice_ground.gd" id="sea_ground"]
+[ext_resource type="Script" path="res://Component/Sea/typhoon.gd" id="typhoon"]
+[ext_resource type="Script" path="res://Component/Sea/sea_weather.gd" id="weather"]
+[ext_resource type="Script" path="res://Component/Sea/sea_frost.gd" id="frost"]
+[ext_resource type="Script" uid="uid://swltn5qbai51" path="res://Component/UI/offscreen_arrows.gd" id="offscreen_arrows"]
+[ext_resource type="Resource" path="res://Resources/StageData/StageSeaIce.tres" id="stage"]
+[ext_resource type="Script" uid="uid://bfilhsngcrmm2" path="res://Component/Camera/stage_camera.gd" id="stage_camera"]
+[ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
+
+[node name="StageSeaIce" instance=ExtResource("base")]
+
+[node name="SeaFrost" type="CanvasLayer" parent="." index="0"]
+script = ExtResource("frost")
+
+[node name="Node2D" parent="." index="0"]
+stage = ExtResource("stage")
+
+[node name="StageRunner" parent="." index="2"]
+stage = ExtResource("stage")
+debug_log = true
+
+[node name="Scroller" parent="." index="4"]
+process_mode = 4
+visible = false
+
+[node name="BackgroundSway" parent="." index="6"]
+process_mode = 4
+
+[node name="Camera2D" parent="." index="7"]
+script = ExtResource("stage_camera")
+dead_zone = 0.0
+
+[node name="StageIntro" parent="." index="8"]
+play_intro = false
+
+[node name="AudioStreamPlayer" parent="." index="11"]
+stage_music = ExtResource("music_stage")
+boss_music = ExtResource("music_boss")
+
+[node name="SeaIceGround" type="Node2D" parent="." index="14"]
+position = Vector2(250.4, 0)
+script = ExtResource("sea_ground")
+texture = ExtResource("sea_tex")
+
+[node name="Typhoon" type="Node2D" parent="." index="15"]
+script = ExtResource("typhoon")
+
+[node name="SeaWeather" type="Node2D" parent="." index="16"]
+script = ExtResource("weather")
+
+[node name="StageTransition" type="Node" parent="." index="17"]
+script = ExtResource("stage_transition")
+next_stage = "res://stage4.tscn"
+
+[node name="OffscreenLayer" type="CanvasLayer" parent="." index="18"]
+layer = 5
+
+[node name="OffscreenArrows" type="Control" parent="OffscreenLayer" index="0"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("offscreen_arrows")
+
+[editable path="UI/ScoreUI"]
+

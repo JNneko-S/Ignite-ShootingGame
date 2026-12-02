@@ -52,6 +52,7 @@ roll_amount = 2.0
 [node name="StageTransition" type="Node" parent="." index="15" unique_id=1800000002]
 script = ExtResource("stage_transition")
 next_stage = "res://stage4.tscn"
+secret_stage = "res://stage_sea_ice.tscn"
 through_clouds = true
 fog_in_time = 2.6
 

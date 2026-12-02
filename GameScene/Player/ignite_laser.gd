@@ -164,6 +164,13 @@ func _damage_enemies(muzzle : Vector2) -> void:
 		for at in _hit_points:
 			SparkBurst.spawn(get_tree().current_scene, at, 4, Color(1.0, 0.7, 0.25))
 
+## この光線の範囲(ワールドの四角)。撃っていなければ空の四角(氷を溶かす仕掛けなどが使う)
+func beam_rect() -> Rect2:
+	if not is_firing():
+		return Rect2()
+	var muzzle := _muzzle()
+	return Rect2(muzzle.x - _half_width, muzzle.y - _length, _half_width * 2.0, _length)
+
 ## 敵のレーザーが、この光線(縦の長方形)に当たるまでの距離(当たらなければ INF)
 func block_distance(origin : Vector2, dir : Vector2, max_len : float) -> float:
 	var d := _block_distance(origin, dir, max_len)

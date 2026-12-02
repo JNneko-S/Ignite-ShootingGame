@@ -7,6 +7,8 @@ const _FireFx := preload("res://GameScene/Effect/fire_fx.gd")
 ## 部品(任意): HitFlash(被弾で光る) / DeathExplosion(撃破の爆発) / ItemDrop(ドロップ、いくつでも) / ScoreReward(点数)
 
 signal died(enemy : Enemy)
+## 時間切れで帰った(倒されたのではない)
+signal retreated(enemy : Enemy)
 
 @export var pattern : MovePattern
 ## true にすると、パターンを左右反転して動く(同じパターンを逆側から出せる)
@@ -242,6 +244,33 @@ func _become_wreck() -> void:
 		if group == &"enemy" or String(group).begins_with("stage_"):
 			remove_from_group(group)
 	add_to_group("wreck")
+
+## 時間切れで帰る: 倒されたことにはしない(点・ドロップ・爆発なし)。撃つのをやめて、画面の上へ飛び去って消える
+func retreat() -> void:
+	if _is_dead or has_meta(&"retreating"):
+		return
+	set_meta(&"retreating", true)
+	retreated.emit(self)
+	for node in find_children("*", "", true, false):
+		if node is EnemyShooter:
+			node.suppressed = true
+			node.stop()
+		elif node is BeamShooter:
+			node.set_silenced(true)
+	hurtbox.set_deferred("monitoring", false)
+	hurtbox.set_deferred("monitorable", false)
+	for group in get_groups():
+		if group == &"enemy" or String(group).begins_with("stage_"):
+			remove_from_group(group)
+	for child in get_children():
+		if child is Node and not child is CanvasItem and not child is AudioStreamPlayer and not child is AudioStreamPlayer2D:
+			child.process_mode = Node.PROCESS_MODE_DISABLED # 動きや攻撃の部品を止める
+	if _tween:
+		_tween.kill()
+	var away := create_tween().set_parallel(true)
+	away.tween_property(self, "global_position:y", global_position.y - 900.0, 1.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	away.tween_property(self, "modulate:a", 0.0, 1.8).set_delay(0.6)
+	away.chain().tween_callback(queue_free)
 
 ## 残骸になっているか
 func is_wreck() -> bool:

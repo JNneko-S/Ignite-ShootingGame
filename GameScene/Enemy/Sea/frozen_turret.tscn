@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Script" path="res://Component/Ground/ground_unit.gd" id="ground"]
+[ext_resource type="Script" path="res://Component/Sea/frozen_shell.gd" id="frozen"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Ground/g_turret_burst.tres" id="pat0"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/BG/Ice Cannon_strip11.png" id="cannon"]
+
+[sub_resource type="RectangleShape2D" id="hurt_shape"]
+size = Vector2(46, 40)
+
+[node name="FrozenTurret" instance=ExtResource("base")]
+scale = Vector2(1.5, 1.5)
+pattern = null
+
+[node name="Sprite2D" parent="." index="0"]
+z_index = 0
+texture_filter = 1
+texture = ExtResource("cannon")
+hframes = 11
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+position = Vector2(0, 0)
+shape = SubResource("hurt_shape")
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 500
+hp = 500
+
+[node name="EnemyShooterComponent" parent="." index="4"]
+z_index = 0
+patterns = Array[ExtResource("shot_script")]([ExtResource("pat0")])
+
+[node name="DeathExplosion" parent="." index="6"]
+explosion_scale = 1.4
+
+[node name="ScoreReward" parent="." index="8"]
+score_value = 600
+
+[node name="GroundUnit" type="Node" parent="." node_paths=PackedStringArray("body")]
+script = ExtResource("ground")
+body_radius = 28.0
+yield_to_others = false
+body = NodePath("../Sprite2D")
+
+[node name="FrozenShell" type="Node" parent="."]
+script = ExtResource("frozen")

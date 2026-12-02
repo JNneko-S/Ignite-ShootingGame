@@ -112,6 +112,8 @@ class_name GroundUnit
 var _enemy : Enemy
 var _ground : Node2D
 var _local : Vector2 # 地面のノードの中での位置
+## 海の上(Sea Ice Stage)に出ていない、最後の位置(押し合いなどで海へ出たら、ここへ戻す)
+var _last_dry_local : Vector2
 var _age : float = 0.0
 var _anim_time : float = 0.0
 var _anim_index : int = 0
@@ -171,8 +173,13 @@ func _place_at_spawn() -> void:
 	if _near_wall(_enemy.global_position) or _drive_path_walled():
 		_enemy.queue_free()
 		return
+	# 海の上(Sea Ice Stage)に出てしまうなら、出さない(戦車や砲台は、島の氷の上だけにいる)
+	if SeaIceGround.of(_enemy) != null and _in_water(_enemy.global_position):
+		_enemy.queue_free()
+		return
 	if _ground:
 		_local = _ground.to_local(_enemy.global_position)
+		_last_dry_local = _local
 	if body and drive_speed > 0.0:
 		body.global_rotation = _heading.angle() - PI * 0.5 - deg_to_rad(body_forward_deg)
 
@@ -250,15 +257,22 @@ func _process(delta : float) -> void:
 			# 画面の上での速さを、地面のノードの中の長さに直して足す
 			var step := _heading * speed * delta
 			var next_local := _local + _ground.global_transform.affine_inverse().basis_xform(step)
-			if not _hits_wall(_ground.to_global(next_local)):
+			if not _hits_wall(_ground.to_global(next_local)) and not _in_water(_ground.to_global(next_local)):
 				_local = next_local
 		_enemy.global_position = _ground.to_global(_local)
 	elif speed > 0.0:
 		var next := _enemy.global_position + _heading * speed * delta
-		if not _hits_wall(next):
+		if not _hits_wall(next) and not _in_water(next):
 			_enemy.global_position = next
 	if body_radius > 0.0 and yield_to_others and not _dead:
 		_separate(delta)
+	# 戦車や砲台は、押し合い・よけでも、島の外(海の上)へは出ない(出たら、さっきの島の上へ戻す)
+	if _ground and not _dead and SeaIceGround.of(_enemy) != null:
+		if _in_water(_enemy.global_position):
+			_local = _last_dry_local
+			_enemy.global_position = _ground.to_global(_local)
+		else:
+			_last_dry_local = _local
 	if speed > 0.0:
 		_animate_treads(delta)
 		_face_body(delta)
@@ -277,6 +291,17 @@ func _process(delta : float) -> void:
 			_update_shooters()
 	if _enemy.global_position.y > area.end.y + free_margin:
 		_enemy.queue_free()
+
+## 海の上(Sea Ice Stage)なら true。戦車は、島の氷の上だけを走れる(海は渡れない)
+func _in_water(world : Vector2) -> bool:
+	var sea := SeaIceGround.of(_enemy)
+	if sea == null:
+		return false
+	var r := maxf(body_radius * 0.6, 8.0)
+	for d in [Vector2.ZERO, Vector2(r, 0.0), Vector2(-r, 0.0), Vector2(0.0, r), Vector2(0.0, -r)]:
+		if sea.is_water(world + d):
+			return true
+	return false
 
 ## 今が走る時間か(Drive Delay → Drive Time 走る → Resume After 止まる → また走る…)
 func _is_drive_time() -> bool:

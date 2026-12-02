@@ -78,6 +78,7 @@ func _on_boss_spawned(_enemy : Enemy, _boss_name : String, _thresholds : Array[f
 	_play_music(music)
 	if resume_after_midboss and _enemy.boss_reach_time < 0.0:
 		_enemy.died.connect(_on_midboss_died, CONNECT_ONE_SHOT)
+		_enemy.retreated.connect(_on_midboss_died, CONNECT_ONE_SHOT) # 時間切れで帰ったときも、道中の曲に戻す
 	if stream == another_boss_music and HazardRank.active:
 		volume_db = _base_volume + another_boss_volume_db
 

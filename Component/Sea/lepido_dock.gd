@@ -1,0 +1,120 @@
+extends Node
+class_name LepidoDock
+## レピドの登場と動き(Sea Ice Stage): 氷の基地の入り江(BossGarage)に収まって、水に埋まった姿で、背景と一緒に流れてくる。
+##   1. 入り江が画面の上のほう(Hold Y)まで来たら、背景のスクロールを止める
+##   2. 止まっているあいだに、水の中から浮かび上がる(LepidoBob)。当たり判定と攻撃は、まだない
+##   3. Hold Time たったら、背景のスクロールが戻り、入り江が下へ流れていく。レピドは入り江から出て、攻撃を始める。
+##      陸地(入り江・基地の氷)から完全に出るまでは、横へ動かない(氷にこすらないように)
+##   4. 陸地から出たら、海の上を泳ぐ(LepidoWake の航跡と泡)。Dash Gap 秒ごとに、横へ素早く動いて、ぴたっと止まる(キビキビした動き)
+## 入り江がないとき(デバッグなど)は、すぐ 4 から始まる。ボス(Enemy)の子に置く。Enemy の Pattern は空にしておく。
+
+## 入り江が、画面の上の端からこの高さ(px)まで来たら、止める。戦うときも、この高さの近く
+@export var hold_y : float = 125.0
+## 止めているあいだの時間(秒)
+@export var hold_time : float = 6.0
+## 出てきたときに、姿が現れるまでの時間(秒)
+@export var fade_in : float = 1.5
+## 横へ動く幅(カメラの真ん中から、px)
+@export var sway_x : float = 110.0
+## 横へ素早く動く間隔(秒。最短・最長)と、止まるまでの切れ味(大きいほどキビキビ)
+@export var dash_gap : Vector2 = Vector2(1.3, 2.4)
+@export var dash_snap : float = 7.0
+
+var _enemy : Enemy
+var _garage : BossGarage
+var _runner : StageRunner
+var _state : int = 0 # 0 近づく / 1 止めている / 2 陸地から出る(横へは動かない) / 3 泳いで戦う
+var _age : float = 0.0
+var _held : float = 0.0
+var _free_age : float = 0.0
+var _target_x : float = NAN
+var _next_dash : float = 0.0
+
+func _ready() -> void:
+	_enemy = get_parent() as Enemy
+	if _enemy == null:
+		return
+	_runner = get_tree().get_first_node_in_group("stage_runner") as StageRunner
+	_garage = get_tree().get_first_node_in_group("boss_garage") as BossGarage
+	_enemy.modulate.a = 0.0
+	_enemy.set_meta(&"wake", 0.0)
+	_lock.call_deferred(true)
+	if _garage == null:
+		_state = 3
+
+func _lock(on : bool) -> void:
+	if not is_instance_valid(_enemy):
+		return
+	_enemy.hurtbox.set_deferred("monitorable", not on)
+	for node in _enemy.find_children("*", "EnemyShooter", true, false):
+		var shooter := node as EnemyShooter
+		if on:
+			shooter.suppressed = true
+			shooter.stop()
+		else:
+			shooter.suppressed = false
+			if shooter.has_phases():
+				shooter.set_phase(0, true)
+
+func _physics_process(delta : float) -> void:
+	if _enemy == null or not is_instance_valid(_enemy) or _enemy._is_dead:
+		return
+	_age += delta
+	_enemy.modulate.a = clampf(_age / fade_in, 0.0, 1.0)
+	var view := CameraView.visible_rect(_enemy)
+	var hold_world_y := view.position.y + hold_y
+	match _state:
+		0:
+			if not is_instance_valid(_garage):
+				_start_leaving()
+				return
+			_enemy.global_position = _garage.dock_point()
+			if _enemy.global_position.y >= hold_world_y:
+				_state = 1
+				if _runner:
+					_runner.set_scroll_speed(0.0, 1.0)
+		1:
+			if is_instance_valid(_garage):
+				_enemy.global_position = _garage.dock_point()
+			_held += delta
+			if _held >= hold_time:
+				_start_leaving()
+		2:
+			# 入り江から出ていく: 横へは動かない。少し前(上)へ出て、陸地から離れる。陸地から出きったら、泳いで戦う
+			_enemy.global_position.y = lerpf(_enemy.global_position.y, hold_world_y, 1.0 - exp(-2.0 * delta))
+			if _clear_of_land():
+				_state = 3
+				_target_x = _enemy.global_position.x
+				_next_dash = 0.6
+		3:
+			_free_age += delta
+			_enemy.set_meta(&"wake", 1.0)
+			_next_dash -= delta
+			if _next_dash <= 0.0:
+				_next_dash = randf_range(dash_gap.x, dash_gap.y)
+				var center := view.get_center().x
+				# いまの位置から、はっきり離れた位置へ(同じような場所で、うろうろしない)
+				var pick := center + randf_range(-sway_x, sway_x)
+				if absf(pick - _enemy.global_position.x) < sway_x * 0.5:
+					pick = center + (sway_x if _enemy.global_position.x < center else -sway_x) * randf_range(0.6, 1.0)
+				_target_x = pick
+			var pos := _enemy.global_position
+			pos.x = lerpf(pos.x, _target_x, 1.0 - exp(-dash_snap * delta)) # 素早く動き出して、ぴたっと止まる
+			pos.y = lerpf(pos.y, hold_world_y + sin(_free_age * 0.9) * 10.0, 1.0 - exp(-4.0 * delta))
+			_enemy.global_position = pos
+
+## 入り江(基地の氷)から、船が完全に出たか。船首(下の端)が、入り江の上の端より上に出ていれば出た
+func _clear_of_land() -> bool:
+	if not is_instance_valid(_garage):
+		return true
+	var bow_y := _enemy.global_position.y + 190.0
+	return _garage.global_position.y >= bow_y + 20.0
+
+## 入り江から出て、戦い始める(スクロールを戻す)
+func _start_leaving() -> void:
+	if _state >= 2:
+		return
+	_state = 2
+	if _runner:
+		_runner.set_scroll_speed(1.0, 2.5)
+	_lock(false)

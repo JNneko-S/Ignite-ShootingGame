@@ -44,6 +44,8 @@ class_name StageData
 @export_group("体力")
 ## EASY / NORMAL / HARD のとき、雑魚(ボス・中ボス以外)の体力に掛ける倍率。1 ならそのまま。ANOTHER には効かない
 @export_range(0.1, 2.0, 0.05) var zako_hp_scale_below_another : float = 1.0
+## 全部の難易度で、雑魚(ボスでない敵)のHPにかける倍率。ふつうより強い雑魚を出すステージで使う(ANOTHER のランクの硬さにも掛かる)
+@export_range(0.1, 4.0, 0.05) var zako_hp_scale : float = 1.0
 ## EASY / NORMAL / HARD のとき、中ボス・ボスの体力に掛ける倍率(部位にも掛かる)。1 ならそのまま。ANOTHER には効かない
 @export_range(0.1, 2.0, 0.05) var boss_hp_scale_below_another : float = 1.0
 
