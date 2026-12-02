@@ -4,6 +4,9 @@ class_name GameManager
 const _RunState := preload("res://Component/Settings/run_state.gd")
 const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
 const _PracticeDirector := preload("res://Component/Practice/practice_director.gd")
+## イグナイトの効果音: レベルアップ(ジッポを開ける)と、発動(ボッと火が点く)
+const IGNITE_LEVEL_UP_SOUND := preload("res://Assets/Sounds/Ignite/AS_1522323_ジッポライターを開ける.mp3")
+const IGNITE_USE_SOUND := preload("res://Assets/Sounds/Ignite/AS_1375401_ボッと炎が点く.mp3")
 ## ScrollTest(ステージのルート)にアタッチする配線役。
 ## ゲージ(体力)・難易度・イグナイトの発動・スコアをまとめて管理する。
 ##
@@ -455,6 +458,7 @@ func _on_level_changed(level : int) -> void:
 	if level > _shown_level and not _respawning and is_instance_valid(player) and player.visible:
 		var texture : Texture2D = load(LevelUpPopup.LEVEL_MAX_PATH) if level >= IgniteGauge.MAX_LEVEL else null
 		LevelUpPopup.show_image(get_tree(), player.global_position, texture)
+		_play_ignite_sound(IGNITE_LEVEL_UP_SOUND, 0.94 + 0.04 * level, -4.0 + 1.0 * level) # レベルが上がるほど少し高く・大きく
 	_shown_level = level
 
 ## レベルに応じて、移動速度とショットの威力を変える
@@ -466,6 +470,17 @@ func _apply_level_stats() -> void:
 	player.shot_look_level = ignite.level # ショットの見た目(Lv1〜5)。威力は変わらない
 
 # ---------------------------------------------------------------- イグナイト
+
+var _ignite_sound_node : AudioStreamPlayer
+
+## イグナイトの効果音を鳴らす(SoundManager で、重なっても途切れないように)
+func _play_ignite_sound(stream : AudioStream, pitch : float, volume_db : float) -> void:
+	if _ignite_sound_node == null:
+		_ignite_sound_node = AudioStreamPlayer.new()
+		add_child(_ignite_sound_node)
+	_ignite_sound_node.stream = stream
+	_ignite_sound_node.volume_db = volume_db
+	SoundManager.play(_ignite_sound_node, pitch)
 
 ## 発動の要求。単押し(full=false)は1レベル、長押し(full=true)は全レベルを消費する
 func _on_ignite_requested(full : bool) -> void:
@@ -545,6 +560,11 @@ func _start_ignite_effect(levels : int) -> void:
 	_extended = false
 	ignite_level_in_use = levels
 	ignite_activation_count += 1
+	# 発動の音: 単押しは軽く高め、レベルが大きいほど低く太く。MAXイグナイトは一番低く大きく
+	if _max_levels > 0:
+		_play_ignite_sound(IGNITE_USE_SOUND, 0.8, 3.0)
+	else:
+		_play_ignite_sound(IGNITE_USE_SOUND, 1.12 - 0.05 * levels, -3.0 + 1.0 * levels)
 	TutorialProgress.mark_ignite_used()
 	if score_system:
 		score_system.begin_burn() # 焼いた弾の数を、0 から数え直す
