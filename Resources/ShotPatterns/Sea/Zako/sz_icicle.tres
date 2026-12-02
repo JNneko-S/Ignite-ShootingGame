@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+start_delay = 0.9
+shot_count = 1
+pause = 2.4
+bullet_count = 1
+aim_at_player = true
+line_count = 4
+line_speed_ratio = 0.1
+bullet_speed = 240.0

@@ -3,8 +3,10 @@ class_name PauseMenu
 ## ポーズ画面。シーン(GameScene/UI/pause_menu.tscn)を GameManager が出す(Pause Scene)。
 ##
 ## Pause Action(Esc)でゲームが止まり、画面が暗く・灰色になって、電光掲示板の PAUSE と、メニューが出る。
-##   RESUME     : 続ける(Pause Action でも戻れる)
-##   RETRY      : シャッターが閉まって、ステージを最初からやり直す
+##   RESUME     : 続ける(Pause Action でも戻れる)。オプションの COUNTDOWN がオンなら、3・2・1 と数えてから再開する
+##                (数えているあいだに Pause Action を押すと、メニューへ戻る)。
+##                再開するとき、ショットのボタンは一度離したことにする(決定に使った SHOT / Space で、そのまま撃たない)
+##   RETRY      : シャッターが閉まって、ステージを最初からやり直す(使うと、ノーコンティニューのクリア・二周目・隠しボスの対象外)
 ##   SHIP SELECT: シャッターが閉まって、機体選択の画面へ戻る(選んでいた機体・難易度のまま)
 ## 上下で選び、ショットで決める。
 ## ゲームオーバーの画面が出ているあいだと、自機がいないときは開かない。
@@ -67,10 +69,32 @@ var _chord_held : bool = false
 var _busy : bool = false
 var _index : int = 0
 var _time : float = 0.0
+## 3・2・1 と数えているところか(ゲームは止まったまま)。_count_run は、数え直し・取り消しで増える
+var _counting : bool = false
+var _count_run : int = 0
+var _count_label : Label
+## 1 つの数字を出す秒数
+const COUNT_STEP : float = 0.7
+## 再開してから、ショットのボタンを一度離すか押し直すまで、押していないことにする(押しっぱなしのキーリピートでも撃たない)
+var _shot_lock : bool = false
+const COUNT_FONT : FontFile = preload("res://Assets/Fonts/ShitataruMinchoShogo-EB.otf")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_physics_priority = -1000 # 自機の処理より先に、ショットのボタンを離したことにする
 	visible = false
+	_count_label = Label.new()
+	_count_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_count_label.add_theme_font_override("font", COUNT_FONT)
+	_count_label.add_theme_font_size_override("font_size", 72)
+	_count_label.add_theme_color_override("font_color", selected_color)
+	_count_label.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.08))
+	_count_label.add_theme_constant_override("outline_size", 12)
+	_count_label.visible = false
+	add_child(_count_label)
 
 func _process(delta : float) -> void:
 	_time += delta
@@ -79,6 +103,10 @@ func _process(delta : float) -> void:
 	if not _open:
 		if _pressed([pause_action]) and _can_open():
 			_open_menu()
+		return
+	if _counting:
+		if _pressed([pause_action]):
+			_cancel_countdown()
 		return
 	_check_debug_chord(delta)
 	if _code_left > 0.0 or Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_F1):
@@ -111,7 +139,14 @@ func _check_debug_chord(delta : float) -> void:
 		if _code_left <= 0.0:
 			_typed = ""
 
+func _physics_process(_delta : float) -> void:
+	if _shot_lock:
+		Input.action_release(&"UI_Shoot")
+
 func _input(event : InputEvent) -> void:
+	# 再開したあと、ショットのボタンを本当に離した・押し直したら、ふつうに戻す(キーリピートは数えない)
+	if _shot_lock and InputMap.has_action(&"UI_Shoot") and event.is_action(&"UI_Shoot") and not event.is_echo():
+		_shot_lock = false
 	if not _open or _code_left <= 0.0:
 		return
 	var key := event as InputEventKey
@@ -156,6 +191,7 @@ func _open_menu() -> void:
 	_open = true
 	get_tree().paused = true
 	visible = true
+	_root.visible = true
 	SoundManager.play(open_sound)
 	_apply_menu_texts()
 	_select(0, false)
@@ -169,11 +205,62 @@ func _open_menu() -> void:
 	tween.tween_property(_panel, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_board.run_marquee(90.0)
 
+## 続ける(RESUME・Pause Action)。COUNTDOWN がオンなら、3・2・1 と数えてから
 func _close_menu() -> void:
+	SoundManager.play(move_sound, 0.7)
+	_release_shot()
+	if GameSettings.resume_countdown:
+		_start_countdown()
+	else:
+		_resume_now()
+
+func _resume_now() -> void:
+	_counting = false
+	_count_label.visible = false
 	_open = false
 	visible = false
-	SoundManager.play(move_sound, 0.7)
 	get_tree().paused = false
+
+## 決定に使ったショットのボタン(押したまま)で、再開した瞬間に撃たないように、離すまで押していないことにする。
+## 押し直せば、ふつうに撃てる(数えているあいだに押し直しても、再開してから撃てる)
+func _release_shot() -> void:
+	if InputMap.has_action(&"UI_Shoot") and Input.is_action_pressed(&"UI_Shoot"):
+		_shot_lock = true
+		Input.action_release(&"UI_Shoot")
+
+## メニューを消して、止まったままの画面の上で、3・2・1 と数える。数え終わったら再開する
+func _start_countdown() -> void:
+	_counting = true
+	_count_run += 1
+	var run := _count_run
+	_root.visible = false
+	_count_label.visible = true
+	for n in [3, 2, 1]:
+		if run != _count_run:
+			return
+		_show_count(n)
+		await get_tree().create_timer(COUNT_STEP, true).timeout
+	if run != _count_run or not is_instance_valid(self):
+		return
+	_resume_now()
+
+## 数字が大きく出てから、すっと縮んで、薄くなる
+func _show_count(n : int) -> void:
+	_count_label.text = str(n)
+	_count_label.pivot_offset = _count_label.size * 0.5
+	_count_label.scale = Vector2.ONE * 1.6
+	_count_label.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	SoundManager.play(move_sound, 1.0 + 0.15 * (3 - n))
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(_count_label, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_count_label, "modulate:a", 0.35, COUNT_STEP).set_delay(0.25)
+
+## 数えているあいだに Pause Action: 数えるのをやめて、メニューへ戻る
+func _cancel_countdown() -> void:
+	_count_run += 1
+	_counting = false
+	_count_label.visible = false
+	_open_menu()
 
 func _select(index : int, with_sound : bool = true) -> void:
 	_index = wrapi(index, 0, _visible_count())
@@ -204,6 +291,7 @@ func _decide() -> void:
 			_close_menu()
 		Item.RETRY:
 			StageIntro.skip_next = true # やり直しは、出撃の演出を飛ばす
+			RunConfig.retry_used = true # ノーコンティニューのクリア・二周目・隠しボスの対象外になる
 			_leave(get_tree().current_scene.scene_file_path, true)
 		Item.SHIP_SELECT:
 			_leave(ship_select_scene, false)

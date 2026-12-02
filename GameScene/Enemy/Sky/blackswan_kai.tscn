@@ -151,7 +151,7 @@ next_state = "ACenter"
 [node name="ACenter" type="Node" parent="StateMachine" node_paths=PackedStringArray("shooter")]
 script = ExtResource("an3_st_center")
 shooter = NodePath("../../EnemyShooterComponent")
-patterns = Array[ExtResource("an3_shot")]([ExtResource("an3_a3_windmill"), ExtResource("an3_a3_windmill_reverse"), ExtResource("an3_a3_link_sweep")])
+patterns = Array[ExtResource("an3_shot")]([ExtResource("an3_a3_windmill"), ExtResource("an3_a3_link_sweep")])
 fire_time = 9.0
 wing_scene = ExtResource("an3_wing")
 wing_from_phase = 2

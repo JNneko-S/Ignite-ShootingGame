@@ -32,6 +32,12 @@ var _last_hit_count : int = 0
 var _recent : Array = [] # [時刻, 敵, 弾幕のファイル名]
 var _scan_wait : float = 0.0
 var _boss_seen : float = -1.0
+## 「壁」: どの動きを選んでも、先の数フレームで弾に当たってしまう(逃げ道がない)瞬間の数と、そのとき撃っていた弾幕
+var _trapped : bool = false
+var _vel : Dictionary = {} # 弾の id → 速さ
+var _traps_total : int = 0
+var _window_traps : int = 0
+var _trap_pats : Dictionary = {}
 
 func _ready() -> void:
 	if keeper:
@@ -124,6 +130,8 @@ func _physics_process(delta : float) -> void:
 		_connect_shooters()
 	_drive(p)
 	_sample(p)
+	if _frame % 6 == 0:
+		_scan_walls(p)
 	var boss := false
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e is Enemy and e.boss_reach_time >= 0.0 and not e._is_dead:
@@ -160,7 +168,21 @@ func _log_hit(p : Player) -> void:
 	for r in _recent:
 		if _t - float(r[0]) < 5.0:
 			pats.append("%s:%s" % [r[1], r[2]])
-	print("[hit %s] t=%.1f bullets=%d near60=%d pats=%s" % [_label, _t, get_tree().get_nodes_in_group("enemy_bullet").size(), near, str(pats)])
+	var kinds : Dictionary = {}
+	for b in get_tree().get_nodes_in_group("enemy_bullet"):
+		var k : String = b.scene_file_path.get_file().get_basename()
+		kinds[k] = int(kinds.get(k, 0)) + 1
+	var top : Array = kinds.keys()
+	top.sort_custom(func(x, y) -> bool: return kinds[x] > kinds[y])
+	var shown : Array = []
+	for k in top.slice(0, 3):
+		shown.append("%s:%d" % [k, kinds[k]])
+	var bosses : Array = []
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Enemy and not e._is_dead and (e.is_midboss or e.boss_reach_time >= 0.0):
+			var st := e.find_child("StateMachine", true, false)
+			bosses.append("%s(%s)" % [e.scene_file_path.get_file().get_basename(), str(st.get("current_state").name) if st and st.get("current_state") else "-"])
+	print("[hit %s] t=%.1f bullets=%d near60=%d pats=%s kinds=%s boss=%s" % [_label, _t, get_tree().get_nodes_in_group("enemy_bullet").size(), near, str(pats), str(shown), str(bosses)])
 
 func _report(final : bool, boss : bool) -> void:
 	var seen : Dictionary = {}
@@ -173,12 +195,79 @@ func _report(final : bool, boss : bool) -> void:
 			orbs += 1
 	print("[pats] ", seen.keys(), " black_orbs=", orbs)
 	var n := maxf(_bullet_n, 1.0)
-	print("[bot %s] deaths=%d t=%5.1f hits(window)=%d total=%d bullets_avg=%.0f near_avg=%.1f rank=%d%s%s" % [_label, _deaths, _t, _window_hits, _hits_total, _bullet_sum / n, _near_sum / n, HazardRank.rank, " BOSS" if boss else "", " FINAL" if final else ""])
+	if final:
+		print("[traps %s] total=%d by=%s" % [_label, _traps_total, str(_trap_pats)])
+		print("[walls %s] total=%d by=%s" % [_label, _walls_total, str(_wall_pats)])
+	print("[bot %s] walls=%d traps=%d deaths=%d t=%5.1f hits(window)=%d total=%d bullets_avg=%.0f near_avg=%.1f rank=%d%s%s" % [_label, _window_walls, _window_traps, _deaths, _t, _window_hits, _hits_total, _bullet_sum / n, _near_sum / n, HazardRank.rank, " BOSS" if boss else "", " FINAL" if final else ""])
 	_window_hits = 0
+	_window_traps = 0
+	_window_walls = 0
 	_bullet_sum = 0.0
 	_bullet_n = 0
 	_near_sum = 0.0
 	_last_print = _t
+
+## 「壁」を探す: 自機の高さを、同じ時間帯(WALL_SLICE 秒)に横切る弾が、画面の横幅をすき間なく埋めていたら壁
+## (自機の当たり判定が通れるすき間 WALL_GAP px がどこにもない)。横切る位置は、今の速さのまま進むとして求める
+const WALL_SLICE : float = 0.2
+const WALL_GAP : float = 8.0
+var _walls_total : int = 0
+var _window_walls : int = 0
+var _wall_pats : Dictionary = {}
+var _wall_seen : Dictionary = {} # 数えた壁(横切る時刻の区切り)
+func _scan_walls(p : Player) -> void:
+	var view := CameraView.visible_rect(p)
+	var py := p.global_position.y
+	var slices : Dictionary = {}
+	for node in get_tree().get_nodes_in_group("enemy_bullet"):
+		var b := node as EnemyBullet
+		if b == null or not b.is_normal():
+			continue
+		var id := b.get_instance_id()
+		if not _prev.has(id):
+			continue
+		var pos := b.global_position
+		var v : Vector2 = _vel.get(id, Vector2.ZERO)
+		if v.y < 5.0 or pos.y > py:
+			continue
+		var tc := (py - pos.y) / v.y
+		if tc > 2.0:
+			continue
+		var x := pos.x + v.x * tc
+		var r := _radius(b)
+		var key := int(floor((_t + tc) / WALL_SLICE))
+		if not slices.has(key):
+			slices[key] = []
+		(slices[key] as Array).append(Vector2(x - r - PLAYER_R, x + r + PLAYER_R))
+	for key in slices:
+		if _wall_seen.has(key):
+			continue
+		var spans : Array = slices[key]
+		if spans.size() < 8:
+			continue
+		spans.sort_custom(func(a : Vector2, c : Vector2) -> bool: return a.x < c.x)
+		var reach := view.position.x + 8.0
+		var open := false
+		for sp in spans:
+			if (sp as Vector2).x - reach >= WALL_GAP * 0.5:
+				open = true
+				break
+			reach = maxf(reach, (sp as Vector2).y)
+		if not open and view.end.x - 8.0 - reach >= WALL_GAP * 0.5:
+			open = true
+		if open:
+			continue
+		_wall_seen[key] = true
+		_walls_total += 1
+		_window_walls += 1
+		var names : Array = []
+		for r in _recent:
+			if _t - float(r[0]) < 6.0 and not names.has(str(r[2])):
+				names.append(str(r[2]))
+		names.sort()
+		var k := "+".join(names)
+		_wall_pats[k] = int(_wall_pats.get(k, 0)) + 1
+		print("[wall %s] t=%.1f arrive=%.1f bullets=%d pats=%s" % [_label, _t, key * WALL_SLICE, spans.size(), k])
 
 func _sample(p : Player) -> void:
 	var bullets := get_tree().get_nodes_in_group("enemy_bullet")
@@ -190,10 +279,23 @@ func _sample(p : Player) -> void:
 			near += 1
 	_near_sum += near
 
+## 弾の当たり判定の半径(一度測ったら覚える)
+func _radius(b : EnemyBullet) -> float:
+	if b.has_meta(&"bot_r"):
+		return b.get_meta(&"bot_r")
+	var r : float = 4.0
+	for child in b.get_children():
+		if child is CollisionShape2D and (child as CollisionShape2D).shape is CircleShape2D:
+			r = ((child as CollisionShape2D).shape as CircleShape2D).radius * absf((child as CollisionShape2D).global_scale.x)
+			break
+	b.set_meta(&"bot_r", r)
+	return r
+
 ## 弾の位置と速さ(前の位置との差から)を集める
 func _collect(p : Player, delta : float) -> Array:
 	var list : Array = []
 	var seen : Dictionary = {}
+	var vel : Dictionary = {}
 	for node in get_tree().get_nodes_in_group("enemy_bullet"):
 		var b := node as EnemyBullet
 		if b == null or not b.is_normal():
@@ -204,19 +306,12 @@ func _collect(p : Player, delta : float) -> Array:
 		if _prev.has(id):
 			v = (pos - (_prev[id] as Vector2)) / maxf(delta, 0.0001)
 		seen[id] = pos
+		vel[id] = v
 		if pos.distance_to(p.global_position) > _see:
 			continue
-		var r : float = 4.0
-		if b.has_meta(&"bot_r"):
-			r = b.get_meta(&"bot_r")
-		else:
-			for child in b.get_children():
-				if child is CollisionShape2D and (child as CollisionShape2D).shape is CircleShape2D:
-					r = ((child as CollisionShape2D).shape as CircleShape2D).radius * absf((child as CollisionShape2D).global_scale.x)
-					break
-			b.set_meta(&"bot_r", r)
-		list.append([pos, v, r])
+		list.append([pos, v, _radius(b)])
 	_prev = seen
+	_vel = vel
 	return list
 
 ## 敵のレーザー(撃っている最中のもの): 線分(始点, 終点, 太さ)
@@ -283,6 +378,20 @@ func _drive(p : Player) -> void:
 				best_cost = cost
 				best_dir = dir
 				best_focus = focus
+	# 一番よい動きでも、ぶつかる(1 ステップ目〜最後のどこかで 500 以上): 逃げ道がない
+	var trapped := best_cost >= 500.0
+	if trapped and not _trapped:
+		_traps_total += 1
+		_window_traps += 1
+		var names : Array = []
+		for r in _recent:
+			if _t - float(r[0]) < 6.0 and not names.has(str(r[2])):
+				names.append(str(r[2]))
+		names.sort()
+		var key := "+".join(names)
+		_trap_pats[key] = int(_trap_pats.get(key, 0)) + 1
+		print("[trap %s] t=%.1f bullets=%d pats=%s" % [_label, _t, get_tree().get_nodes_in_group("enemy_bullet").size(), key])
+	_trapped = trapped
 	_cur_dir = best_dir
 	_cur_focus = best_focus
 	_apply(best_dir, best_focus)

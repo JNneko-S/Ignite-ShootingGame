@@ -18,6 +18,9 @@ BOOST_TIME = 0.75
 ## ANOTHER(4つ目の版): HARD から、NORMAL → HARD の差の EXTRA 倍ぶん先へ伸ばす(間は HARD の FLOOR 倍まで)
 EXTRA = 0.8
 FLOOR = 0.7
+## ANOTHER の密度(2026-12): 弾が多すぎて、上級者でも気合避けできなかったので、数を減らし、間を延ばす
+ANOTHER_COUNT = 0.6
+ANOTHER_TIME = 1.35
 
 
 class D:
@@ -39,7 +42,7 @@ class D:
 
     def c(self, e, n, h):
         """数(二周目は 15% 多い)"""
-        v = self(e, n, h) * BOOST_COUNT
+        v = self(e, n, h) * BOOST_COUNT * (ANOTHER_COUNT if self.lv == 3 else 1.0)
         return int(round(v * 1.15)) if self.loop == 2 else int(round(v))
 
     def s(self, e, n, h):
@@ -49,7 +52,7 @@ class D:
 
     def t(self, e, n, h):
         """間(二周目は 12% 短い)"""
-        v = self(e, n, h) * BOOST_TIME
+        v = self(e, n, h) * BOOST_TIME * (ANOTHER_TIME if self.lv == 3 else 1.0)
         return v * 0.88 if self.loop == 2 else v
 
 

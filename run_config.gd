@@ -18,6 +18,8 @@ static var consecutive_game_overs : int = 0
 static var loop : int = 1
 ## この出撃で、コンティニュー(ゲームオーバーからのやり直し)をした回数
 static var continues_used : int = 0
+## この出撃で、ポーズの RETRY(ステージのやり直し)を使ったか。使うと、ノーコンティニューのクリア・二周目・隠しボスの対象外になる
+static var retry_used : bool = false
 ## この出撃で、イグナイトのチャンス(おとりの雑魚)を、イグナイトで返して倒した数(エンドBの選択条件)
 static var ignite_counter_kills : int = 0
 
@@ -34,8 +36,12 @@ static var loop_ignite_boss_kills : int = 0
 static var loop_full_uses : int = 0
 ## この周の被弾数
 static var loop_hits : int = 0
-## この周で、ショットを使わずに(イグナイトだけで)クリアしたステージがあるか
-static var loop_ignite_only_stage : bool = false
+## この出撃で、イグナイトを使わずに(ショットだけで)クリアしたステージの数。二周目に入っても数え続ける
+## (エンドBの選択条件⑤。ステージのボスを倒すか、ステージをクリアしたら数える。1ステージ1回)
+static var run_shot_only_stages : int = 0
+## 今のステージで、イグナイトを発動したか(カウンターも含む)と、今のステージをもう数えたか(ステージが始まるたびに戻す)
+static var stage_ignite_used : bool = false
+static var stage_shot_only_counted : bool = false
 ## 一周目で、ミス(撃墜)したか(二周目に入っても残す)
 static var loop1_missed : bool = false
 ## 今のステージで、ショットで敵にダメージを与えたか(ステージが始まるたびに戻す)
@@ -44,6 +50,10 @@ static var stage_shot_damage_used : bool = false
 static var loop_misses : int = 0
 ## この周で、時間切れでブラックスワンズなどを帰らせた回数(隠しステージ Sea Ice の出現条件。二周目だけ数える)
 static var timeout_retreats : int = 0
+## この出撃で、隠しステージ(Sea Ice Stage)へ進んだときの、そのシーン(空なら進んでいない)と、隠しステージをクリアして通り抜けたか
+## (エンドBの条件。周が変わっても残す)
+static var secret_stage_scene : String = ""
+static var secret_stage_passed : bool = false
 ## この出撃で、子機(オプション)のアイテムを取ったか(実績「完全地力主義」。周が変わっても残す)
 static var option_taken : bool = false
 
@@ -52,12 +62,16 @@ static func reset_loop_stats(whole_run : bool) -> void:
 	loop_ignite_boss_kills = 0
 	loop_full_uses = 0
 	loop_hits = 0
-	loop_ignite_only_stage = false
 	stage_shot_damage_used = false
+	stage_ignite_used = false
+	stage_shot_only_counted = false
 	loop_misses = 0
 	timeout_retreats = 0
 	if whole_run:
 		loop1_missed = false
+		run_shot_only_stages = 0
+		secret_stage_scene = ""
+		secret_stage_passed = false
 		option_taken = false
 
 ## 二周目の作り直し(二周目用のステージ・弾幕・雑魚の隊列)を使うか。二周目で、ANOTHER でないとき
@@ -67,7 +81,25 @@ static func second_round() -> bool:
 
 ## ノーコンティニューで、まだ一周目なら true(クリアしたら二周目に入れる)
 static func can_enter_second_loop() -> bool:
-	return loop == 1 and continues_used == 0
+	return loop == 1 and continues_used == 0 and not retry_used
+
+## ノーコンティニュー(コンティニューも RETRY も使っていない)か
+static func no_continue() -> bool:
+	return continues_used == 0 and not retry_used
 
 ## この回数続けてゲームオーバーになったら、やり直しのときに難易度を1つ下げる
 const EASE_AFTER_GAME_OVERS : int = 5
+
+## ステージのボスを倒した・ステージをクリアした: イグナイトを使っていなければ、ショットだけでクリアしたステージとして数える
+static func note_stage_clear() -> void:
+	if stage_ignite_used or stage_shot_only_counted:
+		return
+	stage_shot_only_counted = true
+	run_shot_only_stages += 1
+
+## ショットだけでクリアしたステージの数(今のステージも、ここまでイグナイトを使っていなければ数える)
+static func shot_only_stage_count() -> int:
+	var count := run_shot_only_stages
+	if not stage_ignite_used and not stage_shot_only_counted:
+		count += 1
+	return count

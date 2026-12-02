@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Script" path="res://Component/Motion/frame_cycle.gd" id="cycle"]
+[ext_resource type="Resource" path="res://Resources/MovePatterns/Sea/m_tide_warden.tres" id="move"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Barco_Pequeño_Strip3.png" id="t_boat"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Barco_Pequeño_Turret.png" id="t_turret"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_surge.tres" id="p_surge"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_backwash.tres" id="p_backwash"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_whitecap.tres" id="p_whitecap"]
+[ext_resource type="PackedScene" path="res://GameScene/Item/ignite_item.tscn" id="drop"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(100, 46)
+
+[node name="TideWarden" instance=ExtResource("base")]
+pattern = ExtResource("move")
+another_hp_scale = 0.9
+
+[node name="Sprite2D" parent="." index="0"]
+texture_filter = 1
+rotation = 0.0
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("t_boat")
+hframes = 3
+
+[node name="FrameCycle" type="Node" parent="Sprite2D"]
+script = ExtResource("cycle")
+fps = 6.0
+
+[node name="Turret" type="Sprite2D" parent="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("t_turret")
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+shape = SubResource("body")
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 4200
+hp = 4200
+
+[node name="EnemyShooterComponent" parent="." index="4"]
+sequence = Array[ExtResource("shot")]([ExtResource("p_surge"), ExtResource("p_backwash"), ExtResource("p_whitecap")])
+
+[node name="DeathExplosion" parent="." index="6"]
+big = true
+explosion_scale = 1.6
+area = Rect2(-55, -25, 110, 50)
+
+[node name="ItemDrop" parent="." index="7"]
+item_scene = ExtResource("drop")
+
+[node name="ScoreReward" parent="." index="8"]
+score_value = 3000

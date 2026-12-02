@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_flake_branch.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+start_delay = 1.0
+shot_count = 2
+interval = 0.9
+pause = 2.2
+bullet_count = 6
+spread_angle = 360.0
+aim_at_player = false
+rotate_per_shot = 30.0
+bullet_speed = 105.0
+split_time = 0.75
+split_follow_direction = true
+split_pattern = ExtResource("4")

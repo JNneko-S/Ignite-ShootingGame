@@ -7,10 +7,10 @@
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 start_delay = 0.3
-shot_count = 9
-interval = 0.141
-pause = 0.585
-bullet_count = 16
+shot_count = 5
+interval = 0.1904
+pause = 0.7897
+bullet_count = 10
 spread_angle = 68.0
 aim_at_player = true
 rotate_per_shot = 6.0

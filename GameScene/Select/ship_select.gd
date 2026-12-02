@@ -438,6 +438,7 @@ func _launch() -> void:
 	RunConfig.hidden_boss_defeated = false
 	RunConfig.shot_damage_used = false
 	RunConfig.continues_used = 0
+	RunConfig.retry_used = false
 	RunConfig.ignite_counter_kills = 0
 	_stop_music()
 	RunConfig.difficulty = _difficulty

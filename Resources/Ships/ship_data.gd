@@ -17,3 +17,6 @@ class_name ShipData
 @export var icon_scale : float = 0.7
 ## 出撃する自機のシーン(今は記録するだけ。機体が増えたら、ステージの自機と入れ替える)
 @export var player_scene : PackedScene
+## イグナイトの焔の色(機体のイメージカラー)と、焔の芯の熱い色。透明なら PHOENIX の色
+@export var ignite_color : Color = Color(1.0, 0.32, 0.06)
+@export var ignite_hot_color : Color = Color(1.0, 0.88, 0.45)

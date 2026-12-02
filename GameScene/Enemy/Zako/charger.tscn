@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://Resources/MovePatterns/Enemies/move_charger.tres" id="move"]
 [ext_resource type="Script" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
 [ext_resource type="Script" path="res://Component/Motion/after_image.gd" id="after_image"]
+[ext_resource type="Script" path="res://Component/Enemy/ram_marker.gd" id="ram_marker"]
 
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(22, 22)
@@ -44,3 +45,6 @@ bank_per_turn = 30.0
 
 [node name="AfterImage" type="Node" parent="." unique_id=1863673107]
 script = ExtResource("after_image")
+
+[node name="RamMarker" type="Node2D" parent="." unique_id=1863673199]
+script = ExtResource("ram_marker")

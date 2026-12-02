@@ -8,25 +8,24 @@
 [sub_resource type="Resource" id="st1"]
 script = ExtResource("e3")
 duration = 0.7
+target_speed = 0.0
 speed_trans = 4
 
 [sub_resource type="Resource" id="p2"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e4")
-bullet_count = 20
+bullet_count = 12
 spread_angle = 360.0
+aim_at_player = true
 bullet_speed = 211.2
 
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
-another_only = true
-skip_auto_tuning = true
-another_made = true
 start_delay = 0.4
-shot_count = 9
-interval = 0.171
-pause = 0.6675
+shot_count = 5
+interval = 0.2309
+pause = 0.9011
 bullet_count = 5
 spread_angle = 156.0
 aim_at_player = false
@@ -34,6 +33,9 @@ base_angle = 180.0
 random_shot_angle = 20.0
 random_seed = 83
 bullet_speed = 254.4
-motion = Array[ExtResource("e3")]([SubResource("st1")])
 split_time = 0.8
+another_only = true
+another_made = true
+skip_auto_tuning = true
+motion = Array[ExtResource("e3")]([SubResource("st1")])
 split_pattern = SubResource("p2")

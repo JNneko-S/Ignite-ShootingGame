@@ -146,7 +146,7 @@ func on_run_recorded(entry : Dictionary) -> void:
 	if grade == "S":
 		rate_s_count += 1
 	var all_clear := ScoreBoard.result_of(entry) == ScoreBoard.ALL_CLEAR
-	var no_continue := RunConfig.continues_used == 0
+	var no_continue := RunConfig.no_continue()
 	var difficulty := int(entry.get("difficulty", 1))
 	if all_clear and no_continue and difficulty == 1 and rate_a:
 		_unlock_another()
@@ -196,7 +196,7 @@ func on_stage_cleared(tree : SceneTree) -> void:
 
 ## ラストステージをクリアした: ノーコンティニューの難易度別・ANOTHER・イグナイトだけ
 func _on_game_clear() -> void:
-	var no_continue := RunConfig.continues_used == 0
+	var no_continue := RunConfig.no_continue()
 	if no_continue:
 		match RunConfig.difficulty:
 			0: unlock("rookie")
@@ -303,7 +303,7 @@ func on_round_clear() -> void:
 		loop2_cleared.append(RunConfig.difficulty) # プラクティスの「2nd ○○」を出す
 		_save()
 	# この周をノーミスで: 子機なしで NORMAL 以上なら「完全地力主義」、被弾もなければ「クリスタルは砕けない」
-	if RunConfig.loop_misses == 0 and RunConfig.continues_used == 0:
+	if RunConfig.loop_misses == 0 and RunConfig.no_continue():
 		if not RunConfig.option_taken and RunConfig.has_selection and RunConfig.difficulty >= 1:
 			unlock("pure_skill")
 		if RunConfig.loop_hits == 0:

@@ -42,7 +42,7 @@ var blocked_beam : bool = false
 func _ready() -> void:
 	top_level = true
 	z_as_relative = false
-	z_index = 9 # 敵・敵の弾(5〜6)より手前、自機より奥(通り過ぎるボスなどの絵の下に隠れない)
+	z_index = 4 # 敵の絵(〜3)より手前、敵の弾(5〜6)より奥(太いレーザーで敵弾が隠れないように)
 	add_to_group("beam_blocker")
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER

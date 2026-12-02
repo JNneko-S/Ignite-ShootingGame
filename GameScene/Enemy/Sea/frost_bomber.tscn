@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/bomber_kai.tscn" id="base"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_hail.tres" id="p1"]
+
+[node name="FrostBomber" instance=ExtResource("base")]
+
+[node name="EnemyShooterComponent" parent="."]
+patterns = Array[ExtResource("shot")]([ExtResource("p1")])

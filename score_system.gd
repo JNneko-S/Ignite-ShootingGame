@@ -540,11 +540,25 @@ func _item_scene(kind : ScoreItem.Kind) -> PackedScene:
 
 ## 拾った: 点数 × 連続取得の倍率 が入り、連続取得が1つ増える。拾った音は、連続で拾うほど高くなる
 func _on_item_collected(item : ScoreItem) -> void:
-	add_points(roundi(item.value * item_chain_multiplier()), item.global_position)
+	var gained := roundi(item.value * item_chain_multiplier())
+	add_points(gained, item.global_position)
+	_show_item_points(gained)
 	var pitch := 1.0 if item.kind == ScoreItem.Kind.MEDAL else minf(1.0 + item_chain * pickup_pitch_step, pickup_pitch_max)
 	SoundManager.play_on_channel(StringName("score_item_%d" % item.kind), item.pickup_sound, pitch) # 種類ごとに1つの音(たくさん拾っても他の音を消さない)
 	item_chain += 1
 	item_chain_changed.emit(item_chain, item_chain_multiplier())
+
+## 拾った点数を、自機のすぐ横に出す(続けて拾うと足していく)
+var _item_popup : ItemScorePopup
+
+func _show_item_points(amount : int) -> void:
+	if player == null or not is_instance_valid(player):
+		return
+	if not is_instance_valid(_item_popup):
+		_item_popup = ItemScorePopup.new()
+		_item_popup.player = player
+		get_tree().current_scene.add_child(_item_popup)
+	_item_popup.add(amount)
 
 ## 画面の下へ落とした: 連続取得が途切れる
 func _on_item_missed(_item : ScoreItem) -> void:

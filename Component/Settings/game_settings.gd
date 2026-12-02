@@ -10,6 +10,7 @@ extends Node
 ##   Shake        : 画面の揺れの強さ(0〜100%)。StageCamera.shake などが shake_scale() を掛ける
 ##   Flash        : 画面のフラッシュの明るさ(0〜100%。光過敏対策)。ScreenFlash が flash_scale() を掛ける
 ##   Hitbox       : 自機の当たり判定の表示(低速移動中だけ / いつも / 出さない)
+##   Countdown    : ポーズ画面の RESUME で、3・2・1 と数えてから再開する(はじめはオン)
 ##   Slow Mode    : 敵弾が増えたら、わざとゲームを遅くする(処理落ち)。オンのあいだのプレイは、スコアが保存されない
 ##   Key Config   : ショット・イグナイト・低速移動・ポーズ・上下左右のキー(とゲームパッドのボタン)
 ##
@@ -72,6 +73,8 @@ var flash_percent : int = 100
 var hitbox_mode : int = Hitbox.FOCUS
 var ui_style : int = UiStyle.NEW
 var slow_mode : bool = false
+## ポーズ画面の RESUME で、3・2・1 と数えてから再開するか
+var resume_countdown : bool = true
 ## オンなら、ゲームレートが下がることがある(直近のプレイの多くが、今のゲームレートより低いとき)
 var rate_can_drop : bool = false
 ## アクション名 → {"key": physical_keycode(0 ならなし), "pad": ボタンの番号(-1 ならなし)}
@@ -122,6 +125,7 @@ func load_settings() -> void:
 	hitbox_mode = clampi(config.get_value("game", "hitbox", hitbox_mode), 0, HITBOX_NAMES.size() - 1)
 	ui_style = clampi(config.get_value("game", "ui_style", ui_style), 0, UI_STYLE_NAMES.size() - 1)
 	slow_mode = config.get_value("game", "slow_mode", slow_mode)
+	resume_countdown = config.get_value("game", "resume_countdown", resume_countdown)
 	rate_can_drop = config.get_value("game", "rate_can_drop", rate_can_drop)
 	for entry in BINDABLE:
 		var action : StringName = entry[0]
@@ -141,6 +145,7 @@ func save_settings() -> void:
 	config.set_value("game", "hitbox", hitbox_mode)
 	config.set_value("game", "ui_style", ui_style)
 	config.set_value("game", "slow_mode", slow_mode)
+	config.set_value("game", "resume_countdown", resume_countdown)
 	config.set_value("game", "rate_can_drop", rate_can_drop)
 	for action in bindings:
 		config.set_value("keys", String(action), bindings[action])
@@ -158,6 +163,7 @@ func reset_to_defaults() -> void:
 	hitbox_mode = Hitbox.FOCUS
 	ui_style = UiStyle.NEW
 	slow_mode = false
+	resume_countdown = true
 	rate_can_drop = false
 	bindings = _default_bindings.duplicate(true)
 	apply_all()

@@ -5,7 +5,10 @@ class_name Typhoon
 ##   ・自機と自機の弾は、曲がらない
 ##   ・見た目: 渦巻きの雲の腕(濃い影つき)・巻き込まれて流れる風の筋(弧を描く)・氷のかけら・目のまわりの壁・ときどき走る稲光
 ## ステージの "typhoon_on" / "typhoon_off" シグナルで、湧く・消える(Text が空なら全部の台風、"A" "B" なら、その Typhoon Id の台風だけ)。
-## 動き: カメラの真ん中のまわりを、ゆっくり回るように動く(リサージュ)。湧くときは、画面の外から風を巻きながら入ってくる。
+## 動き: 湧いたときの場所(ワールドの横位置。自機を追いかけない)のまわりを、ゆっくり回るように動く(リサージュ)。
+##       縦は、画面に対して決まった高さ。湧くときは、画面の外から風を巻きながら入ってくる。
+## 回る向きは、湧くたびに、時計回り・反時計回りのどちらかになる(見た目も、弾の曲がる向きも)。
+## 自機のビーム(レーザー)は、渦で途切れず、曲がらない。
 
 ## 台風の名前(シグナルの Text で呼び分ける。同時に2つ出すときは、別の名前にする)
 @export var typhoon_id : String = "A"
@@ -35,7 +38,13 @@ var _runner : StageRunner
 var _specks : Array[Dictionary] = []
 ## 湧いたときに、画面の外から入ってくる(1 → 0)
 var _approach : float = 0.0
+## 画面の外から入ってくるのにかかる秒数(ステージのシグナルでは 8 秒。ボスが呼ぶときは、速く入ってこられる)
+var _approach_time : float = 8.0
 var _flash : float = 0.0
+## 渦の真ん中の、ワールドの横位置(湧いたときに決める。NAN なら、まだ決まっていない → 画面の真ん中)
+var _anchor_x : float = NAN
+## 回る向き(1 = 時計回り、-1 = 反時計回り)。湧くたびに、ランダムに決める
+var _dir : float = 1.0
 var _flash_wait : float = 3.0
 const SPECK_MAX : int = 190
 
@@ -60,12 +69,42 @@ func _on_signal(signal_name : String, text : String) -> void:
 	if signal_name == "typhoon_on":
 		_target = 1.0
 		_approach = 1.0 # 画面の外から、風を巻きながら入ってくる
+		_approach_time = 8.0
+		_begin(NAN)
 	elif signal_name == "typhoon_off":
 		_target = 0.0
 
 ## 出ているか(強さが少しでもあれば)
 func is_active() -> bool:
 	return intensity > 0.05
+
+## ボスが台風を呼ぶ(approach_seconds 秒で、画面の外から入ってくる)。もう出ているなら、そのまま。
+## at_x: 渦の真ん中にする、ワールドの横位置(NAN なら、今の画面の真ん中)
+func call_in(approach_seconds : float = 8.0, at_x : float = NAN) -> void:
+	if _target >= 1.0 and is_active():
+		return
+	_target = 1.0
+	_approach = 1.0
+	_approach_time = maxf(approach_seconds, 0.1)
+	_begin(at_x)
+
+## 湧く: 場所(横位置)と、回る向きを決める
+func _begin(at_x : float) -> void:
+	if not is_active():
+		_dir = 1.0 if randf() < 0.5 else -1.0
+	_anchor_x = at_x if not is_nan(at_x) else CameraView.visible_rect(self).get_center().x
+
+## 回る向き(1 = 時計回り、-1 = 反時計回り)
+func spin_direction() -> float:
+	return _dir
+
+## ボスが台風を消す(ゆっくり弱まって消える)
+func dismiss() -> void:
+	_target = 0.0
+
+## 呼ばれてから、渦が強まって、画面の中まで入ってきたか
+func is_ready() -> bool:
+	return intensity > 0.7 and _approach < 0.3
 
 ## ワールドの位置 p が、渦の中でどのくらい強く効くか(0〜1)
 func strength_at(p : Vector2) -> float:
@@ -79,13 +118,15 @@ func _physics_process(delta : float) -> void:
 	intensity = move_toward(intensity, _target, delta / 2.5)
 	var view := CameraView.visible_rect(self)
 	_center = view.get_center()
-	_approach = move_toward(_approach, 0.0, delta / 8.0)
+	if not is_nan(_anchor_x):
+		_center.x = _anchor_x # 横は、湧いたところに留まる(自機を追いかけない)
+	_approach = move_toward(_approach, 0.0, delta / _approach_time)
 	var coming := approach_from * (_approach * _approach)
 	global_position = _center + Vector2(sin(_time * roam_speed.x * TAU) * roam.x, cos(_time * roam_speed.y * TAU) * roam.y) + coming
 	if intensity <= 0.001:
 		return
 	_spin += delta * 1.1
-	var turn := deg_to_rad(swirl_deg) * delta
+	var turn := deg_to_rad(swirl_deg) * delta * _dir
 	for node in get_tree().get_nodes_in_group("enemy_bullet"):
 		var bullet := node as EnemyBullet
 		if bullet == null or not bullet.is_normal():
@@ -105,6 +146,9 @@ func _bend_player_shots(delta : float) -> void:
 		var shot := node as Bullet
 		if shot == null or shot.storm_proof or shot.center_aim or shot.life > 0.0:
 			continue
+		var shot_sprite := shot.get_node_or_null("Sprite2D") as CanvasItem
+		if shot_sprite and not shot_sprite.visible:
+			continue # ビーム(レーザー)の見えない弾は、曲げない
 		var k := strength_at(shot.global_position)
 		if k <= 0.0:
 			continue
@@ -125,18 +169,9 @@ func _bend_player_shots(delta : float) -> void:
 		shot.direction = shot.direction.rotated(rate * k * delta)
 		shot.rotation = shot.direction.angle() + PI / 2.0
 
-## 自機のビームが、渦にさえぎられるところ(beam_x の真上へ伸びるビームが、渦の縁に入る y)。入らなければ INF
-func beam_entry_y(beam_x : float, from_y : float) -> float:
-	if intensity < 0.3:
-		return INF
-	var r := radius * 0.8
-	var dx := global_position.x - beam_x
-	if absf(dx) >= r:
-		return INF
-	var y := global_position.y + sqrt(r * r - dx * dx) # 円の下の縁
-	if y > from_y:
-		y = from_y # 砲口が渦の中: すぐに途切れる
-	return y
+## 自機のビームが、渦にさえぎられるところ(PlayerBeam が聞く)。ビームは渦で途切れないので、いつも INF
+func beam_entry_y(_beam_x : float, _from_y : float) -> float:
+	return INF
 
 func _process(delta : float) -> void:
 	_update_specks(delta)
@@ -164,6 +199,8 @@ func _draw() -> void:
 	if intensity <= 0.001:
 		return
 	var a := opacity * intensity
+	# 反時計回りのときは、左右を反転して描く(渦の巻きも、回る向きも、逆になる)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(_dir, 1.0))
 	# 外側の、ぼんやりした雲のうず(大きな円盤が、ゆっくり回る)
 	for i in 5:
 		var r := radius * (1.15 - i * 0.2)

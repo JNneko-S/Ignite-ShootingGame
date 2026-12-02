@@ -3,8 +3,8 @@
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/formation.tscn" id="base"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/CI_1.png" id="t0"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1_aim_3way.tres" id="p1"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Exclusive/ex_n_zako_twotone.tres" id="p2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_icicle.tres" id="p1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_powder.tres" id="p2"]
 
 [node name="SeaScout" instance=ExtResource("base")]
 
@@ -16,6 +16,6 @@ hp = 160
 patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("p2")])
 
 [node name="Sprite2D" parent="."]
-rotation = 3.1415927
+rotation = 0.0
 scale = Vector2(2.0, 2.0)
 texture = ExtResource("t0")

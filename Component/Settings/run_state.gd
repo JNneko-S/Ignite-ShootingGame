@@ -28,6 +28,7 @@ static func clear_checkpoint() -> void:
 static func begin_run() -> void:
 	RunConfig.loop = 1
 	RunConfig.continues_used = 0
+	RunConfig.retry_used = false
 	RunConfig.ignite_counter_kills = 0
 	RunConfig.reset_loop_stats(true)
 	Achievements.reset_run()
@@ -54,6 +55,8 @@ static func begin_stage() -> void:
 	ItemDrop.enabled = true
 	stage_clock = 0.0
 	RunConfig.stage_shot_damage_used = false
+	RunConfig.stage_ignite_used = false
+	RunConfig.stage_shot_only_counted = false
 
 static func to_title() -> void:
 	clear_checkpoint()

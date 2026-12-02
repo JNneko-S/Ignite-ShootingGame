@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Black_Orb.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+start_delay = 1.0
+shot_count = 2
+interval = 0.5
+pause = 2.6
+bullet_count = 5
+spread_angle = 100.0
+aim_at_player = true
+random_shot_angle = 10.0
+bullet_speed = 55.0
+bullet_accel = 55.0

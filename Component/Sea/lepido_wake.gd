@@ -9,7 +9,7 @@ class_name LepidoWake
 ##   ・波紋: 船首と船尾で、輪が広がって消える
 ##   ・船の下の、青白い光(水中の泡の光)
 ##   ・横へ素早く動いたときは、動いた側の泡としぶきが強くなる
-## 強さは、ボスの "wake" メタ(0〜1)で決まる(入り江の中にいるあいだは 0)。船(Z 1)より奥に描く。
+## 強さは、ボスの "wake" メタ(0〜1)で決まる(入り江の中にいるあいだは 0)。船(Z -1)より奥に描く。
 
 ## 船の半分の長さと幅(px)。船首は +y(下)、船尾は -y(上)
 @export var half_length : float = 185.0
@@ -34,7 +34,7 @@ var _ring_wait : float = 0.0
 func _ready() -> void:
 	_enemy = get_parent() as Enemy
 	z_as_relative = true
-	z_index = 0 # 船(Z 1)より奥、背景より手前
+	z_index = -2 # 船(Z -1)より奥、背景より手前
 
 func _process(delta : float) -> void:
 	if _enemy == null or not is_instance_valid(_enemy):

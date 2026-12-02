@@ -99,16 +99,15 @@ signal score_changed(score : int)
 @export var shot_power_scales : Array[float] = [1.0, 1.1, 1.2, 1.3, 1.4, 1.45]
 
 @export_group("エンディング条件(エンドB)")
-## 裏ボス Union が出る条件(難易度が HARD か ANOTHER のときだけ):
-##   必須: この周で、イグナイトを使って(発動中か、返した弾のとどめで)中ボス・ボスをこの数以上倒している
-@export var end_b_boss_ignite_kills_required : int = 2
-##   選択(このうち End B Optional Required 個以上):
-##   ① この周で、イグナイトを全消費した(Lv5 を長押しで使い切った)回数がこれ以上
-@export var end_b_use_count_required : int = 10
+## 裏ボス Union が出る条件(二周目の HARD か ANOTHER で、RETRY を使っていないときだけ)。次の全部を満たすこと:
+##   ① この周で、イグナイトを全開放した(Lv5 を長押しで使い切った)回数がこれ以上
+@export var end_b_use_count_required : int = 8
 ##   ② この周の被弾がこれ以下
 @export var end_b_max_hits : int = 3
-##   ③ 難易度が ANOTHER  ④ 一周目をノーミス(撃墜なし)でクリアしている  ⑤ ショットを使わず、イグナイトだけでクリアしたステージがある
-@export var end_b_optional_required : int = 2
+##   ③ 一周目をノーミス(撃墜なし)で進めている
+##   ④ イグナイトを使わず、ショットだけでクリアしたステージが END_B_SHOT_ONLY_STAGES 以上(一周目・二周目を通して数える)
+##   ⑤ 隠しステージ(Sea Ice Stage)を通っている
+const END_B_SHOT_ONLY_STAGES : int = 2
 
 @export_group("スコア")
 ## 点数の計算をする ScoreSystem。未設定なら "score_system" グループから探す(なければスコアなし)
@@ -292,11 +291,10 @@ func _ready() -> void:
 		runner.final_boss_defeated.connect(_record_boss_kill_gauge) # イグナイトを止めるより先に、撃破の瞬間のゲージを覚える
 		runner.final_boss_defeated.connect(_lock_ignite)
 		runner.stage_cleared.connect(_lock_ignite)
-		# エンドBの記録: 中ボス・ボスをイグナイトで倒したか、ショットを使わずにステージをクリアしたか
+		# エンドBの記録: 中ボス・ボスをイグナイトで倒したか、イグナイトを使わずに(ショットだけで)ステージをクリアしたか
 		runner.boss_spawned.connect(func(enemy : Enemy, _name : String, _thresholds : Array[float]) -> void: _track_boss(enemy))
-		runner.stage_cleared.connect(func() -> void:
-			if not RunConfig.stage_shot_damage_used:
-				RunConfig.loop_ignite_only_stage = true)
+		runner.final_boss_defeated.connect(RunConfig.note_stage_clear)
+		runner.stage_cleared.connect(RunConfig.note_stage_clear)
 	if player.has_signal("counter_requested"):
 		player.connect("counter_requested", _on_counter_requested)
 	player.ignite_toggled.connect(_on_ignite_toggled)
@@ -562,6 +560,7 @@ func _start_ignite_effect(levels : int) -> void:
 ## 効果の開始・終了。終了(時間切れ、または死亡)で、焼却範囲とフレアを止める
 func _on_ignite_toggled(on : bool) -> void:
 	if on:
+		RunConfig.stage_ignite_used = true # このステージは、ショットだけのクリアにならない
 		Achievements.on_ignite_started()
 		return
 	_ignite_time_left = 0.0
@@ -624,30 +623,25 @@ func ignite_use_count() -> int:
 func is_finisher_state() -> bool:
 	return is_consuming()
 
-## エンドBの選択条件を、いくつ満たしているか
-## (①全消費の回数 ②被弾数 ③ANOTHER ④一周目ノーミス ⑤イグナイトだけでクリアしたステージ)
-func end_b_optional_count() -> int:
-	var count := 0
-	if RunConfig.loop_full_uses >= end_b_use_count_required:
-		count += 1
-	if RunConfig.loop_hits <= end_b_max_hits:
-		count += 1
-	if DifficultyTuning.chosen() == 3:
-		count += 1
-	if not RunConfig.loop1_missed:
-		count += 1
-	if RunConfig.loop_ignite_only_stage or not RunConfig.stage_shot_damage_used:
-		count += 1 # 最終面も、ここまでショットを使っていなければ数える
-	return count
+## エンドBの条件のうち、満たしているもの(①全開放の回数 ②被弾数 ③一周目ノーミス ④ショットだけのステージ ⑤隠しステージ)
+func end_b_condition_flags() -> Array[bool]:
+	return [
+		RunConfig.loop_full_uses >= end_b_use_count_required,
+		RunConfig.loop_hits <= end_b_max_hits,
+		not RunConfig.loop1_missed,
+		RunConfig.shot_only_stage_count() >= END_B_SHOT_ONLY_STAGES, # 最終面も、ここまでイグナイトを使っていなければ数える
+		RunConfig.secret_stage_passed,
+	]
 
 ## 最終兵器を倒した瞬間に呼ぶ。エンドBの条件(難易度・イグナイトでのボス撃破・選択条件)を満たすか
 func end_b_conditions_met() -> bool:
 	_count_dead_bosses() # 倒したばかりのラスボスも、ここで数える
 	# 裏ボス Union は、二周目(Another Round)だけに出る。一周目は、条件を満たしても A エンド
+	# ポーズの RETRY を使った出撃は、隠しボスへ進めない
 	return RunConfig.loop >= 2 \
+		and not RunConfig.retry_used \
 		and DifficultyTuning.chosen() >= 2 \
-		and RunConfig.loop_ignite_boss_kills >= end_b_boss_ignite_kills_required \
-		and end_b_optional_count() >= end_b_optional_required
+		and not end_b_condition_flags().has(false)
 
 # ---------------------------------------------------------------- エンドBの記録
 

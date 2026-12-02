@@ -16,3 +16,5 @@ texture = ExtResource("2_tex")
 preview_scale = 0.85
 icon_scale = 0.55
 player_scene = ExtResource("3_player")
+ignite_color = Color(0.18, 0.4, 1, 1)
+ignite_hot_color = Color(0.72, 0.92, 1, 1)

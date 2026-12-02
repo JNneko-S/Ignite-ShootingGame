@@ -18,14 +18,18 @@
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/ice_wraith.tscn" id="e_wraith"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/frozen_turret.tscn" id="e_frozen"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/sea_midboss.tscn" id="e_midboss"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/tide_warden.tscn" id="e_warden"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/lepido.tscn" id="e_lepido"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/gunship_kai.tscn" id="e_gunship"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/bomber_kai.tscn" id="e_bomber"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/tank_lane_left_kai.tscn" id="e_lane_l"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/tank_lane_right_kai.tscn" id="e_lane_r"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/strike_gunship.tscn" id="e_strike"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/armored_bomber.tscn" id="e_armored"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1_aim_3way.tres" id="s_aim_3way"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_icicle.tres" id="z_icicle"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_whirlpool.tres" id="z_whirl"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_abyss_stream.tres" id="z_stream"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_pressure.tres" id="z_pressure"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sea/frost_bomber.tscn" id="e_frost_bomber"]
 
 [sub_resource type="Resource" id="h1"]
 script = ExtResource("thaw_script")
@@ -42,7 +46,7 @@ time = 127
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_scout")
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("z_icicle")])
 alternate_mirror = true
 count = 8
 interval = 0.35
@@ -54,8 +58,6 @@ time = 2
 [sub_resource type="Resource" id="i5"]
 script = ExtResource("ice_script")
 x = 130
-payload_scene = ExtResource("e_wraith")
-payload_count = 3
 time = 6
 
 [sub_resource type="Resource" id="s6"]
@@ -90,6 +92,7 @@ time = 15
 [sub_resource type="Resource" id="s9"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_gunship")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("z_whirl")])
 count = 1
 interval = 0
 offset = Vector2(-130, 0)
@@ -99,6 +102,7 @@ time = 19
 [sub_resource type="Resource" id="s10"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_gunship")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("z_whirl")])
 count = 1
 interval = 0
 offset = Vector2(130, 0)
@@ -155,7 +159,7 @@ time = 32
 [sub_resource type="Resource" id="s17"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_scout")
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("z_icicle")])
 alternate_mirror = true
 count = 10
 interval = 0.35
@@ -167,8 +171,6 @@ time = 35
 [sub_resource type="Resource" id="i18"]
 script = ExtResource("ice_script")
 x = 250
-payload_scene = ExtResource("e_wraith")
-payload_count = 4
 time = 38
 
 [sub_resource type="Resource" id="s19"]
@@ -192,7 +194,7 @@ time = 43
 
 [sub_resource type="Resource" id="s21"]
 script = ExtResource("spawn_script")
-enemy_scene = ExtResource("e_bomber")
+enemy_scene = ExtResource("e_frost_bomber")
 count = 4
 interval = 0.6
 offset = Vector2(-130, 0)
@@ -203,6 +205,7 @@ time = 47
 [sub_resource type="Resource" id="s22"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_strike")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("z_stream")])
 count = 2
 interval = 0.8
 offset = Vector2(-100, 0)
@@ -261,7 +264,7 @@ time = 61
 [sub_resource type="Resource" id="s29"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_scout")
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("z_icicle")])
 alternate_mirror = true
 count = 8
 interval = 0.35
@@ -273,6 +276,7 @@ time = 63
 [sub_resource type="Resource" id="s30"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_armored")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("z_pressure")])
 count = 3
 interval = 1.0
 offset = Vector2(-90, 0)
@@ -283,8 +287,6 @@ time = 65
 [sub_resource type="Resource" id="i31"]
 script = ExtResource("ice_script")
 x = 250
-payload_scene = ExtResource("e_wraith")
-payload_count = 5
 time = 66
 
 [sub_resource type="Resource" id="x32"]
@@ -410,7 +412,7 @@ time = 75
 [sub_resource type="Resource" id="s48"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_scout")
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("z_icicle")])
 alternate_mirror = true
 count = 8
 interval = 0.35
@@ -431,8 +433,6 @@ time = 80
 [sub_resource type="Resource" id="i50"]
 script = ExtResource("ice_script")
 x = 150
-payload_scene = ExtResource("e_wraith")
-payload_count = 4
 time = 82
 
 [sub_resource type="Resource" id="i51"]
@@ -481,49 +481,18 @@ time = 91
 [sub_resource type="Resource" id="i56"]
 script = ExtResource("ice_script")
 x = 250
-payload_scene = ExtResource("e_wraith")
-payload_count = 4
 time = 93
 
 [sub_resource type="Resource" id="s57"]
 script = ExtResource("spawn_script")
-enemy_scene = ExtResource("e_beetle")
-count = 10
-interval = 0.45
-offset = Vector2(-180, 0)
-offset_step = Vector2(360, 0)
-count_by_difficulty = Array[int]([5, 8, 10])
-time = 96
-
-[sub_resource type="Resource" id="s58"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("e_gunship")
+enemy_scene = ExtResource("e_warden")
 count = 1
 interval = 0
-offset = Vector2(-130, 0)
+offset = Vector2(0, 0)
 offset_step = Vector2(0, 0)
-time = 99
+time = 94
 
-[sub_resource type="Resource" id="s59"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("e_gunship")
-count = 1
-interval = 0
-offset = Vector2(130, 0)
-offset_step = Vector2(0, 0)
-time = 99.6
-
-[sub_resource type="Resource" id="s60"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("e_strike")
-count = 4
-interval = 0.8
-offset = Vector2(-100, 0)
-offset_step = Vector2(200, 0)
-count_by_difficulty = Array[int]([2, 3, 4])
-time = 102
-
-[sub_resource type="Resource" id="t61"]
+[sub_resource type="Resource" id="t58"]
 script = ExtResource("iceturret_script")
 enemy_scene = ExtResource("e_frozen")
 count = 3
@@ -532,17 +501,7 @@ offset = Vector2(-90, 0)
 offset_step = Vector2(90, 0)
 time = 105
 
-[sub_resource type="Resource" id="s62"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("e_jet")
-count = 10
-interval = 0.3
-offset = Vector2(-160, 0)
-offset_step = Vector2(40, 22)
-count_by_difficulty = Array[int]([5, 8, 10])
-time = 108
-
-[sub_resource type="Resource" id="s63"]
+[sub_resource type="Resource" id="s59"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_guard")
 count = 2
@@ -551,7 +510,7 @@ offset = Vector2(-60, 0)
 offset_step = Vector2(120, 0)
 time = 111
 
-[sub_resource type="Resource" id="s64"]
+[sub_resource type="Resource" id="s60"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_lancer")
 count = 2
@@ -560,9 +519,9 @@ offset = Vector2(-110, 0)
 offset_step = Vector2(110, 0)
 time = 113
 
-[sub_resource type="Resource" id="s65"]
+[sub_resource type="Resource" id="s61"]
 script = ExtResource("spawn_script")
-enemy_scene = ExtResource("e_bomber")
+enemy_scene = ExtResource("e_frost_bomber")
 count = 6
 interval = 0.6
 offset = Vector2(-130, 0)
@@ -570,7 +529,7 @@ offset_step = Vector2(130, 0)
 count_by_difficulty = Array[int]([3, 5, 6])
 time = 115
 
-[sub_resource type="Resource" id="s66"]
+[sub_resource type="Resource" id="s62"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_crab")
 count = 6
@@ -580,19 +539,17 @@ offset_step = Vector2(80, 0)
 count_by_difficulty = Array[int]([3, 5, 6])
 time = 118
 
-[sub_resource type="Resource" id="i67"]
+[sub_resource type="Resource" id="i63"]
 script = ExtResource("ice_script")
 x = 200
-payload_scene = ExtResource("e_wraith")
-payload_count = 5
 time = 120
 
-[sub_resource type="Resource" id="i68"]
+[sub_resource type="Resource" id="i64"]
 script = ExtResource("ice_script")
 x = 350
 time = 121
 
-[sub_resource type="Resource" id="s69"]
+[sub_resource type="Resource" id="s65"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_beetle")
 count = 12
@@ -602,7 +559,7 @@ offset_step = Vector2(360, 0)
 count_by_difficulty = Array[int]([6, 9, 12])
 time = 124
 
-[sub_resource type="Resource" id="s70"]
+[sub_resource type="Resource" id="s66"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_jet")
 count = 10
@@ -612,7 +569,7 @@ offset_step = Vector2(40, 22)
 count_by_difficulty = Array[int]([5, 8, 10])
 time = 128
 
-[sub_resource type="Resource" id="s71"]
+[sub_resource type="Resource" id="s67"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_lancer")
 count = 4
@@ -622,7 +579,7 @@ offset_step = Vector2(110, 0)
 count_by_difficulty = Array[int]([2, 3, 4])
 time = 131
 
-[sub_resource type="Resource" id="s72"]
+[sub_resource type="Resource" id="s68"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_guard")
 count = 2
@@ -631,7 +588,7 @@ offset = Vector2(-60, 0)
 offset_step = Vector2(120, 0)
 time = 134
 
-[sub_resource type="Resource" id="t73"]
+[sub_resource type="Resource" id="t69"]
 script = ExtResource("iceturret_script")
 enemy_scene = ExtResource("e_lane_r")
 count = 5
@@ -640,7 +597,7 @@ offset = Vector2(-200, 0)
 offset_step = Vector2(0, 0)
 time = 137
 
-[sub_resource type="Resource" id="t74"]
+[sub_resource type="Resource" id="t70"]
 script = ExtResource("iceturret_script")
 enemy_scene = ExtResource("e_lane_l")
 count = 5
@@ -649,10 +606,10 @@ offset = Vector2(190, 0)
 offset_step = Vector2(0, 0)
 time = 140
 
-[sub_resource type="Resource" id="s75"]
+[sub_resource type="Resource" id="s71"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_scout")
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("z_icicle")])
 alternate_mirror = true
 count = 12
 interval = 0.35
@@ -661,9 +618,10 @@ offset_step = Vector2(0, 0)
 count_by_difficulty = Array[int]([6, 9, 12])
 time = 142
 
-[sub_resource type="Resource" id="s76"]
+[sub_resource type="Resource" id="s72"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_armored")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("z_pressure")])
 count = 4
 interval = 1.0
 offset = Vector2(-90, 0)
@@ -671,14 +629,12 @@ offset_step = Vector2(180, 0)
 count_by_difficulty = Array[int]([2, 3, 4])
 time = 145
 
-[sub_resource type="Resource" id="i77"]
+[sub_resource type="Resource" id="i73"]
 script = ExtResource("ice_script")
 x = 250
-payload_scene = ExtResource("e_wraith")
-payload_count = 5
 time = 147
 
-[sub_resource type="Resource" id="x78"]
+[sub_resource type="Resource" id="x74"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_jet")
 count = 6
@@ -688,7 +644,7 @@ offset_step = Vector2(40, 22)
 mirror_x = true
 time = 76
 
-[sub_resource type="Resource" id="x79"]
+[sub_resource type="Resource" id="x75"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_crab")
 count = 4
@@ -698,17 +654,7 @@ offset_step = Vector2(80, 0)
 mirror_x = true
 time = 92
 
-[sub_resource type="Resource" id="x80"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("e_beetle")
-count = 8
-interval = 0.45
-offset = Vector2(-180, 0)
-offset_step = Vector2(360, 0)
-mirror_x = true
-time = 97
-
-[sub_resource type="Resource" id="x81"]
+[sub_resource type="Resource" id="x76"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_scout")
 count = 8
@@ -718,7 +664,7 @@ offset_step = Vector2(0, 0)
 mirror_x = true
 time = 143
 
-[sub_resource type="Resource" id="x82"]
+[sub_resource type="Resource" id="x77"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_lancer")
 count = 2
@@ -728,37 +674,37 @@ offset_step = Vector2(110, 0)
 mirror_x = true
 time = 132
 
-[sub_resource type="Resource" id="g83"]
+[sub_resource type="Resource" id="g78"]
 script = ExtResource("signal_script")
 signal_name = "weather"
 text = "snow=0.4 rain=1.0 wind=0.85"
 time = 95
 
-[sub_resource type="Resource" id="g84"]
+[sub_resource type="Resource" id="g79"]
 script = ExtResource("signal_script")
 signal_name = "weather"
 text = "rain=0"
 time = 118
 
-[sub_resource type="Resource" id="g85"]
+[sub_resource type="Resource" id="g80"]
 script = ExtResource("signal_script")
 signal_name = "weather"
 text = "snow=0.5 wind=1.0"
 time = 123
 
-[sub_resource type="Resource" id="g86"]
+[sub_resource type="Resource" id="g81"]
 script = ExtResource("signal_script")
 signal_name = "sea_open"
 text = "4.0"
 time = 145
 
-[sub_resource type="Resource" id="g87"]
+[sub_resource type="Resource" id="g82"]
 script = ExtResource("signal_script")
 signal_name = "garage"
 text = "250"
 time = 150
 
-[sub_resource type="Resource" id="g88"]
+[sub_resource type="Resource" id="g83"]
 script = ExtResource("signal_script")
 signal_name = "warning"
 time = 160
@@ -768,7 +714,7 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_lepido")
 tag = "boss"
 is_boss = true
-boss_name = "巨大潜水艦 レピド"
+boss_name = "全域対応型潜水艦 レピド"
 boss_phase_thresholds = Array[float]([0.66, 0.33])
 boss_time_bonus = true
 time = 163.0
@@ -781,7 +727,7 @@ time = 164.0
 [resource]
 script = ExtResource("stage_script")
 stage_name = "Sea Ice"
-events = Array[ExtResource("event_script")]([SubResource("h1"), SubResource("h2"), SubResource("h3"), SubResource("s4"), SubResource("i5"), SubResource("s6"), SubResource("t7"), SubResource("s8"), SubResource("s9"), SubResource("s10"), SubResource("t11"), SubResource("t12"), SubResource("i13"), SubResource("i14"), SubResource("s15"), SubResource("s16"), SubResource("s17"), SubResource("i18"), SubResource("s19"), SubResource("s20"), SubResource("s21"), SubResource("s22"), SubResource("t23"), SubResource("s24"), SubResource("s25"), SubResource("i26"), SubResource("i27"), SubResource("s28"), SubResource("s29"), SubResource("s30"), SubResource("i31"), SubResource("g35"), SubResource("g36"), SubResource("g37"), SubResource("mb"), SubResource("mbwait"), SubResource("g39"), SubResource("g40"), SubResource("g41"), SubResource("g42"), SubResource("g43"), SubResource("g44"), SubResource("g45"), SubResource("g46"), SubResource("s47"), SubResource("s48"), SubResource("s49"), SubResource("i50"), SubResource("i51"), SubResource("s52"), SubResource("t53"), SubResource("t54"), SubResource("s55"), SubResource("i56"), SubResource("s57"), SubResource("s58"), SubResource("s59"), SubResource("s60"), SubResource("t61"), SubResource("s62"), SubResource("s63"), SubResource("s64"), SubResource("s65"), SubResource("s66"), SubResource("i67"), SubResource("i68"), SubResource("s69"), SubResource("s70"), SubResource("s71"), SubResource("s72"), SubResource("t73"), SubResource("t74"), SubResource("s75"), SubResource("s76"), SubResource("i77"), SubResource("g83"), SubResource("g84"), SubResource("g85"), SubResource("g86"), SubResource("g87"), SubResource("g88"), SubResource("lep_boss"), SubResource("lep_wait")])
-another_events = Array[ExtResource("event_script")]([SubResource("x32"), SubResource("x33"), SubResource("x34"), SubResource("x78"), SubResource("x79"), SubResource("x80"), SubResource("x81"), SubResource("x82")])
-zako_hp_scale = 1.6
+events = Array[ExtResource("event_script")]([SubResource("h1"), SubResource("h2"), SubResource("h3"), SubResource("s4"), SubResource("i5"), SubResource("s6"), SubResource("t7"), SubResource("s8"), SubResource("s9"), SubResource("s10"), SubResource("t11"), SubResource("t12"), SubResource("i13"), SubResource("i14"), SubResource("s15"), SubResource("s16"), SubResource("s17"), SubResource("i18"), SubResource("s19"), SubResource("s20"), SubResource("s21"), SubResource("s22"), SubResource("t23"), SubResource("s24"), SubResource("s25"), SubResource("i26"), SubResource("i27"), SubResource("s28"), SubResource("s29"), SubResource("s30"), SubResource("i31"), SubResource("g35"), SubResource("g36"), SubResource("g37"), SubResource("mb"), SubResource("mbwait"), SubResource("g39"), SubResource("g40"), SubResource("g41"), SubResource("g42"), SubResource("g43"), SubResource("g44"), SubResource("g45"), SubResource("g46"), SubResource("s47"), SubResource("s48"), SubResource("s49"), SubResource("i50"), SubResource("i51"), SubResource("s52"), SubResource("t53"), SubResource("t54"), SubResource("s55"), SubResource("i56"), SubResource("s57"), SubResource("t58"), SubResource("s59"), SubResource("s60"), SubResource("s61"), SubResource("s62"), SubResource("i63"), SubResource("i64"), SubResource("s65"), SubResource("s66"), SubResource("s67"), SubResource("s68"), SubResource("t69"), SubResource("t70"), SubResource("s71"), SubResource("s72"), SubResource("i73"), SubResource("g78"), SubResource("g79"), SubResource("g80"), SubResource("g81"), SubResource("g82"), SubResource("g83"), SubResource("lep_boss"), SubResource("lep_wait")])
+another_events = Array[ExtResource("event_script")]([SubResource("x32"), SubResource("x33"), SubResource("x34"), SubResource("x74"), SubResource("x75"), SubResource("x76"), SubResource("x77")])
+zako_hp_scale = 1.0
 another_zako_rate_ratio = 0.4

@@ -150,6 +150,7 @@ func _fire_once(serial : int) -> void:
 	rotation = 0.0
 	state = BeamState.WARN
 	_time = 0.0
+	LaserTip.notify(self) # 初めてのレーザー: 跳ね返せないが、相殺はできることを小さく知らせる
 	await _wait(warn_time)
 	if serial != _serial:
 		return

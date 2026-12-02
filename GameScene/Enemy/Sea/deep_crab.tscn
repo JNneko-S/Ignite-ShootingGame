@@ -3,8 +3,8 @@
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/formation.tscn" id="base"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hg_0.png" id="t0"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Exclusive/ex_e_zako_ring3d.tres" id="p1"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_net_side.tres" id="p2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_bubble.tres" id="p1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_pressure.tres" id="p2"]
 
 [node name="DeepCrab" instance=ExtResource("base")]
 

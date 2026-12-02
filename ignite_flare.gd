@@ -30,6 +30,11 @@ func _ready() -> void:
 	add_child.call_deferred(shape_node)
 	area_entered.connect(_on_area_entered)
 
+	# 見た目: 機体の色の、小さな焔のかたまり
+	var flame := IgniteFlame.new()
+	flame.set_style(_radius * 0.45, 0.85, 1.3, 7, 1.0)
+	flame.set_radius(_radius * 0.75)
+	add_child(flame)
 	# 縮みながら薄くなって消える(判定も一緒に縮む)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(self, "scale", Vector2(0.15, 0.15), _life)\
@@ -37,10 +42,6 @@ func _ready() -> void:
 	tween.tween_property(self, "modulate:a", 0.0, _life)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(queue_free)
-
-func _draw() -> void:
-	draw_circle(Vector2.ZERO, _radius, Color(1.0, 0.45, 0.1, 0.35))
-	draw_arc(Vector2.ZERO, _radius, 0.0, TAU, 32, Color(1.0, 0.7, 0.2, 0.9), 2.0)
 
 func _on_area_entered(area : Area2D) -> void:
 	if area is EnemyBullet and area.is_normal():

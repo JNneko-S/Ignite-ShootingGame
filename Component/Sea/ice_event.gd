@@ -13,9 +13,6 @@ class_name IceEvent
 @export var block_scale : float = 0.7
 ## ほかのものとの間を空ける距離(px)
 @export var margin : float = 14.0
-## 氷漬けの軍団: 溶けると、中から出てくる敵と、その数(空なら、ただの氷塊)
-@export var payload_scene : PackedScene
-@export var payload_count : int = 0
 
 func unit_count() -> int:
 	return 1
@@ -35,8 +32,6 @@ func execute(runner : StageRunner, _unit_index : int) -> void:
 		ground.reserve(Rect2(spot - half, half * 2.0))
 		var block := IceBlock.new()
 		block.scale = Vector2.ONE * block_scale
-		block.payload_scene = payload_scene
-		block.payload_count = payload_count
 		ground.ground_layer.add_child(block)
 		# GroundLayer は、流れた距離だけ下へずれているので、そのぶんを引いて置く
 		block.position = Vector2(spot.x, spot.y - ground.scrolled)

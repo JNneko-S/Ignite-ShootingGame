@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
+max_difficulty = 2
 start_delay = 1.2
 shot_count = 60
 interval = 0.07

@@ -4,8 +4,8 @@
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Resource" path="res://Resources/MovePatterns/Stage3/m3_strike.tres" id="move"]
 [ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MC_0.png" id="t0"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_front_storm.tres" id="p1"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_front_stream.tres" id="p2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_frost_lance.tres" id="p1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_abyss_stream.tres" id="p2"]
 
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(100, 80)
@@ -24,8 +24,8 @@ hframes = 1
 shape = SubResource("body")
 
 [node name="HPComponent" parent="." index="3"]
-max_hp = 2400
-hp = 2400
+max_hp = 1500
+hp = 1500
 
 [node name="EnemyShooterComponent" parent="." index="4"]
 patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("p2")])

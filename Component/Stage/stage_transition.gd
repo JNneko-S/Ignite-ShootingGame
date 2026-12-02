@@ -70,6 +70,7 @@ func _ready() -> void:
 ## 次に進むシーン: 隠しステージの出現条件を満たしていれば隠しステージ、そうでなければ Next Stage
 func _next_target() -> String:
 	if secret_stage != "" and RunConfig.loop >= 2 and RunConfig.timeout_retreats >= SECRET_RETREATS_NEEDED and ResourceLoader.exists(secret_stage):
+		RunConfig.secret_stage_scene = secret_stage # エンドBの条件: ここをクリアしたら、隠しステージを通ったことになる
 		return secret_stage
 	return next_stage
 
@@ -103,6 +104,9 @@ func _record_final_clear() -> void:
 # ---------------------------------------------------------------- 出ていく
 
 func _on_stage_cleared() -> void:
+	var scene := get_tree().current_scene
+	if scene and RunConfig.secret_stage_scene != "" and scene.scene_file_path == RunConfig.secret_stage_scene:
+		RunConfig.secret_stage_passed = true # 隠しステージを通り抜けた(エンドBの条件)
 	if _use_result():
 		await _show_stage_result()
 	else:

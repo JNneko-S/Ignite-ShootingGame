@@ -11,6 +11,13 @@ class_name IgniteVisual
 ## true なら、発動時に自分と親ノードの表示状態・不透明度を出力する(透明のままのときの調査用)
 @export var debug_log : bool = false
 
+@export_group("焔")
+## オンなら、円の縁から機体の色の焔が立ちのぼる見た目にする(IgniteFlame)。First / Second / Third の輪の画像は出さない
+@export var use_flame : bool = true
+## 焔の長さ(px) = base + per_level × レベル。明るさも、レベルで少し上がる
+@export var flame_len_base : float = 12.0
+@export var flame_len_per_level : float = 3.5
+
 @export_group("出現するレベル")
 @export var second_unlock_level : int = 3
 @export var third_unlock_level : int = 5
@@ -60,6 +67,7 @@ var _first_radius_px : float = 0.0
 var _grow : float = 1.0 # 拡大・縮小は IgniteAura が半径で行うので、ここでは常に1.0
 var _tweens : Array[Tween] = []
 var _fade_tween : Tween
+var _flame : IgniteFlame
 
 func _ready() -> void:
 	for layer_name in ["First", "Second", "Third"]:
@@ -73,6 +81,9 @@ func _ready() -> void:
 		_first_radius_px = _detect_edge_radius(_layers[0] as Sprite2D)
 	if _first_radius_px <= 0.0:
 		push_warning("IgniteVisual: First のテクスチャから縁の半径を測れませんでした。First_edge_radius_px を設定してください")
+	if use_flame:
+		_flame = IgniteFlame.new()
+		add_child(_flame)
 	visible = false
 	set_process(false)
 
@@ -100,11 +111,16 @@ func show_aura(level : int, radius : float, duration : float) -> void:
 		_active[i] = layer != null and level >= _unlock_levels[i]
 		_pulse[i] = 0.0
 		if layer:
-			layer.visible = _active[i]
+			layer.visible = _active[i] and _flame == null
 			layer.rotation = _base_rotations[i]
 			layer.modulate = Color(layer.modulate, 1.0)
 			layer.self_modulate = Color(layer.self_modulate, 1.0)
 	_apply_scales()
+	if _flame:
+		_flame.modulate.a = 1.0
+		_flame.set_colors(IgniteFlame.current_color(), IgniteFlame.current_hot_color())
+		_flame.set_style(flame_len_base + flame_len_per_level * level, 0.9 + 0.06 * level, 0.9 + 0.08 * level, 12 + level * 2)
+		_flame.set_radius(radius)
 	set_process(true)
 	if debug_log:
 		_debug_report()
@@ -119,6 +135,8 @@ func show_aura(level : int, radius : float, duration : float) -> void:
 
 ## オーラの現在の半径(px)を反映する。IgniteAura が拡大・縮小のたびに呼ぶ
 func set_radius(radius : float) -> void:
+	if _flame:
+		_flame.set_radius(radius)
 	if _first_radius_px > 0.0 and _layers[0]:
 		_scale_factor = radius / (_first_radius_px * _base_scales[0].x)
 
@@ -168,6 +186,8 @@ func reschedule_blink(time_left : float) -> void:
 		_blink_tween.kill()
 	if _layers[0]:
 		_layers[0].modulate.a = 1.0
+	if _flame:
+		_flame.modulate.a = 1.0
 	_start_blink(time_left)
 
 ## 点滅: 終了の blink_time 秒前から、だんだん速く点滅する
@@ -189,6 +209,8 @@ func _set_blink(elapsed : float, total : float) -> void:
 		+ (blink_freq_end - blink_freq_start) * elapsed * elapsed / (2.0 * total))
 	var k := 0.5 + 0.5 * cos(phase)
 	_layers[0].modulate.a = lerpf(blink_min_alpha, 1.0, k)
+	if _flame:
+		_flame.modulate.a = lerpf(blink_min_alpha, 1.0, k)
 
 # ---------------------------------------------------------------- 内部
 

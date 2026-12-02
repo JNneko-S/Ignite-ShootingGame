@@ -6,21 +6,11 @@
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
 [ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="phase_controller"]
 [ext_resource type="Script" uid="uid://5e6refxj3qvq" path="res://shooter_phase.gd" id="shooter_phase"]
-[ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 [ext_resource type="Script" path="res://Component/Boss/counter_spell.gd" id="counter_spell"]
 [ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="drop"]
 [ext_resource type="Resource" path="res://Resources/MovePatterns/Sea/m_lepido.tres" id="move"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_torpedo.tres" id="p_torpedo"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_sonar.tres" id="p_sonar"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_wake.tres" id="p_wake"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_spiral.tres" id="p_spiral"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_surge.tres" id="p_surge"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_vortex.tres" id="p_vortex"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_side.tres" id="p_side"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_counter_giant.tres" id="c_giant"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_counter_residual.tres" id="c_residual"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_counter_light.tres" id="c_light"]
 [ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_strip4_loopit in ping pong mode.png" id="t_body"]
 [ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_WatterEffect_strip4.png" id="t_water"]
 [ext_resource type="Script" path="res://Component/Sea/lepido_bob.gd" id="bob"]
@@ -29,9 +19,11 @@
 [ext_resource type="Script" path="res://Component/Sea/lepido_wake.gd" id="wake"]
 [ext_resource type="Script" path="res://Component/Sea/lepido_storm.gd" id="storm"]
 [ext_resource type="Script" path="res://Component/Sea/lepido_attacks.gd" id="attacks"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_compass.tres" id="p_compass"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_waves.tres" id="p_waves"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_storm.tres" id="p_storm"]
+[ext_resource type="Script" path="res://Component/Sea/lepido_echo.gd" id="echo"]
+[ext_resource type="Script" path="res://Component/Sea/lepido_turret.gd" id="turret"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_MainTurret_strip4.png" id="t_main"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_Turret0.png" id="t_turret0"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_Turret_strip7.png" id="t_hatch"]
 
 [sub_resource type="ShaderMaterial" id="water_mat"]
 shader = ExtResource("water_rim")
@@ -39,28 +31,8 @@ shader = ExtResource("water_rim")
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(110, 330)
 
-[sub_resource type="Resource" id="main_p1"]
+[sub_resource type="Resource" id="silent"]
 script = ExtResource("shooter_phase")
-patterns = Array[ExtResource("shot_script")]([ExtResource("p_torpedo"), ExtResource("p_compass")])
-
-[sub_resource type="Resource" id="main_p2"]
-script = ExtResource("shooter_phase")
-patterns = Array[ExtResource("shot_script")]([ExtResource("p_torpedo"), ExtResource("p_waves")])
-
-[sub_resource type="Resource" id="main_p3"]
-script = ExtResource("shooter_phase")
-patterns = Array[ExtResource("shot_script")]([ExtResource("p_surge"), ExtResource("p_storm")])
-
-[sub_resource type="Resource" id="rear_off"]
-script = ExtResource("shooter_phase")
-
-[sub_resource type="Resource" id="rear_on"]
-script = ExtResource("shooter_phase")
-patterns = Array[ExtResource("shot_script")]([ExtResource("p_wake")])
-
-[sub_resource type="Resource" id="side_on"]
-script = ExtResource("shooter_phase")
-patterns = Array[ExtResource("shot_script")]([ExtResource("p_side")])
 
 [sub_resource type="Resource" id="phase_1"]
 script = ExtResource("boss_phase")
@@ -79,7 +51,7 @@ boss_modulate = Color(1, 0.8, 0.76, 1)
 pattern = null
 
 [node name="Sprite2D" parent="." index="0"]
-z_index = 1
+z_index = -1
 texture_filter = 1
 scale = Vector2(1.15, 1.15)
 texture = ExtResource("t_body")
@@ -102,6 +74,39 @@ script = ExtResource("cycle")
 fps = 4.0
 pingpong = true
 
+[node name="MainTurret" type="Sprite2D" parent="Sprite2D"]
+texture_filter = 1
+position = Vector2(-0.5, -19.5)
+texture = ExtResource("t_main")
+hframes = 4
+script = ExtResource("turret")
+muzzle_length = 21.0
+
+[node name="SubTurret" type="Sprite2D" parent="Sprite2D"]
+texture_filter = 1
+position = Vector2(-0.5, 41.0)
+texture = ExtResource("t_turret0")
+script = ExtResource("turret")
+aim_limit_deg = 60.0
+turn_speed = 4.0
+muzzle_length = 10.0
+
+[node name="HatchFront" type="Sprite2D" parent="Sprite2D"]
+texture_filter = 1
+position = Vector2(-0.5, 69.5)
+texture = ExtResource("t_hatch")
+hframes = 7
+script = ExtResource("turret")
+kind = 1
+
+[node name="HatchRear" type="Sprite2D" parent="Sprite2D"]
+texture_filter = 1
+position = Vector2(-0.5, 85.5)
+texture = ExtResource("t_hatch")
+hframes = 7
+script = ExtResource("turret")
+kind = 1
+
 [node name="CollisionShape2D" parent="Hurtbox" index="0"]
 position = Vector2(0, 0)
 shape = SubResource("hurt_shape")
@@ -112,8 +117,8 @@ hp = 36000
 
 [node name="EnemyShooterComponent" parent="." index="4"]
 z_index = 3
-position = Vector2(0, 150)
-phases = Array[ExtResource("shooter_phase")]([SubResource("main_p1"), SubResource("main_p2"), SubResource("main_p3")])
+position = Vector2(0, 2)
+phases = Array[ExtResource("shooter_phase")]([SubResource("silent"), SubResource("silent"), SubResource("silent")])
 
 [node name="DeathExplosion" parent="." index="6"]
 area = Rect2(-70, -170, 140, 340)
@@ -125,31 +130,16 @@ item_scene = ExtResource("drop")
 score_value = 30000
 ignite_kill_bonus = 20000
 
-[node name="RearShooter" parent="." index="11" instance=ExtResource("shooter_scene")]
-z_index = 3
-position = Vector2(0, -140)
-phases = Array[ExtResource("shooter_phase")]([SubResource("rear_off"), SubResource("rear_on"), SubResource("rear_on")])
-
-[node name="SideShooterL" parent="." index="12" instance=ExtResource("shooter_scene")]
-z_index = 3
-position = Vector2(-42, 30)
-phases = Array[ExtResource("shooter_phase")]([SubResource("side_on"), SubResource("side_on"), SubResource("side_on")])
-
-[node name="SideShooterR" parent="." index="13" instance=ExtResource("shooter_scene")]
-z_index = 3
-position = Vector2(42, 30)
-phases = Array[ExtResource("shooter_phase")]([SubResource("side_on"), SubResource("side_on"), SubResource("side_on")])
-
-[node name="BossPhaseController" type="Node" parent="." index="14"]
+[node name="BossPhaseController" type="Node" parent="." index="11"]
 script = ExtResource("phase_controller")
 phases = Array[ExtResource("boss_phase")]([SubResource("phase_1"), SubResource("phase_2"), SubResource("phase_3")])
 
 [node name="CounterSpell" type="Node" parent="."]
 script = ExtResource("counter_spell")
-spell_name = "深海 -ディープ・ソナー-"
+spell_name = "深海のエコー"
 trigger_hp_ratio = 0.5
-duration = 14.0
-patterns = Array[ExtResource("shot_script")]([ExtResource("c_residual"), ExtResource("c_light"), ExtResource("c_giant")])
+duration = 34.0
+patterns = Array[ExtResource("shot_script")]([ExtResource("c_giant")])
 
 [node name="LepidoBob" type="Node" parent="."]
 script = ExtResource("bob")
@@ -162,6 +152,11 @@ script = ExtResource("wake")
 
 [node name="LepidoStorm" type="Node" parent="."]
 script = ExtResource("storm")
+on_phase = -1
+off_phase = -1
 
 [node name="LepidoAttacks" type="Node" parent="."]
 script = ExtResource("attacks")
+
+[node name="LepidoEcho" type="Node" parent="."]
+script = ExtResource("echo")

@@ -4,6 +4,7 @@ class_name IgniteAura
 ##   ・焼却範囲(円): 最大半径まで一瞬で広がり、その後 final_radius まで縮む。
 ##                 入った敵弾は、入った瞬間に焼却される(burned シグナル → スコア)
 ##   ・フレア: 動いた跡に火を残す。触れた敵弾は反射弾になる(火の壁)
+##   ・敵のレーザー(BeamShooter): 焼却範囲の円のふちで止まる(相殺。全機体共通。"beam_blocker" グループ)
 ## Collision Layer は0、Collision Mask は「敵弾のレイヤー」にする(フレアも同じマスクを使う)。
 ## 見た目は IgniteVisual(Ignite シーン)が担当する。無い場合は簡易的な円を描画する。
 
@@ -26,7 +27,7 @@ signal burned(bullet_position : Vector2)
 @export var fallback_color : Color = Color(1.0, 0.45, 0.1, 0.25)
 ## オンなら、焼却範囲のふちに、くっきりした輪を重ねて描く(背景や敵の色に関係なく、範囲が分かるように)。
 ## 外側に暗いふち、内側に明るい線の2重にしてある
-@export var edge_ring : bool = true
+@export var edge_ring : bool = false # 焔(IgniteFlame)の縁に芯の線があるので、ふだんは出さない
 @export var edge_ring_color : Color = Color(1.0, 0.88, 0.45)
 @export var edge_ring_width : float = 2.0
 
@@ -105,6 +106,24 @@ func _find_visual() -> IgniteVisual:
 func is_active() -> bool:
 	return _active
 
+## 敵のレーザー(BeamShooter)が、焼却範囲の円に当たるまでの距離(当たらなければ INF)。
+## レーザーの始点が円の中にあるときは止めない(ボスに重なって発動したときなど)
+func block_distance(origin : Vector2, dir : Vector2, max_len : float) -> float:
+	var r := current_radius()
+	if r < 4.0:
+		return INF
+	var to_center := global_position - origin
+	if to_center.length() <= r:
+		return INF
+	var along := to_center.dot(dir)
+	if along < 0.0:
+		return INF
+	var off2 := to_center.length_squared() - along * along
+	if off2 > r * r:
+		return INF
+	var hit := along - sqrt(r * r - off2)
+	return hit if hit <= max_len else INF
+
 ## 今の焼却範囲の半径(px)。効果中でなければ 0
 func current_radius() -> float:
 	return _radius if _active else 0.0
@@ -119,6 +138,7 @@ func apply_level(level : int, max_radius : float, final_radius : float, duration
 			level, max_radius, final_radius, _active, visual.get_path() if visual else "なし(簡易の円)"])
 	if not _active:
 		_active = true
+		add_to_group("beam_blocker") # 敵のレーザーを、焼却範囲のふちで止める
 		_kill_radius_tween()
 		if visual:
 			visual.show_aura(level, 1.0, duration) # duration は、終了前の点滅のタイミングに使う
@@ -148,6 +168,7 @@ func stop() -> void:
 	if not _active:
 		return
 	_active = false
+	remove_from_group("beam_blocker")
 	_kill_radius_tween()
 	set_deferred("monitoring", false)
 	if visual:

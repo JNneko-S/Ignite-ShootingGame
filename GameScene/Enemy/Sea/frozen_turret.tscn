@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://Component/Ground/ground_unit.gd" id="ground"]
 [ext_resource type="Script" path="res://Component/Sea/frozen_shell.gd" id="frozen"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Ground/g_turret_burst.tres" id="pat0"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_avalanche.tres" id="pat0"]
 [ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/BG/Ice Cannon_strip11.png" id="cannon"]
 
 [sub_resource type="RectangleShape2D" id="hurt_shape"]

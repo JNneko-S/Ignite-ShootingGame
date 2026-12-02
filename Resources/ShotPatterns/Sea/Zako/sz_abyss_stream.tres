@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+start_delay = 1.0
+shot_count = 16
+interval = 0.08
+pause = 2.2
+bullet_count = 2
+spread_angle = 36.0
+aim_at_player = true
+aim_once_per_burst = true
+angle_wave_amplitude = 18.0
+angle_wave_shots = 8
+bullet_speed = 200.0
