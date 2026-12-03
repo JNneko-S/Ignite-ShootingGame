@@ -42,4 +42,7 @@ bullet_count = 3
 spread_angle = 70.0
 angle_wave_amplitude = 18.0
 aim_once_per_burst = true
+bullet_delay = 0.035
+delay_order = 4
+whip_speed_step = 0.06
 bullet_speed = 174.0

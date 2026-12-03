@@ -17,4 +17,7 @@ spread_angle = 120.0
 aim_at_player = false
 angle_wave_amplitude = 30.0
 angle_wave_shots = 20
+bullet_delay = 0.0122
+delay_order = 4
+whip_speed_step = 0.0222
 bullet_speed = 122.4

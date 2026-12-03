@@ -28,8 +28,8 @@
 [ext_resource type="Script" uid="uid://cebo166p6gckc" path="res://stage_signal_event.gd" id="signal_script"]
 [ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="spawn_script"]
 [ext_resource type="Script" uid="uid://ceg02jlh6ynpy" path="res://stage_data.gd" id="stage_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/s1_aim_3way_kai.tres" id="s_aim_3way"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/s1_ignite_wall_kai.tres" id="s_ignite_wall"]
+[ext_resource type="Resource" uid="uid://b5agy3akuoish" path="res://Resources/ShotPatterns/Stage4/s1_aim_3way_kai.tres" id="s_aim_3way"]
+[ext_resource type="Resource" uid="uid://csl1ekg7qyell" path="res://Resources/ShotPatterns/Stage4/s1_ignite_wall_kai.tres" id="s_ignite_wall"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="wait_script"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/bomber_kai.tscn" id="x4_1"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/tank_lane_right_kai.tscn" id="x4_5"]
@@ -668,6 +668,7 @@ time = 149.0
 script = ExtResource("wait_script")
 tag = "midboss2"
 timeout = 90.0
+another_timeout = 0.0
 time = 150.0
 
 [sub_resource type="Resource" id="d_scramble_1"]

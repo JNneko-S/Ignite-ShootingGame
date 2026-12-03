@@ -274,6 +274,10 @@ func _on_grazed(bullet : Area2D, density : int) -> void:
 func _now() -> float:
 	return GameClock.usec() / 1000000.0
 
+## VESPA は自分のカウンターを使う(ほかの機体の喰らいイグナイトは使わない)
+func _kurai_possible() -> bool:
+	return false
+
 func _has_gauge() -> bool:
 	return shot_look_level >= 1
 

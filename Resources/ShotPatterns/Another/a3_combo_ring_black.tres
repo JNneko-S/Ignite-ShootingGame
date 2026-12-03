@@ -28,5 +28,7 @@ spread_angle = 360.0
 aim_at_player = false
 line_count = 2
 line_speed_ratio = 0.35
+bullet_delay = 0.0104
+whip_speed_step = 0.013
 bullet_speed = 160.0
 motion = Array[ExtResource("2_6ygh1")]([SubResource("Resource_bdjpo"), SubResource("Resource_cd6f7"), SubResource("Resource_n6y4w")])

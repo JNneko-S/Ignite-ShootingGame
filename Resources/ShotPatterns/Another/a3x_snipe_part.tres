@@ -11,4 +11,7 @@ another_made = true
 start_delay = 0.8
 pause = 0.55
 line_count = 3
+bullet_delay = 0.04
+delay_order = 3
+whip_turn_deg = 3.0
 bullet_speed = 260.0

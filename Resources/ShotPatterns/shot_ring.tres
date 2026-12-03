@@ -13,4 +13,6 @@ pause = 0.1
 bullet_count = 20
 spread_angle = 360.0
 rotate_per_shot = 3.0
+bullet_delay = 0.0125
+whip_speed_step = 0.0158
 bullet_speed = 180.0

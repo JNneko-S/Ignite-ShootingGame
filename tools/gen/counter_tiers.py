@@ -7,7 +7,7 @@
 写しは Resources/ShotPatterns/Counter/Tiers/ に置き、限定弾幕(min/max_difficulty, another_only)として、
 ボスの CounterSpell の Patterns に全部並べる(撃つときに、選んだ難易度のものだけが残る)。
 元の .tres は変えない(ほかの攻撃でも使っているものがあるため)。
-  python tools/gen/counter_tiers.py
+  python tools/gen/counter_tiers.py [sp3 ...]
 """
 import math
 import os
@@ -61,8 +61,10 @@ def _set(props, key, value):
         props[key] = r if ("." in r or "e" in r) else r + ".0"
 
 
-def tune_pattern(props, tier, giant, normal_asis=False):
-    """ShotPattern の1つ分(props: 名前 → 文字の値)を、tier 用に変える"""
+def tune_pattern(props, tier, giant, normal_asis=False, sync_giant=False):
+    """ShotPattern の1つ分(props: 名前 → 文字の値)を、tier 用に変える。
+    sync_giant: 同じファイルにカウンター弾(大きい弾)があるとき。休み(pause)をカウンター弾と同じ倍率にして、
+    一緒に撃つ弾幕(With Patterns)がカウンター弾とずれていかないようにする"""
     if tier == 1 and normal_asis:
         return 1.0
     bc = int(_num(props, "bullet_count"))
@@ -98,6 +100,8 @@ def tune_pattern(props, tier, giant, normal_asis=False):
             for k in ("random_angle", "random_speed_ratio"):
                 if k in props:
                     _set(props, k, _num(props, k) * rnd)
+    if sync_giant and not giant:
+        pause = 1.0 + ((MILD_SCALE if _mild and tier in MILD_SCALE else SCALE)[tier][5] - 1.0) * 0.5
     _set(props, "pause", _num(props, "pause") * pause)
     for k in ("bullet_speed", "bullet_accel"):
         if k in props or k == "bullet_speed":
@@ -132,12 +136,18 @@ def make_tier(src_res, tier, dst_res, normal_asis=False):
             step_id = re.search(r' id="([^"]+)"]', head).group(1)
     # 各 ShotPattern の速さの倍率(その弾の動き BulletStep も同じ倍率にする)
     step_speed = {}
+    has_giant = any(dict(lines).get("script") == 'ExtResource("%s")' % shot_id
+                    and float(dict(lines).get("counter_hp_ratio", "0")) > 0.0 for _, lines in sections)
     for head, lines in sections:
         props = dict(lines)
         if props.get("script") != 'ExtResource("%s")' % shot_id:
             continue
         giant = float(props.get("counter_hp_ratio", "0")) > 0.0
-        speed = tune_pattern(props, tier, giant, normal_asis)
+        speed = tune_pattern(props, tier, giant, normal_asis, has_giant)
+        if _mild and head == "[resource]":
+            # 大砂嵐: 撃ち始めと、撃つ合間の空白をなくす(何も飛んでこない時間が長くて間延びしていた)
+            _set(props, "start_delay", min(_num(props, "start_delay"), 1.0 if giant else 0.3))
+            _set(props, "pause", _num(props, "pause") * (0.75 if giant else 0.45))
         props["skip_auto_tuning"] = "true"
         if head == "[resource]":
             if tier == 3:
@@ -208,15 +218,27 @@ def extras_antlion(tier):
 
 
 def extras_sandstorm(tier):
-    """大砂嵐: 上から吹き付ける砂の雨 / 狙う扇"""
-    out = [P(start_delay=2.0, shot_count=34 if tier == 2 else 44, interval=0.07 if tier == 2 else 0.055, pause=1.6,
-             bullet_count=1, aim_at_player=False, random_angle=48.0, random_speed_ratio=0.35, random_seed=79,
-             bullet_speed=165.0 if tier == 2 else 185.0, bullet="E_Blue_Cian",
-             muzzle_offsets=[(-150.0, -30.0), (-60.0, -40.0), (60.0, -40.0), (150.0, -30.0)])]
+    """大砂嵐: 上から吹き付ける砂の雨 / 狙う扇。
+    ANOTHER は「ワインダーの砂嵐」(ブラックハートMk-II のワインダーのように、速い弾の筋が何本も左右にうねり続け、
+    その筋のあいだを追いかけて抜ける)。筋の数・うねりは控えめにして、砂の残留弾のなかで抜け道を探す形にする"""
     if tier == 3:
-        out.append(P(start_delay=1.4, shot_count=3, interval=0.16, pause=1.3, bullet_count=9, spread_angle=70.0,
-                     aim_at_player=True, bullet_speed=225.0, bullet="E_Magenta_Aim"))
-    return out
+        return [
+            # 真ん中: 5 本の筋が、ゆっくり左右にうねる(撃ちっぱなし。空白なし)
+            P(start_delay=0.3, shot_count=150, interval=0.05, pause=0.15, bullet_count=5, spread_angle=132.0,
+              aim_at_player=False, base_angle=0.0, angle_wave_amplitude=13.0, angle_wave_shots=64,
+              bullet_speed=215.0, bullet="E_Blue_Cian"),
+            # 両翼: 2 本ずつの細い筋が、真ん中と違う速さでうねって、筋のあいだを狭めたり広げたりする
+            P(start_delay=1.2, shot_count=120, interval=0.065, pause=0.2, bullet_count=2, spread_angle=14.0,
+              aim_at_player=False, base_angle=-16.0, angle_wave_amplitude=24.0, angle_wave_shots=46,
+              bullet_speed=185.0, bullet="E_Magenta_Aim", muzzle_offsets=[(-130.0, 10.0)]),
+            P(start_delay=1.2, shot_count=120, interval=0.065, pause=0.2, bullet_count=2, spread_angle=14.0,
+              aim_at_player=False, base_angle=16.0, angle_wave_amplitude=24.0, angle_wave_shots=46,
+              bullet_speed=185.0, bullet="E_Magenta_Aim", muzzle_offsets=[(130.0, 10.0)]),
+        ]
+    return [P(start_delay=0.3, shot_count=34, interval=0.07, pause=0.7,
+              bullet_count=1, aim_at_player=False, random_angle=48.0, random_speed_ratio=0.35, random_seed=79,
+              bullet_speed=165.0, bullet="E_Blue_Cian",
+              muzzle_offsets=[(-150.0, -30.0), (-60.0, -40.0), (60.0, -40.0), (150.0, -30.0)])]
 
 
 def extras_giga(tier):
@@ -230,15 +252,29 @@ def extras_giga(tier):
 
 
 def extras_hydra(tier):
-    """ヒュドラ: 左右に振れる洗濯機 / 狙う速い針"""
+    """ヒュドラ: 左右に振れる洗濯機 / (ANOTHER)ピンクの残留弾。
+    ANOTHER は、狙ってくるピンクの速い弾をやめ、九つの首のようにうねって伸び、止まって残る残留弾にする。
+    残留弾のあいだを動き回りながら、洗濯機とカウンター弾をさばく"""
     out = [P(start_delay=1.5, shot_count=40, interval=0.065 if tier == 2 else 0.05, pause=1.6, bullet_count=4 if tier == 2 else 5,
              spread_angle=360.0, aim_at_player=False, rotate_per_shot=8.0, reverse_every_shots=20,
-             bullet_speed=150.0 if tier == 2 else 170.0, bullet="E_Green_Curve")]
+             bullet_speed=150.0 if tier == 2 else 150.0, bullet="E_Green_Curve")]
     if tier == 3:
-        out.append(P(start_delay=2.2, shot_count=4, interval=0.09, pause=1.2, bullet_count=1, line_count=3,
-                     aim_at_player=True, bullet_speed=45.0, bullet="E_Magenta_Aim",
-                     motion=[S(0.4, None), S(0.35, 265.0, trans="quad", ease="in")]))  # 出た瞬間はゆっくり、そこから撃ち出す
+        out += hydra_residue()
     return out
+
+
+def hydra_residue():
+    """(ANOTHER)ヒュドラの残留弾: 九つの首がうねりながら伸びて止まり、しばらく残ってから、ゆっくり流れていく /
+    ゆっくり回る、ピンクの残留弾の渦(狙う針はなし)"""
+    return [
+        P(start_delay=0.5, shot_count=20, interval=0.07, pause=2.6, bullet_count=9, spread_angle=150.0,
+          aim_at_player=False, base_angle=0.0, angle_wave_amplitude=10.0, angle_wave_shots=20, launch_speed_step=0.035,
+          bullet_speed=200.0, bullet="E_Pink_Medium",
+          motion=[S(1.6, 0.0), S(3.5, None), S(2.0, 25.0)]),
+        P(start_delay=1.8, shot_count=30, interval=0.06, pause=3.4, bullet_count=2, spread_angle=360.0,
+          aim_at_player=False, rotate_per_shot=15.0, launch_speed_step=0.04, bullet_speed=105.0, bullet="E_Pink_Medium",
+          motion=[S(1.5, 0.0), S(3.0, None), S(2.0, 28.0)]),
+    ]
 
 
 C = "res://Resources/ShotPatterns/Counter/"
@@ -257,6 +293,10 @@ SPELLS = [
      [C + "sp4_hydra_heads.tres", F + "fin_residue_spiral.tres"], extras_hydra),
 ]
 TIER_NAME = {0: "e", 1: "n", 2: "h", 3: "a"}
+## ANOTHER では使わない元の弾幕(大砂嵐はワインダーに置き換えるので、渦巻き・突風・扇を外す。砂の残留弾とカウンター弾は残す)
+SKIP_ANOTHER = {"sp3": ("sp3_debris", "sp3_sand_gust_L", "sp3_sand_gust_R", "sp3_light_fan"),
+                # ヒュドラ: 狙う針つきの残留弾の渦は、針のない残留弾(hydra_residue)に置き換える
+                "sp4h": ("fin_residue_spiral",)}
 
 
 def build_spell(scene, node, prefix, sources, extras):
@@ -266,6 +306,8 @@ def build_spell(scene, node, prefix, sources, extras):
     for tier in (0, 1, 2, 3):
         for src in sources:
             stem = os.path.basename(src)[:-5]
+            if tier == 3 and stem in SKIP_ANOTHER.get(prefix, ()):
+                continue
             # 最終面は弾幕を一段上に扱う(NORMAL でも HARD の弾幕だった)ので、NORMAL は元のまま
             paths.append(make_tier(src, tier, OUT + "%s_%s_%s.tres" % (prefix, stem, TIER_NAME[tier]), prefix.startswith("sp4")))
         if tier >= 2:
@@ -299,13 +341,21 @@ def wire(scene, node, prefix, paths):
     arr = 'patterns = Array[ExtResource("%s")]([%s])' % (script_id, ", ".join('ExtResource("%s")' % i for i in ids))
     block = re.sub(r"^patterns = .*$", lambda _: arr, block, count=1, flags=re.M)
     text = text[:head.end()] + block + text[end:]
+    # もう使わない写し(この大技の ct_ で始まるもの)の ext_resource を消す
+    for rid in re.findall(r'id="(ct_%s_[^"]+)"\]' % re.escape(prefix), text):
+        if rid not in ids:
+            text = re.sub(r'^\[ext_resource [^\n]*id="%s"\]\n' % re.escape(rid), "", text, flags=re.M)
     # load_steps は Godot が直すので、書いていれば消す
     text = re.sub(r"^(\[gd_scene[^\n]*?) load_steps=\d+", r"\1", text, count=1, flags=re.M)
     open(fs, "w", encoding="utf-8", newline="\n").write(text)
 
 
 if __name__ == "__main__":
+    # 引数に接頭辞(sp1 / sp2 / sp3 / sp4g / sp4h)を渡すと、その大技だけ作る
+    only = set(sys.argv[1:])
     total = 0
     for spell in SPELLS:
+        if only and spell[2] not in only:
+            continue
         total += len(build_spell(*spell))
     print("wrote %d patterns" % total)

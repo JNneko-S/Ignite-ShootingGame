@@ -128,6 +128,7 @@ boss_modulate = Color(1, 0.4, 0.4, 1)
 
 [node name="BloodSwan" groups=["blood_swan"] instance=ExtResource("base")]
 modulate = Color(1, 0.55, 0.55, 1)
+another_hp_scale = 0.6
 
 [node name="HPComponent" parent="."]
 max_hp = 26000

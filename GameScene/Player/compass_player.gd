@@ -39,6 +39,19 @@ var gauge_name : String = "SONAR"
 @export var wave_color : Color = Color(0.6, 1.4, 1.8, 0.95)
 @export var wave_sound : AudioStream = preload("res://Assets/Sounds/Shot/AS_862365_衝撃が強そうな銃声音.mp3")
 
+@export_group("COMPASS: ソナーの音")
+## ソナー(単押し)を使うたびに鳴らす「ポーン」。元の音の高さを レ# とみなす
+@export var sonar_sound : AudioStream = preload("res://Assets/Sounds/Ignite/AS_158975_ポーン（ソナー音、電子音）.mp3")
+@export var sonar_volume_db : float = -4.0
+## 使うたびに、この順で音の高さを変える(レ# からの半音の数)。最後まで行ったら最初に戻る。
+##   レ# → ファ → ファ → ソ → ソ# → ラ# → ド(ファ〜ドは、レ# より下のオクターブ)
+@export var sonar_notes : Array[int] = [0, -10, -10, -8, -7, -5, -3]
+## 元の音は レ# より少し高い(+21 セント)ので、ちょうど レ# になるように直す
+const SONAR_TUNE_CENTS : float = -21.0
+## 次に鳴らす音の番号(残機が減って機体が作り直されても、続きから鳴らす)
+static var _sonar_note : int = 0
+var _sonar_player : AudioStreamPlayer
+
 @export_group("COMPASS: 子機")
 ## 置く位置(1 機目から順に)
 @export var option_positions : Array[Vector2] = [Vector2(-22, 10), Vector2(22, 10), Vector2(-40, 20), Vector2(40, 20)]
@@ -86,6 +99,12 @@ func _ready() -> void:
 	_barrier = CompassBarrier.new()
 	_barrier.player = self
 	add_child(_barrier)
+	if sonar_sound:
+		_sonar_player = AudioStreamPlayer.new()
+		_sonar_player.stream = sonar_sound
+		_sonar_player.volume_db = sonar_volume_db
+		_sonar_player.bus = &"SFX"
+		add_child(_sonar_player)
 	if wave_sound:
 		_wave_player = AudioStreamPlayer.new()
 		_wave_player.stream = wave_sound
@@ -240,6 +259,15 @@ func start_sonar(levels : int, _duration : float, full : bool) -> void:
 		_barrier.begin_absorb()
 	else:
 		_sonar.start()
+		_play_sonar_note()
+
+## ソナーの「ポーン」を、決まった音の順番で鳴らす
+func _play_sonar_note() -> void:
+	if _sonar_player == null or sonar_notes.is_empty():
+		return
+	var semitones := float(sonar_notes[_sonar_note % sonar_notes.size()]) + SONAR_TUNE_CENTS / 100.0
+	_sonar_note = (_sonar_note + 1) % sonar_notes.size()
+	SoundManager.play(_sonar_player, pow(2.0, semitones / 12.0))
 
 func set_igniting(on : bool) -> void:
 	super.set_igniting(on)

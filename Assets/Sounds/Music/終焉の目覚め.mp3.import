@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/終焉の目覚め.mp3-d552a02697d4c253629695
 [params]
 
 loop=true
-loop_offset=0.0
-bpm=0
-beat_count=0
+loop_offset=35.50331
+bpm=0.6069581070433341
+beat_count=1
 bar_beats=4

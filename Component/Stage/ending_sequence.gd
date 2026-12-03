@@ -25,6 +25,7 @@ const M_BOMBER := preload("res://Resources/MovePatterns/Stage4/m4_bomber_down.tr
 const UNION_SCENE := "res://GameScene/Enemy/SECRET/union_boss.tscn"
 const WARNING_SCENE := preload("res://GameScene/UI/warning_display.tscn")
 const _BlackWave := preload("res://GameScene/Effect/black_wave.gd")
+const _FireFx := preload("res://GameScene/Effect/fire_fx.gd")
 const ROAR_SOUNDS : Array[AudioStream] = [
 	preload("res://Assets/Sounds/Explosive/AS_833264_フィルターが掛かったような爆破音.mp3"),
 	preload("res://Assets/Sounds/Explosive/AS_1373492_爆発／攻撃／破壊／爆破／ドカーン.mp3"),
@@ -63,6 +64,11 @@ var _cloud_speed : float = 0.0
 var _cables : Array[Line2D] = []
 var _anchors : Array[Node2D] = []
 var _cable_reach : float = 0.0
+## 自機がアームにぶら下がる度合い(0 = その場、1 = アームの付け根のすぐ下。出撃のときと同じ吊られ方)
+var _hang : float = -1.0
+var _hang_from : Vector2
+## アームの付け根から自機までの長さ(出撃演出の hold_gap と同じ)
+const HANG_GAP := 22.0
 var _union_scene : PackedScene
 ## 裏ボス戦が終わった(勝ったら true。負けたら false で、A エンドで終える)
 signal union_battle_over(won : bool)
@@ -82,10 +88,13 @@ func _process(delta : float) -> void:
 		_cloud_scroll += _cloud_speed * delta
 		_cloud_material.set_shader_parameter("scroll", _cloud_scroll)
 	if not _cables.is_empty() and is_instance_valid(_player):
+		if _hang >= 0.0 and _anchors.size() == 2 and is_instance_valid(_anchors[0]):
+			var below := (_anchors[0].global_position + _anchors[1].global_position) * 0.5 + Vector2(0.0, HANG_GAP)
+			_player.global_position = _hang_from.lerp(below, _hang)
 		for i in _cables.size():
 			var side := -1.0 if i == 0 else 1.0
 			var top := _anchors[i].global_position
-			var hook := _player.global_position + Vector2(8.0 * side, -6.0)
+			var hook := _player.global_position + Vector2(6.0 * side, -8.0) * absf(_player.scale.x)
 			_cables[i].points = PackedVector2Array([top, top.lerp(hook, _cable_reach)])
 
 func _on_final_boss_defeated() -> void:
@@ -220,6 +229,19 @@ func _escape() -> void:
 		[28.0, GUNSHIP, M_HOLD, 2, 0.4, Vector2(-130, 0), Vector2(260, 0), 3],
 		[31.0, BEE, null, 10, 0.1, Vector2(160, 0), Vector2(-36, 0), 0],
 	]
+	# ANOTHER: 追っ手を増やして、すき間をふさぐ(そこそこ難しく)
+	if HazardRank.active:
+		waves += [
+			[4.0, BEE, null, 10, 0.1, Vector2(170, 0), Vector2(-34, 0), 0],
+			[8.5, FORMATION, M_STRIKE, 8, 0.14, Vector2(150, 0), Vector2(-24, 4), 3],
+			[11.5, BOMBER, M_BOMBER, 3, 0.0, Vector2(-120, 0), Vector2(120, 0), 0],
+			[15.0, GUNSHIP, M_HOLD, 2, 0.4, Vector2(-100, 0), Vector2(200, 0), 3],
+			[19.0, BEE, null, 14, 0.08, Vector2(-170, 0), Vector2(26, 0), 0],
+			[23.0, FORMATION, M_STRIKE, 12, 0.11, Vector2(160, 0), Vector2(-30, 3), 3],
+			[26.5, BOMBER, M_BOMBER, 4, 0.0, Vector2(-180, 0), Vector2(120, 0), 0],
+			[33.0, GUNSHIP, M_HOLD, 2, 0.4, Vector2(-130, 0), Vector2(260, 0), 3],
+			[35.0, BEE, null, 12, 0.08, Vector2(-160, 0), Vector2(30, 0), 0],
+		]
 	for wave in waves:
 		_spawn_later(wave)
 	if back:
@@ -299,12 +321,14 @@ func _pickup() -> void:
 		await _b_end_event(mothership)
 		return
 	# 自機を引き上げて、母艦と一緒に飛び去る
+	# (アームの付け根のすぐ下まで巻き上げ、そのあとは母艦にぶら下がったまま動く)
+	_hang_from = _player.global_position
+	_hang = 0.0
 	var lift := create_tween()
-	lift.tween_property(_player, "global_position", stop + Vector2(0.0, 70.0), 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	lift.tween_property(self, "_hang", 1.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await lift.finished
 	var away := create_tween().set_parallel(true)
 	away.tween_property(mothership, "global_position:y", stop.y - view.size.y * 1.3, 2.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-	away.tween_property(_player, "global_position:y", stop.y + 70.0 - view.size.y * 1.3, 2.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	away.tween_property(self, "_cloud_speed", 4.0, 2.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	# 雲の上で、リザルト画面(ボーナスの集計もここ。スコアボードへの記録も)。機体が上へ抜けたところで出す
 	await _show_result(1.8)
@@ -416,7 +440,10 @@ func _b_end_event(mothership : Node2D) -> void:
 	if won:
 		Achievements.unlock("b_end")
 		Achievements.on_hidden_boss_defeated()
-		await tree.create_timer(5.0, false).timeout
+		# Union は倒れない。不死鳥を品定めし終えて、共鳴し、どこかへ飛び去る。
+		# 不死鳥は、母艦(組織)にも記録にも縛られず、炎をまとって自由に飛び立つ
+		await _union_departs(union)
+		await _phoenix_unbound()
 	else:
 		await tree.create_timer(2.5, false).timeout
 	if _runner:
@@ -463,6 +490,219 @@ func _on_union_lost(union : Enemy) -> void:
 	PauseMenu.union_mode = false
 	union_battle_over.emit(false)
 
+## Bエンドの結末(1): Union は倒れない。不死鳥を見つめ、共鳴して(同じ"コア"から生まれた双子)、
+## 品定めを終えたように正面を向き直し、空を明るく戻して、どこかへ飛び去る
+func _union_departs(union : Enemy) -> void:
+	var tree := get_tree()
+	EnemyShooter.hold_fire(60.0)
+	tree.call_group("enemy_bullet", "vanish", 0.3)
+	HudFader.cinematic(tree, true, 0.8)
+	if is_instance_valid(_player):
+		_player.set_physics_process(false) # ここからは演出(自機は動かさない)
+		_player.ignite_locked = true
+	if not is_instance_valid(union):
+		return
+	var ub := union.get_node_or_null("UnionBoss")
+	if ub:
+		ub.set_physics_process(false)
+	var uview := union.get_node_or_null("UnionView")
+	# 撃ち負けて、止まる(黒い波動は UnionBoss._on_died が出す)。それから、不死鳥のほうを見る
+	var drift := union.create_tween()
+	drift.tween_property(union, "global_position:y", union.global_position.y - 18.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await tree.create_timer(1.8, false).timeout
+	if uview and is_instance_valid(union) and is_instance_valid(_player):
+		uview.face_screen((_player.global_position - union.global_position).normalized(), 1.0)
+	await tree.create_timer(1.3, false).timeout
+	# 共鳴: 炎の輪と黒い輪が、だんだん同じ拍で広がる。最後に、ひとつに重なって光る
+	await _resonate(union)
+	if not is_instance_valid(union):
+		return
+	# 認めた: 正面を向き直す。空が明るく戻る
+	if uview:
+		uview.face_screen(Vector2.ZERO, 0.8)
+		uview.play(&"Idle", 0.3)
+	_restore_sky(3.5)
+	await tree.create_timer(1.2, false).timeout
+	# 飛び去る: 少し沈んでから、弧を描いて右上の空へ(残像を引いて)
+	var view := CameraView.visible_rect(tree.current_scene as CanvasItem)
+	var from := union.global_position
+	var bend := Vector2(from.x - view.size.x * 0.12, from.y + 40.0)
+	var to := Vector2(view.end.x + 280.0, view.position.y - 280.0)
+	if uview:
+		uview.face_screen((to - bend).normalized(), 0.7)
+	_play_sfx(ROAR_SOUNDS[0], 0.75, -10.0)
+	var fly := create_tween()
+	fly.tween_method(func(t : float) -> void:
+		if is_instance_valid(union):
+			union.global_position = from.lerp(bend, t).lerp(bend.lerp(to, t), t), 0.0, 1.0, 3.0)\
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	var t := 0.0
+	while fly.is_running() and is_instance_valid(union):
+		if t > 0.5 and uview:
+			_spawn_ghost(uview.snapshot(), uview.sprite_scale(), union.global_position, uview.sprite_rotation())
+		await tree.create_timer(0.06, false).timeout
+		t += 0.06
+	if is_instance_valid(union):
+		union.queue_free()
+
+## 不死鳥と Union の共鳴(イグナイトのたびに起きていたもの)
+func _resonate(union : Enemy) -> void:
+	var tree := get_tree()
+	if not is_instance_valid(_player):
+		return
+	# 二つをつなぐ、細い光の糸(炎の色 → 紫)
+	var thread := Line2D.new()
+	thread.width = 0.0
+	thread.z_as_relative = false
+	thread.z_index = 39
+	thread.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	thread.end_cap_mode = Line2D.LINE_CAP_ROUND
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1.6, 0.7, 0.2, 0.9))
+	grad.set_color(1, Color(0.8, 0.2, 1.2, 0.9))
+	thread.gradient = grad
+	tree.current_scene.add_child(thread)
+	var beats : Array[float] = [1.0, 0.8, 0.6, 0.45]
+	for i in beats.size():
+		if not is_instance_valid(union) or not is_instance_valid(_player):
+			break
+		var last := i == beats.size() - 1
+		var size := 1.0 + 0.35 * i
+		_FlameRing.spawn(tree, _player.global_position, (130.0 + 40.0 * i) * (2.0 if last else 1.0), 0.9, Color(1.6, 0.6, 0.15))
+		_BlackWave.spawn(tree, union.global_position, (150.0 + 40.0 * i) * (2.0 if last else 1.0), 0.9, 18.0 + 6.0 * i)
+		_FireFx.flame_burst(tree, _player.global_position, size)
+		_play_sfx(MOTHERSHIP_BLAST_SOUND, 1.5 + 0.12 * i, -16.0 + 3.0 * i)
+		if last:
+			ScreenFlash.play(tree, 0.6)
+			var camera := StageCamera.of(tree.current_scene)
+			if camera:
+				camera.shake(6.0, 0.5)
+		var pulse := create_tween()
+		pulse.tween_method(func(k : float) -> void:
+			if is_instance_valid(thread) and is_instance_valid(union) and is_instance_valid(_player):
+				thread.points = PackedVector2Array([_player.global_position, union.global_position])
+				thread.width = (2.0 + 4.0 * i) * (1.0 - k) + 1.0, 0.0, 1.0, beats[i])
+		await pulse.finished
+	var gone := thread.create_tween()
+	gone.tween_property(thread, "modulate:a", 0.0, 0.6)
+	gone.tween_callback(thread.queue_free)
+
+## Bエンドの結末(2): 不死鳥は、記録にも組織にも縛られない、本当の意味での「不死鳥」になる。
+## 炎の翼を広げて、空の上へ飛び立つ。隠し機体(COMPASS:32)なら、その前に、緑のソナーの幻が消えて、本物の機体になる
+func _phoenix_unbound() -> void:
+	var tree := get_tree()
+	if not is_instance_valid(_player):
+		await tree.create_timer(2.0, false).timeout
+		return
+	var view := CameraView.visible_rect(tree.current_scene as CanvasItem)
+	var spot := Vector2(view.get_center().x, view.end.y - view.size.y * 0.3)
+	var settle := create_tween()
+	settle.tween_property(_player, "global_position", spot, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await settle.finished
+	await tree.create_timer(0.4, false).timeout
+	if _player is CompassPlayer:
+		await _compass_becomes_real()
+	# 炎が噴き上がり、翼のかたちに広がる
+	ScreenFlash.play(tree, 0.45)
+	_play_sfx(ROAR_SOUNDS[1], 1.3, -8.0)
+	_FlameRing.spawn(tree, _player.global_position, 300.0, 1.2, Color(1.8, 0.75, 0.2))
+	for i in 16:
+		if not is_instance_valid(_player):
+			return
+		var k := float(i) / 15.0
+		for side in [-1.0, 1.0]:
+			# 翼: 横へ広がりながら、先は上へ反り上がる
+			var wing := Vector2(side * (14.0 + 70.0 * k), 6.0 - 40.0 * k * k + 18.0 * sin(k * PI))
+			_FireFx.flame_burst(tree, _player.global_position + wing, 1.0 + k)
+		await tree.create_timer(0.03, false).timeout
+	await tree.create_timer(0.7, false).timeout
+	# 飛び立つ: 加速して、炎の尾を引きながら、空の上へ
+	var rise := create_tween().set_parallel(true)
+	rise.tween_property(_player, "global_position:y", view.position.y - 160.0, 1.7).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	rise.tween_property(self, "_cloud_speed", 4.5, 1.7).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	while rise.is_running() and is_instance_valid(_player):
+		_FireFx.flame_burst(tree, _player.global_position + Vector2(randf_range(-5.0, 5.0), 14.0), 1.2)
+		await tree.create_timer(0.035, false).timeout
+	await tree.create_timer(0.8, false).timeout
+
+## 隠し機体: 緑のソナーの幻が、上から下へ消えていき、本物の機体の色になる
+func _compass_becomes_real() -> void:
+	var tree := get_tree()
+	var sprite := _player.get_node_or_null("Sprite2D") as Sprite2D
+	if sprite == null or not (sprite.material is ShaderMaterial):
+		return
+	var mat := (sprite.material as ShaderMaterial).duplicate() as ShaderMaterial # 共有の素材は書き換えない
+	sprite.material = mat
+	# 乱れが強くなり、ソナーの輪が何度も広がる
+	var shake := create_tween()
+	shake.tween_method(func(v : float) -> void: mat.set_shader_parameter("glitch", v), 0.6, 1.0, 1.0)
+	for i in 3:
+		_FlameRing.spawn(tree, _player.global_position, 90.0 + 30.0 * i, 0.7, Color(0.35, 1.4, 0.55))
+		await tree.create_timer(0.35, false).timeout
+	# 本物へ: 明るい緑の線が、上から下へ通り抜ける
+	var reveal := create_tween()
+	reveal.tween_method(func(v : float) -> void: mat.set_shader_parameter("reveal", v), 0.0, 1.0, 1.3)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await reveal.finished
+	sprite.material = null
+	ScreenFlash.play(tree, 0.35)
+	_FlameRing.spawn(tree, _player.global_position, 200.0, 0.8, Color(1.6, 1.6, 1.6))
+	await tree.create_timer(0.6, false).timeout
+
+## 空の色を、ふつう(暗くする前)へ戻す
+func _restore_sky(time : float) -> void:
+	if _cloud_material == null:
+		return
+	var defaults := {
+		"sky_color": Color(0.17, 0.21, 0.23),
+		"cloud_color": Color(0.94, 0.95, 0.97),
+		"shadow_color": Color(0.42, 0.46, 0.5),
+	}
+	var tween := create_tween().set_parallel(true)
+	for param in defaults:
+		var current = _cloud_material.get_shader_parameter(param)
+		if not current is Color:
+			continue
+		tween.tween_method(func(c : Color) -> void: _cloud_material.set_shader_parameter(param, c),
+			current, defaults[param], time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+## 広がって消える、光の輪(共鳴・炎の翼・ソナー)
+class _FlameRing extends Node2D:
+	var max_radius : float = 150.0
+	var life : float = 0.9
+	var color : Color = Color.WHITE
+	var _t : float = 0.0
+
+	static func spawn(tree : SceneTree, at : Vector2, radius : float, time : float, tint : Color) -> void:
+		if tree == null or tree.current_scene == null:
+			return
+		var ring := _FlameRing.new()
+		ring.max_radius = radius
+		ring.life = time
+		ring.color = tint
+		ring.z_as_relative = false
+		ring.z_index = 40
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		ring.material = mat
+		tree.current_scene.add_child(ring)
+		ring.global_position = at
+
+	func _process(delta : float) -> void:
+		_t += delta
+		if _t >= life:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var k := clampf(_t / life, 0.0, 1.0)
+		var r := max_radius * (1.0 - pow(1.0 - k, 3.0))
+		var fade := 1.0 - k
+		draw_circle(Vector2.ZERO, r, Color(color.r, color.g, color.b, 0.08 * fade))
+		draw_arc(Vector2.ZERO, r, 0.0, TAU, 64, Color(color.r, color.g, color.b, 0.8 * fade), 3.0 + 9.0 * fade, true)
+		draw_arc(Vector2.ZERO, r * 0.92, 0.0, TAU, 64, Color(color.r, color.g, color.b, 0.35 * fade), 2.0, true)
+
 ## Union を出す(StageRunner から、ボスとして出す。HP のゲージが出る)
 func _spawn_union() -> Enemy:
 	if _union_scene == null:
@@ -487,6 +727,12 @@ func _spawn_union() -> Enemy:
 	if spawned.is_empty():
 		return null
 	var union := spawned[0]
+	# 倒しても爆発しない(Bエンドでは、品定めを終えて飛び去る: _union_departs)
+	union.keep_after_death = true
+	var boom := DeathExplosion.of(union)
+	if boom:
+		union.remove_child(boom)
+		boom.queue_free()
 	# ボスの登場の演出(ふつうのボス用)は使わない
 	for child in union.get_children():
 		if child is BossEntranceFx:
@@ -577,12 +823,13 @@ func _maw_glow(union : Enemy) -> Sprite2D:
 	return glow
 
 ## 残像: 黒紫に沈んだ Union の姿が、その場に残って薄れていく
-func _spawn_ghost(texture : Texture2D, scale : Vector2, at : Vector2) -> void:
+func _spawn_ghost(texture : Texture2D, scale : Vector2, at : Vector2, spin : float = 0.0) -> void:
 	var tree := get_tree()
 	if texture:
 		var g := Sprite2D.new()
 		g.texture = texture
 		g.scale = scale
+		g.rotation = spin
 		g.z_index = 7 # 母艦より手前、Union の姿より後ろ
 		g.modulate = Color(0.85, 0.25, 1.1, 0.6)
 		tree.current_scene.add_child(g)

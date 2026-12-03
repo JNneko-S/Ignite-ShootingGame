@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://dds3r3vefq2b6"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="1_dyehi"]
@@ -14,6 +14,9 @@ pause = 1.8
 bullet_count = 5
 spread_angle = 48.0
 aim_once_per_burst = true
-bullet_speed = 170.0
 line_count = 2
 line_speed_ratio = 0.2
+bullet_delay = 0.03
+delay_order = 4
+whip_speed_step = 0.06
+bullet_speed = 170.0

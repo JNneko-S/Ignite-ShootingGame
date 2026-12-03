@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="4_4227m"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swans_5way_another.tres" id="another_ver"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swans_5way_black.tres" id="black_ver"]
+[ext_resource type="Resource" uid="uid://ysic5aislhr8" path="res://Resources/ShotPatterns/Stage3/s3_swans_5way_another.tres" id="another_ver"]
+[ext_resource type="Resource" uid="uid://cup77h1ka73vu" path="res://Resources/ShotPatterns/Stage3/s3_swans_5way_black.tres" id="black_ver"]
 
 [resource]
 script = ExtResource("1")
@@ -18,4 +18,7 @@ pause = 1.4
 bullet_count = 5
 spread_angle = 40.0
 aim_once_per_burst = true
+bullet_delay = 0.03
+delay_order = 4
+whip_speed_step = 0.06
 bullet_speed = 140.0

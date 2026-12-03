@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/AS_114335_ＦＭ音源、ＳＴＧ、ＲＰ�
 
 [params]
 
-loop=false
-loop_offset=0
-bpm=0
-beat_count=0
+loop=true
+loop_offset=34.22621
+bpm=0.6299664322386581
+beat_count=1
 bar_beats=4

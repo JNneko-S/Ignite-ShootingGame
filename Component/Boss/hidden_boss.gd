@@ -3,7 +3,7 @@ class_name HiddenBoss
 ## 隠しボスの目印。隠しボス(Enemy)の子に置く。
 ##   ・出てきたら、実績「目覚める災厄」
 ##   ・HARD と ANOTHER でしか出ない(それ以外の難易度では、すぐ消える)
-##   ・倒されたら、実績「子の親殺し」。RunConfig.hidden_boss_defeated がオンになり、二周目をクリアしたときの合図が congratulation! になる
+##   ・倒されたら、実績「共鳴」。RunConfig.hidden_boss_defeated がオンになり、二周目をクリアしたときの合図が congratulation! になる
 
 func _ready() -> void:
 	var enemy := get_parent() as Enemy

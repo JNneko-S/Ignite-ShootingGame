@@ -19,4 +19,7 @@ spread_angle = 150.0
 aim_at_player = false
 line_count = 2
 line_speed_ratio = 0.12
+bullet_delay = 0.0096
+delay_order = 4
+whip_speed_step = 0.016
 bullet_speed = 165.0

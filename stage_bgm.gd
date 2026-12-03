@@ -14,7 +14,7 @@ class_name StageBGM
 @export var stage_music : AudioStream
 @export var boss_music : AudioStream
 ## ボスの名前(SpawnEvent の Boss Name)ごとの曲。ここにある名前のボスが出たら、Boss Music の代わりにこの曲を流す
-## (最終面のラスボスだけ曲を変えるときなど。ANOTHER の曲より優先しない)
+## (最終面のラスボスだけ曲を変えるときなど。ANOTHER の曲より優先する)
 @export var boss_music_by_name : Dictionary[String, AudioStream] = {}
 ## 難易度 ANOTHER のときのボスの曲(どのステージも共通。空なら boss_music のまま)
 ## ANOTHER のボスの曲の音量のずらし(dB)。この曲は小さめに聞こえるので、上げる
@@ -91,10 +91,11 @@ func _on_midboss_died(_boss : Enemy) -> void:
 
 ## 今の難易度で流すボスの曲
 func _boss_music(boss_name : String = "") -> AudioStream:
-	if HazardRank.active and another_boss_music != null:
-		return another_boss_music
+	# 名前で決めた曲(最終面のヌクレオなど)は、ANOTHER でもその曲を流す
 	if boss_name != "" and boss_music_by_name.has(boss_name) and boss_music_by_name[boss_name] != null:
 		return boss_music_by_name[boss_name]
+	if HazardRank.active and another_boss_music != null:
+		return another_boss_music
 	return boss_music
 
 func _play_music(music : AudioStream) -> void:

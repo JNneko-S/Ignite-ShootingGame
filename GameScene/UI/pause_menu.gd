@@ -97,6 +97,8 @@ func _ready() -> void:
 	add_child(_count_label)
 
 func _process(delta : float) -> void:
+	# ヒットストップ・処理落ちの途中でポーズすると Engine.time_scale が小さいまま止まるので、実際の時間に直して使う
+	delta /= maxf(Engine.time_scale, 0.001)
 	_time += delta
 	if _busy:
 		return
@@ -170,7 +172,7 @@ func _unlock_debug() -> void:
 	var color := _board.lit_color
 	_board.lit_color = Color(0.35, 1.0, 0.4)
 	_board.set_text("DEBUG ON")
-	await get_tree().create_timer(1.4).timeout
+	await get_tree().create_timer(1.4, true, false, true).timeout
 	if is_instance_valid(_board):
 		_board.lit_color = color
 		_board.set_text("PAUSE")
@@ -200,7 +202,7 @@ func _open_menu() -> void:
 	# 画面が乱れてから、暗く・灰色になる
 	var material := _fx.material as ShaderMaterial
 	material.set_shader_parameter("tear_chance", 0.5)
-	var tween := create_tween().set_parallel(true)
+	var tween := create_tween().set_ignore_time_scale(true).set_parallel(true)
 	tween.tween_method(func(v : float) -> void: material.set_shader_parameter("strength", v), 0.0, 1.0, 0.15)
 	tween.tween_method(func(v : float) -> void: material.set_shader_parameter("tear_chance", v), 0.5, 0.02, 0.3)
 	_panel.scale = Vector2(1.0, 0.0)
@@ -241,7 +243,7 @@ func _start_countdown() -> void:
 		if run != _count_run:
 			return
 		_show_count(n)
-		await get_tree().create_timer(COUNT_STEP, true).timeout
+		await get_tree().create_timer(COUNT_STEP, true, false, true).timeout
 	if run != _count_run or not is_instance_valid(self):
 		return
 	_resume_now()
@@ -253,7 +255,7 @@ func _show_count(n : int) -> void:
 	_count_label.scale = Vector2.ONE * 1.6
 	_count_label.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	SoundManager.play(move_sound, 1.0 + 0.15 * (3 - n))
-	var tween := create_tween().set_parallel(true)
+	var tween := create_tween().set_ignore_time_scale(true).set_parallel(true)
 	tween.tween_property(_count_label, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_count_label, "modulate:a", 0.35, COUNT_STEP).set_delay(0.25)
 
@@ -311,15 +313,15 @@ func _leave(path : String, reopen : bool) -> void:
 	# 選んだ項目が点滅して、メニューが消える
 	for i in 3:
 		_items[_index].modulate = Color.WHITE
-		await get_tree().create_timer(0.06).timeout
+		await get_tree().create_timer(0.06, true, false, true).timeout
 		_items[_index].modulate = normal_color
-		await get_tree().create_timer(0.06).timeout
+		await get_tree().create_timer(0.06, true, false, true).timeout
 	_root.visible = false
 	var shutter := shutter_scene.instantiate() as ShutterTransition
 	add_child(shutter)
 	shutter.layout_open()
 	await shutter.close()
-	await get_tree().create_timer(0.15).timeout
+	await get_tree().create_timer(0.15, true, false, true).timeout
 	if reopen:
 		shutter.change_scene_and_open(path)
 	else:
@@ -333,9 +335,9 @@ func _leave_practice(retry : bool) -> void:
 	SoundManager.play(confirm_sound)
 	for i in 3:
 		_items[_index].modulate = Color.WHITE
-		await get_tree().create_timer(0.06).timeout
+		await get_tree().create_timer(0.06, true, false, true).timeout
 		_items[_index].modulate = normal_color
-		await get_tree().create_timer(0.06).timeout
+		await get_tree().create_timer(0.06, true, false, true).timeout
 	_root.visible = false
 	get_tree().paused = false
 	if retry:

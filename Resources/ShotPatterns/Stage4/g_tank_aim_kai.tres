@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://cxkj2rmc4ewa3"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_7vbln"]
@@ -11,7 +11,10 @@ start_delay = 1.2
 shot_count = 5
 interval = 0.2
 pause = 2.2
-aim_once_per_burst = true
-bullet_speed = 260.0
 bullet_count = 3
 spread_angle = 14.0
+aim_once_per_burst = true
+bullet_delay = 0.04
+delay_order = 1
+whip_speed_step = 0.08
+bullet_speed = 260.0

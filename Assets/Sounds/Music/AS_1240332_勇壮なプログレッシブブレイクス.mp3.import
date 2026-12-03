@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/AS_1240332_勇壮なプログレッシブブ�
 
 [params]
 
-loop=false
-loop_offset=0
-bpm=0
-beat_count=0
+loop=true
+loop_offset=33.64571
+bpm=0.5500842545716585
+beat_count=1
 bar_beats=4

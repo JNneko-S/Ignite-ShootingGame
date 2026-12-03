@@ -45,4 +45,6 @@ soften_others = 2.0
 bullet_count = 18
 spread_angle = 360.0
 base_angle = 7.0
+bullet_delay = 0.0139
+whip_speed_step = 0.0176
 bullet_speed = 105.0

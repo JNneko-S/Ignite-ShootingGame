@@ -16,4 +16,7 @@ pause = 1.2
 bullet_count = 11
 spread_angle = 70.0
 aim_once_per_burst = true
+bullet_delay = 0.04
+delay_order = 1
+whip_speed_step = 0.07
 bullet_speed = 110.0

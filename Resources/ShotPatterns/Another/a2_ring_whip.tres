@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2_ring_whip_black.tres" id="black_ver"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="b_aim"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+
+[resource]
+script = ExtResource("shot")
+bullet_scene = ExtResource("b_aim")
+black_version = ExtResource("black_ver")
+another_made = true
+start_delay = 0.6
+shot_count = 2
+interval = 0.45
+pause = 1.8
+bullet_count = 20
+spread_angle = 360.0
+aim_once_per_burst = true
+rotate_per_shot = 9.0
+bullet_delay = 0.012
+whip_speed_step = 0.02
+bullet_speed = 150.0

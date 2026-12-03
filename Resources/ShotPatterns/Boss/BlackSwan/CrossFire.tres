@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="1_rkxgm"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="2_sioga"]
 [ext_resource type="Resource" uid="uid://c8sjnjinuktgt" path="res://Resources/ShotPatterns/Boss/BlackSwan/CrossFire_another.tres" id="another_ver"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Boss/BlackSwan/CrossFire_black.tres" id="black_ver"]
+[ext_resource type="Resource" uid="uid://jm4nlh5keweh" path="res://Resources/ShotPatterns/Boss/BlackSwan/CrossFire_black.tres" id="black_ver"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="b_cross"]
 
 [resource]
@@ -17,5 +17,8 @@ loop = false
 bullet_count = 5
 spread_angle = 60.0
 aim_at_player = false
+bullet_delay = 0.03
+delay_order = 4
+whip_speed_step = 0.06
 bullet_speed = 600.0
 metadata/_custom_type_script = "uid://ct8u3n22w477n"

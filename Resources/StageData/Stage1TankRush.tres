@@ -86,6 +86,8 @@ time = 55.0
 script = ExtResource("wait_script")
 tag = "midboss"
 timeout = 120.0
+retreat_on_timeout = true
+loop2_timeout = 60.0
 time = 57.0
 
 [sub_resource type="Resource" id="scroll_late"]

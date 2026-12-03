@@ -48,7 +48,7 @@ static var loop1_missed : bool = false
 static var stage_shot_damage_used : bool = false
 ## この周のミス(撃墜)の数(実績「完全地力主義」「クリスタルは砕けない」)
 static var loop_misses : int = 0
-## この周で、時間切れでブラックスワンズなどを帰らせた回数(隠しステージ Sea Ice の出現条件。二周目だけ数える)
+## この周で、中ボスを倒さずに帰らせた回数(どのステージでも。時間切れで帰らせた・自分で飛び去った。隠しステージ Sea Ice の出現条件。二周目だけ数える)
 static var timeout_retreats : int = 0
 ## この出撃で、隠しステージ(Sea Ice Stage)へ進んだときの、そのシーン(空なら進んでいない)と、隠しステージをクリアして通り抜けたか
 ## (エンドBの条件。周が変わっても残す)

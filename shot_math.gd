@@ -104,6 +104,10 @@ static func bullets(pattern : ShotPattern, shot_index : int, aim_angle : float, 
 				# 撃ち出すときだけの速さの倍率(発射ごとに Launch Speed Step ずつ増える。Motion の速度にはかからない)
 				"launch_scale": 1.0 + pattern.launch_speed_step * shot_index,
 				"flip": flip,
+				# 並びの何番目か・何列目か(遅延発射の順番に使う)
+				"index": i,
+				"count": count,
+				"line": line,
 				"offset": Vector2.from_angle(angle) * pattern.spawn_radius + Vector2.from_angle(base + PI / 2.0) * lateral * sign})
 	return result
 

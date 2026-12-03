@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/AS_1743126_ビッグビート色が強いブ�
 
 [params]
 
-loop=false
-loop_offset=0
-bpm=0
-beat_count=0
+loop=true
+loop_offset=1.02168
+bpm=1.4229966697134606
+beat_count=1
 bar_beats=4

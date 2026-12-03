@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_qiwbk"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="3"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1_pop_aim_slow_another.tres" id="another_ver"]
+[ext_resource type="Resource" uid="uid://kwf5jsdhk3mx" path="res://Resources/ShotPatterns/Stage1/s1_pop_aim_slow_another.tres" id="another_ver"]
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +11,8 @@ bullet_scene = ExtResource("3")
 another_version = ExtResource("another_ver")
 start_delay = 0.9
 pause = 2.6
+line_count = 3
+bullet_delay = 0.06
+delay_order = 3
+whip_turn_deg = 3.0
 bullet_speed = 135.0

@@ -122,6 +122,7 @@ position = Vector2(0, 2)
 phases = Array[ExtResource("shooter_phase")]([SubResource("silent"), SubResource("silent"), SubResource("silent")])
 
 [node name="DeathExplosion" parent="." index="6"]
+finale = 1
 area = Rect2(-70, -170, 140, 340)
 
 [node name="ItemDrop" parent="." index="7"]

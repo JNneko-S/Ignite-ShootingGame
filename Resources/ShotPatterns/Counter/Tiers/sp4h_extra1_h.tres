@@ -1,11 +1,15 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://daw5htoj4vky6"]
 
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_ueohw"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Green_Curve.tscn" id="e2"]
 
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
+min_difficulty = 2
+max_difficulty = 2
+skip_auto_tuning = true
 start_delay = 1.5
 shot_count = 40
 interval = 0.065
@@ -16,6 +20,3 @@ aim_at_player = false
 rotate_per_shot = 8.0
 reverse_every_shots = 20
 bullet_speed = 150.0
-skip_auto_tuning = true
-min_difficulty = 2
-max_difficulty = 2

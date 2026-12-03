@@ -125,3 +125,5 @@ anchor = Vector2(234, -5499)
 [node name="BossWreck" type="Node" parent="." index="15" unique_id=1756375716 node_paths=PackedStringArray("destroy_parts")]
 script = ExtResource("wreck")
 destroy_parts = [NodePath("../Turret")]
+flame_jet = true
+flame_jet_angle_deg = 90.0

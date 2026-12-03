@@ -213,6 +213,25 @@ enum TimingUnit {
 @export var window_speed_deg : float = 90.0
 @export var window_big_scale : float = 1.9
 
+@export_group("遅延発射")
+## 0 より大きいと、1回に撃つ弾を、並びの順に、1発ずつこの秒数だけ遅らせて出す(遅延発射)。
+## 向き(自機狙いも)は撃った瞬間に決めたまま。遅れた弾は、その時の砲口の位置から出る。
+## 扇は「しなる」弾、列弾は細長い「針」、輪は「回る」弾になる。分裂した弾の弾幕に付ければ、割れた弾が順に飛び出す
+@export var bullet_delay : float = 0.0
+## 遅らせる順番
+##   SWEEP      : 並びの端から順に(扇がしなる)
+##   CENTER_OUT : 真ん中から外へ
+##   OUTSIDE_IN : 外から真ん中へ(左右から挟むように)
+##   LINE       : 列弾の列ごとに(同じ速さで細長い針になる。Line Speed Ratio と合わせてもよい)
+##   SWEEP_BACK : 端から順に。発射ごとに向きが入れ替わる(往復してしなる)
+enum DelayOrder { SWEEP, CENTER_OUT, OUTSIDE_IN, LINE, SWEEP_BACK }
+@export var delay_order : DelayOrder = DelayOrder.SWEEP
+## しなり(ウィップ弾): 遅らせる順番が1つ進むごとに、弾の速さにこの割合を足す(後から出る弾ほど速く、前の弾に追いついて鞭のように伸びる)。
+## ワインダーなど、まっすぐ見せたい弾幕では 0 のまま
+@export var whip_speed_step : float = 0.0
+## しなり: 遅らせる順番が1つ進むごとに、向きをこの角度(度)ずらす(曲がった鞭の形で出る。ずらす量の真ん中が、もとの向き)
+@export var whip_turn_deg : float = 0.0
+
 @export_group("弾の性質")
 ## 撃った瞬間の速さ(px/秒)
 @export var bullet_speed : float = 250.0

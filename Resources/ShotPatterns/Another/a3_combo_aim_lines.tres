@@ -14,4 +14,7 @@ bullet_count = 3
 spread_angle = 22.0
 line_count = 3
 line_speed_ratio = 0.14
+bullet_delay = 0.04
+delay_order = 3
+whip_turn_deg = 3.0
 bullet_speed = 160.0

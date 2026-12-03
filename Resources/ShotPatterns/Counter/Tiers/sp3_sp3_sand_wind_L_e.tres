@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://03o4brhvlmka"]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://b6xwgcffi2gny"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="e2"]
@@ -27,7 +27,7 @@ skip_auto_tuning = true
 start_delay = 0.3
 shot_count = 4
 interval = 0.234
-pause = 2.48
+pause = 1.116
 aim_at_player = false
 base_angle = -62.0
 muzzle_offsets = Array[Vector2]([Vector2(-210, 30), Vector2(-150, -20)])

@@ -1,6 +1,7 @@
 extends Node
 ## Sea Ice Stage(Extra ステージ)の、隠し機体 COMPASS:32 の解禁。ステージに置く。
 ## ステージの最後のボス(レピド)を、ボス戦のあいだ一度も撃墜されずに倒したら、解禁する(Achievements.unlock_ship)。
+## Extra ステージに着いたら、実績「出航する時」も解除する。
 ## ボス戦の始まり = 最後に出てきたボス(中ボスのあとに出るレピド)。そこからの撃墜の数を見る。
 
 ## ShipData.unlock_id と、知らせに出す名前
@@ -10,6 +11,7 @@ extends Node
 var _deaths_at_boss : int = -1
 
 func _ready() -> void:
+	Achievements.unlock("extra_reach") # Extra ステージに着いた(実績「出航する時」)
 	_connect.call_deferred()
 
 func _connect() -> void:

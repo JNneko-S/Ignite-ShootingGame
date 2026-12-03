@@ -238,6 +238,11 @@ func _start_spell() -> void:
 			spell.finished.connect(_succeed, CONNECT_ONE_SHOT)
 			spell._start()
 			_hud.text = "大技を生き残れ"
+			if _Run.cut_time > 0.0:
+				# 大技の長さより短く選んだ: その秒数で終わる(クリアにはならない)
+				_counting = true
+				_elapsed = 0.0
+				_goal = _Run.cut_time
 			return
 		else:
 			spell.queue_free()
@@ -284,6 +289,10 @@ func _succeed() -> void:
 	if _done:
 		return
 	_done = true
+	if _Run.cut_time > 0.0:
+		# 決まった時間より短い秒数で終えた: 練習にはなるが、クリアにはしない
+		_finish("TIME UP", Color(0.75, 0.8, 0.9), "%s 生存(固定より短いので、クリアにはなりません)" % _Run.duration_text(_Run.cut_time))
+		return
 	var kind := _clear_kind()
 	_record_clear(kind)
 	var text : String = {"clear": "MISSION CLEAR", "plus": "PRACTICE+ CLEAR", "assist": "ASSIST CLEAR"}[kind]
@@ -309,7 +318,7 @@ func _on_failed() -> void:
 	if _done:
 		return
 	_done = true
-	if _counting and _elapsed > 0.0:
+	if _counting and _elapsed > 0.0 and _Run.cut_time <= 0.0:
 		# 生き残った秒数を記録する。耐久で標準の秒数を超えていれば、クリアにもなる
 		var key := str(_mission["key"])
 		var record := _Records.set_best_time(key, _elapsed)

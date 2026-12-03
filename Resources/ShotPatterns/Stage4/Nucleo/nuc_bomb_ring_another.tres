@@ -11,4 +11,6 @@ bullet_scene = ExtResource("bullet")
 bullet_count = 14
 spread_angle = 360.0
 aim_at_player = false
+bullet_delay = 0.0179
+whip_speed_step = 0.02
 bullet_speed = 80.0

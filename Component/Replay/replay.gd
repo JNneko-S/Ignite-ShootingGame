@@ -65,6 +65,10 @@ var _game_over_seen : bool = false
 ## 最後に見たスコア・撃破数(区切りが終わるときには、もうシーンが消えているので、毎フレーム覚えておく)
 var _last_score : int = 0
 var _last_kills : int = 0
+## 今のステージのミスの数(区切りごとに残す)
+var _last_deaths : int = 0
+## 今の区切りが始まったときの周(ステージの途中で二周目に切り替わっても、始まったときの周で残す)
+var _segment_loop : int = 1
 var _kills_before : int = 0
 var _score_node : Node = null
 ## 60fps 固定で動いていなかったフレームの数
@@ -264,6 +268,9 @@ func _sample_stats() -> void:
 	if _score_node:
 		_last_score = int(_score_node.get(&"score"))
 		_last_kills = int(_score_node.get(&"kill_count"))
+	var gm := get_tree().current_scene as GameManager
+	if gm:
+		_last_deaths = gm.death_count
 
 ## 照合の値(フレーム・スコア・撃破数・自機の位置・敵弾の数・敵の位置のまとめ)。ずれたら、どこで何がずれたか分かるように
 func _check_values(frame : int) -> PackedInt64Array:
@@ -293,7 +300,10 @@ func _close_segment() -> void:
 		"checks": _checks,
 		"score": _last_score,
 		"kills": _last_kills,
+		"deaths": _last_deaths,
+		"loop": _segment_loop,
 	})
+	_last_deaths = 0
 	_kills_before += _last_kills
 	_buf = PackedByteArray()
 	_checks = PackedInt64Array()
@@ -331,6 +341,7 @@ func _finish_recording(reason : String) -> void:
 		"kills": _kills_before,
 		"stage": stage,
 		"end": end,
+		"hidden_boss": RunConfig.hidden_boss_defeated,
 	}
 	ReplayFile.save(ReplayFile.LAST, _data)
 	pending = _data
@@ -360,6 +371,7 @@ func _on_node_added(node : Node) -> void:
 	_last_kills = 0
 	_segment += 1
 	_scene_path = node.scene_file_path
+	_segment_loop = RunConfig.loop
 	seed(hash([int(_data["seed"]), _segment]))
 	GameClock.start_segment(_segment)
 	_check_scene = true

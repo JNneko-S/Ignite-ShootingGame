@@ -23,6 +23,9 @@ signal finished
 @export var crash_end_scale : float = 0.35
 ## レーザーの色
 @export var laser_color : Color = Color(1.0, 0.25, 0.12)
+## 激突の大爆発を、スロー再生にする: 実際の秒数と、そのあいだのゲームの速さ
+@export var crash_slow_time : float = 1.6
+@export var crash_slow_scale : float = 0.25
 
 var _enemy : Enemy
 var _visual : Node2D
@@ -52,6 +55,10 @@ func _on_died(_e : Enemy) -> void:
 		burn_time = 0.5
 		crash_time = 1.0
 	var camera := StageCamera.of(_enemy)
+	# 倒した瞬間に、BGM が止まる(静けさの中で最期を見せる)
+	for node in tree.current_scene.find_children("*", "AudioStreamPlayer", true, false):
+		if node is StageBGM:
+			(node as StageBGM).stop()
 	# 撃つのは止める(ビームも)
 	for node in _enemy.find_children("*", "", true, false):
 		if node is BeamShooter:
@@ -139,7 +146,8 @@ func _crash() -> void:
 		return
 	# 激突
 	var at := _enemy.global_position
-	HitStop.apply(get_tree(), 0.25)
+	# 大爆発の瞬間をスロー再生にする
+	HitStop.apply(get_tree(), crash_slow_time, crash_slow_scale)
 	ScreenFlash.play(get_tree(), 1.0)
 	if camera:
 		camera.shake(18.0, 1.4)

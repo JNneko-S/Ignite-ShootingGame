@@ -343,6 +343,7 @@ func _fire(pattern : ShotPattern, shot_index : int, aim_angle : float) -> void:
 	var target := Vector2.INF
 	if pattern.aim_at_point:
 		target = global_position + Vector2(-pattern.aim_point.x if mirror else pattern.aim_point.x, pattern.aim_point.y)
+	_delay_owner = self # 遅延発射の弾は、この砲口の、その時の位置から出す
 	if pattern.muzzle_offsets.is_empty() and not pattern.aim_at_point:
 		spawn_bullets(pattern, shot_index, aim_angle, global_position, parent, default_bullet_scene, mirror, deg_to_rad(turn_degrees),
 				0, heading)
@@ -363,6 +364,7 @@ func _fire(pattern : ShotPattern, shot_index : int, aim_angle : float) -> void:
 				angle = (at - origin).angle()
 			spawn_bullets(pattern, shot_index, angle, origin, parent, default_bullet_scene, mirror, deg_to_rad(turn_degrees),
 					0, heading, target)
+	_delay_owner = null
 	if _boss_fx():
 		AttackFx.muzzle(self, pattern, aim_angle) # ボスの発射の光と火花
 	last_fire_swing = pattern.swing_barrel
@@ -431,46 +433,130 @@ static func spawn_bullets(pattern : ShotPattern, shot_index : int, aim_angle : f
 		for k in ring:
 			cluster.append(Vector2.ZERO)
 	for shot in ShotMath.bullets(pattern, shot_index, aim_angle, mirror):
-		for member_index in cluster.size():
-			var member : Vector2 = cluster[member_index]
-			var bullet : Node2D = scene.instantiate()
-			if pattern.bullet_scale != 1.0 and split_depth == 0:
-				bullet.scale *= pattern.bullet_scale # 巨大弾(当たり判定も一緒に大きくなる)
-			parent.add_child(bullet)
-			bullet.z_index = 5
-			var offset : Vector2 = shot["offset"]
-			var in_group : Vector2 = member.rotated(shot["angle"] + turn + PI * 0.25) # ひし形の角を、飛ぶ向きに合わせる
-			bullet.global_position = origin + offset.rotated(turn) + in_group
-			if "group_offset" in bullet:
-				bullet.group_offset = in_group
-			if not is_nan(top_y):
-				bullet.global_position.y = top_y
-			if bullet.has_method("setup"):
-				var speed : float = pattern.bullet_speed * shot["speed_scale"] * shot.get("launch_scale", 1.0)
-				var accel : float = pattern.bullet_accel * shot["speed_scale"]
-				if pattern.arrive_time > 0.0 and arrive_at.is_finite():
-					# 1点へ集める弾: arrive_time 秒でちょうど着いて止まる速さと減速にする
-					var d := bullet.global_position.distance_to(arrive_at)
-					speed = 2.0 * d / pattern.arrive_time
-					accel = -speed / pattern.arrive_time
-				bullet.setup(Vector2.from_angle(shot["angle"] + turn), speed, pattern.damage, accel)
-			# 片側だけ曲がりを反転する弾(Mirror Curve By Side)は、その弾だけ左右反転として扱う
-			var bullet_mirror : bool = mirror != shot.get("flip", false)
-			if pattern.counter_hp_ratio > 0.0 and "counter_hp_ratio" in bullet:
-				bullet.counter_hp_ratio = pattern.counter_hp_ratio # カウンター弾(返すと、ボスを大きく削れる)
-				bullet.add_child(CounterMarker.new()) # 見分けやすい目印(金色の輪と、回る印)
-			if pattern.break_hp > 0 and bullet.has_method("make_breakable"):
-				bullet.make_breakable(pattern.break_hp) # 壊せる弾(ショットで壊せる。壊せなければ割れる)
-			if bullet.has_method("set_motion"):
-				bullet.set_motion(pattern.motion, shot["speed_scale"], bullet_mirror)
-			if bullet.has_method("set_split"):
-				bullet.set_split(pattern, bullet_mirror, split_depth)
-				if not is_nan(split_heading) and "split_heading" in bullet:
-					bullet.split_heading = split_heading
-			if pattern.window_width_deg > 0.0 and bullet.has_method("set_window"):
-				bullet.set_window(pattern, origin)
-			if ring > 0 and bullet.has_method("set_ring3d"):
-				bullet.set_ring3d(pattern, member_index, shot["angle"] + turn, bullet_mirror)
+		var wait := delay_of(pattern, shot, shot_index)
+		if pattern.bullet_delay > 0.0:
+			_apply_whip(pattern, shot, shot_index, mirror)
+		if wait > 0.0:
+			# 遅延発射: 向きは今のまま、この弾だけ wait 秒後に出す(物理フレームで数える)
+			# ノードは弱い参照で持つ(待つあいだに消えても、エラーを出さずに取りやめる)
+			var shooter_ref : WeakRef = weakref(_delay_owner) if is_instance_valid(_delay_owner) else null
+			var from_offset := origin - _delay_owner.global_position if shooter_ref else Vector2.ZERO
+			var parent_ref : WeakRef = weakref(parent)
+			DelayedFireQueue.add(parent.get_tree(), wait, func() -> void:
+				var p : Node = parent_ref.get_ref()
+				if p == null or not p.is_inside_tree():
+					return
+				var at := origin
+				if shooter_ref:
+					# 撃った砲口が消えた・止められた・撃つのを止められているなら、出さない
+					var shooter : EnemyShooter = shooter_ref.get_ref()
+					if shooter == null or not shooter.is_inside_tree() or not shooter.enabled or EnemyShooter.is_holding_fire():
+						return
+					var enemy := shooter._owner_enemy()
+					if enemy and enemy._is_dead:
+						return
+					at = shooter.global_position + from_offset # その時の砲口の位置から
+				_spawn_one(pattern, shot, cluster, ring, scene, p, at, turn, mirror, split_depth, split_heading, arrive_at, top_y))
+			continue
+		_spawn_one(pattern, shot, cluster, ring, scene, parent, origin, turn, mirror, split_depth, split_heading, arrive_at, top_y)
+
+## 遅延発射で、遅れて出る弾を撃った砲口(spawn_bullets を呼ぶあいだだけ入れる。分裂弾などでは null)
+static var _delay_owner : EnemyShooter = null
+
+## 遅延発射: この弾を遅らせる秒数
+static func delay_of(pattern : ShotPattern, shot : Dictionary, shot_index : int) -> float:
+	if pattern.bullet_delay <= 0.0:
+		return 0.0
+	return delay_key(pattern, shot, shot_index) * pattern.bullet_delay
+
+## 遅延発射のしなり(ウィップ弾): 遅れて出る弾ほど速く(前の弾に追いついて、鞭のようにしなって伸びる)、
+## 向きも少しずつずらす(曲がった鞭の形で出る。ずらす量の真ん中が、もとの向き)
+static func _apply_whip(pattern : ShotPattern, shot : Dictionary, shot_index : int, mirror : bool) -> void:
+	if pattern.whip_speed_step == 0.0 and pattern.whip_turn_deg == 0.0:
+		return
+	var key := delay_key(pattern, shot, shot_index)
+	var top := delay_key_max(pattern, shot)
+	shot["speed_scale"] = float(shot["speed_scale"]) * (1.0 + pattern.whip_speed_step * key)
+	var turn := deg_to_rad(pattern.whip_turn_deg) * (key - top * 0.5)
+	if mirror:
+		turn = -turn
+	if shot_index % 2 == 1 and pattern.delay_order == ShotPattern.DelayOrder.SWEEP_BACK:
+		turn = -turn # 往復するときは、曲がる向きも入れ替える
+	shot["angle"] = float(shot["angle"]) + turn
+
+## 遅らせる順番(0, 1, 2…)。弾ごとの遅れ = これ × Bullet Delay
+static func delay_key(pattern : ShotPattern, shot : Dictionary, shot_index : int) -> float:
+	var i : int = shot.get("index", 0)
+	var count : int = shot.get("count", 1)
+	var mid := (count - 1) * 0.5
+	var key := 0.0
+	match pattern.delay_order:
+		ShotPattern.DelayOrder.SWEEP:
+			key = i
+		ShotPattern.DelayOrder.CENTER_OUT:
+			key = absf(i - mid)
+		ShotPattern.DelayOrder.OUTSIDE_IN:
+			key = mid - absf(i - mid)
+		ShotPattern.DelayOrder.LINE:
+			key = shot.get("line", 0)
+		ShotPattern.DelayOrder.SWEEP_BACK:
+			key = i if shot_index % 2 == 0 else count - 1 - i
+	return key
+
+## delay_key のいちばん大きい値
+static func delay_key_max(pattern : ShotPattern, shot : Dictionary) -> float:
+	var count : int = shot.get("count", 1)
+	match pattern.delay_order:
+		ShotPattern.DelayOrder.CENTER_OUT, ShotPattern.DelayOrder.OUTSIDE_IN:
+			return (count - 1) * 0.5
+		ShotPattern.DelayOrder.LINE:
+			return maxi(pattern.line_count, 1) - 1
+	return count - 1
+
+## 1発(集合弾・立体弾幕なら、その塊)を出す
+static func _spawn_one(pattern : ShotPattern, shot : Dictionary, cluster : Array[Vector2], ring : int, scene : PackedScene,
+		parent : Node, origin : Vector2, turn : float, mirror : bool, split_depth : int, split_heading : float,
+		arrive_at : Vector2, top_y : float) -> void:
+	for member_index in cluster.size():
+		var member : Vector2 = cluster[member_index]
+		var bullet : Node2D = scene.instantiate()
+		if pattern.bullet_scale != 1.0 and split_depth == 0:
+			bullet.scale *= pattern.bullet_scale # 巨大弾(当たり判定も一緒に大きくなる)
+		parent.add_child(bullet)
+		bullet.z_index = 5
+		var offset : Vector2 = shot["offset"]
+		var in_group : Vector2 = member.rotated(shot["angle"] + turn + PI * 0.25) # ひし形の角を、飛ぶ向きに合わせる
+		bullet.global_position = origin + offset.rotated(turn) + in_group
+		if "group_offset" in bullet:
+			bullet.group_offset = in_group
+		if not is_nan(top_y):
+			bullet.global_position.y = top_y
+		if bullet.has_method("setup"):
+			var speed : float = pattern.bullet_speed * shot["speed_scale"] * shot.get("launch_scale", 1.0)
+			var accel : float = pattern.bullet_accel * shot["speed_scale"]
+			if pattern.arrive_time > 0.0 and arrive_at.is_finite():
+				# 1点へ集める弾: arrive_time 秒でちょうど着いて止まる速さと減速にする
+				var d := bullet.global_position.distance_to(arrive_at)
+				speed = 2.0 * d / pattern.arrive_time
+				accel = -speed / pattern.arrive_time
+			bullet.setup(Vector2.from_angle(shot["angle"] + turn), speed, pattern.damage, accel)
+		# 片側だけ曲がりを反転する弾(Mirror Curve By Side)は、その弾だけ左右反転として扱う
+		var bullet_mirror : bool = mirror != shot.get("flip", false)
+		if pattern.counter_hp_ratio > 0.0 and "counter_hp_ratio" in bullet:
+			bullet.counter_hp_ratio = pattern.counter_hp_ratio # カウンター弾(返すと、ボスを大きく削れる)
+			bullet.add_child(CounterMarker.new()) # 見分けやすい目印(金色の輪と、回る印)
+		if pattern.break_hp > 0 and bullet.has_method("make_breakable"):
+			bullet.make_breakable(pattern.break_hp) # 壊せる弾(ショットで壊せる。壊せなければ割れる)
+		if bullet.has_method("set_motion"):
+			bullet.set_motion(pattern.motion, shot["speed_scale"], bullet_mirror)
+		if bullet.has_method("set_split"):
+			bullet.set_split(pattern, bullet_mirror, split_depth)
+			if not is_nan(split_heading) and "split_heading" in bullet:
+				bullet.split_heading = split_heading
+		if pattern.window_width_deg > 0.0 and bullet.has_method("set_window"):
+			bullet.set_window(pattern, origin)
+		if ring > 0 and bullet.has_method("set_ring3d"):
+			bullet.set_ring3d(pattern, member_index, shot["angle"] + turn, bullet_mirror)
 
 ## この砲口のボス(Enemy)。いなければ null
 func _owner_enemy() -> Enemy:

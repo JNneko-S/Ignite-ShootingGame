@@ -1,22 +1,22 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://bsd417m5cbhh6"]
 
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_hto0k"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e2"]
 
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
-start_delay = 2.0
-shot_count = 44
-interval = 0.055
-pause = 1.6
-bullet_count = 1
-aim_at_player = false
-random_angle = 48.0
-random_speed_ratio = 0.35
-random_seed = 79
-bullet_speed = 185.0
-skip_auto_tuning = true
 another_only = true
+skip_auto_tuning = true
 another_made = true
-muzzle_offsets = Array[Vector2]([Vector2(-150.0, -30.0), Vector2(-60.0, -40.0), Vector2(60.0, -40.0), Vector2(150.0, -30.0)])
+start_delay = 0.3
+shot_count = 150
+interval = 0.05
+pause = 0.15
+bullet_count = 5
+spread_angle = 132.0
+aim_at_player = false
+angle_wave_amplitude = 13.0
+angle_wave_shots = 64
+bullet_speed = 215.0

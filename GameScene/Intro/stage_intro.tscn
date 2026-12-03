@@ -475,10 +475,10 @@ scale = Vector2(0.32, 0.32)
 texture = ExtResource("3_xiwod")
 
 [node name="CableAnchorL" type="Marker2D" parent="Mothership" unique_id=728388003]
-position = Vector2(-22, 150)
+position = Vector2(-7, 128)
 
 [node name="CableAnchorR" type="Marker2D" parent="Mothership" unique_id=1034013372]
-position = Vector2(22, 150)
+position = Vector2(7, 128)
 
 [node name="Wind" type="GPUParticles2D" parent="." unique_id=1854485478]
 material = SubResource("CanvasItemMaterial_nqmad")

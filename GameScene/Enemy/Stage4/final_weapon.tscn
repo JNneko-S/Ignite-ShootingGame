@@ -223,6 +223,7 @@ attacks_per_summon = 2
 
 
 [node name="FinalWeapon" instance=ExtResource("base")]
+another_hp_scale = 0.85
 
 [node name="Sprite2D" parent="." index="0"]
 visible = false

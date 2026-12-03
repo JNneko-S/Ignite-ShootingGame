@@ -30,4 +30,7 @@ interval = 0.09
 pause = 1.7
 line_count = 3
 line_speed_ratio = 0.12
+bullet_delay = 0.04
+delay_order = 3
+whip_turn_deg = 3.0
 bullet_speed = 235.0

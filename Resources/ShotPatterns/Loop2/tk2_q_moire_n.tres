@@ -35,4 +35,6 @@ bullet_count = 10
 spread_angle = 360.0
 aim_at_player = false
 rotate_per_shot = 7.0
+bullet_delay = 0.025
+whip_speed_step = 0.02
 bullet_speed = 78.0

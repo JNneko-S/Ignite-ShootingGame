@@ -17,6 +17,13 @@ const _SmokePuff := preload("res://GameScene/Effect/smoke_puff.gd")
 @export var free_margin : float = 260.0
 ## 倒されたとき、爆発して吹き飛ぶ部位(砲台など)。土台だけが残骸として残る
 @export var destroy_parts : Array[CanvasItem] = []
+## オンなら、吹き飛んだ部位(砲身)の根元から、砲身の向きへ、炎が吹き出すように爆発の絵を続けて出す
+@export var flame_jet : bool = false
+## 部位の絵の向きと、砲身の向きのずれ(度。TurretAim の Art Angle Deg と同じ値)
+@export var flame_jet_angle_deg : float = 0.0
+## 炎が吹き出している秒数と、届く長さ(px)
+@export var flame_jet_time : float = 1.6
+@export var flame_jet_length : float = 110.0
 
 var _enemy : Enemy
 var _ground : Node2D
@@ -46,6 +53,8 @@ func _on_died(_e : Enemy) -> void:
 		if is_instance_valid(part):
 			var at : Vector2 = (part as Node2D).global_position if part is Node2D else _enemy.global_position
 			Explosion.spawn(get_tree(), Explosion.EXPLOSIVE, at, 1.6)
+			if flame_jet and part is Node2D:
+				_flame_jet(_enemy.to_local(at), (part as Node2D).global_rotation + deg_to_rad(flame_jet_angle_deg))
 			part.hide()
 	for node in _visuals(_enemy):
 		var tween : Tween = node.create_tween()
@@ -58,6 +67,27 @@ func _on_died(_e : Enemy) -> void:
 		_local = _ground.to_local(_enemy.global_position)
 	set_process(true)
 	process_priority = 200
+
+## 砲身が壊れた: 根元(ボスの中の位置 local)から、angle の向きへ、炎が吹き出すように爆発の絵を出し続ける。
+## はじめは長く勢いよく、だんだん短く・小さく・まばらになる。残骸と一緒に流れるように、毎回ボスの今の位置から出す
+func _flame_jet(local : Vector2, angle : float) -> void:
+	var dir := Vector2.from_angle(angle)
+	var elapsed := 0.0
+	while elapsed < flame_jet_time and is_instance_valid(_enemy):
+		var k := 1.0 - elapsed / flame_jet_time # 1 → 0(勢い)
+		var base := _enemy.to_global(local)
+		# 根元から先へ、1回に2〜3個。先のほうほど大きく広がる
+		for i in 2 + int(k * 1.5):
+			var reach := randf_range(0.15, 1.0) * flame_jet_length * (0.4 + 0.6 * k)
+			var side := dir.orthogonal() * randf_range(-1.0, 1.0) * (4.0 + reach * 0.18)
+			var size := (0.45 + reach / flame_jet_length * 0.7) * (0.6 + 0.4 * k)
+			var scene := Explosion.EXPLOSIVE if randf() < 0.45 else Explosion.ZAKO
+			Explosion.spawn(get_tree(), scene, base + dir * reach + side, size)
+		if randf() < 0.5:
+			BurnPuff.spawn(get_tree(), base + dir * randf_range(0.0, 20.0))
+		var wait := lerpf(0.11, 0.045, k)
+		await get_tree().create_timer(wait, false).timeout
+		elapsed += wait
 
 func _process(delta : float) -> void:
 	if not is_instance_valid(_enemy):

@@ -29,4 +29,7 @@ interval = 0.13
 pause = 1.15
 bullet_count = 3
 spread_angle = 24.0
+bullet_delay = 0.03
+delay_order = 4
+whip_speed_step = 0.06
 bullet_speed = 185.0

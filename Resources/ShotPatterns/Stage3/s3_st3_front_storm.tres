@@ -1,17 +1,17 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://d0w0ly3ur7cbg"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="2"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="3_s4okn"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_front_storm_another.tres" id="another_ver"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_ez_fan5_burst.tres" id="st3_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_ez_slow3e.tres" id="st3_e"]
+[ext_resource type="Resource" uid="uid://dbggx63gkr70i" path="res://Resources/ShotPatterns/Stage3/s3_ez_slow3e.tres" id="st3_e"]
+[ext_resource type="Resource" uid="uid://c8i00forudck7" path="res://Resources/ShotPatterns/Stage3/s3_ez_fan5_burst.tres" id="st3_n"]
 
 [resource]
 script = ExtResource("1")
+bullet_scene = ExtResource("2")
 normal_version = ExtResource("st3_n")
 easy_version = ExtResource("st3_e")
-bullet_scene = ExtResource("2")
 another_version = ExtResource("another_ver")
 start_delay = 1.1
 shot_count = 4
@@ -23,4 +23,7 @@ spread_angle = 150.0
 aim_at_player = false
 line_count = 2
 line_speed_ratio = 0.12
+bullet_delay = 0.0096
+delay_order = 4
+whip_speed_step = 0.016
 bullet_speed = 165.0

@@ -1,7 +1,8 @@
 extends TitlePanel
 class_name AchievementsPanel
 ## タイトル画面の ACHIEVEMENTS。実績(Achievements)の一覧。上下で選び、戻るボタンか決定で閉じる。
-## 解除したものは墨の文字と解除した日、まだのものは薄い文字。隠す実績は、解除するまで名前と説明を伏せる。
+## 解除したものは墨の文字と解除した日、まだのものは薄い文字。隠す実績は、解除するまで条件(説明)だけ伏せる(名前は見える。Achievements.NAME_HIDDEN は名前も伏せる)。
+## 完全に隠す実績(「何を待っているの？」シリーズ)は、解除するまで行も数も出さない。解除すると現れて、数も増える。
 
 const ROWS : int = 7
 const ROW_STEP : float = 46.0
@@ -44,7 +45,7 @@ func _handle_input() -> void:
 		close()
 
 func _move(direction : int) -> void:
-	var total := Achievements.LIST.size()
+	var total := Achievements.visible_list().size()
 	_row = wrapi(_row + direction, 0, total)
 	if _row < _top:
 		_top = _row
@@ -54,8 +55,8 @@ func _move(direction : int) -> void:
 	_refresh()
 
 func _refresh() -> void:
-	var list : Array = Achievements.LIST
-	_count.text = "%d / %d" % [Achievements.unlocked_count(), list.size()]
+	var list : Array = Achievements.visible_list() # 完全に隠す実績は、解除するまで出さない(数にも入れない)
+	_count.text = "%d / %d" % [Achievements.visible_unlocked_count(), list.size()]
 	for i in ROWS:
 		var index := _top + i
 		var has := index < list.size()
@@ -67,7 +68,7 @@ func _refresh() -> void:
 		var entry : Array = list[index]
 		var done : bool = Achievements.is_unlocked(entry[0])
 		var hidden : bool = entry[3] and not done
-		_names[i].text = "？？？" if hidden else str(entry[1])
+		_names[i].text = "？？？" if hidden and entry[0] in Achievements.NAME_HIDDEN else str(entry[1])
 		_descs[i].text = "？？？" if hidden else str(entry[2])
 		_dates[i].text = Achievements.unlocked_date(entry[0]).replace("T", " ").left(10) if done else ""
 		var selected := index == _row

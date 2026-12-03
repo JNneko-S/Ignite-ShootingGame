@@ -20,4 +20,7 @@ aim_at_player = false
 random_angle = 18.0
 random_speed_ratio = 0.3
 random_seed = 11
+bullet_delay = 0.03
+delay_order = 4
+whip_speed_step = 0.06
 bullet_speed = 112.0

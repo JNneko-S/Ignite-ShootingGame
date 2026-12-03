@@ -20,6 +20,8 @@ uniform float sweep_period = 1.6;
 // 横の列がずれる強さ(0 でずれない)と、ずれの幅(UV)
 uniform float glitch : hint_range(0.0, 1.0) = 0.6;
 uniform float glitch_shift = 0.012;
+// 幻から本物へ(Bエンド): 上から下へ、この割合まで、ソナーの緑が消えて元の色になる(境目は明るい緑の線)
+uniform float reveal : hint_range(0.0, 1.0) = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -47,5 +49,11 @@ void fragment() {
 	col += sonar_color.rgb * band * 0.55;
 	// 乱れた列は、少し明るく
 	col += sonar_color.rgb * hit * 0.25;
-	COLOR = vec4(col, c.a) * COLOR;
+	// 幻から本物へ: 境目より上は、乱れもノイズもない元の色
+	float edge = reveal * 1.3 - 0.15;
+	float real = smoothstep(edge + 0.04, edge - 0.04, UV.y);
+	vec4 plain = texture(TEXTURE, UV);
+	col = mix(col, plain.rgb, real);
+	col += sonar_color.rgb * exp(-pow((UV.y - edge) * 30.0, 2.0)) * 1.6 * step(0.001, reveal) * step(reveal, 0.999);
+	COLOR = vec4(col, mix(c.a, plain.a, real)) * COLOR;
 }

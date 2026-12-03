@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://brklltdg3kjxl"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Massive_Light_Green.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://bbf2gojgvpe26" path="res://GameScene/Bullet/E_Massive_Light_Green.tscn" id="2"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_elauj"]
 
 [resource]
 script = ExtResource("1")
@@ -16,5 +17,7 @@ spread_angle = 360.0
 aim_at_player = false
 rotate_per_shot = 8.0
 line_count = 2
+bullet_delay = 0.0114
+whip_speed_step = 0.0143
 bullet_speed = 110.0
 bullet_accel = 40.0

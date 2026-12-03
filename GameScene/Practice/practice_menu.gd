@@ -52,6 +52,8 @@ var _scroll : ScrollContainer
 var _mode_label : Label
 var _stage_label : Label
 var _count_label : Label
+## ステージ名の欄(長い名前は、選んでいる間だけ横へ流す)
+var _stage_cell : MarqueeCell
 var _options : Control
 var _opt_index : int = 0
 var _opt_lives : int = 0
@@ -59,6 +61,8 @@ var _opt_plus : bool = false
 var _opt_ship : int = 0
 ## 生き残る秒数(_Run.DURATIONS の番号)
 var _opt_duration : int = 0
+## 終わりが決まったボスのミッションで選んだ秒数(_Run.fixed_choices の番号。最後が決まった時間)
+var _opt_fixed : int = 0
 ## 総合レート(一覧を開いたとき・戻ってきたときに出す)
 var _rate : float = 0.0
 var _badge : RateBadge
@@ -176,8 +180,9 @@ func _build_ui() -> void:
 	_mode_label.size = Vector2(300, 18)
 	add_child(_mode_label)
 	_stage_label = _label("", FONT_JA, 12, INK)
-	_stage_label.position = Vector2(18, 70)
-	add_child(_stage_label)
+	_stage_cell = MarqueeCell.make(_stage_label, Vector2(192, 18))
+	_stage_cell.position = Vector2(18, 70)
+	add_child(_stage_cell)
 	_rate = _Rating.overall()
 	# プラクティスレート(枠の色は段階。全部のミッションを埋めたら、豪華な枠と王冠)
 	_badge = RateBadge.new()
@@ -190,7 +195,9 @@ func _build_ui() -> void:
 	_badge.crowned = _Rating.is_crowned()
 	add_child(_badge)
 	_count_label = _label("", FONT_EN, 9, DIM)
-	_count_label.position = Vector2(210, 73)
+	_count_label.position = Vector2(214, 73)
+	_count_label.size = Vector2(104, 12)
+	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(_count_label)
 	_scroll = ScrollContainer.new()
 	_scroll.position = Vector2(14, 92)
@@ -281,17 +288,18 @@ func _make_row(m : Dictionary) -> Control:
 	row.add_child(icon)
 	var unlocked := _Records.is_unlocked(m["key"])
 	var name := _label(m["title"] if unlocked else "？？？", FONT_JA, 10, INK if unlocked else DIM)
-	name.position = Vector2(24, 3)
-	name.size = Vector2(180, 16)
-	name.clip_text = true
-	row.add_child(name)
+	# 入りきらない名前は「…」で切り、選んでいる間は、少し待ってから横へ流す
+	var name_cell := MarqueeCell.make(name, Vector2(172, 16))
+	name_cell.position = Vector2(24, 3)
+	row.add_child(name_cell)
 	row.name_label = name
+	row.name_cell = name_cell
 	row.base_color = (Color(0.92, 0.85, 0.95) if row.dark else INK) if unlocked else DIM
 	# 推奨レート(難しさの目安。色はレートの高さ)
 	var rec := _Rating.recommended(m["key"])
 	var rec_label := _label("%.1f" % rec, FONT_EN, 8, _Rating.color_of(rec))
-	rec_label.position = Vector2(206, 6)
-	rec_label.size = Vector2(32, 12)
+	rec_label.position = Vector2(200, 6)
+	rec_label.size = Vector2(28, 12)
 	rec_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(rec_label)
 	row.rec = rec
@@ -299,8 +307,8 @@ func _make_row(m : Dictionary) -> Control:
 	row.rec_color = _Rating.color_of(rec) if unlocked else DIM
 	row.unlocked = unlocked
 	var state := _label("", FONT_EN, 8, INK)
-	state.position = Vector2(240, 6)
-	state.size = Vector2(62, 12)
+	state.position = Vector2(234, 6)
+	state.size = Vector2(66, 12)
 	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(state)
 	row.state_label = state
@@ -344,8 +352,8 @@ func _update_cursor() -> void:
 	var name : String = MODES[_modes[_mode]][2]
 	_mode_label.text = "難易度    ←  %s  →" % name
 	_mode_label.add_theme_color_override("font_color", ACCENT if _cursor == 0 else INK)
-	_stage_label.text = "ステージ  ←  %s  →" % _Catalog.STAGES[_stage]["name"]
-	_stage_label.add_theme_color_override("font_color", ACCENT if _cursor >= 1 else INK)
+	_stage_cell.show_text("ステージ  ←  %s  →" % _Catalog.STAGES[_stage]["name"], ACCENT if _cursor >= 1 else INK)
+	_stage_cell.set_scrolling(_cursor >= 1)
 	for i in _rows.size():
 		_rows[i].set("selected", i + 1 == _cursor)
 	if _cursor >= 1 and _cursor - 1 < _entries.size():
@@ -481,6 +489,7 @@ func _open_options() -> void:
 	_options.add_child(step)
 	preview.step_changed.connect(func(text : String) -> void: step.text = text)
 	_opt_duration = maxi(_Run.DURATIONS.find(_Run.preferred_duration), 0)
+	_opt_fixed = maxi(_Run.fixed_choices(m).size() - 1, 0)
 	_opt_index = OPT_START
 	_opt_lives = 0
 	_opt_plus = false
@@ -505,7 +514,9 @@ func _update_options() -> void:
 			color = ASSIST_COLOR
 		elif i == 1 and _opt_plus:
 			color = PLUS_COLOR
-		elif i == OPT_DURATION and not _duration_usable():
+		elif i == OPT_DURATION and not _duration_usable() and _fixed_choices().is_empty():
+			color = DIM
+		elif i == OPT_DURATION and _is_cut():
 			color = DIM
 		_opt_labels[i].add_theme_color_override("font_color", Color.WHITE if i == _opt_index else color)
 	_opt_bar.position = Vector2(14, 48 + _opt_index * 28)
@@ -515,10 +526,24 @@ func _update_options() -> void:
 func _duration_usable() -> bool:
 	return _cursor >= 1 and _Run.has_duration(_entries[_cursor - 1]) and _Run.fixed_duration(_entries[_cursor - 1]) <= 0.0
 
+## 終わりが決まったボスのミッション(大技・Union の形態)で選べる秒数。ほかは空
+func _fixed_choices() -> Array[float]:
+	if _cursor < 1:
+		return []
+	return _Run.fixed_choices(_entries[_cursor - 1])
+
+## 決まった時間より短く選んでいる(クリアにならない)
+func _is_cut() -> bool:
+	var choices := _fixed_choices()
+	return not choices.is_empty() and _opt_fixed < choices.size() - 1
+
 func _duration_text() -> String:
-	var fixed := _Run.fixed_duration(_entries[_cursor - 1]) if _cursor >= 1 else 0.0
-	if fixed > 0.0:
-		return "生存時間    %s 固定" % _Run.duration_text(fixed) # Union は 3 分
+	var choices := _fixed_choices()
+	if not choices.is_empty():
+		var i := clampi(_opt_fixed, 0, choices.size() - 1)
+		if i == choices.size() - 1:
+			return "生存時間    ←  固定(%s)  →" % _Run.duration_text(choices[i])
+		return "生存時間    ←  %s  →    クリアにならない" % _Run.duration_text(choices[i])
 	if not _duration_usable():
 		return "生存時間    固定"
 	var seconds : float = _Run.DURATIONS[_opt_duration]
@@ -545,7 +570,9 @@ func _options_input(event : InputEvent) -> void:
 				if not _ships.is_empty():
 					_opt_ship = wrapi(_opt_ship + dir, 0, _ships.size())
 			OPT_DURATION:
-				if _duration_usable():
+				if not _fixed_choices().is_empty():
+					_opt_fixed = wrapi(_opt_fixed + dir, 0, _fixed_choices().size())
+				elif _duration_usable():
 					_opt_duration = wrapi(_opt_duration + dir, 0, _Run.DURATIONS.size())
 		_play(_snd_move)
 	elif _is(event, ["UI_Shoot", "ui_accept"]):
@@ -582,8 +609,15 @@ func _start() -> void:
 	set_process_unhandled_input(false)
 	create_tween().tween_property(_music, "volume_db", -60.0, 0.5)
 	var seconds : float = _Run.DURATIONS[_opt_duration] if _Run.has_duration(m) else _Run.DEFAULT_DURATION
-	if _Run.fixed_duration(m) > 0.0:
-		seconds = _Run.fixed_duration(m) # Union は 3 分で固定
+	_Run.cut_time = 0.0
+	var choices := _Run.fixed_choices(m)
+	if not choices.is_empty():
+		# 終わりが決まったミッション(Union の形態は 3 分、大技はその長さ)。短く選んだら、その秒数で終わる(クリアにはならない)
+		var pick : float = choices[clampi(_opt_fixed, 0, choices.size() - 1)]
+		if pick < choices[-1]:
+			_Run.cut_time = pick
+		if _Run.fixed_duration(m) > 0.0:
+			seconds = pick
 	elif _Run.has_duration(m):
 		_Run.preferred_duration = seconds # 次に開いたときも、同じ秒数を選んでおく
 	_Run.begin(get_tree(), m, _opt_lives, _opt_plus, ship, seconds)
@@ -620,6 +654,7 @@ class PaperFrame extends Control:
 ## 一覧の1行(選んでいるときは、タイトルと同じ朱の帯を敷いて、文字を白にする)
 class MissionRow extends Control:
 	var name_label : Label
+	var name_cell : MarqueeCell
 	var state_label : Label
 	var rec_label : Label
 	var unlocked : bool = false
@@ -641,6 +676,8 @@ class MissionRow extends Control:
 	func _apply() -> void:
 		if name_label:
 			name_label.add_theme_color_override("font_color", Color.WHITE if selected else base_color)
+		if name_cell:
+			name_cell.set_scrolling(selected)
 		if state_label:
 			state_label.add_theme_color_override("font_color", Color.WHITE if selected else state_color)
 		if rec_label:

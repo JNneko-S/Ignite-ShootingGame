@@ -80,3 +80,84 @@ static func has_any() -> bool:
 		if FileAccess.file_exists(path_of(slot_name(i))):
 			return true
 	return false
+
+# ---------------------------------------------------------------- ステージごとの記録(一覧の下に出す)
+
+## ステージのシーン名 → [短い札, ステージ名, 道中の順番(周の中で、前のステージより小さくなったら次の周)]
+const STAGES := {
+	"stage1": ["1", "渡牙 -基地-", 1.0],
+	"stage2": ["2", "The Genius of the Ruined Track", 2.0],
+	"stage3": ["3", "大空を穿つ黒丸", 3.0],
+	"stage_sea_ice": ["EX", "吹雪、深海、台風", 3.5],
+	"stage4": ["4", "流牙 -決戦-", 4.0],
+}
+
+## 区切り(ステージ)ごとの行: {code(1-3 / 2-EX), name, gain(そのステージで稼いだ点), total, kills, deaths(古い記録は -1), loop, extra}
+static func stage_rows(data : Dictionary) -> Array:
+	var rows : Array = []
+	var loop := 1
+	var last_order := 0.0
+	var last_score := 0
+	for segment in data.get("segments", []):
+		var key := str(segment.get("scene", "")).get_file().get_basename()
+		if not STAGES.has(key):
+			continue
+		var info : Array = STAGES[key]
+		if segment.has("loop"):
+			loop = int(segment["loop"])
+		elif float(info[2]) < last_order:
+			loop += 1 # 古い記録(周を残していない): ステージの順番が戻ったら、次の周
+		last_order = float(info[2])
+		var total := int(segment.get("score", 0))
+		rows.append({
+			"code": "%d-%s" % [loop, info[0]],
+			"name": info[1],
+			"gain": maxi(total - last_score, 0),
+			"total": total,
+			"kills": int(segment.get("kills", 0)),
+			"deaths": int(segment.get("deaths", -1)),
+			"loop": loop,
+			"extra": key == "stage_sea_ice",
+		})
+		last_score = total
+	return rows
+
+## 一覧の ST の欄: 最後に遊んだステージ(1周目は「4」、2周目は「2-4」、Extra は「EX」)
+static func stage_code(rows : Array) -> String:
+	if rows.is_empty():
+		return ""
+	var last : Dictionary = rows.back()
+	var code := str(last["code"])
+	return code.substr(2) if int(last["loop"]) == 1 else code
+
+## 印(EXTRA STAGE 踏破・二周目突入・隠しボス撃破)
+static func badges(data : Dictionary, rows : Array) -> Array[String]:
+	var out : Array[String] = []
+	var result : Dictionary = data.get("result", {})
+	for i in rows.size():
+		if rows[i]["extra"]:
+			out.append("EXTRA STAGE 踏破" if i < rows.size() - 1 or str(result.get("end", "")) == "ALL CLEAR" else "EXTRA STAGE 到達")
+			break
+	if rows.any(func(r : Dictionary) -> bool: return int(r["loop"]) >= 2):
+		out.append("二周目突入")
+	if bool(result.get("hidden_boss", false)):
+		out.append("隠しボス撃破")
+	var deaths := 0
+	var known := not rows.is_empty()
+	for r in rows:
+		if int(r["deaths"]) < 0:
+			known = false
+		else:
+			deaths += int(r["deaths"])
+	if known and deaths == 0 and str(result.get("end", "")) == "ALL CLEAR":
+		out.append("ノーミス")
+	return out
+
+## 3 けたごとにカンマ
+static func comma(value : int) -> String:
+	var s := str(absi(value))
+	var out := ""
+	while s.length() > 3:
+		out = "," + s.right(3) + out
+		s = s.left(s.length() - 3)
+	return ("-" if value < 0 else "") + s + out

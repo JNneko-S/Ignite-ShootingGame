@@ -32,6 +32,16 @@ var _spin_sign : float = 1.0
 var _t : float = 0.0
 var _falling : bool = false
 var _smoke_in : float = 0.0
+## 爆風の反動(DeathExplosion の RECOIL_FALL が kick で入れる): 位置と傾きのずれ、その速さ
+var _kick : Vector2 = Vector2.ZERO
+var _kick_v : Vector2 = Vector2.ZERO
+var _kick_rot : float = 0.0
+var _kick_spin : float = 0.0
+
+## 部位の爆発の反動で、本体を少しだけ押す(push: px/秒、spin: ラジアン/秒)。墜ちる動きはそのまま
+func kick(push : Vector2, spin : float) -> void:
+	_kick_v += push
+	_kick_spin += spin
 
 func _ready() -> void:
 	_enemy = get_parent() as Enemy
@@ -77,6 +87,12 @@ func _process(delta : float) -> void:
 		if randf() < 0.18:
 			Explosion.spawn(get_tree(), Explosion.ZAKO, _enemy.global_position + Vector2(randf_range(-20, 20), randf_range(-20, 20)) * (1.0 - k * 0.6),
 					lerpf(1.2, 0.5, k))
+	# 反動: 押された勢いはすぐ弱まり、ずれた分は少し残る
+	_kick += _kick_v * delta
+	_kick_v = _kick_v.lerp(Vector2.ZERO, clampf(delta * 5.0, 0.0, 1.0))
+	_kick = _kick.limit_length(70.0)
+	_kick_rot += _kick_spin * delta
+	_kick_spin = lerpf(_kick_spin, 0.0, clampf(delta * 4.0, 0.0, 1.0))
 	_place()
 	if _t >= fall_time:
 		_impact()
@@ -87,9 +103,9 @@ func _place() -> void:
 		return
 	var k := clampf(_t / fall_time, 0.0, 1.0)
 	var e := k * k
-	_enemy.global_position = _from + Vector2(_offset.x * k, _offset.y * e)
+	_enemy.global_position = _from + Vector2(_offset.x * k, _offset.y * e) + _kick
 	_enemy.scale = _from_scale * lerpf(1.0, end_scale, e)
-	_enemy.rotation = _from_rotation + deg_to_rad(spin_degrees) * _spin_sign * e
+	_enemy.rotation = _from_rotation + deg_to_rad(spin_degrees) * _spin_sign * e + _kick_rot
 
 ## 地面に激突: 大きな爆発と衝撃波、画面が揺れて、機体は消える
 func _impact() -> void:

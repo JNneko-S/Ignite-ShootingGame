@@ -23,6 +23,11 @@ const UNION_DURATION : float = 180.0
 static var preferred_duration : float = DEFAULT_DURATION
 ## 選べる生き残る秒数(0 = 耐久)
 const DURATIONS : Array[float] = [20.0, 30.0, 60.0, 120.0, 180.0, 240.0, 300.0, 0.0]
+## 終わりが決まったボスのミッション(大技・Union の形態)で、決まった時間より短く選んだときの秒数。
+## その秒数を生き残ったら終わるが、クリアにはならない(0 なら、決まった時間どおり)
+static var cut_time : float = 0.0
+## 決まった時間より短く選べる秒数
+const SHORT_DURATIONS : Array[float] = [5.0, 10.0, 15.0, 20.0, 30.0, 60.0, 120.0]
 ## 一覧へ戻ったとき、同じ所を選ぶため
 static var last_stage : int = 0
 static var last_difficulty : int = 1
@@ -65,6 +70,25 @@ static func fixed_duration(m : Dictionary) -> float:
 	if str(m.get("kind", "")) == "union" and str(m.get("spell", "")) == "":
 		return UNION_DURATION
 	return 0.0
+
+## 終わりが決まったボスのミッションなら、その時間(大技はその長さ、Union の形態は 3 分)。ほかは 0
+static func fixed_time(m : Dictionary) -> float:
+	var kind := str(m.get("kind", ""))
+	if str(m.get("spell", "")) != "" and kind in ["spell", "union"]:
+		return float(m.get("spell_time", 0.0))
+	return fixed_duration(m)
+
+## 終わりが決まったボスのミッションで選べる秒数(決まった時間より短いもの、最後に決まった時間)
+static func fixed_choices(m : Dictionary) -> Array[float]:
+	var fixed := fixed_time(m)
+	var out : Array[float] = []
+	if fixed <= 0.0:
+		return out
+	for s in SHORT_DURATIONS:
+		if s < fixed - 0.01:
+			out.append(s)
+	out.append(fixed)
+	return out
 
 ## 秒数の表示(0 は耐久)
 static func duration_text(seconds : float) -> String:

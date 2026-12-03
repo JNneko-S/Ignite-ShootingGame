@@ -15,4 +15,7 @@ spread_angle = 60.0
 aim_at_player = true
 random_shot_angle = 8.0
 random_speed_ratio = 0.35
+bullet_delay = 0.05
+delay_order = 1
+whip_speed_step = 0.08
 bullet_speed = 110.0

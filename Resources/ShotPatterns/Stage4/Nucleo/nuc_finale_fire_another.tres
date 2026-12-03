@@ -21,5 +21,7 @@ spread_angle = 360.0
 aim_at_player = false
 base_angle = 22.5
 rotate_per_shot = -2.0
+bullet_delay = 0.0312
+whip_speed_step = 0.02
 bullet_speed = 120.0
 motion = Array[ExtResource("step")]([SubResource("m0")])

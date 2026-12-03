@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://gk8khh8pfyro"]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://b4tktkbtlf6j0"]
 
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_qars5"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
@@ -15,7 +15,7 @@ bullet_scene = ExtResource("e5")
 skip_auto_tuning = true
 shot_count = 2
 interval = 0.1232
-pause = 1.2
+pause = 1.35
 bullet_count = 39
 spread_angle = 360.0
 aim_at_player = false
@@ -30,7 +30,7 @@ skip_auto_tuning = true
 start_delay = 0.2
 shot_count = 10
 interval = 0.0792
-pause = 3.2
+pause = 3.6
 aim_at_player = false
 muzzle_offsets = Array[Vector2]([Vector2(-37.49, 9.66), Vector2(35.075, 8.97), Vector2(-157.78, -12.765), Vector2(156.17, -12.765), Vector2(-47.955, 35.19), Vector2(48.53, 33.58)])
 aim_at_point = true
@@ -46,7 +46,7 @@ bullet_scene = ExtResource("e4")
 skip_auto_tuning = true
 start_delay = 2.15
 interval = 0.088
-pause = 3.2
+pause = 3.6
 muzzle_offsets = Array[Vector2]([Vector2(0, 110.4)])
 ring3d_count = 38
 ring3d_radius = 58.0
@@ -64,7 +64,7 @@ bullet_scene = ExtResource("e5")
 skip_auto_tuning = true
 start_delay = 2.15
 interval = 0.088
-pause = 3.2
+pause = 3.6
 muzzle_offsets = Array[Vector2]([Vector2(0, 110.4)])
 ring3d_count = 25
 ring3d_radius = 42.0
@@ -82,7 +82,7 @@ bullet_scene = ExtResource("e6")
 skip_auto_tuning = true
 start_delay = 2.15
 interval = 0.088
-pause = 3.2
+pause = 3.6
 muzzle_offsets = Array[Vector2]([Vector2(0, 110.4)])
 ring3d_count = 15
 ring3d_radius = 27.0
@@ -99,7 +99,7 @@ bullet_scene = ExtResource("e7")
 skip_auto_tuning = true
 start_delay = 2.15
 interval = 0.088
-pause = 3.2
+pause = 3.6
 muzzle_offsets = Array[Vector2]([Vector2(0, 110.4)])
 ring3d_count = 8
 ring3d_radius = 14.0

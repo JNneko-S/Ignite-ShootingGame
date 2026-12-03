@@ -194,7 +194,7 @@ static func _boss_missions(stage_no : int, scene_path : String, event : SpawnEve
 			"title": "%s  %s" % [name, spell.spell_name], "stage": stage_no, "scene": scene_path,
 			"difficulty": difficulty, "loop": loop, "start_time": maxf(event.time - 1.5, 0.1),
 			"boss_scene": event.enemy_scene.resource_path, "boss_time": event.time, "boss_name": name,
-			"spell": String(spell.name)})
+			"spell": String(spell.name), "spell_time": spell.duration})
 	boss.free()
 	return out
 
@@ -217,7 +217,7 @@ static func _union_missions(stage_no : int, scene_path : String, difficulty : in
 		out.append({"key": spell_key(stage_no, 1, difficulty, file, spell.spell_name), "kind": "union",
 			"title": "UNION  %s" % spell.spell_name, "stage": stage_no, "scene": scene_path, "difficulty": difficulty,
 			"loop": 1, "start_time": 9999.0, "boss_scene": UNION_SCENE, "boss_time": -1.0, "boss_name": "UNION",
-			"spell": String(spell.name)})
+			"spell": String(spell.name), "spell_time": spell.duration})
 	boss.free()
 	return out
 

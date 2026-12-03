@@ -42,6 +42,8 @@ var close_kill : bool = false
 var ignite_kill : bool = false
 ## 中ボスか(StageRunner が、ボスのゲージを出すがボスの時間ボーナスのない敵に入れる)。大きいスコアアイテムを落とす
 var is_midboss : bool = false
+## 倒されずに画面の外へ帰った(時間切れで帰らせた・動きが終わって飛び去った)。二周目の中ボスなら、隠しステージの条件に数える
+var escaped : bool = false
 ## 同じ出現イベントで出た何体目か(0 から)。StageRunner が入れる
 var unit_index : int = 0
 ## 移動パターンの位置に足すずれ(SwayFollow が、背景の横揺れに合わせて入れる)。
@@ -104,6 +106,7 @@ func _run_pattern() -> void:
 					return
 		return
 	# 全ステップが終わったら(画面外に出ている想定)消す
+	escaped = true
 	queue_free()
 
 func _run_step(step : MoveStep) -> void:
@@ -250,6 +253,7 @@ func retreat() -> void:
 	if _is_dead or has_meta(&"retreating"):
 		return
 	set_meta(&"retreating", true)
+	escaped = true
 	retreated.emit(self)
 	for node in find_children("*", "", true, false):
 		if node is EnemyShooter:

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://gxojpyj47heo"]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://xlf0cmc6p4g3"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Green_Curve.tscn" id="e2"]
@@ -101,7 +101,7 @@ with_patterns = Array[ExtResource("e1")]([SubResource("p1")])
 start_delay = 0.6
 shot_count = 17
 interval = 0.0624
-pause = 1.452
+pause = 1.826
 aim_once_per_burst = true
 muzzle_offsets = Array[Vector2]([Vector2(0, 0), Vector2(-37.5, 9.7), Vector2(35.1, 9), Vector2(-157.8, -12.8), Vector2(156.2, -12.8)])
 ring3d_count = 4

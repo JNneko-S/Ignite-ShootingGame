@@ -131,6 +131,13 @@ const POWER_UP_LOCK_PATH := "res://GameScene/Item/power_up_lock.tscn"
 @export var hit_stop_time : float = 0.12
 @export var death_stop_time : float = 0.28
 
+@export_group("喰らいイグナイト(VESPA 以外)")
+## 被弾した瞬間から、この秒数(実際の時間。このあいだ時間がほぼ止まる)以内にイグナイトを押すと、被弾を取り消してイグナイトを出す。
+## ゲージを 1Lv 使う(Lv1 以上で、イグナイト中でないときだけ)。VESPA のカウンター(0.15秒+先押し0.08秒・ゲージ不要)よりずっとシビア
+@export var kurai_window : float = 0.05
+## 喰らいイグナイトが決まったあとの無敵(秒)
+@export var kurai_invincible_time : float = 0.5
+
 @export_group("機体ごとの決まり(GameManager が読む)")
 ## オフなら、ゲージのLvによる威力・移動の速さの補正を使わない(どのLvでも同じ)
 @export var use_level_scales : bool = true
@@ -552,31 +559,46 @@ func apply_power_up(kind : PowerUpItem.Kind) -> bool:
 			if add_option():
 				RunConfig.option_taken = true # 子機を取った(実績「完全地力主義」は取れなくなる)
 				HazardRank.add(5, 5, "OPTION")
+				if options_full():
+					_power_max("OPTION MAX!!")
 				return true
+			_power_max("MAX!!") # もう最大: 点数だけ入る
 			return false
 		PowerUpItem.Kind.RATE:
 			if rate_boost >= BOOST_MAX:
+				_power_max("MAX!!")
 				return false
 			rate_boost += 1
 			HazardRank.add(3, 3, "RATE UP")
 			boost_changed.emit()
-			FloatingText.spawn(get_tree(), global_position + Vector2(0, -36), "Bullet Speed Up!", Color(0.45, 0.8, 1.0))
+			if rate_boost >= BOOST_MAX:
+				_power_max("SPEED MAX!!" if power_boost < BOOST_MAX else "POWER MAX!!")
+			else:
+				FloatingText.spawn(get_tree(), global_position + Vector2(0, -36), "Bullet Speed Up!", Color(0.45, 0.8, 1.0))
 			return true
 		PowerUpItem.Kind.POWER:
 			if power_boost >= BOOST_MAX:
+				_power_max("MAX!!")
 				return false
 			power_boost += 1
 			HazardRank.add(6, 6, "POWER UP")
 			boost_changed.emit()
-			FloatingText.spawn(get_tree(), global_position + Vector2(0, -36), "Damage Up!", Color(1.0, 0.6, 0.25))
+			if power_boost >= BOOST_MAX:
+				_power_max("POWER MAX!!")
+			else:
+				FloatingText.spawn(get_tree(), global_position + Vector2(0, -36), "Damage Up!", Color(1.0, 0.6, 0.25))
 			return true
 		PowerUpItem.Kind.LOCK_SPEED:
 			return upgrade_lock_speed()
 		PowerUpItem.Kind.OPTION_PAIR:
 			var added := add_option()
 			added = add_option() or added
-			if added:
+			if added and options_full():
+				_power_max("OPTION MAX!!")
+			elif added:
 				FloatingText.spawn(get_tree(), global_position + Vector2(0, -36), "Option x2!", Color(0.45, 1.0, 0.6))
+			else:
+				_power_max("MAX!!")
 			return added
 		PowerUpItem.Kind.HEAL:
 			var to_level := int(get_meta(&"heal_level", 3))
@@ -587,6 +609,23 @@ func apply_power_up(kind : PowerUpItem.Kind) -> bool:
 			FloatingText.spawn(get_tree(), global_position + Vector2(0, -36), "IGNITE OK", Color(1.0, 0.8, 0.8), 12)
 			return false
 	return false
+
+## パワーアップ・子機が最大になったとき(と、最大のまま拾ったとき)の点数
+const POWER_MAX_BONUS : int = 5000
+
+## 子機がもう増やせないか
+func options_full() -> bool:
+	return options.size() >= max_options
+
+## 「MAX!!」を出して、POWER_MAX_BONUS 点を入れる
+func _power_max(text : String) -> void:
+	if not is_inside_tree():
+		return
+	var gm := ScoreBoard._game_manager(get_tree())
+	if gm:
+		gm.add_score(POWER_MAX_BONUS)
+	LevelUpPopup.show_text(get_tree(), global_position, text)
+	FloatingText.spawn(get_tree(), global_position + Vector2(0, -52), "+%d" % POWER_MAX_BONUS, Color(1.0, 0.9, 0.35))
 
 ## 子機を1つ増やす(最大 max_options)
 func add_option() -> bool:
@@ -710,6 +749,15 @@ func _on_hurtbox_recieved_damage(_damage: int) -> void:
 	# 無敵中・死亡中・デバッグの無敵中は被弾を無視する
 	if is_invincible() or DebugTools.invincible:
 		return
+	if _kurai_pending:
+		return # 喰らいイグナイトの受付中(このあいだの当たりは、まとめて1回)
+	# 喰らいイグナイト: 当たった瞬間に時間をほぼ止めて、押すのを待つ(間に合わなければ、ふつうに被弾)
+	if not _kurai_resolving and _kurai_possible():
+		_kurai_pending = true
+		_kurai_damage = _damage
+		_kurai_until = GameClock.usec() / 1000000.0 + kurai_window
+		HitStop.apply(get_tree(), kurai_window + 0.05, 0.02)
+		return
 	var hit_position := global_position
 	var hit_direction := _hit_direction()
 	var was_alive := _is_alive
@@ -729,6 +777,47 @@ func _on_hurtbox_recieved_damage(_damage: int) -> void:
 			hit_flame.burst(hit_position, hit_direction) # イグナイトが残っている: 撃たれた向きの先へ炎が噴き出す
 	elif was_alive and hit_flame:
 		hit_flame.scatter(hit_position) # イグナイトがない: 爆発して炎が散る
+
+# ---------------------------------------------------------------- 喰らいイグナイト(VESPA 以外)
+
+var _kurai_pending : bool = false
+var _kurai_resolving : bool = false
+var _kurai_damage : int = 0
+var _kurai_until : float = 0.0
+## 喰らいイグナイトが決まった回数
+var kurai_count : int = 0
+
+## 喰らいイグナイトを受け付けるか(VESPA は自分のカウンターがあるので使わない)
+func _kurai_possible() -> bool:
+	return kurai_window > 0.0 and _is_alive and ignite_available and not is_igniting and not ignite_blocked() 		and InputMap.has_action("UI_Ignite")
+
+## 受付中の入力は、こちらで見る(ヒットストップで物理がほぼ止まっていても、押したのが分かるように)
+func _process(_delta : float) -> void:
+	if not _kurai_pending:
+		return
+	if not _is_alive:
+		_kurai_pending = false
+		return
+	if Input.is_action_just_pressed("UI_Ignite"):
+		_kurai_success()
+	elif GameClock.usec() / 1000000.0 >= _kurai_until:
+		_kurai_pending = false
+		HitStop.reset()
+		_kurai_resolving = true
+		_on_hurtbox_recieved_damage(_kurai_damage) # 間に合わなかった: ふつうに被弾(機体ごとの処理も通す)
+		_kurai_resolving = false
+
+func _kurai_success() -> void:
+	_kurai_pending = false
+	kurai_count += 1
+	_hold_state = HoldState.DONE # 押しっぱなしでも、長押し(全Lv)にはしない
+	_set_charge(0.0)
+	HitStop.reset()
+	HitStop.apply(get_tree(), 0.1)
+	Rumble.play(Rumble.PLAYER_HIT)
+	start_invincibility(kurai_invincible_time)
+	FloatingText.spawn(get_tree(), global_position + Vector2(0, -26), "KURAI IGNITE!", Color(1.0, 0.6, 0.25), 12)
+	ignite_requested.emit(false) # ゲージを 1Lv 使って、イグナイトを出す
 
 ## 被弾した瞬間に、自機を赤 → 白 → 元の色に光らせる(ヒットストップ中も、実際の時間で進む)
 func _flash_hit() -> void:

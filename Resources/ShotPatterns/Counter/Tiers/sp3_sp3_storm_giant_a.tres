@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://c1uykkwglgicf"]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://dwm78sgu7h82n"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
 [ext_resource type="PackedScene" uid="uid://bbf2gojgvpe26" path="res://GameScene/Bullet/E_Massive_Light_Green.tscn" id="e2"]
@@ -16,8 +16,8 @@ bullet_scene = ExtResource("e2")
 another_only = true
 skip_auto_tuning = true
 another_made = true
-start_delay = 2.2
-pause = 2.88
+start_delay = 1.0
+pause = 2.16
 warning_time = 0.6
 mirror_curve_by_side = true
 muzzle_offsets = Array[Vector2]([Vector2(-200, 60), Vector2(200, 100)])

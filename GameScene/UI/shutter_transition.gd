@@ -47,13 +47,13 @@ func layout_open() -> void:
 func close(time : float = 0.5) -> void:
 	var half := _top.size.y
 	var fx_strength := 0.4
-	var tween := create_tween().set_parallel(true).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	var tween := create_tween().set_ignore_time_scale(true).set_parallel(true).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_top, "position:y", 0.0, time)
 	tween.tween_property(_bottom, "position:y", half, time)
 	if _fx:
 		var material := _fx.material as ShaderMaterial
 		tween.tween_method(func(v : float) -> void: material.set_shader_parameter("strength", v), 0.0, fx_strength, time)
-	await get_tree().create_timer(time * 0.36, true).timeout # 跳ねる動きで、最初に閉まりきる時刻
+	await get_tree().create_timer(time * 0.36, true, false, true).timeout # 跳ねる動きで、最初に閉まりきる時刻
 	SoundManager.play(open_sound, 0.75)
 	await tween.finished
 
@@ -70,7 +70,7 @@ func change_scene_and_open(path : String, force_loading : bool = false) -> void:
 	await get_tree().process_frame
 	SoundManager.play(open_sound)
 	var half := _top.size.y
-	var open := create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var open := create_tween().set_ignore_time_scale(true).set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	open.tween_property(_top, "position:y", -half - 4.0, open_time)
 	open.tween_property(_bottom, "position:y", half * 2.0 + 4.0, open_time)
 	if _fx:

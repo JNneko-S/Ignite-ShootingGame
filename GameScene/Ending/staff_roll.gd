@@ -88,11 +88,14 @@ func _leave() -> void:
 	SceneSwitcher.change(next_scene, 0.8)
 
 ## エンディングの曲
+## エンディングの曲の音量(dB)。うるさいと言われたので下げている
+const ENDING_MUSIC_DB := -9.0
 const ENDING_MUSIC := preload("res://Assets/Sounds/Music/AS_815435_SF宇宙、未来、近代的シューティングa.mp3")
 
 func _play_ending_music() -> void:
 	var music := AudioStreamPlayer.new()
 	music.name = "EndingMusic" # 曲の音量(BGM)で鳴らす
 	music.stream = ENDING_MUSIC
+	music.volume_db = ENDING_MUSIC_DB
 	add_child(music)
 	music.play()

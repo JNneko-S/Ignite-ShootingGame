@@ -36,5 +36,7 @@ rotate_per_shot = 7.5
 random_angle = 6.0
 random_speed_ratio = 0.45
 random_seed = 17
+bullet_delay = 0.0104
+whip_speed_step = 0.013
 bullet_speed = 520.0
 motion = Array[ExtResource("step")]([SubResource("st1"), SubResource("st2"), SubResource("st3")])

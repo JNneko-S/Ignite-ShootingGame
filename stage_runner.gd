@@ -66,6 +66,8 @@ var _waiting : bool = false
 var _wait_group : String = ""
 var _wait_timeout : float = 0.0
 var _wait_retreat : bool = false
+## このステージで、倒されずに帰った中ボスの出現(SpawnEvent)。何機かで出る中ボスも、1回の出現で1回だけ数える
+var _escaped_midboss_events : Dictionary = {}
 var _wait_elapsed : float = 0.0
 var _parallax : Array[Parallax2D] = []
 var _base_autoscroll : Array[Vector2] = []
@@ -329,6 +331,12 @@ func _on_final_boss_died(_boss : Enemy) -> void:
 			fade.tween_property(node, "modulate:a", 0.0, 0.6)
 			fade.tween_callback(node.queue_free)
 	await get_tree().create_timer(final_boss_clear_delay, false).timeout
+	# ボスの最期の演出(DeathExplosion の Finale)が長いときは、終わってから少し間を置いてクリアにする
+	var death := DeathExplosion.of(_boss) if is_instance_valid(_boss) else null
+	if death and death.playing:
+		while is_instance_valid(death) and death.playing:
+			await get_tree().process_frame
+		await get_tree().create_timer(1.0, false).timeout
 	if debug_log:
 		print("[Stage] クリア(最後のボスを撃破) t=%.1f" % stage_time)
 	_RunState.clear_checkpoint()
@@ -454,6 +462,7 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 	elif event.is_boss:
 		enemy.is_midboss = true # ゲージは出すが時間ボーナスのない敵 = 中ボス
 		_add_midboss_drop(enemy)
+		enemy.tree_exiting.connect(_on_midboss_exiting.bind(enemy, event))
 	# 段階の切り替え: ボスのシーンに BossPhaseController があれば、そちらを使う(SpawnEvent の Phases は使わない)
 	var has_controller := enemy.get_children().any(func(n : Node) -> bool: return n is BossPhaseController)
 	if not event.phases.is_empty() and not has_controller:
@@ -681,16 +690,20 @@ func _update_kill_wait(delta : float) -> void:
 		_loop_time -= length
 		_loop_next = 0
 
-## 時間切れ: 待っていた敵(ブラックスワンズなど)は、倒されずに画面の外へ帰る。二周目で帰らせた回数を数える
+## 時間切れ: 待っていた敵(ブラックスワンズなど)は、倒されずに画面の外へ帰る(帰った中ボスは _on_midboss_exiting で数える)
 func _retreat_waiting_enemies() -> void:
-	var retreated := 0
 	for node in get_tree().get_nodes_in_group(_wait_group):
 		if node is Enemy and not node._is_dead:
 			node.retreat()
-			retreated += 1
-	if retreated > 0 and RunConfig.loop >= 2:
-		RunConfig.timeout_retreats += 1
-		print("[Stage] 時間切れで帰らせた(二周目) 回数=%d" % RunConfig.timeout_retreats)
+
+## 中ボスが消えるとき: 倒されずに帰ったなら、二周目では隠しステージ(Sea Ice)の条件に数える(どのステージの中ボスでもよい)。
+## 時間切れで帰らせたときも、動きが終わって自分で飛び去ったときも数える。何機かで出る中ボスは、1回の出現で1回
+func _on_midboss_exiting(enemy : Enemy, event : SpawnEvent) -> void:
+	if not enemy.escaped or enemy._is_dead or RunConfig.loop < 2 or _escaped_midboss_events.has(event):
+		return
+	_escaped_midboss_events[event] = true
+	RunConfig.timeout_retreats += 1
+	print("[Stage] 中ボスが帰った(二周目) 回数=%d" % RunConfig.timeout_retreats)
 
 func _update_wait(delta : float) -> void:
 	if _kill_wait:

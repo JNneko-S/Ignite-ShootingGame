@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="2"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="3_pwct8"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_net_side_another.tres" id="another_ver"]
+[ext_resource type="Resource" uid="uid://bikwpqeylaetk" path="res://Resources/ShotPatterns/Stage3/s3_net_side_another.tres" id="another_ver"]
 
 [resource]
 script = ExtResource("1")
@@ -16,4 +16,7 @@ pause = 0.0
 bullet_count = 2
 spread_angle = 180.0
 aim_at_player = false
+bullet_delay = 0.05
+delay_order = 4
+whip_speed_step = 0.06
 bullet_speed = 80.0

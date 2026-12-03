@@ -15,4 +15,7 @@ interval = 0.2
 aim_once_per_burst = true
 line_count = 3
 line_speed_ratio = 0.13
+bullet_delay = 0.04
+delay_order = 3
+whip_turn_deg = 3.0
 bullet_speed = 160.0

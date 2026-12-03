@@ -36,4 +36,7 @@ reverse_every_shots = 24
 rotate_accel = 0.04
 line_count = 2
 line_speed_ratio = 0.25
+bullet_delay = 0.05
+delay_order = 4
+whip_speed_step = 0.02
 bullet_speed = 135.0

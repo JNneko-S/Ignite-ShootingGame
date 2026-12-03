@@ -17,4 +17,7 @@ angle_wave_amplitude = 22.0
 angle_wave_shots = 13
 line_count = 2
 line_speed_ratio = 0.18
+bullet_delay = 0.03
+delay_order = 4
+whip_speed_step = 0.06
 bullet_speed = 135.0

@@ -3,12 +3,13 @@ const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
 ## 実績(自動読み込み: Achievements)。user://achievements.cfg に保存する。
 ## 解除すると、画面の右上に小さく知らせる。デバッグ機能を使ったプレイ(DebugTools.used)では解除しない。
 ##
-## 実績を足すときは、LIST に [id, 名前, 説明, 隠す(解除するまで説明を伏せる)] を足して、
+## 実績を足すときは、LIST に [id, 名前, 説明, 隠す(解除するまで条件(説明)だけ伏せる。名前は見える)] を足して、
 ## 条件を満たしたところで Achievements.unlock("id") を呼ぶ。
 
 const PATH : String = "user://achievements.cfg"
 
-## [id, 名前, 説明, 隠す]
+## [id, 名前, 説明, 隠す, (完全に隠す)]
+## 完全に隠す(5つ目が true): 解除するまで、一覧に行そのものを出さず、実績の数(分母)にも入れない。解除すると現れて、数も増える
 const LIST : Array = [
 	["first_ignite", "点火", "イグナイトを初めて発動する", false],
 	["full_ignite", "全開放", "Lv5 のイグナイトを長押しで全て解き放つ", false],
@@ -34,7 +35,11 @@ const LIST : Array = [
 	["hidden_gunner", "伏兵、見つかる", "タンクの副砲を破壊する", false],
 	["one_more", "ワンモアチャレンジ", "ボス戦で撃墜される", false],
 	["hidden_boss_met", "目覚める災厄", "隠しボスに出会う", true],
-	["hidden_boss_down", "子の親殺し", "隠しボスを倒す", true],
+	["hidden_boss_down", "共鳴", "隠しボスを倒す", true],
+	["phantom_ship", "捻じ曲げられた幻影", "隠し機体を解放する", true],
+	["extra_reach", "出航する時", "Extra ステージに到達する", true],
+	["extra_clear", "好奇心こそ私の羅針盤", "Extra ステージをクリアする", true],
+	["fiction_to_reality", "虚構は現実へ", "隠し機体で隠しボスを倒す", true],
 	["normal_round", "NORMAL ROUND CLEAR", "一周目をクリアする", false],
 	["another_round", "ANOTHER ROUND CLEAR", "二周目をクリアする", true],
 	["congratulation", "congratulation!", "隠しボスを倒して、二周目をクリアする", true],
@@ -48,8 +53,8 @@ const LIST : Array = [
 	["pure_skill", "完全地力主義", "子機を一度も取らずに、NORMAL 以上で一周をノーミスでクリアする", false],
 	["crystal", "クリスタルは砕けない", "一周を、一度も被弾せず(ノーダメージ・ノーミス)にクリアする", false],
 	["daioujou", "大往生", "二周目をノーダメージで進み、隠しボスを撃破する", true],
-	["title_wait_10", "ここで何を待っているの？", "タイトル画面で 10 分間、何も操作しない", true],
-	["title_wait_30", "だから何を待っているの？", "タイトル画面で 30 分間、何も操作しない", true],
+	["title_wait_10", "ここで何を待っているの？", "タイトル画面で 10 分間、何も操作しない", true, true],
+	["title_wait_30", "だから何を待っているの？", "タイトル画面で 30 分間、何も操作しない", true, true],
 ]
 
 signal unlocked(id : String)
@@ -100,6 +105,10 @@ func _ready() -> void:
 		ignite_boss_kills = config.get_value("progress", "ignite_boss_kills", 0)
 		ships_unlocked = config.get_value("progress", "ships_unlocked", [])
 		ship_reveals_pending = config.get_value("progress", "ship_reveals_pending", [])
+		# 実績「捻じ曲げられた幻影」より前に隠し機体を解放していたセーブにも、黙って付けておく
+		if not ships_unlocked.is_empty() and not _unlocked.has("phantom_ship"):
+			_unlocked["phantom_ship"] = Time.get_datetime_string_from_system(false, true)
+			_save()
 
 func is_unlocked(id : String) -> bool:
 	return _unlocked.has(id)
@@ -107,6 +116,21 @@ func is_unlocked(id : String) -> bool:
 ## 解除した日時(なければ空)
 func unlocked_date(id : String) -> String:
 	return str(_unlocked.get(id, ""))
+
+## 解除するまで、名前も「？？？」にする実績(完全に隠す実績は、そもそも一覧に出ないので、念のため)
+const NAME_HIDDEN : Array[String] = ["title_wait_10", "title_wait_30"]
+
+## 完全に隠す実績か(LIST の 5 つ目)
+static func is_secret(entry : Array) -> bool:
+	return entry.size() > 4 and bool(entry[4])
+
+## 一覧に出す実績(完全に隠す実績は、解除したものだけ)
+func visible_list() -> Array:
+	return LIST.filter(func(entry : Array) -> bool: return not is_secret(entry) or _unlocked.has(entry[0]))
+
+## 一覧に出す実績のうち、解除した数(一覧の「解除した数 / 全体」の左)
+func visible_unlocked_count() -> int:
+	return visible_list().filter(func(entry : Array) -> bool: return _unlocked.has(entry[0])).size()
 
 func unlocked_count() -> int:
 	return _unlocked.size()
@@ -209,6 +233,8 @@ func on_stage_cleared(tree : SceneTree) -> void:
 	for n in 4:
 		if file == "stage%d.tscn" % (n + 1):
 			unlock("stage%d" % (n + 1))
+	if file == "stage_sea_ice.tscn":
+		unlock("extra_clear")
 	var gm := tree.current_scene as GameManager
 	if gm and gm.death_count == 0:
 		unlock("no_miss")
@@ -258,6 +284,8 @@ func on_hidden_boss_appeared() -> void:
 func on_hidden_boss_defeated() -> void:
 	RunConfig.hidden_boss_defeated = true
 	unlock("hidden_boss_down")
+	if RunConfig.ship and RunConfig.ship.unlock_id == "compass":
+		unlock("fiction_to_reality") # 隠し機体 COMPASS:32 で、隠しボスを倒した
 	if RunConfig.loop >= 2 and RunConfig.loop_hits == 0:
 		unlock("daioujou") # 二周目を一度も被弾せずに進み、隠しボスを倒した
 
@@ -429,6 +457,7 @@ func unlock_ship(id : String, label : String) -> void:
 	ship_reveals_pending.append(id)
 	_save()
 	_toast_queue.append(["解禁", "隠し機体 " + label])
+	unlock("phantom_ship") # 隠し機体を解放した
 	if not _toasting:
 		_show_toasts()
 

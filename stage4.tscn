@@ -3,6 +3,7 @@
 [ext_resource type="Resource" uid="uid://blkm2cc1bvajc" path="res://Resources/StageData/Stage4.tres" id="2_ai6t2"]
 [ext_resource type="AudioStream" uid="uid://db16gftfe8xra" path="res://Assets/Sounds/Music/AS_1609786_ゲーム／ループ・疾走感あるバトルBGM.mp3" id="10_32ul0"]
 [ext_resource type="AudioStream" uid="uid://b7nyt2vw5sw71" path="res://Assets/Sounds/Music/AS_1059216_◣WARNING！攻撃的で激しいロック◥.mp3" id="10_x3par"]
+[ext_resource type="AudioStream" uid="uid://jqn2t3wdhuij" path="res://Assets/Sounds/Music/RTPN - Sustain.mp3" id="13_kgi3d"]
 [ext_resource type="AudioStream" uid="uid://bu5bsfp8lynd7" path="res://Assets/Sounds/8_exile.mp3" id="18_kgi3d"]
 [ext_resource type="Script" uid="uid://cyfaycsma447k" path="res://Component/Stage/nucleo_ambience.gd" id="ambience"]
 [ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
@@ -11,7 +12,6 @@
 [ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
 [ext_resource type="Script" uid="uid://cc6dx6pmwhmpo" path="res://Component/Stage/ending_sequence.gd" id="ending"]
 [ext_resource type="Texture2D" uid="uid://bl41vuxusb8w3" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Industy/BG.png" id="industy"]
-[ext_resource type="AudioStream" uid="uid://u2j1svbuhh8e" path="res://Assets/Sounds/Music/Another/AS_1743126_ビッグビート色が強いブレイクビーツ.mp3" id="music_final"]
 [ext_resource type="AudioStream" uid="uid://bu65611iqelhe" path="res://Assets/Sounds/Music/Another/AS_1637238_激しいサイバーアラビアンエレクトロ.mp3" id="music_stage4"]
 [ext_resource type="Texture2D" uid="uid://b65b114vgc73o" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Nucleo Stage/BG/Stage_BG_Layer0.png" id="nucleo0"]
 [ext_resource type="Texture2D" uid="uid://bbqojbj7m1nh6" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Nucleo Stage/BG/Stage_BG_Layer1.png" id="nucleo1"]
@@ -101,7 +101,7 @@ max_ignite_level_power_scales = Array[float]([0.8, 0.8, 0.8, 1.0, 1.0])
 stage_music = ExtResource("music_stage4")
 boss_music = ExtResource("10_x3par")
 boss_music_by_name = Dictionary[String, AudioStream]({
-"最終兵器 ヌクレオアスピス": ExtResource("music_final")
+"最終兵器 ヌクレオアスピス": ExtResource("13_kgi3d")
 })
 another_boss_music = ExtResource("10_32ul0")
 resume_after_midboss = true

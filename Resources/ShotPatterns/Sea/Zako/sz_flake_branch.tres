@@ -11,4 +11,7 @@ loop = false
 bullet_count = 3
 spread_angle = 70.0
 aim_at_player = false
+bullet_delay = 0.03
+delay_order = 1
+whip_speed_step = 0.08
 bullet_speed = 135.0

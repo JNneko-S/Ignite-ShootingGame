@@ -20,4 +20,7 @@ line_count = 2
 line_speed_ratio = 0.1
 random_speed_ratio = 0.05
 random_seed = 7
+bullet_delay = 0.03
+delay_order = 4
+whip_speed_step = 0.06
 bullet_speed = 300.0

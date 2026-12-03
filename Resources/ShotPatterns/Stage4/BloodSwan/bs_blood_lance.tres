@@ -16,4 +16,7 @@ line_count = 4
 line_speed_ratio = 0.12
 aim_at_player = true
 aim_once_per_burst = true
+bullet_delay = 0.04
+delay_order = 3
+whip_turn_deg = 3.0
 bullet_speed = 240.0

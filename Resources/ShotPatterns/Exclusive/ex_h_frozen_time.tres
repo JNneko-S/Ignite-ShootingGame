@@ -60,5 +60,7 @@ aim_at_player = false
 random_angle = 180.0
 random_speed_ratio = 0.55
 random_seed = 5
+bullet_delay = 0.0114
+whip_speed_step = 0.0143
 bullet_speed = 150.0
 motion = Array[ExtResource("e4")]([SubResource("st2"), SubResource("st3"), SubResource("st4"), SubResource("st5")])

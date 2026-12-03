@@ -155,11 +155,15 @@
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp4h_fin_residue_spiral_h.tres" id="ct_sp4h_fin_residue_spiral_h"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp4h_extra1_h.tres" id="ct_sp4h_extra1_h"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp4h_sp4_hydra_heads_a.tres" id="ct_sp4h_sp4_hydra_heads_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp4h_fin_residue_spiral_a.tres" id="ct_sp4h_fin_residue_spiral_a"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp4h_extra1_a.tres" id="ct_sp4h_extra1_a"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp4h_extra2_a.tres" id="ct_sp4h_extra2_a"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Final/fin_hydra_missile.tres" id="fin_hydra_missile"]
 [ext_resource type="Script" path="res://Component/Boss/missile_laser_launcher.gd" id="missile_launcher"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp4h_extra3_a.tres" id="ct_sp4h_extra3_a"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Nucleo/Another/na3_residue_washer.tres" id="na3_residue_washer"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Nucleo/Another/na3_whip_hunt.tres" id="na3_whip_hunt"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Nucleo/Another/na3_hydra_necks.tres" id="na3_hydra_necks"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Nucleo/Another/na3_whip_needles.tres" id="na3_whip_needles"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(104.0, 260.0)
@@ -198,6 +202,8 @@ loop2_replace = true
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_nr3_turncoat_e"), ExtResource("l2_nr3_turncoat_n"), ExtResource("l2_nr3_turncoat_h"), ExtResource("l2_n3_web_e"), ExtResource("l2_n3_web_n"), ExtResource("l2_n3_web_h"), ExtResource("l2_nr3_cage_e"), ExtResource("l2_nr3_cage_n"), ExtResource("l2_nr3_cage_h"), ExtResource("l2_n3_q_galaxy_e"), ExtResource("l2_n3_q_galaxy_n"), ExtResource("l2_n3_q_galaxy_h")])
 sequence = Array[ExtResource("shot_script")]([ExtResource("fin_web_hydra"), ExtResource("fin_washer_hard"), ExtResource("fin_residue_terraces"), ExtResource("ex_h_footprint"), ExtResource("ex_n_residue_net"), ExtResource("fin_aim_lace"), ExtResource("fin_residue_spiral"), ExtResource("ex_h_residue_turncoat"), ExtResource("fin_washer_hard"), ExtResource("fin_hexagram_rage"), ExtResource("n_hell_gate")])
 loop2_patterns = Array[ExtResource("shot_script")]([])
+another_replace = true
+another_sequence = Array[ExtResource("shot_script")]([ExtResource("na3_residue_washer"), ExtResource("na3_whip_hunt"), ExtResource("na3_hydra_necks"), ExtResource("na3_whip_needles"), ExtResource("n_hell_gate")])
 
 
 [sub_resource type="Resource" id="main_p4"]
@@ -1393,7 +1399,7 @@ script = ExtResource("counter_spell")
 spell_name = "九頭竜 -ヒュドラ-"
 lethal = true
 duration = 16.0
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("ct_sp4h_sp4_hydra_heads_e"), ExtResource("ct_sp4h_fin_residue_spiral_e"), ExtResource("ct_sp4h_sp4_hydra_heads_n"), ExtResource("ct_sp4h_fin_residue_spiral_n"), ExtResource("ct_sp4h_sp4_hydra_heads_h"), ExtResource("ct_sp4h_fin_residue_spiral_h"), ExtResource("ct_sp4h_extra1_h"), ExtResource("ct_sp4h_sp4_hydra_heads_a"), ExtResource("ct_sp4h_fin_residue_spiral_a"), ExtResource("ct_sp4h_extra1_a"), ExtResource("ct_sp4h_extra2_a")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("ct_sp4h_sp4_hydra_heads_e"), ExtResource("ct_sp4h_fin_residue_spiral_e"), ExtResource("ct_sp4h_sp4_hydra_heads_n"), ExtResource("ct_sp4h_fin_residue_spiral_n"), ExtResource("ct_sp4h_sp4_hydra_heads_h"), ExtResource("ct_sp4h_fin_residue_spiral_h"), ExtResource("ct_sp4h_extra1_h"), ExtResource("ct_sp4h_sp4_hydra_heads_a"), ExtResource("ct_sp4h_extra1_a"), ExtResource("ct_sp4h_extra2_a"), ExtResource("ct_sp4h_extra3_a")])
 
 [node name="MissileLaserLauncher" type="Node" parent="."]
 script = ExtResource("missile_launcher")

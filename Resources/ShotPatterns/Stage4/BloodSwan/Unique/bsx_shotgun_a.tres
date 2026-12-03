@@ -20,4 +20,7 @@ rotate_per_shot = 6.0
 reverse_every_shots = 1
 random_speed_ratio = 0.3
 random_seed = 81
+bullet_delay = 0.0267
+delay_order = 4
+whip_speed_step = 0.0444
 bullet_speed = 288.0

@@ -47,4 +47,7 @@ pause = 2.4
 bullet_count = 3
 spread_angle = 34.0
 aim_once_per_burst = true
+bullet_delay = 0.03
+delay_order = 4
+whip_speed_step = 0.06
 motion = Array[ExtResource("e3")]([SubResource("st1"), SubResource("st2"), SubResource("st3"), SubResource("st4"), SubResource("st5")])

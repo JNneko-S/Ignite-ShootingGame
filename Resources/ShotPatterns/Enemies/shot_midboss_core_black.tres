@@ -31,5 +31,7 @@ aim_at_player = false
 rotate_per_shot = 5.6
 line_count = 2
 line_speed_ratio = 0.25
+bullet_delay = 0.0078
+whip_speed_step = 0.0097
 bullet_speed = 220.0
 motion = Array[ExtResource("2")]([SubResource("Resource_tgqxt"), SubResource("Resource_327hl"), SubResource("Resource_e6yy5")])

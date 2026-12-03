@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://jqn2t3wdhuij"
+path="res://.godot/imported/RTPN - Sustain.mp3-482854549c9a35af9c455abcb6653e93.mp3str"
+
+[deps]
+
+source_file="res://Assets/Sounds/Music/RTPN - Sustain.mp3"
+dest_files=["res://.godot/imported/RTPN - Sustain.mp3-482854549c9a35af9c455abcb6653e93.mp3str"]
+
+[params]
+
+loop=true
+loop_offset=9.35764
+bpm=0.450958354146314
+beat_count=1
+bar_beats=4
