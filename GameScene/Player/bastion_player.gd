@@ -327,7 +327,7 @@ func _update_boost(delta : float) -> void:
 	if _boost_left > 0.0:
 		_boost_left = maxf(_boost_left - delta, 0.0)
 		if sprite:
-			var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.02)
+			var pulse := 0.5 + 0.5 * sin(GameClock.msec() * 0.02)
 			var tint := Color.WHITE.lerp(after_ignite_tint, pulse)
 			sprite.self_modulate = Color(tint.r, tint.g, tint.b, 1.0) if _boost_left > 0.0 else Color.WHITE
 	elif sprite and sprite.self_modulate != Color.WHITE:
@@ -381,7 +381,7 @@ func _missile_look(bullet : Bullet) -> void:
 	bullet.modulate = Color(1.2, 1.1, 1.0, 1.0)
 	bullet.scale = Vector2.ONE * 1.1
 	bullet.damage_dealt.connect(func(_hurtbox) -> void:
-		var now := Time.get_ticks_msec()
+		var now := GameClock.msec()
 		if now - _last_blast_msec < MISSILE_BLAST_GAP_MSEC or not is_instance_valid(bullet):
 			return
 		_last_blast_msec = now

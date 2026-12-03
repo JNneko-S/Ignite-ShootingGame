@@ -29,6 +29,10 @@ var _gust : float = 0.0
 var _snow : Array[Vector4] = []   # x, y(0〜1), 大きさ, 落ちる速さ
 var _rain : Array[Vector3] = []   # x, y(0〜1), 長さの倍率
 var _gusts : Array[Vector4] = []  # x, y(0〜1), 長さ, 速さ
+## 暴風雨(ボス戦): 雪・雨・風をいっぱいにして、粒の濃さをそろえ(storm_alpha)、速くする(storm_speed 倍)
+var _storm : float = 0.0
+var _storm_alpha : float = 0.4
+var _storm_speed : float = 1.0
 
 func _ready() -> void:
 	top_level = true
@@ -70,14 +74,27 @@ func _on_signal(signal_name : String, text : String) -> void:
 			"wind": _target_wind = value
 
 ## 風の強さ(横へ流れる量)。突風でゆれる
+## 暴風雨にする(alpha = 粒の濃さ、speed = 速さの倍率)。2 秒ほどで切り替わる
+func storm(alpha : float = 0.4, speed : float = 3.0) -> void:
+	_storm_alpha = alpha
+	_storm_speed = speed
+	_target_snow = 1.0
+	_target_rain = 1.0
+	_target_wind = 1.0
+	change_time = 2.0
+	set_meta(&"storm_on", true)
+
 func wind() -> float:
 	return (0.03 + 0.85 * wind_level) * (0.7 + 0.5 * _gust)
 
-func _process(delta : float) -> void:
+func _process(real_delta : float) -> void:
+	if has_meta(&"storm_on"):
+		_storm = move_toward(_storm, 1.0, real_delta / 2.0)
+	var delta := real_delta * lerpf(1.0, _storm_speed, _storm) # 暴風雨のときは、粒が速く動く
 	_time += delta
-	snow = move_toward(snow, _target_snow, delta / maxf(change_time, 0.1))
-	rain = move_toward(rain, _target_rain, delta / maxf(change_time * 0.6, 0.1))
-	wind_level = move_toward(wind_level, _target_wind, delta / maxf(change_time * 0.8, 0.1))
+	snow = move_toward(snow, _target_snow, real_delta / maxf(change_time, 0.1))
+	rain = move_toward(rain, _target_rain, real_delta / maxf(change_time * 0.6, 0.1))
+	wind_level = move_toward(wind_level, _target_wind, real_delta / maxf(change_time * 0.8, 0.1))
 	_gust = 0.5 + 0.5 * sin(_time * 0.9) * sin(_time * 0.37 + 1.3)
 	var w := wind()
 	for i in _snow.size():
@@ -116,7 +133,7 @@ func _draw() -> void:
 	for i in snow_n:
 		var s := _snow[i]
 		var p := view.position + Vector2(s.x * view.size.x, s.y * view.size.y)
-		var a := 0.45 + 0.3 * snow
+		var a := lerpf(0.45 + 0.3 * snow, _storm_alpha, _storm)
 		var size := s.z * (1.0 + snow * 0.4)
 		if streak > 0.35:
 			draw_line(p, p - Vector2(streak * 26.0 * s.w * 7.0, -streak * 4.0), Color(1.0, 1.0, 1.0, a), maxf(size * 0.55, 1.0))
@@ -129,10 +146,10 @@ func _draw() -> void:
 		for i in rain_n:
 			var r := _rain[i]
 			var p := view.position + Vector2(r.x * view.size.x, r.y * view.size.y)
-			draw_line(p, p - slant * (26.0 + 38.0 * r.z) * (0.6 + rain), Color(0.75, 0.88, 1.0, 0.3 * rain + 0.08), 1.4)
+			draw_line(p, p - slant * (26.0 + 38.0 * r.z) * (0.6 + rain), Color(0.75, 0.88, 1.0, lerpf(0.3 * rain + 0.08, _storm_alpha, _storm)), 1.4)
 	# 突風の筋(風が強いとき)
 	if wind_level > 0.2:
 		var k := clampf((wind_level - 0.2) / 0.8, 0.0, 1.0) * (0.4 + 0.6 * _gust)
 		for g in _gusts:
 			var p := view.position + Vector2(g.x * view.size.x, g.y * view.size.y)
-			draw_line(p, p - Vector2(g.z, g.z * 0.06), Color(1.0, 1.0, 1.0, 0.22 * k), 2.0)
+			draw_line(p, p - Vector2(g.z, g.z * 0.06), Color(1.0, 1.0, 1.0, lerpf(0.22, _storm_alpha, _storm) * k), 2.0)

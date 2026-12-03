@@ -20,3 +20,21 @@ class_name ShipData
 ## イグナイトの焔の色(機体のイメージカラー)と、焔の芯の熱い色。透明なら PHOENIX の色
 @export var ignite_color : Color = Color(1.0, 0.32, 0.06)
 @export var ignite_hot_color : Color = Color(1.0, 0.88, 0.45)
+## 隠し機体: 空でなければ、Achievements.unlock_ship(この名前) で解禁されるまで、機体選択に出ない(COMPASS:32 など)
+@export var unlock_id : String = ""
+
+## 今、選べる機体か(隠し機体は、解禁してから。デバッグ機能が使えるときは、いつでも)
+func is_available() -> bool:
+	return unlock_id == "" or Achievements.is_ship_unlocked(unlock_id)
+## 機体の絵にかける材質(COMPASS:32 のソナーのノイズなど)。機体選択のプレビューと、選択の輪の中の絵にもかける。空なら、かけない
+@export var ship_material : Material
+
+## アイコン用の絵(残機・クリスタルの表示など)。横に何コマも並んだ絵なら、frame のコマだけを切り出す
+func icon_texture() -> Texture2D:
+	if texture == null or hframes <= 1:
+		return texture
+	var atlas := AtlasTexture.new()
+	atlas.atlas = texture
+	var w := texture.get_width() / float(hframes)
+	atlas.region = Rect2(w * clampi(frame, 0, hframes - 1), 0.0, w, texture.get_height())
+	return atlas

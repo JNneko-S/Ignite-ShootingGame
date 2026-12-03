@@ -1,6 +1,6 @@
 extends Node
 class_name LepidoAttacks
-## 全域対応型潜水艦 レピドの攻撃(Sea Ice Stage)。ボス(Enemy)の子に置く。レピドは、この3つの攻撃を、1つずつ順番に撃つ
+## 全域対応型潜水艦 レピド・コンパスの攻撃(Sea Ice Stage)。ボス(Enemy)の子に置く。レピドは、この3つの攻撃を、1つずつ順番に撃つ
 ## (ほかの砲台・ShotPattern は撃たない。混ざらないように、1つの攻撃が終わってから、少し休んで、次の攻撃へ)。
 ##
 ## ◆ 攻撃1 ソナー
@@ -15,7 +15,10 @@ class_name LepidoAttacks
 ##   ・自機を囲む、大きな輪の弾(すき間が2つ)が、ゆっくり狭まってくる。下からは、黒い泡が、ゆっくり浮かび上がる
 ## ◆ 攻撃4 氷魚雷(第二形態から)
 ##   ・大きな魚雷を扇に撃ち出す。魚雷はだんだん遅くなり、少しして雪の結晶の形に弾けて、弾をまき散らす
-## ◆ 攻撃5 氷山と津波(第三形態から)
+## ◆ 攻撃6 深海の闇(第三形態から。氷山と津波の代わり)
+##   ・画面が真っ暗になり、自機のまわりだけ明るい。暗がりに、ゆっくり沈む弾(マリンスノー)を撒く
+##   ・潜水艦がサーチライトを10秒くらい左右に振る。自機がライトに入ると、光の中の弾が自機へ集まる(ライトの振れる向きにも流される)。LepidoAbyss が描く
+## ◆ 攻撃5 氷山と津波(第三形態から)(今は使っていない)
 ##   ・画面の上から氷山(IceBlock)が流れてくる。続けて、すき間が1つある弾の横一列(津波)が、何度も押し寄せる。
 ##     氷山の陰に隠れてもよいし、ショットで割って(氷砕)まわりの弾を消してもよい
 ## 形態が進むほど、攻撃の種類が増え、ソナーの円も増える(第一形態 1重 → 第二形態 2重 → 第三形態 3重)。
@@ -36,11 +39,11 @@ var _cage : Dictionary = {}
 var _waves : Array = []
 
 ## 攻撃の順番(形態ごと。最後まで撃ったら、最初のソナーへ戻る)
-enum Attack { SONAR, TYPHOON, DEEP, TORPEDO, ICEBERG }
+enum Attack { SONAR, TYPHOON, DEEP, TORPEDO, ICEBERG, ABYSS }
 const ORDERS : Array = [
 	[Attack.SONAR, Attack.TYPHOON, Attack.DEEP],
 	[Attack.SONAR, Attack.TORPEDO, Attack.TYPHOON, Attack.DEEP],
-	[Attack.SONAR, Attack.ICEBERG, Attack.TORPEDO, Attack.TYPHOON, Attack.DEEP],
+	[Attack.SONAR, Attack.ABYSS, Attack.TORPEDO, Attack.TYPHOON, Attack.DEEP],
 ]
 ## 登場の演出のあいだ(泳ぎ始めるまで)、受けるダメージを 1 にしているか
 var _entrance_lock : bool = false
@@ -138,6 +141,8 @@ func _run_cycle() -> void:
 				await _torpedo_turn(id)
 			Attack.ICEBERG:
 				await _iceberg_turn(id)
+			Attack.ABYSS:
+				await _abyss_turn(id)
 		if not _alive(id):
 			break
 		_turn = (_turn + 1) % order.size()
@@ -172,7 +177,7 @@ func muzzle() -> Vector2:
 ## 主砲を撃ったときの反動(弾を出すたびに呼ばれるので、間を空ける)
 var _last_kick_msec : int = 0
 func _kick_main() -> void:
-	var now := Time.get_ticks_msec()
+	var now := GameClock.msec()
 	if now - _last_kick_msec < 140:
 		return
 	_last_kick_msec = now
@@ -273,9 +278,14 @@ func _update_waves() -> void:
 # ---------------------------------------------------------------- ソナーの檻
 
 ## 檻の半径(px。直径は自機 3 つ分くらい)。波が当たったとき、この距離までの弾が檻になる。形を作るあいだは、JOIN までに近づいた弾も加わる
+## (広めに集めて、檻の外を空ける。空いている所から抜けた先に、弾が残らないように)
 const CAGE_RADIUS : float = 80.0
-const CAGE_CATCH : float = 165.0
-const CAGE_JOIN : float = 135.0
+const CAGE_CATCH : float = 270.0
+const CAGE_JOIN : float = 240.0
+## 弾が檻の形へ集まる速さ(px/秒。CATCH の端からでも、CAGE_FORM のうちに届く)
+const CAGE_GATHER_SPEED : float = 380.0
+## 抜けた先の通り道: 空いている所の先、檻の縁からこの距離までに入ってきた弾は、檻がまわっているあいだ、はじけて消える
+const CAGE_EXIT_CLEAR : float = 170.0
 ## 檻ができるまで・できてからまわっている時間(秒)。そのあと中心へ縮む
 const CAGE_FORM : float = 0.8
 const CAGE_HOLD : float = 0.5
@@ -372,7 +382,7 @@ func _update_cage(delta : float) -> void:
 		for item in items:
 			var bullet := item["b"] as EnemyBullet
 			var target := c + Vector2.from_angle(float(item["ang"])) * CAGE_RADIUS
-			bullet.global_position = bullet.global_position.move_toward(target, 260.0 * delta)
+			bullet.global_position = bullet.global_position.move_toward(target, CAGE_GATHER_SPEED * delta)
 		if is_instance_valid(fx):
 			fx.alpha = clampf(t / 0.3, 0.0, 1.0)
 		return
@@ -386,6 +396,7 @@ func _update_cage(delta : float) -> void:
 		fx.gap = float(_cage["gap"]) + turn
 	if t < CAGE_FORM + CAGE_HOLD:
 		# 2. 円になって、まわる(空いている所も一緒にまわる)
+		_clear_exits(c, float(_cage["gap"]) + turn)
 		var k := clampf(spin_t / 0.15, 0.0, 1.0)
 		for item in items:
 			var bullet := item["b"] as EnemyBullet
@@ -724,6 +735,52 @@ func _tide_wall(view : Rect2, gap_x : float, f : float) -> void:
 			bullet.rotation = 0.0
 		x += step
 
+
+# ---------------------------------------------------------------- 深海の闇(第三形態から)
+
+## 画面を暗くして、サーチライトを LIGHT_TIME 秒振る。そのあいだ、ゆっくり沈む弾(マリンスノー)を、扇に撒き続ける
+const ABYSS_LIGHT_TIME : float = 10.0
+func _abyss_turn(id : int) -> void:
+	var abyss := _enemy.get_node_or_null("LepidoAbyss") as LepidoAbyss
+	if abyss == null:
+		return
+	var f := factor()
+	abyss.begin()
+	await get_tree().create_timer(1.3, false).timeout
+	if not _alive(id):
+		abyss.finish()
+		return
+	abyss.set_light(true)
+	var t := 0.0
+	var gap := 0.5 / sqrt(f)
+	var k := 0
+	while t < ABYSS_LIGHT_TIME:
+		if not _alive(id):
+			abyss.finish()
+			return
+		_marine_snow(f, k)
+		k += 1
+		await get_tree().create_timer(gap, false).timeout
+		t += gap
+	abyss.set_light(false)
+	await get_tree().create_timer(1.0, false).timeout
+	abyss.finish()
+	await get_tree().create_timer(0.7, false).timeout
+
+## マリンスノー: 主砲から、下向きの広い扇に、ゆっくり沈む青い弾を撒く(毎回、扇の向きを少しずつずらす)
+func _marine_snow(f : float, k : int) -> void:
+	var count := roundi(6.0 * f) + 1
+	var spread := deg_to_rad(150.0)
+	var base := PI / 2.0 + sin(k * 0.7) * deg_to_rad(18.0)
+	for i in count:
+		var a := base - spread * 0.5 + spread * (float(i) + randf_range(0.2, 0.8)) / count
+		var bullet := _make_bullet(BLUE, _center())
+		if bullet == null:
+			return
+		var dir := Vector2.from_angle(a)
+		bullet.setup(dir, randf_range(78.0, 104.0) * (0.85 + 0.15 * f), 1.0)
+		bullet.rotation = dir.angle() + PI / 2.0
+
 # ---------------------------------------------------------------- ソナーの波(見た目と、広がり)
 
 class SonarWave extends Node2D:
@@ -802,3 +859,18 @@ class CageFx extends Node2D:
 			var tip := dir * (radius + 22.0)
 			var back := dir * (radius + 8.0)
 			draw_colored_polygon(PackedVector2Array([tip, back + side * 7.0, back - side * 7.0]), Color(1.0, 1.0, 0.7, 0.75 * alpha * blink))
+
+## 檻の空いている所(gap と反対側)から抜けた先の通り道に入ってきた弾を、消す(抜けた先で、いきなり弾に当たらないように)
+func _clear_exits(c : Vector2, gap : float) -> void:
+	var half := deg_to_rad(CAGE_GAP_DEG) * 0.5 + deg_to_rad(12.0)
+	for node in get_tree().get_nodes_in_group("enemy_bullet"):
+		var bullet := node as EnemyBullet
+		if bullet == null or not bullet.is_normal() or bullet.has_meta(&"caged") or bullet.counter_hp_ratio > 0.0:
+			continue
+		var offset := bullet.global_position - c
+		var d := offset.length()
+		if d < CAGE_RADIUS - 10.0 or d > CAGE_RADIUS + CAGE_EXIT_CLEAR:
+			continue
+		var ang := offset.angle()
+		if absf(angle_difference(ang, gap)) < half or absf(angle_difference(ang, gap + PI)) < half:
+			bullet.vanish()

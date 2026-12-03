@@ -127,11 +127,11 @@ mouse_filter = 2
 
 [node name="Label" type="Label" parent="Menu" unique_id=643233873]
 layout_mode = 0
-offset_left = 132.0
-offset_top = -296.0
-offset_right = 237.0
-offset_bottom = -278.0
-text = "v0.941 beta"
+offset_left = 138.0
+offset_top = -298.0
+offset_right = 243.0
+offset_bottom = -280.0
+text = "v0.95 beta"
 label_settings = SubResource("LabelSettings_jhy2k")
 
 [node name="Bar" type="ColorRect" parent="Menu" unique_id=1500000002]

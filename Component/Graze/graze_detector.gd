@@ -51,6 +51,8 @@ func _update_radius() -> void:
 		circle.radius = value
 
 func _on_area_entered(area : Area2D) -> void:
+	if HitOrder.defer(_on_area_entered, self, area):
+		return # 同じフレームの当たりは、まとめて決まった順番で処理する(リプレイがずれないように)
 	if not active:
 		return
 	if area is Hitbox and area.damage_source_type == Hitbox.DamageSourceType.Enemy:

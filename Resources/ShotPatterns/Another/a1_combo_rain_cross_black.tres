@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://duv5ac450d8c2"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Bermuda.tscn" id="1_f5kpe"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_bt2vm"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="3_oip7n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_combo_cross_curve_black.tres" id="4_1ktbt"]
+[ext_resource type="PackedScene" uid="uid://c7s461oab2s80" path="res://GameScene/Bullet/E_Bermuda.tscn" id="1_f5kpe"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_bt2vm"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="3_oip7n"]
+[ext_resource type="Resource" uid="uid://bweqyy5i3avqx" path="res://Resources/ShotPatterns/Another/a1_combo_cross_curve_black.tres" id="4_1ktbt"]
 
 [resource]
 script = ExtResource("3_oip7n")

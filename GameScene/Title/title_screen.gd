@@ -12,7 +12,7 @@ const _AnotherRound := preload("res://GameScene/Title/another_round.gd")
 ##        START       : 出撃する機体の選択画面へ
 ##        OPTION      : オプション(OptionPanel)を開く
 ##        SCORE BOARD : 過去 20 回のスコア(ScoreBoardPanel)を開く
-##        REPLAY      : (まだ作っていない。準備中と出る)
+##        REPLAY      : 保存したリプレイ(ReplayPanel)を選んで再生する。プレイが終わって戻ってきたときは、残すか聞く
 ##        EXIT        : ゲームを終わる
 ##   戻るボタン(イグナイト / Esc)で、「Press Any Key」に戻る。
 
@@ -37,8 +37,6 @@ var _practice : bool = false
 @export var bar_color : Color = Color(0.8, 0.14, 0.06)
 ## 後ろの輪(2つ)が回る速さ(1秒に回る角度、度)
 @export var ring_spin_speeds : Array[float] = [6.0, -4.0]
-## REPLAY を選んだときに出す文字
-@export var replay_message : String = "REPLAY は準備中です"
 
 ## ノーコンティニューで最終面をクリアしたあと、EndingSequence が true にする。
 ## タイトル画面が出たら、操作を受け付けずに「Another Round」の合図を見せて、二周目の一面へ進む
@@ -67,6 +65,8 @@ var _bar_tween : Tween
 var _toast_tween : Tween
 ## START の両側の ◀ ▶(← → で PRACTICE に切り替えられる印。フォントに ◀ ▶ の字がないので、三角形を描く)
 var _start_arrows : StartArrows
+## REPLAY の一覧・保存の画面(シーンには置かず、SCORE BOARD の見た目を借りて作る)
+var _replay : ReplayPanel
 
 func _ready() -> void:
 	_show_rate_tier_up.call_deferred()
@@ -84,6 +84,7 @@ func _ready() -> void:
 	_option.closed.connect(_on_panel_closed)
 	_score_board.closed.connect(_on_panel_closed)
 	_achievements.closed.connect(_on_panel_closed)
+	_make_replay_panel()
 	# 黒から明ける
 	_fade.visible = true
 	_fade.color.a = 1.0
@@ -93,6 +94,8 @@ func _ready() -> void:
 	if another_round_pending:
 		another_round_pending = false
 		_another_round()
+	elif Replay.is_recording() or not Replay.pending.is_empty():
+		_ask_save_replay_soon() # 終わったばかりのプレイのリプレイを、残すか聞く
 
 ## 二周目へ: タイトルを少し見せたあと、グリッチが走って「Welcome to Another Round」。終わったら一面へ
 func _another_round() -> void:
@@ -260,8 +263,8 @@ func _decide() -> void:
 		Item.ACHIEVEMENTS:
 			_open_panel(_achievements)
 		Item.REPLAY:
-			SoundManager.play(back_sound)
-			_show_toast(replay_message)
+			_replay.save_mode = false
+			_open_panel(_replay)
 		Item.EXIT:
 			SoundManager.play(confirm_sound)
 			_leave(func() -> void: get_tree().quit())
@@ -397,3 +400,44 @@ func _show_rate_tier_up() -> void:
 		return
 	await get_tree().create_timer(0.6).timeout
 	RateTierUp.play(get_tree(), "GAME RATE", float(change[0]), float(change[1]), float(change[1]) >= 16.0 and float(change[0]) < 16.0)
+
+# ---------------------------------------------------------------- リプレイ
+
+func _make_replay_panel() -> void:
+	_replay = ReplayPanel.new()
+	_replay.name = "ReplayPanel"
+	_replay.font = _score_board.font
+	_replay.move_sound = _score_board.move_sound
+	_replay.confirm_sound = _score_board.confirm_sound
+	_replay.back_sound = _score_board.back_sound
+	_replay.size = get_viewport_rect().size # 中身は、開く前の大きさで作る
+	add_child(_replay)
+	move_child(_replay, _score_board.get_index() + 1)
+	_replay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_replay.closed.connect(_on_panel_closed)
+	_replay.play_requested.connect(_play_replay)
+
+## 記録は、このシーンの最初の物理フレームで終わる(_ready より後)ので、終わるのを待ってから聞く
+func _ask_save_replay_soon() -> void:
+	for i in 10:
+		if not Replay.is_recording():
+			break
+		await get_tree().physics_frame
+	if not Replay.pending.is_empty():
+		_ask_save_replay()
+
+## プレイが終わって戻ってきた: メニューを出して、リプレイを残す枠を選ぶ画面を開く
+func _ask_save_replay() -> void:
+	if _state != Phase.PRESS:
+		return
+	_show_menu()
+	_index = Item.REPLAY
+	_select(_index, false)
+	_replay.save_mode = true
+	_open_panel(_replay)
+
+func _play_replay(data : Dictionary) -> void:
+	_replay.visible = false
+	_on_panel_closed()
+	_index = Item.REPLAY
+	_leave(func() -> void: Replay.play(data))

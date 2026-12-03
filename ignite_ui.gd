@@ -33,6 +33,12 @@ var _time_fill : ColorRect
 var _time_left : float = 0.0
 var _time_total : float = 0.0
 
+## ゲージの名前(COMPASS:32 は「SONAR」)。GameManager が bind の前に入れる
+var head_text : String = "IGNITE"
+## COMPASS:32 のゲージ: 緑のソナー画面風で、伸びるバーではなく「■■■□□」のマス目。GameManager が bind の前に入れる
+var sonar_style : bool = false
+var _sonar_cells : SonarCells
+
 ## 「IGNITE Lv3」の「Lv」(白)と数字(レベルごとの色)。IGNITE だけがグラデーションの文字(新しい配置)
 var _lv_label : Label
 var _num_label : Label
@@ -76,7 +82,7 @@ func _refresh_time() -> void:
 	if _time_fill == null:
 		_make_time_fill()
 	var on := _time_left > 0.0 and _time_total > 0.0
-	_time_fill.visible = on
+	_time_fill.visible = on and _sonar_cells == null # ソナーのゲージは、マス目が残り時間を数える
 	if on:
 		var ratio := clampf(_time_left / _time_total, 0.0, 1.0)
 		_time_fill.position = Vector2.ZERO
@@ -114,6 +120,8 @@ func _process(delta : float) -> void:
 	for item in [bar, label, percent_label, _hold_label, _lv_label, _num_label]:
 		if item:
 			item.self_modulate.a = _near_alpha
+	if _sonar_cells:
+		_sonar_cells.self_modulate.a = _near_alpha
 	_update_hold(delta)
 
 ## 「Lv」と数字を、IGNITE の文字の子として作る(一緒に弾む)。HOLD の印も作る
@@ -152,7 +160,7 @@ func _place_level_labels(lv : int) -> void:
 		return
 	var settings := label.label_settings
 	var font := settings.font if settings.font else ThemeDB.fallback_font
-	var head := font.get_string_size("IGNITE ", HORIZONTAL_ALIGNMENT_LEFT, -1, settings.font_size).x
+	var head := font.get_string_size(head_text + " ", HORIZONTAL_ALIGNMENT_LEFT, -1, settings.font_size).x
 	var lv_w := font.get_string_size("Lv", HORIZONTAL_ALIGNMENT_LEFT, -1, settings.font_size).x
 	_lv_label.position = Vector2(head, 0.0)
 	_lv_label.size = Vector2(lv_w + 2.0, label.size.y)
@@ -172,7 +180,7 @@ func _update_hold(delta : float) -> void:
 		if holding:
 			var lv : int = (_player as Player).max_ignite_level
 			_hold_label.text = "HOLD Lv%d" % lv
-			_hold_label.label_settings.font_color = LEVEL_COLORS[clampi(lv, 0, LEVEL_COLORS.size() - 1)].lerp(HOLD_COLOR, 0.4)
+			_hold_label.label_settings.font_color = LEVEL_COLORS[clampi(lv, 0, LEVEL_COLORS.size() - 1)].lerp(Color(0.45, 1.0, 0.6) if sonar_style else HOLD_COLOR, 0.4 if not sonar_style else 0.75)
 	if not holding:
 		return
 	_hold_time += delta
@@ -186,6 +194,8 @@ func _update_hold(delta : float) -> void:
 
 func bind(gauge : IgniteGauge) -> void:
 	_gauge = gauge
+	if sonar_style and _sonar_cells == null:
+		_apply_sonar_style()
 	gauge.progress_changed.connect(_on_progress_changed) # level_changed のあとに必ず出る
 	_target = _gauge_value()
 	_set_shown(_target, false)
@@ -236,10 +246,10 @@ func _set_shown(value : float, pop : bool) -> void:
 		var first := _shown_level < 0
 		_shown_level = lv
 		if _lv_label:
-			label.text = "IGNITE"
+			label.text = head_text
 			_place_level_labels(lv)
 		else:
-			label.text = ("IGNITE %d" if old_style else "IGNITE Lv%d") % lv
+			label.text = (head_text + (" %d" if old_style else " Lv%d")) % lv
 		if pop and not first:
 			_pop_label(1.4)
 
@@ -299,7 +309,7 @@ func _start_glow() -> void:
 	if _glow_tween and _glow_tween.is_valid():
 		return
 	_glow_tween = create_tween().set_loops()
-	_glow_tween.tween_property(bar, "modulate", Color(1.5, 1.25, 0.9), 0.6)\
+	_glow_tween.tween_property(bar, "modulate", Color(0.95, 1.6, 1.05) if sonar_style else Color(1.5, 1.25, 0.9), 0.6)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_glow_tween.tween_property(bar, "modulate", Color.WHITE, 0.6)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -364,3 +374,125 @@ func set_boss_push(px : float) -> void:
 	for node in _push_bases:
 		if is_instance_valid(node):
 			(node as Control).position.y = _push_bases[node] + px
+
+# ---------------------------------------------------------------- COMPASS:32 のソナーのゲージ
+
+## 緑のソナー画面風にする: 文字は緑、バーはマス目(SonarCells)に描きかえる
+func _apply_sonar_style() -> void:
+	var empty := StyleBoxEmpty.new()
+	bar.add_theme_stylebox_override("background", empty)
+	bar.add_theme_stylebox_override("fill", empty)
+	bar.show_percentage = false
+	_sonar_cells = SonarCells.new()
+	_sonar_cells.ui = self
+	_sonar_cells.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sonar_cells.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bar.add_child(_sonar_cells)
+	var mat := label.material as ShaderMaterial
+	if mat:
+		mat = mat.duplicate() as ShaderMaterial
+		mat.set_shader_parameter("top_color", Color(0.75, 1.0, 0.8))
+		mat.set_shader_parameter("bottom_color", Color(0.2, 0.85, 0.45))
+		label.material = mat
+	if label.label_settings:
+		var settings := label.label_settings.duplicate() as LabelSettings
+		if old_style:
+			settings.font_color = Color(0.35, 1.0, 0.55)
+		settings.outline_color = Color(0.0, 0.08, 0.04)
+		settings.shadow_color = Color(0.2, 1.0, 0.45, 0.35)
+		label.label_settings = settings
+	if percent_label and percent_label.label_settings:
+		var pct := percent_label.label_settings.duplicate() as LabelSettings
+		pct.font_color = Color(0.5, 1.0, 0.65)
+		pct.outline_color = Color(0.0, 0.08, 0.04)
+		percent_label.label_settings = pct
+
+## マス目に出す割合: イグナイト(ソナー)中は残り時間、ふだんはレベル内の進捗
+func _sonar_ratio() -> float:
+	if _time_left > 0.0 and _time_total > 0.0:
+		return clampf(_time_left / _time_total, 0.0, 1.0)
+	return bar.value
+
+## ソナーのゲージ: 「■■■□□」のマス目。暗い緑の地に、点いたマスは緑に光る
+##   ・ソナーの光が、左から右へ、くり返し通る(通ったマスが明るくなる)
+##   ・次に点くマスは、ソナーの反応のように、ゆっくり明滅する
+##   ・マスが点いた瞬間、そのマスから四角い波紋が広がる
+##   ・走査線と、ちらつくノイズ
+class SonarCells extends Control:
+	const GREEN : Color = Color(0.3, 1.0, 0.5)
+	const BRIGHT : Color = Color(0.8, 1.0, 0.85)
+	const DIM : Color = Color(0.12, 0.45, 0.25)
+	var ui : IgniteUI
+	var _t : float = 0.0
+	var _lit : int = -1
+	var _pings : Array = [] # [マスの番号, 経った秒数]
+
+	func _cells() -> int:
+		return 20 if size.x > 200.0 else 10
+
+	func _cell_rect(i : int, n : int) -> Rect2:
+		var gap := 2.0
+		var w := (size.x - gap * (n + 1)) / n
+		return Rect2(Vector2(gap + i * (w + gap), 1.0), Vector2(w, maxf(size.y - 2.0, 2.0)))
+
+	func _process(delta : float) -> void:
+		_t += delta
+		var n := _cells()
+		var lit := clampi(int(floorf(ui._sonar_ratio() * n + 0.0001)), 0, n)
+		if _lit >= 0 and lit > _lit:
+			for i in range(_lit, lit):
+				_pings.append([i, 0.0])
+		_lit = lit
+		for p in _pings:
+			p[1] += delta
+		_pings = _pings.filter(func(p : Array) -> bool: return p[1] < 0.45)
+		queue_redraw()
+
+	func _draw() -> void:
+		var n := _cells()
+		var ratio := ui._sonar_ratio()
+		var timing := ui._time_left > 0.0
+		# 暗い緑の地と、枠
+		draw_rect(Rect2(Vector2(-1, -1), size + Vector2(2, 2)), Color(0.0, 0.08, 0.04, 0.8))
+		draw_rect(Rect2(Vector2(-1, -1), size + Vector2(2, 2)), Color(0.2, 0.75, 0.4, 0.55), false, 1.0)
+		# ソナーの光(左から右へ)
+		var sweep := fmod(_t / 1.6, 1.0) * (size.x + 80.0) - 40.0
+		var warn := timing and ui._time_left < 1.0 and int(ui._time_left * 8.0) % 2 == 0
+		for i in n:
+			var r := _cell_rect(i, n)
+			var cx := r.get_center().x
+			var near := exp(-pow((cx - sweep) / 22.0, 2.0))
+			var flicker := _hash(i, floorf(_t * 14.0)) * 0.18
+			if i < _lit or ratio >= 1.0:
+				var c := GREEN.lerp(BRIGHT, near * 0.8)
+				if warn:
+					c = Color(1.0, 0.45, 0.35)
+				c.v = c.v * (0.85 + flicker)
+				draw_rect(r, c)
+				draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), Color(BRIGHT, 0.7)) # 上のふちの光
+			else:
+				draw_rect(r, Color(0.0, 0.18, 0.09, 0.85))
+				var edge := DIM
+				if i == _lit:
+					# 次に点くマス: 反応のように明滅し、たまった分だけ、うっすら満ちる
+					var part := ratio * n - _lit
+					var blink := 0.5 + 0.5 * sin(_t * 7.0)
+					draw_rect(Rect2(r.position, Vector2(r.size.x * part, r.size.y)), Color(GREEN, 0.25 + 0.2 * blink))
+					edge = DIM.lerp(GREEN, 0.4 + 0.5 * blink)
+				edge = edge.lerp(GREEN, near * 0.5)
+				draw_rect(r, edge, false, 1.0)
+		# 走査線
+		var y := 0.0
+		while y < size.y:
+			draw_line(Vector2(0, y), Vector2(size.x, y), Color(0.0, 0.0, 0.0, 0.18), 1.0)
+			y += 2.0
+		# ソナーの光の帯
+		draw_rect(Rect2(Vector2(sweep - 1.0, -1.0), Vector2(2.0, size.y + 2.0)), Color(BRIGHT, 0.35))
+		# マスが点いた瞬間の、四角い波紋
+		for p in _pings:
+			var k : float = p[1] / 0.45
+			var r := _cell_rect(int(p[0]), n).grow(2.0 + 7.0 * k)
+			draw_rect(r, Color(BRIGHT, 0.8 * (1.0 - k)), false, 1.0)
+
+	static func _hash(a : int, b : float) -> float:
+		return fposmod(sin(a * 127.1 + b * 311.7) * 43758.5453, 1.0)

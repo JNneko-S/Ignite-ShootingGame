@@ -75,6 +75,10 @@ var loop2_entered : Array = []
 var rate_b_count : int = 0
 ## イグナイトでボス(中ボスも)を倒した回数(HARD の Union の条件)
 var ignite_boss_kills : int = 0
+## 解禁した隠し機体(ShipData.unlock_id)。achievements.cfg の [progress]
+var ships_unlocked : Array = []
+## 解禁したが、まだ機体選択で「お披露目」をしていない隠し機体(次に機体選択を開いたときに、1回だけ演出する)
+var ship_reveals_pending : Array = []
 ## ANOTHER の解禁に要る、RATE A の回数と、実績の数
 const ANOTHER_RATE_A_NEEDED : int = 5
 const ANOTHER_ACHIEVEMENTS_NEEDED : int = 8
@@ -94,6 +98,8 @@ func _ready() -> void:
 		loop2_entered = config.get_value("progress", "loop2_entered", [])
 		rate_b_count = config.get_value("progress", "rate_b_count", 0)
 		ignite_boss_kills = config.get_value("progress", "ignite_boss_kills", 0)
+		ships_unlocked = config.get_value("progress", "ships_unlocked", [])
+		ship_reveals_pending = config.get_value("progress", "ship_reveals_pending", [])
 
 func is_unlocked(id : String) -> bool:
 	return _unlocked.has(id)
@@ -136,6 +142,8 @@ func _save() -> void:
 	config.set_value("progress", "loop2_entered", loop2_entered)
 	config.set_value("progress", "rate_b_count", rate_b_count)
 	config.set_value("progress", "ignite_boss_kills", ignite_boss_kills)
+	config.set_value("progress", "ships_unlocked", ships_unlocked)
+	config.set_value("progress", "ship_reveals_pending", ship_reveals_pending)
 	config.save(PATH)
 
 # ---------------------------------------------------------------- 難易度 ANOTHER の解禁
@@ -227,7 +235,7 @@ func _on_game_clear() -> void:
 				if RunConfig.loop == 1:
 					_unlock_another() # HARD の一周目をノーコンティニューでクリア: ANOTHER を解禁
 			RunConfig.ANOTHER: unlock("another_dimension")
-	if not RunConfig.shot_damage_used and RunConfig.ship:
+	if not RunConfig.shot_damage_used and RunConfig.ship and RunConfig.ship.unlock_id == "":
 		unlock("ignite_only_" + RunConfig.ship.ship_name.to_lower())
 	# Union のプラクティスの解禁: NORMAL 以上でクリアした機体を覚える
 	if RunConfig.ship and RunConfig.difficulty >= 1 and not DebugTools.used and not _PracticeRun.active:
@@ -406,3 +414,39 @@ func _show_toasts() -> void:
 		tween.tween_callback(panel.queue_free)
 		await tween.finished
 	_toasting = false
+
+# ---------------------------------------------------------------- 隠し機体の解禁
+
+## 隠し機体を選べるか(解禁したか。デバッグパネルの C でも解禁できる)
+func is_ship_unlocked(id : String) -> bool:
+	return id in ships_unlocked
+
+## 隠し機体を解禁する(label は知らせに出す名前)。デバッグ機能を使ったプレイ・プラクティスでは、解禁しない
+func unlock_ship(id : String, label : String) -> void:
+	if id in ships_unlocked or DebugTools.used or _PracticeRun.active:
+		return
+	ships_unlocked.append(id)
+	ship_reveals_pending.append(id)
+	_save()
+	_toast_queue.append(["解禁", "隠し機体 " + label])
+	if not _toasting:
+		_show_toasts()
+
+## デバッグパネルから、隠し機体を解禁する(デバッグ機能を使っていても、解禁して保存する)
+func debug_unlock_ship(id : String, label : String) -> void:
+	if id in ships_unlocked:
+		return
+	ships_unlocked.append(id)
+	ship_reveals_pending.append(id)
+	_save()
+	_toast_queue.append(["解禁", "隠し機体 " + label])
+	if not _toasting:
+		_show_toasts()
+
+## 機体選択が、お披露目する隠し機体を受け取る(受け取ったら、もう演出しない)
+func take_ship_reveals() -> Array:
+	var ids := ship_reveals_pending.duplicate()
+	if not ids.is_empty():
+		ship_reveals_pending.clear()
+		_save()
+	return ids

@@ -169,8 +169,8 @@ func _start() -> void:
 		await _rush_in()
 	else:
 		# ゆっくり入ってくる(中ボス): 汽笛と走る音を鳴らしながら
-		_entry_sound_end_msec = Time.get_ticks_msec() + int(maxf(_length_of(horn_sound), _length_of(rush_sound)) * 1000.0)
-		_horn_end_msec = Time.get_ticks_msec() + int(_length_of(horn_sound) * 1000.0)
+		_entry_sound_end_msec = GameClock.msec() + int(maxf(_length_of(horn_sound), _length_of(rush_sound)) * 1000.0)
+		_horn_end_msec = GameClock.msec() + int(_length_of(horn_sound) * 1000.0)
 		if horn_sound:
 			_play(horn_sound, -2.0)
 		if rush_sound:
@@ -183,8 +183,8 @@ func _start() -> void:
 ## 暴走列車の登場: 猛スピードで突っ込んできて、急ブレーキで止まる。車輪から火花が散り、画面が揺れる
 func _rush_in() -> void:
 	var lead := horn_lead if horn_sound else 0.0
-	_entry_sound_end_msec = Time.get_ticks_msec() + int(maxf(_length_of(horn_sound), lead + _length_of(rush_sound)) * 1000.0)
-	_horn_end_msec = Time.get_ticks_msec() + int(_length_of(horn_sound) * 1000.0)
+	_entry_sound_end_msec = GameClock.msec() + int(maxf(_length_of(horn_sound), lead + _length_of(rush_sound)) * 1000.0)
+	_horn_end_msec = GameClock.msec() + int(_length_of(horn_sound) * 1000.0)
 	if horn_sound:
 		_play(horn_sound, -2.0)
 		await _wait(horn_lead) # 汽笛が鳴ってから、突っ込んでくる
@@ -224,13 +224,13 @@ func _rush_in() -> void:
 func entry_sound_remaining() -> float:
 	if _entry_sound_end_msec == 0:
 		return 99.0
-	return maxf(float(_entry_sound_end_msec - Time.get_ticks_msec()) / 1000.0, 0.0)
+	return maxf(float(_entry_sound_end_msec - GameClock.msec()) / 1000.0, 0.0)
 
 ## 汽笛(ファーン)が鳴り終わるまでの残り(秒)。まだ鳴らしていなければ 99
 func horn_remaining() -> float:
 	if _horn_end_msec == 0:
 		return 99.0
-	return maxf(float(_horn_end_msec - Time.get_ticks_msec()) / 1000.0, 0.0)
+	return maxf(float(_horn_end_msec - GameClock.msec()) / 1000.0, 0.0)
 
 func _length_of(stream : AudioStream) -> float:
 	return stream.get_length() if stream else 0.0

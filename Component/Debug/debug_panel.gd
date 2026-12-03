@@ -49,6 +49,8 @@ func _input(event : InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or not DebugTools.unlocked:
 		return
+	if Replay.is_playing():
+		return # リプレイの再生中は、デバッグパネルを開かない
 	if key.keycode == KEY_F1 and not key.shift_pressed:
 		if get_tree().paused and not visible:
 			return # ポーズ中(隠しコマンドの入力中も)は開かない
@@ -81,6 +83,10 @@ func _input(event : InputEvent) -> void:
 			var records = load("res://Component/Practice/practice_records.gd")
 			records.unlock_all(catalog.all_keys())
 			_say("プラクティスを全解禁")
+		KEY_C:
+			# 隠し機体 COMPASS:32 を解禁する(保存される。機体選択に戻ると選べる)
+			Achievements.debug_unlock_ship("compass", "COMPASS:32")
+			_say("隠し機体 COMPASS:32 を解禁")
 		KEY_U:
 			# 裏ボス Union 戦へ: Bエンドの条件を満たしたことにして、ラスボスをすぐ倒し、脱出を飛ばして Union の登場から
 			DebugTools.force_b_end = true
@@ -114,7 +120,7 @@ func _build_text() -> String:
 	lines.append("P 次のステージへ")
 	lines.append("K Sea Ice(隠しステージ)へ")
 	lines.append("L ラスボス戦へ  E エンディングへ  U 裏ボス(Union)戦へ")
-	lines.append("O プラクティス全解禁")
+	lines.append("O プラクティス全解禁  C 隠し機体(COMPASS:32)解禁")
 	lines.append("")
 	lines.append("FPS %d  弾 %d  敵 %d" % [Engine.get_frames_per_second(),
 		get_tree().get_nodes_in_group("enemy_bullet").size(), get_tree().get_nodes_in_group("enemy").size()])

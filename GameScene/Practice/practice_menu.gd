@@ -76,7 +76,7 @@ var _age : float = 0.0
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_ships = _load_ships()
+	_ships = _load_ships().filter(func(s) -> bool: return s != null and (s as ShipData).is_available()) # 隠し機体は、解禁してから
 	if RunConfig.ship:
 		for i in _ships.size():
 			if _ships[i] and _ships[i].resource_path == RunConfig.ship.resource_path:

@@ -33,7 +33,7 @@ static func _white() -> ImageTexture:
 static func muzzle(shooter : Node2D, pattern : ShotPattern, aim_angle : float) -> void:
 	if not is_instance_valid(shooter) or not shooter.is_inside_tree() or _alive >= MAX_ALIVE:
 		return
-	var now := Time.get_ticks_msec()
+	var now := GameClock.msec()
 	if now - int(shooter.get_meta(&"attack_fx_msec", -100000)) < MUZZLE_GAP_MSEC:
 		return
 	shooter.set_meta(&"attack_fx_msec", now)

@@ -118,7 +118,7 @@ func _play_big(body : Node2D) -> void:
 		if sound:
 			SoundManager.play(sound, randf_range(0.9, 1.1), -4.0) # 連鎖の音は少し小さく、高さをばらす
 		SpriteShake.shake(body, 4.0 * shake_scale)
-		await tree.create_timer(interval).timeout
+		await tree.create_timer(interval, false).timeout
 
 	# 大爆発: 中心に大きな爆発と衝撃波、周りに小さな爆発
 	var center := body.global_position + rect.get_center()

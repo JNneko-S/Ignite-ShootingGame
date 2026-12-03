@@ -1,21 +1,20 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://ddbhsiogwqx1"]
 
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="b_normal"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="b_normal"]
 
 [resource]
 script = ExtResource("shot")
 bullet_scene = ExtResource("b_normal")
 another_made = true
-start_delay = 0.5
 shot_count = 24
 interval = 0.321
 pause = 3.5
 bullet_count = 15
 aim_at_player = false
-parallel_spacing = 26.0
 from_screen_top = true
+parallel_spacing = 26.0
 gap_size = 6
 gap_wave_amplitude = 0.75
 gap_wave_shots = 20

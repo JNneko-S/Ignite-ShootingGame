@@ -46,6 +46,8 @@ func _ready() -> void:
 				break
 
 func _on_area_entered(area : Area2D) -> void:
+	if HitOrder.defer(_on_area_entered, self, area):
+		return # 同じフレームの当たりは、まとめて決まった順番で処理する(リプレイがずれないように)
 	if not (area is EnemyBullet and area.is_ignited()):
 		return
 	_swallow(area)

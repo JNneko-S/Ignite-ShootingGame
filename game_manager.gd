@@ -252,6 +252,10 @@ func _ready() -> void:
 		_screen_effect = screen_effect_scene.instantiate() as IgniteScreenEffect
 		add_child(_screen_effect)
 
+	if ui and player and "gauge_name" in player:
+		ui.head_text = str(player.get("gauge_name")) # COMPASS:32 は「SONAR」
+	if ui and player and player.has_method("start_sonar"):
+		ui.sonar_style = true # COMPASS:32 は、緑のソナー画面風の、マス目のゲージ
 	if ui:
 		ui.bind(ignite)
 	else:
@@ -572,6 +576,10 @@ func _start_ignite_effect(levels : int) -> void:
 	EnemyBullet.set_chain_allowed(levels >= chain_min_level)
 	player.set_igniting(true)
 	player.set_max_ignite(_max_levels if player.is_igniting else 0)
+	if player.has_method("start_sonar"):
+		# COMPASS:32: イグナイトの代わりにソナー(単押し)・弾のバリア(長押し)。弾は焼かない
+		player.call("start_sonar", levels, duration, _max_levels > 0)
+		return
 	if player.ignite_aura:
 		player.ignite_aura.apply_level(levels, max_radius, final_radius, duration)
 	if _screen_effect:

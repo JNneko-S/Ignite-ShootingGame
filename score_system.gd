@@ -347,7 +347,7 @@ func _drop_boss_items(at : Vector2, bonus : int) -> void:
 		small_items += randi_range(LOOP2_EXTRA_ITEMS.x, LOOP2_EXTRA_ITEMS.y)
 	if small_items > 0:
 		items.append_array(spawn_items(at, boss_small_item_value * small_items, small_items, 2.4))
-	await get_tree().create_timer(boss_drop_collect_delay).timeout
+	await get_tree().create_timer(boss_drop_collect_delay, false).timeout
 	if not is_inside_tree():
 		return
 	for item in items:

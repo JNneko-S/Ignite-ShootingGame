@@ -698,7 +698,7 @@ func _on_grazed(bullet : Area2D, density : int) -> void:
 	graze_hit.emit(bullet.global_position, density)
 	grazed_bullet.emit(bullet)
 	graze_effect.emitting = true
-	var now := Time.get_ticks_msec()
+	var now := GameClock.msec()
 	if now - _last_graze_sound_msec >= int(graze_sound_interval * 1000.0):
 		_last_graze_sound_msec = now
 		SoundManager.play_on_channel(&"player_graze", graze_sound, randf_range(0.95, 1.05)) # 高さを少しばらして、続けて鳴っても単調にしない

@@ -270,9 +270,9 @@ func _on_grazed(bullet : Area2D, density : int) -> void:
 
 # ---------------------------------------------------------------- カウンター
 
-## 実際の時間(秒)。ヒットストップ中も進む
+## ゲームの時計(秒、GameClock)。ヒットストップ中も進む(ポーズ中は止まる)
 func _now() -> float:
-	return Time.get_ticks_usec() / 1000000.0
+	return GameClock.usec() / 1000000.0
 
 func _has_gauge() -> bool:
 	return shot_look_level >= 1

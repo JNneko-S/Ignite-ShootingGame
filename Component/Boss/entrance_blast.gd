@@ -40,7 +40,7 @@ func _hold_fire() -> void:
 			shooters.append(node)
 			node.stop()
 	holding = true
-	await get_tree().create_timer(hold_fire_time).timeout
+	await get_tree().create_timer(hold_fire_time, false).timeout
 	holding = false
 	if not is_instance_valid(boss) or (boss is Enemy and boss._is_dead):
 		return
@@ -59,7 +59,7 @@ func _hold_fire() -> void:
 func _play() -> void:
 	var tree := get_tree()
 	if delay > 0.0:
-		await tree.create_timer(delay).timeout
+		await tree.create_timer(delay, false).timeout
 	var view := CameraView.visible_rect(get_parent() as Node2D)
 	var top := view.position.y
 	# 真ん中の大爆発

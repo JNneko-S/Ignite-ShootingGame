@@ -93,6 +93,7 @@ func play(score : int, difficulty : int = 1) -> void:
 	_shake(4.0)
 	await wash.finished
 
+	Replay.note_game_over()
 	get_tree().paused = true # ゲームを止める
 	_can_input = true # ここからは、文字が出ている途中でも、すぐ選べる
 	# GAME OVER が大きく現れて、締まる

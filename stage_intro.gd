@@ -231,7 +231,7 @@ func _play() -> void:
 	_flash_screen(0.55, 0.3)
 	_play_sound(TELEPORT_SOUND, 1.0, -2.0)
 	for n in 3: # キラキラ…
-		get_tree().create_timer(0.12 + n * 0.11).timeout.connect(_play_sound.bind(SPARKLE_SOUND, 1.7 + n * 0.25, -12.0))
+		get_tree().create_timer(0.12 + n * 0.11, false).timeout.connect(_play_sound.bind(SPARKLE_SOUND, 1.7 + n * 0.25, -12.0))
 	_mothership.visible = true
 	for thruster in _thrusters:
 		thruster.emitting = true
@@ -418,7 +418,7 @@ func _play_sound(stream : AudioStream, pitch : float = 1.0, volume_db : float = 
 	sound.finished.connect(sound.queue_free)
 
 func _wait(seconds : float) -> void:
-	await get_tree().create_timer(seconds).timeout
+	await get_tree().create_timer(seconds, false).timeout
 
 ## 雲を、カメラに映る範囲いっぱいに広げる
 func _fit_clouds(area : Rect2) -> void:
@@ -439,7 +439,7 @@ func _detach(spawn : Vector2) -> void:
 	# 切り離された自機のまわりで、星がまたたく
 	_detach_twinkle.global_position = spawn
 	_detach_twinkle.emitting = true
-	get_tree().create_timer(0.8).timeout.connect(func() -> void:
+	get_tree().create_timer(0.8, false).timeout.connect(func() -> void:
 		if is_instance_valid(_detach_twinkle):
 			_detach_twinkle.emitting = false)
 

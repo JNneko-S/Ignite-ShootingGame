@@ -90,7 +90,7 @@ var _break_hurtbox : Hurtbox
 func just_revealed_from_offscreen(within_msec : int) -> bool:
 	if _revealed_msec == 0:
 		return false # まだ画面に入ったと分かっていない(念のため守らない)
-	return _revealed_msec - _born_msec > 80 and Time.get_ticks_msec() - _revealed_msec <= within_msec
+	return _revealed_msec - _born_msec > 80 and GameClock.msec() - _revealed_msec <= within_msec
 
 func _ready() -> void:
 	damage_source_type = DamageSourceType.Enemy
@@ -108,10 +108,10 @@ func _ready() -> void:
 	add_child(notifier)
 	notifier.screen_exited.connect(queue_free)
 	# 画面の外で生まれて、カメラが動いて画面に入ってきた弾か(自機の理不尽な被弾を防ぐのに使う)
-	_born_msec = Time.get_ticks_msec()
+	_born_msec = GameClock.msec()
 	notifier.screen_entered.connect(func() -> void:
 		if _revealed_msec == 0:
-			_revealed_msec = Time.get_ticks_msec())
+			_revealed_msec = GameClock.msec())
 	# 画面の外で撃たれた弾(画面外から撃ってくるボス)は、画面に入らないまま遠くへ行ったら消す
 
 func setup(dir : Vector2, spd : float, dmg : float, acc : float = 0.0) -> void:
@@ -131,7 +131,7 @@ func set_window(pattern : ShotPattern, origin : Vector2) -> void:
 ## 中心から見た向きが、回る帯([速さ × 時刻, + 幅] 度)の中なら大きく、外ならふつうの大きさ。帯はすべての弾で同じ時計で回る
 func _apply_window() -> void:
 	var p := _window_pattern
-	var t := Time.get_ticks_msec() / 1000.0
+	var t := GameClock.msec() / 1000.0
 	var start := fposmod(p.window_speed_deg * t, 360.0)
 	var angle := fposmod(rad_to_deg((global_position - _window_origin).angle()), 360.0)
 	var inside := fposmod(angle - start, 360.0) <= p.window_width_deg
@@ -453,12 +453,14 @@ func ignite(params : IgniteParams, chain_until_msec : int, is_chain : bool = fal
 	set_deferred("monitoring", true)
 
 func _on_area_entered(area : Area2D) -> void:
+	if HitOrder.defer(_on_area_entered, self, area):
+		return # 同じフレームの当たりは、まとめて決まった順番で処理する(リプレイがずれないように)
 	match _state:
 		BulletState.IGNITED:
 			# 連鎖: 反射弾が他の敵弾に触れたら反射させる(連鎖が許可されている間のみ)
 			if not _chain_allowed or not _params.chain_enabled:
 				return
-			if Time.get_ticks_msec() > _chain_until_msec:
+			if GameClock.msec() > _chain_until_msec:
 				return
 			if area is EnemyBullet and area.is_normal():
 				area.ignite(_params, _chain_until_msec, true)

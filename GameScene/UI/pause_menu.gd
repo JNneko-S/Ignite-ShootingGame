@@ -108,9 +108,11 @@ func _process(delta : float) -> void:
 		if _pressed([pause_action]):
 			_cancel_countdown()
 		return
-	_check_debug_chord(delta)
-	if _code_left > 0.0 or Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_F1):
-		return # 隠しコマンドの入力中は、メニューを動かさない(Shift + Space で決定しないように)
+	# リプレイの再生中は、記録した入力だけでメニューを動かす(実際のキーで隠しコマンドを見ない)
+	if not Replay.is_playing():
+		_check_debug_chord(delta)
+		if _code_left > 0.0 or Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_F1):
+			return # 隠しコマンドの入力中は、メニューを動かさない(Shift + Space で決定しないように)
 	if _confirm and _pressed([pause_action, "UI_Ignite", "ui_cancel"]):
 		SoundManager.play(move_sound, 0.7)
 		_close_confirm()

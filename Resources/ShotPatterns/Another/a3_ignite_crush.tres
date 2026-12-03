@@ -1,19 +1,20 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://cy705kkxx7j26"]
 
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="3_0d24o"]
+[ext_resource type="Resource" uid="uid://bmchkd1hqx0vf" path="res://Resources/ShotPatterns/Another/a3_ignite_crush_black.tres" id="black_ver"]
+[ext_resource type="PackedScene" uid="uid://bbf2gojgvpe26" path="res://GameScene/Bullet/E_Massive_Light_Green.tscn" id="b_massive"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3_ignite_crush_black.tres" id="black_ver"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Massive_Light_Green.tscn" id="b_massive"]
 
 [resource]
 script = ExtResource("shot")
 bullet_scene = ExtResource("b_massive")
-another_made = true
-soften_others = 2.5
 black_version = ExtResource("black_ver")
+another_made = true
 start_delay = 0.8
 shot_count = 3
 interval = 0.25
 pause = 2.6
+soften_others = 2.5
 bullet_count = 60
 spread_angle = 170.0
 aim_at_player = false

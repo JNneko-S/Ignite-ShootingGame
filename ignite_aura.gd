@@ -226,6 +226,8 @@ func _spawn_flare() -> void:
 # ---------------------------------------------------------------- 焼却
 
 func _on_area_entered(area : Area2D) -> void:
+	if HitOrder.defer(_on_area_entered, self, area):
+		return # 同じフレームの当たりは、まとめて決まった順番で処理する(リプレイがずれないように)
 	if debug_log:
 		print("[IgniteAura] 入った: %s / EnemyBullet=%s / layer=%d" % [
 			area.get_path(), area is EnemyBullet, area.collision_layer])

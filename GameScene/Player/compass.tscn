@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://ctusdf1x37n0w" path="res://player.tscn" id="1_base"]
+[ext_resource type="Script" path="res://GameScene/Player/compass_player.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/New Player Ship/New_Ship_strip5.png" id="3_tex"]
+[ext_resource type="ShaderMaterial" path="res://GameScene/Player/compass_sonar_skin.tres" id="4_skin"]
+
+[node name="Player" unique_id=257047966 instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+ignite_damage_scale = 1.2
+max_ignite_power_scale = 1.0
+max_ignite_level_power_scales = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0])
+max_ignite_full_focus_power = false
+max_ignite_laser = false
+max_ignite_time_scale = 0.4
+ignite_durations_override = Array[float]([2.5, 3.0, 3.5, 4.0, 4.5])
+
+[node name="Sprite2D" parent="." index="2" unique_id=1093960595]
+material = ExtResource("4_skin")
+position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("3_tex")
+hframes = 5
+frame = 2
+
+[editable path="Ignite"]
+[editable path="Hurtbox"]

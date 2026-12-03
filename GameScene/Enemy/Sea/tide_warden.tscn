@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Script" path="res://Component/Motion/frame_cycle.gd" id="cycle"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Sea/m_tide_warden.tres" id="move"]
+[ext_resource type="Script" path="res://Component/Sea/water_boat.gd" id="boat"]
 [ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Barco_Pequeño_Strip3.png" id="t_boat"]
 [ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Barco_Pequeño_Turret.png" id="t_turret"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_surge.tres" id="p_surge"]
@@ -15,7 +15,7 @@
 size = Vector2(100, 46)
 
 [node name="TideWarden" instance=ExtResource("base")]
-pattern = ExtResource("move")
+pattern = null
 another_hp_scale = 0.9
 
 [node name="Sprite2D" parent="." index="0"]
@@ -53,3 +53,6 @@ item_scene = ExtResource("drop")
 
 [node name="ScoreReward" parent="." index="8"]
 score_value = 3000
+
+[node name="WaterBoat" type="Node" parent="."]
+script = ExtResource("boat")

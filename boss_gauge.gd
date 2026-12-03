@@ -278,7 +278,7 @@ func _flash_hit(alpha : float, time : float) -> void:
 
 ## だんだん小さくなる揺れ。連続で当たっても、揺れすぎないよう間引く
 func _shake(amplitude : float, force : bool) -> void:
-	var now := Time.get_ticks_msec()
+	var now := GameClock.msec()
 	if not force and now - _last_shake_msec < 70:
 		return
 	_last_shake_msec = now

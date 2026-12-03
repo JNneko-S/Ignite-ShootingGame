@@ -86,9 +86,9 @@ func _physics_process(_delta : float) -> void:
 	_last_hp = hp
 	if hp <= 0 or (_part and _part.is_destroyed()):
 		return
-	if _damage_stock >= damage_step and Time.get_ticks_msec() >= _ready_at_msec:
+	if _damage_stock >= damage_step and GameClock.msec() >= _ready_at_msec:
 		_damage_stock %= damage_step # 一気に削られても、1回分だけ撃つ
-		_ready_at_msec = Time.get_ticks_msec() + int(cooldown * 1000.0)
+		_ready_at_msec = GameClock.msec() + int(cooldown * 1000.0)
 		_trigger(true)
 
 func _trigger(enabled : bool) -> void:

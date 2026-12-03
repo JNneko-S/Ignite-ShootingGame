@@ -33,7 +33,7 @@ func _ready() -> void:
 func bind(player : Player) -> void:
 	# 機体選択で選んだ機体の絵にする(BASTION なら BASTION の絵)
 	if RunConfig.has_selection and RunConfig.ship and RunConfig.ship.texture:
-		icon = RunConfig.ship.texture
+		icon = RunConfig.ship.icon_texture()
 	if not player.lives_changed.is_connected(_on_lives_changed):
 		player.lives_changed.connect(_on_lives_changed)
 	_bound = false

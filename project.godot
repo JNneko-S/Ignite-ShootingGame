@@ -14,7 +14,7 @@ config/name="Ignite"
 config/version="0.9Beta"
 run/main_scene="uid://bwyu1auys3uxw"
 config/features=PackedStringArray("4.7", "Forward Plus")
-run/max_fps=144
+run/max_fps=60
 config/icon="uid://cnklk45p2o18c"
 
 [autoload]
@@ -24,6 +24,7 @@ SceneSwitcher="*res://Component/Scene/scene_switcher.gd"
 SoundManager="*res://sound_manager.gd"
 Achievements="*res://Component/Achievements/achievements.gd"
 SideFrame="*res://Component/UI/side_frame.gd"
+Replay="*res://Component/Replay/replay.gd"
 
 [display]
 
@@ -32,6 +33,10 @@ window/size/viewport_height=448
 window/size/window_width_override=672
 window/size/window_height_override=896
 window/stretch/mode="canvas_items"
+
+[editor]
+
+run/main_run_args="--fixed-fps 60"
 
 [editor_plugins]
 

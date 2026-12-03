@@ -80,12 +80,12 @@ func _loop() -> void:
 func _on_barrage_finished(_pattern : ShotPattern) -> void:
 	if _running or not _alive() or _phase() < active_from_phase:
 		return
-	if Time.get_ticks_msec() - _last_end_msec < interval * 1000.0:
+	if GameClock.msec() - _last_end_msec < interval * 1000.0:
 		return
 	_running = true
 	await _raid()
 	_running = false
-	_last_end_msec = Time.get_ticks_msec()
+	_last_end_msec = GameClock.msec()
 
 func _mover() -> TankMover:
 	for child in _boss.get_children():

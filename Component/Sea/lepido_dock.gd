@@ -19,6 +19,10 @@ class_name LepidoDock
 ## 横へ素早く動く間隔(秒。最短・最長)と、止まるまでの切れ味(大きいほどキビキビ)
 @export var dash_gap : Vector2 = Vector2(1.3, 2.4)
 @export var dash_snap : float = 7.0
+## 戦いが始まったら: スクロールの速さ(倍)と、暴風雨(見た目の濃さ・速さの倍率)。すごい速さで走りながら戦う
+@export var battle_scroll : float = 4.0
+@export var storm_alpha : float = 0.4
+@export var storm_speed : float = 3.0
 
 var _enemy : Enemy
 var _garage : BossGarage
@@ -41,6 +45,7 @@ func _ready() -> void:
 	_lock.call_deferred(true)
 	if _garage == null:
 		_state = 3
+		_battle_mood.call_deferred()
 
 func _lock(on : bool) -> void:
 	if not is_instance_valid(_enemy):
@@ -118,6 +123,13 @@ func _start_leaving() -> void:
 	var camera := get_viewport().get_camera_2d() as StageCamera
 	if camera:
 		camera.change(StageCamera.Mode.FOLLOW) # 出港したら、そのまま三画面に戻す
-	if _runner:
-		_runner.set_scroll_speed(1.0, 2.5)
+	_battle_mood()
 	_lock(false)
+
+## 戦いの始まり: スクロールを速くして(すごい速さで走りながら戦う)、暴風雨にする
+func _battle_mood() -> void:
+	if _runner:
+		_runner.set_scroll_speed(battle_scroll, 2.5)
+	var weather := get_tree().get_first_node_in_group("sea_weather") as SeaWeather
+	if weather:
+		weather.storm(storm_alpha, storm_speed)

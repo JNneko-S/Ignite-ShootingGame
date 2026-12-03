@@ -98,7 +98,7 @@ func _ready() -> void:
 		_hp.max_hp = total
 		_hp.hp = total
 	for part in parts:
-		part.destroyed.connect(func(p : EnemyPart) -> void: _broken_at[p] = Time.get_ticks_msec())
+		part.destroyed.connect(func(p : EnemyPart) -> void: _broken_at[p] = GameClock.msec())
 	var body_hurtbox := _enemy.get_node_or_null("Hurtbox")
 	if disable_body_hurtbox and body_hurtbox:
 		for shape in body_hurtbox.find_children("*", "CollisionShape2D", false, false):
@@ -264,7 +264,7 @@ func _revive_old_parts() -> void:
 		return
 	if TrainBossMover.holds_fire(_enemy):
 		return
-	var now := Time.get_ticks_msec()
+	var now := GameClock.msec()
 	var controller := _controller()
 	var phase := controller.current_phase() if controller else 0
 	for part in _broken_at.keys():

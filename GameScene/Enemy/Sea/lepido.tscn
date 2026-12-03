@@ -24,6 +24,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_MainTurret_strip4.png" id="t_main"]
 [ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_Turret0.png" id="t_turret0"]
 [ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_Turret_strip7.png" id="t_hatch"]
+[ext_resource type="Script" path="res://Component/Sea/lepido_abyss.gd" id="abyss"]
 
 [sub_resource type="ShaderMaterial" id="water_mat"]
 shader = ExtResource("water_rim")
@@ -160,3 +161,6 @@ script = ExtResource("attacks")
 
 [node name="LepidoEcho" type="Node" parent="."]
 script = ExtResource("echo")
+
+[node name="LepidoAbyss" type="Node" parent="."]
+script = ExtResource("abyss")

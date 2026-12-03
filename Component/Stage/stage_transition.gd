@@ -296,6 +296,8 @@ func _show_stage_result() -> void:
 		"ship": RunConfig.ship.ship_name if RunConfig.ship else "",
 		"banner": "%s ROUND" % ("ANOTHER" if RunConfig.loop >= 2 else "NORMAL"),
 	}
+	if secret_stage != "" and _next_target() == secret_stage:
+		data["next"] = "Extra Stage" # 隠しステージ(Sea Ice)へ進むときは、リザルトの下に「Next -> Extra Stage」
 	var screen := ResultScreen.show_result(tree, data)
 	await screen.finished
 	await screen.close()

@@ -176,11 +176,11 @@ var _last_x : float = NAN
 ## カメラが、ついさっき(within_msec 以内に)横に動いていたか
 static func moved_recently(node : Node, within_msec : int) -> bool:
 	var camera := of(node)
-	return camera != null and Time.get_ticks_msec() - camera.last_move_msec <= within_msec
+	return camera != null and GameClock.msec() - camera.last_move_msec <= within_msec
 
 func _physics_process(delta : float) -> void:
 	if not is_nan(_last_x) and absf(global_position.x - _last_x) > 0.3:
-		last_move_msec = Time.get_ticks_msec()
+		last_move_msec = GameClock.msec()
 	_last_x = global_position.x
 	if mode != Mode.FOLLOW or _moving:
 		return

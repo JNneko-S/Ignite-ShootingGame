@@ -30,7 +30,7 @@ static func spawn(tree : SceneTree, scene : PackedScene, position : Vector2, sca
 	var player := effect.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	var animation := _main_animation(player)
 	if animation == "":
-		effect.get_tree().create_timer(2.0).timeout.connect(effect.queue_free)
+		effect.get_tree().create_timer(2.0, false).timeout.connect(effect.queue_free)
 		return effect
 	player.play(animation, -1.0, speed)
 	player.animation_finished.connect(func(_name : StringName) -> void: effect.queue_free())

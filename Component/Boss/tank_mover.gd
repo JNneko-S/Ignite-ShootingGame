@@ -127,7 +127,7 @@ func _play(animation : StringName) -> void:
 func _wait(seconds : float) -> void:
 	if seconds <= 0.0 or not _alive():
 		return
-	await _enemy.get_tree().create_timer(seconds).timeout
+	await _enemy.get_tree().create_timer(seconds, false).timeout
 
 func _alive() -> bool:
 	return is_instance_valid(_enemy) and _enemy.is_inside_tree() and not _enemy._is_dead

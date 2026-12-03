@@ -11,8 +11,9 @@ class_name LepidoEcho
 ##   3. 浮かぶエコーが通ると、格子が海から出てくる。安置の中で、左右に揺れる格子についていく
 ##      (格子は、横は世界に固定。自機を追って横に動くカメラには、ついていかない)
 ##   4. 次の潜るエコーで、次の格子の安置へ … をくり返す
+## 後半: 主砲と副砲の両方から、360度の円(2 列が逆に回って交差する)を撃ち続ける。撃った弾も、エコーで潜ったり浮かんだりする。
 ## 後半: 格子が沈み、ボスが弾幕(回る円 / 雪の結晶 / 六角形の結晶。エコーのたびに変わる)を撃ち続ける。
-##   緑のエコーで潜る・浮かぶを RING_ECHOES 回(6〜9 回のランダム)くり返す。撃たれた弾は、その時のエコーの状態で出てくる
+##   緑のエコーで潜る・浮かぶを RING_ECHOES 回(11〜15 回のランダム)くり返す。撃たれた弾は、その時のエコーの状態で出てくる
 ##   (潜るエコーのあとなら影で、浮かぶエコーのあとなら当たり判定ありで)
 ## 最後: 撃つのをやめて、大きなエコー。通ると、すべての弾が海から出てきて(当たり判定あり)、
 ##   AIM_TIME 秒だけ自機の方へ向き直り、そのあとはまっすぐ飛ぶ(向き直りが終わってから動けば、よけられる)。
@@ -41,8 +42,8 @@ const SWAY_PERIOD : float = 2.4
 ## 後半: 格子が沈んだあと、2 つの向きに回る弾の円を撃ち続け、緑のエコーで潜る・浮かぶを RING_ECHOES 回くり返す。
 ## エコーの間隔(秒)と広がる速さ(ゆっくり広がって、潜った所と浮かんだ所が、画面に同時にできる)
 ## 後半のエコーの回数(この間で、毎回ランダム)
-const RING_ECHOES : Vector2i = Vector2i(6, 9)
-const RING_ECHO_GAP : float = 2.2
+const RING_ECHOES : Vector2i = Vector2i(11, 15)
+const RING_ECHO_GAP : float = 1.3
 const RING_ECHO_SPEED : float = 300.0
 ## 弾の円を撃つ間隔(秒)・1つの円の弾の数・速さ(難しさの倍率 f で変わる)・1発ごとに円を回す角度(度。2 つの円が逆に回る)
 const FIRE_GAP : float = 0.45
@@ -156,8 +157,9 @@ func _on_started() -> void:
 	_sink_below = _field_no + 1
 	_emit_echo(n)
 	n += 1
+	# 後半の弾幕は、主砲と副砲の両方から撃つ360度の円(雪の結晶などの形の弾幕は、ここでは撃たない)
+	_core_loop(id)
 	_shape = randi() % Shape.size()
-	_fire_loop(id)
 	for i in ring_echoes:
 		await _wait(RING_ECHO_GAP)
 		if not _alive(id):
@@ -171,6 +173,7 @@ func _on_started() -> void:
 	await _wait(QUIET_BEFORE_BIG)
 	if not _alive(id):
 		return
+	_core_firing = false # 360度の円も、ここで撃つのをやめる
 	_emit_echo(0)
 
 var _firing : bool = false
@@ -182,7 +185,7 @@ func _fire_loop(id : int) -> void:
 	var k := 0
 	var turn_a := randf() * TAU
 	var turn_b := turn_a
-	var f := _factor()
+	var f := _half_factor()
 	var speed := RING_SPEED * sqrt(f)
 	while _alive(id) and _firing:
 		var a_side := k % 2 == 0
@@ -247,11 +250,148 @@ func _on_finished() -> void:
 			echo.fade_out()
 	_echoes.clear()
 	_field.clear()
+	_core_firing = false
 	# 潜ったままの弾は、もう浮かばない: 消す
 	for node in get_tree().get_nodes_in_group("enemy_bullet"):
 		var bullet := node as EnemyBullet
 		if bullet and bullet.has_meta(&"echo_dived"):
 			bullet.vanish(randf() * 0.3)
+
+
+# ---------------------------------------------------------------- 後半の、360度の弾幕
+
+## 潜水艦の2つの砲台(主砲と副砲)に、エコーの核が光る。CORE_CHARGE 秒ためてから、両方の砲台から360度に円の弾を撃ち続ける
+## (最後の大きなエコーまで)。すき間のない、ふつうの円(2 列が逆に回って、弾と弾のあいだを通り抜けてよける)。
+## 撃った弾は、ほかの弾と同じく、緑のエコーで潜ったり浮かんだりする
+const CORE_CHARGE : float = 1.3
+## 円を撃つ間隔(秒)・弾の速さ・自機のあたりに届いたときの、1 列の弾どうしの間(px。HARD)
+const CORE_GAP : float = 0.7
+const CORE_SPEED : float = 95.0
+const CORE_SPACING : float = 22.0
+## 二列: 1 つの円は 2 列。1 列目は時計回り、2 列目は反時計回りに、円ごと回りながら広がる(離れた弾どうしが交差する)。
+## 1 列の弾どうしの間は CORE_SPACING の CORE_ROW_SPREAD 倍(2 列あわせると、少し濃くなる)。回る速さ(度/秒)
+const CORE_ROW_SPREAD : float = 2.4
+const CORE_SPIN_DEG : float = 16.0
+## 回りながら広がる弾: {"b": 弾, "o": 出た所, "th": 角度, "t": 秒, "s": 回る向き(+1 / -1), "v": 速さ, "w": 角速度}
+var _core_items : Array[Dictionary] = []
+
+## この大技の後半の難しさ。EASY と NORMAL は、どちらも EASY と NORMAL の間くらい。HARD はそのまま。ANOTHER は少し強い
+func _half_factor() -> float:
+	var f := _factor()
+	if f < 1.0:
+		return 0.68
+	if f > 1.0:
+		return 1.15 if f < 1.5 else 1.3 # ANOTHER / BLACK
+	return 1.0
+
+## 撃っているか(最後の大きなエコーの前に、やめる)
+var _core_firing : bool = false
+
+## 撃つ砲台(主砲と副砲)の砲口。砲台がなければ、船首
+func _core_muzzles() -> Array[Vector2]:
+	var list : Array[Vector2] = []
+	for name in [&"MainTurret", &"SubTurret"]:
+		var turret := _enemy.get_node_or_null(NodePath("Sprite2D/" + name)) as LepidoTurret
+		if turret:
+			list.append(turret.muzzle())
+	if list.is_empty():
+		list.append(_center())
+	return list
+
+func _core_loop(id : int) -> void:
+	_core_firing = true
+	var fxs : Array[CoreFx] = []
+	for at in _core_muzzles():
+		var fx := CoreFx.new()
+		fx.global_position = at
+		get_tree().current_scene.add_child(fx)
+		fxs.append(fx)
+	await _wait(CORE_CHARGE)
+	var g := _half_factor()
+	var speed := CORE_SPEED * sqrt(g)
+	# 1 列の弾どうしの間は、自機のあたりに届いたときの幅で決める(EASY・NORMAL は広く、ANOTHER は少し狭く)
+	var spacing := CORE_SPACING * CORE_ROW_SPREAD / g
+	var spin := deg_to_rad(CORE_SPIN_DEG) * sqrt(g)
+	while _alive(id) and _core_firing:
+		var player := get_tree().get_first_node_in_group("player") as Node2D
+		var muzzles := _core_muzzles()
+		for m in muzzles.size():
+			var from : Vector2 = muzzles[m]
+			if m < fxs.size():
+				fxs[m].global_position = from
+				fxs[m].pulse()
+			var dist := maxf(from.distance_to(player.global_position) if player else 300.0, 160.0)
+			var count := clampi(roundi(TAU * dist / spacing), 16, 120)
+			var base := randf() * TAU
+			for row in 2:
+				var sgn := 1.0 if row == 0 else -1.0
+				for i in count:
+					var th := base + TAU * (i + 0.5 * row) / count
+					var dir := Vector2.from_angle(th)
+					var bullet := _make_bullet(BLUE if row == 0 else GREEN, from + dir * 20.0, false) # 潜っている時なら、影で出る
+					bullet.set_meta(&"echo_core", true)
+					bullet.setup(dir, 0.0, 1.0)
+					bullet.rotation = dir.angle() + PI / 2.0
+					_core_items.append({"b": bullet, "o": from, "th": th, "t": 0.0, "s": sgn, "v": speed, "w": spin})
+		await _wait(CORE_GAP / sqrt(g))
+	for fx in fxs:
+		if is_instance_valid(fx):
+			fx.fade()
+
+## 二列の弾を動かす: 外へ広がりながら、1 列目は時計回り・2 列目は反時計回りに、円ごと回る。
+## 逆に回る 2 つの円が重なるので、弾は、となりではない、離れた弾と次々に交差していく(編み目のような模様)
+func _update_core(delta : float) -> void:
+	for item in _core_items:
+		var obj : Variant = item["b"]
+		if not is_instance_valid(obj):
+			item["dead"] = true
+			continue
+		var bullet := obj as EnemyBullet
+		if not bullet.is_normal() or bullet.has_meta(&"echo_aiming"):
+			item["dead"] = true
+			continue
+		item["t"] = float(item["t"]) + delta
+		var t : float = item["t"]
+		var r := 20.0 + float(item["v"]) * t
+		var th := float(item["th"]) + float(item["s"]) * float(item["w"]) * t
+		var prev := bullet.global_position
+		bullet.global_position = (item["o"] as Vector2) + Vector2.from_angle(th) * r
+		var moved := bullet.global_position - prev
+		if moved.length() > 0.01:
+			bullet.direction = moved.normalized()
+			bullet.rotation = moved.angle() + PI / 2.0
+		bullet.set_meta(&"core_speed", float(item["v"]))
+	_core_items = _core_items.filter(func(it : Dictionary) -> bool: return not it.has("dead"))
+
+## エコーの核の見た目(光る輪。撃つたびに、ふくらむ)
+class CoreFx extends Node2D:
+	var _t : float = 0.0
+	var _kick : float = 0.0
+	var _alpha : float = 0.0
+	var _fading : bool = false
+	func _ready() -> void:
+		z_as_relative = false
+		z_index = 4
+		var add := CanvasItemMaterial.new()
+		add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = add
+	func pulse() -> void:
+		_kick = 1.0
+	func fade() -> void:
+		_fading = true
+	func _process(delta : float) -> void:
+		_t += delta
+		_kick = maxf(_kick - delta * 4.0, 0.0)
+		_alpha = move_toward(_alpha, 0.0 if _fading else 1.0, delta * 2.5)
+		if _fading and _alpha <= 0.0:
+			queue_free()
+			return
+		queue_redraw()
+	func _draw() -> void:
+		var r := 10.0 + 3.0 * sin(_t * 9.0) + 10.0 * _kick
+		draw_circle(Vector2.ZERO, r * 2.2, Color(0.3, 1.0, 0.7, 0.12 * _alpha))
+		draw_circle(Vector2.ZERO, r, Color(0.6, 1.0, 0.9, 0.5 * _alpha))
+		draw_arc(Vector2.ZERO, r * 1.6 + 6.0 * _kick, 0.0, TAU, 32, Color(0.7, 1.0, 0.9, 0.7 * _alpha), 2.0)
 
 # ---------------------------------------------------------------- 格子の弾幕
 
@@ -413,6 +553,8 @@ func _physics_process(delta : float) -> void:
 		_update_echoes()
 	if not _homing.is_empty():
 		_update_homing(delta)
+	if not _core_items.is_empty():
+		_update_core(delta)
 
 ## エコーの輪が通った弾を、潜らせる・浮かばせる・自機狙いにする(1つのエコーは、1つの弾に 1 回だけ)
 func _update_echoes() -> void:
@@ -452,6 +594,9 @@ func _update_echoes() -> void:
 				EchoRing.Mode.BIG:
 					_surface(bullet)
 					if player == null or bullet.global_position.distance_to(player.global_position) > MERCY_RADIUS:
+						if bullet.has_meta(&"echo_core") and not bullet.has_meta(&"echo_aiming"):
+							bullet.set_meta(&"echo_aiming", true) # 揺れるのをやめて、向き直る
+							bullet.speed = float(bullet.get_meta(&"core_speed", 95.0))
 						_homing.append({"b": bullet, "t": 0.0, "dir": bullet.direction, "v": bullet.speed})
 
 ## 海に潜る: 暗い影になって、自機に当たらず、グレイズもできない(動きは、そのまま)
@@ -532,7 +677,7 @@ class EchoRing extends Node2D:
 	## もう通った弾(instance id)
 	var seen : Dictionary = {}
 	## 出した時刻(これより後に生まれた弾には、効かない)
-	var born_msec : int = Time.get_ticks_msec()
+	var born_msec : int = GameClock.msec()
 	## これから出す格子の弾(輪が届いたら出す)
 	var pending : Array[Dictionary] = []
 	var _t : float = 0.0

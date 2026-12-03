@@ -136,7 +136,7 @@ static func _another_conditions(ships : Array) -> Array:
 			cleared_ships.append(str(e.get("ship", "")))
 	var ship_names : Array = []
 	for s in ships:
-		if s:
+		if s and s.unlock_id == "": # 隠し機体は、条件の「各機体」に入れない
 			ship_names.append(s.ship_name)
 	var all_ships := not ship_names.is_empty()
 	var ships_done := 0

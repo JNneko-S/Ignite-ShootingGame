@@ -271,7 +271,7 @@ func _explode_all() -> void:
 func _drop_power_up(at : Vector2) -> void:
 	if clear_power_up == null:
 		return
-	var now := Time.get_ticks_msec()
+	var now := GameClock.msec()
 	if now - _last_power_msec < clear_power_interval * 1000.0:
 		return
 	_last_power_msec = now

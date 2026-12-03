@@ -5,7 +5,7 @@ class_name HitStop
 ##   HitStop.flash(get_tree(), Color.WHITE)  画面全体が白く光る(ボスを倒したときだけ使う)
 ## 続けて呼んだときは、長いほうが終わるまで止まる。止める前の速さ(デバッグのスローなど)に戻す。
 
-## よく使う長さ(秒、実際の時間)
+## よく使う長さ(秒、ゲームの時計)
 const PLAYER_HIT : float = 0.06
 const PLAYER_DEATH : float = 0.14
 const MIDBOSS_KILL : float = 0.12
@@ -17,11 +17,11 @@ static var _token : int = 0
 static var _base_scale : float = 1.0
 static var _active : bool = false
 
-## time 秒(実際の時間)だけ、ゲームの速さを time_scale にする
+## time 秒(ゲームの時計。ヒットストップ中も同じ速さで進む)だけ、ゲームの速さを time_scale にする
 static func apply(tree : SceneTree, time : float, time_scale : float = 0.05) -> void:
 	if tree == null or time <= 0.0:
 		return
-	var until := Time.get_ticks_msec() + int(time * 1000.0)
+	var until := GameClock.msec() + int(time * 1000.0)
 	if _active:
 		if until <= _until_msec:
 			return # もっと長いヒットストップの途中
@@ -32,7 +32,9 @@ static func apply(tree : SceneTree, time : float, time_scale : float = 0.05) -> 
 	_token += 1
 	var token := _token
 	Engine.time_scale = minf(time_scale, _base_scale)
-	await tree.create_timer(time, true, false, true).timeout # 実際の時間で数える
+	# ゲームの時計(GameClock)で数える: ヒットストップ中も同じ速さで進み、ポーズ中は止まる(リプレイで同じ長さになる)
+	while _active and token == _token and GameClock.msec() < until and is_instance_valid(tree):
+		await tree.physics_frame
 	if _active and token == _token: # 後から長いヒットストップが来ていたら、そちらが戻す
 		_active = false
 		Engine.time_scale = _base_scale

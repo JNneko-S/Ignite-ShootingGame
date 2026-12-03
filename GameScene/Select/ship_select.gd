@@ -97,8 +97,20 @@ var _secret_presses : int = 0
 var _theme_saved : Dictionary = {}
 ## ふつうの選択画面の曲(ANOTHER から戻すとき用)
 var _normal_music : AudioStream
+## 解禁したばかりで、お披露目の演出のあとに並べる隠し機体
+var _reveal_ships : Array[ShipData] = []
 
 func _ready() -> void:
+	# 隠し機体は、解禁するまで並べない。解禁したばかりの機体は、お披露目の演出のあとに並べる
+	var reveal_ids := Achievements.take_ship_reveals()
+	var open_ships : Array[ShipData] = []
+	for ship in ships:
+		if ship and ship.is_available():
+			if ship.unlock_id != "" and ship.unlock_id in reveal_ids:
+				_reveal_ships.append(ship)
+			else:
+				open_ships.append(ship)
+	ships = open_ships
 	_board_color = _board.lit_color
 	_preview_base = _preview.position
 	_icon_base = _icon.position
@@ -152,6 +164,8 @@ func _boot() -> void:
 		_ui_root.modulate.a = alpha
 		await get_tree().create_timer(0.05).timeout
 	_board.set_text(title_text, false)
+	if not _reveal_ships.is_empty():
+		await _reveal()
 	_step = Step.SHIP
 
 func _process(delta : float) -> void:
@@ -214,6 +228,7 @@ func _show_ship(animate : bool, direction : int = 1) -> void:
 	var ship := ships[_ship_index_value]
 	for sprite in [_preview, _icon]:
 		sprite.texture = ship.texture
+		sprite.material = ship.ship_material
 		sprite.hframes = maxi(ship.hframes, 1)
 		sprite.frame = ship.frame
 	_preview.scale = Vector2.ONE * ship.preview_scale
@@ -431,20 +446,10 @@ func _to_ship() -> void:
 func _launch() -> void:
 	_step = Step.LAUNCH
 	SoundManager.play(confirm_sound)
-	RunConfig.has_selection = true
-	_RunState.begin_run() # 一回のプレイの状態(周回・コンティニュー・ランク・引き継ぎ・クリアタイムなど)を、まっさらにする
-	RunConfig.consecutive_game_overs = 0
-	RunConfig.loop = 1 # 出撃し直したら、一周目から
-	RunConfig.hidden_boss_defeated = false
-	RunConfig.shot_damage_used = false
-	RunConfig.continues_used = 0
-	RunConfig.retry_used = false
-	RunConfig.ignite_counter_kills = 0
 	_stop_music()
-	RunConfig.difficulty = _difficulty
-	HazardRank.reset_run() # ANOTHER のランクは、出撃するたびに 0 から
-	ScoreBoard.begin_run() # スコアボードの記録(被弾数など)も 0 から
-	RunConfig.ship = ships[_ship_index_value] if not ships.is_empty() else null
+	# 一回のプレイの状態(周回・コンティニュー・ランク・引き継ぎ・クリアタイムなど)を、まっさらにして、難易度と機体を決める
+	_RunState.begin_sortie(_difficulty, ships[_ship_index_value] if not ships.is_empty() else null)
+	Replay.begin_recording(stage_scene) # ここから、ゲームが終わるまでの入力を記録する
 	await _board.set_text(launch_text, false)
 	await _board.blink(3, 0.1, 0.16)
 	# 画面が、ちらついて消える
@@ -453,3 +458,32 @@ func _launch() -> void:
 		await get_tree().create_timer(0.04).timeout
 	await get_tree().create_timer(0.2).timeout
 	_shutter.change_scene_and_open(stage_scene)
+
+# ---------------------------------------------------------------- 隠し機体のお披露目
+
+## 隠し機体を解禁したあと、はじめて機体選択を開いたときだけ: 暗くなり、ソナーが何回か鳴って、明るく戻ると、機体の数が増える(1 / 3 → 1 / 4)
+func _reveal() -> void:
+	var fx := SonarReveal.new()
+	fx.size = get_viewport().get_visible_rect().size
+	fx.center = _selector.position + _selector.size * 0.5
+	if move_sound:
+		fx.bus = move_sound.bus
+	_ui_root.add_child(fx)
+	var volume := music.volume_db if music else 0.0
+	if music:
+		create_tween().tween_property(music, "volume_db", volume - 14.0, 0.6) # 曲を小さくして、ソナーを聞かせる
+	await fx.play(3)
+	if music:
+		create_tween().tween_property(music, "volume_db", volume, 1.0)
+	for ship in _reveal_ships:
+		ships.append(ship)
+	_reveal_ships.clear()
+	_ship_index.text = "%d / %d" % [_ship_index_value + 1, ships.size()]
+	SoundManager.play(confirm_sound)
+	_ship_index.pivot_offset = _ship_index.size * 0.5
+	_ship_index.modulate = Color(0.6, 2.2, 1.0)
+	_ship_index.scale = Vector2.ONE * 1.5
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(_ship_index, "modulate", Color.WHITE, 0.6)
+	tween.tween_property(_ship_index, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(0.4).timeout

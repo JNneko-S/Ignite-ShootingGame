@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ShipData" format=3 uid="uid://cu76s2ph8em6y"]
+
+[ext_resource type="Script" uid="uid://dbsvtggbtigus" path="res://Resources/Ships/ship_data.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://da23minbjnmqo" path="res://Assets/Full Shmup Asset Pack/New Player Ship/New_Ship_strip5.png" id="2_tex"]
+[ext_resource type="PackedScene" path="res://GameScene/Player/compass.tscn" id="3_player"]
+[ext_resource type="Material" path="res://GameScene/Player/compass_sonar_skin.tres" id="4_skin"]
+
+[resource]
+script = ExtResource("1_script")
+ship_name = "COMPASS:32"
+subtitle = "深海の音を聴き、弾を隠して返す潜航試験機"
+description = "幻の4機体目、通称コンパス。不死鳥としての性質を受け継ぐ予定だったが、その性質との相性や機体のmm単位の設計ミスによりこの機体は本来生まれることのなかったものだった。しかし、誰かの手によって存在が知られてしまい、ここにいるということは何かがきっと\"声\"を上げたのだろう..."
+texture = ExtResource("2_tex")
+hframes = 5
+frame = 2
+preview_scale = 3.4
+icon_scale = 2.4
+player_scene = ExtResource("3_player")
+ignite_color = Color(0.3, 0.85, 1, 1)
+ignite_hot_color = Color(0.8, 1, 1, 1)
+unlock_id = "compass"
+ship_material = ExtResource("4_skin")

@@ -15,7 +15,7 @@ func _process(_delta : float) -> void:
 	if _sprite == null:
 		return
 	var total := maxi(_sprite.hframes * _sprite.vframes, 1)
-	var step := int(Time.get_ticks_msec() / 1000.0 * fps)
+	var step := int(GameClock.msec() / 1000.0 * fps)
 	if pingpong and total > 1:
 		var cycle := (total - 1) * 2
 		var i := step % cycle

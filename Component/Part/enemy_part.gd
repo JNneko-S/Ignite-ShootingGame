@@ -220,7 +220,7 @@ func revive() -> void:
 
 ## 装甲で弾をはじいた: 当たった所に火花が出て、部位が水色に光る(続けて当たっても、出すぎないように間引く)
 func _deflect(defeat : PartsDefeat) -> void:
-	var now := Time.get_ticks_msec()
+	var now := GameClock.msec()
 	if now - _last_deflect_msec < 50:
 		return
 	_last_deflect_msec = now

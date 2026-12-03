@@ -24,7 +24,7 @@ var _last_spark_msec : int = -1000
 func _apply_damage(hitbox : Hitbox) -> void:
 	if hitbox:
 		last_hitbox = hitbox
-		last_hit_msec = Time.get_ticks_msec()
+		last_hit_msec = GameClock.msec()
 		# 自機・子機のショットで敵に当てた(イグナイトの反射弾は、敵の弾なので数えない)。実績「イグナイトオンリー」に使う
 		if hitbox is Bullet and not (hitbox is EnemyBullet) and hitbox.damage_source_type == Hitbox.DamageSourceType.Player:
 			RunConfig.shot_damage_used = true
@@ -37,7 +37,7 @@ func _apply_damage(hitbox : Hitbox) -> void:
 func _hit_spark(hitbox : Hitbox) -> void:
 	if hitbox.damage_source_type != Hitbox.DamageSourceType.Player or not is_inside_tree():
 		return
-	var now := Time.get_ticks_msec()
+	var now := GameClock.msec()
 	if now - _last_spark_msec < HIT_SPARK_INTERVAL_MSEC:
 		return
 	_last_spark_msec = now
@@ -88,6 +88,8 @@ func _ignored(area : Area2D) -> bool:
 	return character != null and character.has_method("ignores_hit") and character.ignores_hit(area)
 
 func _on_area_entered(area: Area2D) -> void:
+	if HitOrder.defer(_on_area_entered, self, area):
+		return # 同じフレームの当たりは、まとめて決まった順番で処理する(リプレイがずれないように)
 	if area is Hitbox and not _ignored(area):
 		current_area = area
 		_apply_damage(area)

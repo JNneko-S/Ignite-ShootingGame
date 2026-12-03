@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://c1ecnhlaeyqkc"]
 
+[ext_resource type="Resource" uid="uid://m3k333kxjuti" path="res://Resources/ShotPatterns/Another/a3_windmill_black.tres" id="black_ver"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="b_normal"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3_windmill_black.tres" id="black_ver"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="b_normal"]
 
 [resource]
 script = ExtResource("shot")
 bullet_scene = ExtResource("b_normal")
-another_made = true
 black_version = ExtResource("black_ver")
+another_made = true
 start_delay = 0.2
 shot_count = 150
 interval = 0.06
@@ -18,7 +18,7 @@ bullet_count = 5
 spread_angle = 360.0
 aim_at_player = false
 rotate_per_shot = 1.4
+reverse_every_shots = 75
 line_count = 2
 line_speed_ratio = 0.12
-reverse_every_shots = 75
 bullet_speed = 165.6

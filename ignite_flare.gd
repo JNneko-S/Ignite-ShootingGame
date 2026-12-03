@@ -44,5 +44,7 @@ func _ready() -> void:
 	tween.chain().tween_callback(queue_free)
 
 func _on_area_entered(area : Area2D) -> void:
+	if HitOrder.defer(_on_area_entered, self, area):
+		return # 同じフレームの当たりは、まとめて決まった順番で処理する(リプレイがずれないように)
 	if area is EnemyBullet and area.is_normal():
-		area.ignite(_params, Time.get_ticks_msec() + _chain_window_msec, false)
+		area.ignite(_params, GameClock.msec() + _chain_window_msec, false)

@@ -7,6 +7,7 @@ class_name ResultScreen
 ## 使い方: var screen := ResultScreen.show_result(get_tree(), data); await screen.finished
 ## data: "score" / "hi_score" / "lines"(ScoreSystem の stage_bonus の行: [名前, 点か文字]) / "bonus" / "kills" / "misses" /
 ##       "ignites" / "grade" / "difficulty" / "ship" / "banner" / "title"(見出し。なければ GAME CLEAR)
+##       "next"(次に進む先。あれば、下に「Next -> ○○」と出す。例: Extra Stage)
 ## ステージクリアでも使う(StageTransition)。終わったら close() で、白い光ごと消えてゲームの画面に戻る
 
 signal finished
@@ -39,6 +40,7 @@ var _age : float = 0.0
 var _done : bool = false
 var _anim : Tween
 var _hint : Label
+var _next : _ExtraBand
 var _shake : float = 0.0
 
 static func show_result(tree : SceneTree, data : Dictionary) -> ResultScreen:
@@ -196,6 +198,39 @@ func _build() -> void:
 	_hint.position = Vector2(size.x - 128, size.y - 14)
 	_hint.modulate.a = 0.0
 	_root.add_child(_hint)
+	# 次に進む先(隠しステージへ進むときなど)。数え上げが終わったら、氷の帯が走り込んできて、特別に知らせる
+	if str(_data.get("next", "")) != "":
+		var band := _ExtraBand.new()
+		band.position = Vector2(0, size.y - 54)
+		band.size = Vector2(size.x, 32)
+		band.name = "Next"
+		band.visible = false
+		_root.add_child(band)
+		_next = band
+		# 「Next → EXTRA STAGE」。数字の字体には「>」がないので、矢印は明朝の「→」
+		var head := _label("NEXT", FONT_NUM, 9, Color(0.75, 0.92, 1.0), 0, HORIZONTAL_ALIGNMENT_LEFT)
+		var arrow := _label("→", FONT_JA, 13, Color(0.55, 0.9, 1.0), 0, HORIZONTAL_ALIGNMENT_LEFT)
+		var dest := _gradient_label(str(_data["next"]).to_upper(), 19, 0)
+		var dest_label := dest.get_child(1) as Label
+		var dest_w := FONT_JA.get_string_size(dest_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 4.0 # (木に入る前は、Label の大きさが測れない)
+		for child in dest.get_children():
+			(child as Label).size.x = dest_w
+		dest.size.x = dest_w
+		var mat := dest_label.material as ShaderMaterial
+		mat.set_shader_parameter("top", Color(1.0, 1.0, 1.0))
+		mat.set_shader_parameter("bottom", Color(0.3, 0.75, 1.0))
+		(dest.get_child(0) as Label).add_theme_color_override("font_color", Color(0.0, 0.1, 0.25, 0.7))
+		var head_w := FONT_NUM.get_string_size("NEXT", HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 2.0
+		var arrow_w := FONT_JA.get_string_size("→", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 2.0
+		var total := head_w + 8.0 + arrow_w + 12.0 + dest_w
+		var x := (size.x - total) * 0.5 # 文字は、帯(画面)の真ん中。雪の結晶は、その左に添える
+		head.position = Vector2(x, 11)
+		arrow.position = Vector2(x + head_w + 8.0, 8)
+		dest.position = Vector2(x + head_w + 8.0 + arrow_w + 12.0, 4)
+		for part in [head, arrow, dest]:
+			band.add_child(part)
+			band.texts.append(part)
+		band.crystals = [Vector2(x - 18.0, 16.0), Vector2(x + total + 18.0, 16.0)] # 文字の両わきに、雪の結晶(左右対称)
 	# 最初の白い光
 	_flash = ColorRect.new()
 	_flash.color = Color(1, 1, 1, 1)
@@ -371,6 +406,8 @@ func _process(delta : float) -> void:
 	if _hint:
 		_hint.modulate.a = 0.0 if _age < 0.6 else 0.45 + 0.4 * sin(_age * 4.0)
 		_hint.text = "SPACE  SHOW ALL" if _anim != null and _anim.is_valid() and _anim.is_running() else "SPACE  NEXT"
+	if _next and not _next.visible and _age > 1.0 and not (_anim != null and _anim.is_valid() and _anim.is_running()):
+		_play_next()
 	if not _done and _age >= AUTO_END:
 		_finish()
 
@@ -378,6 +415,8 @@ func _input(event : InputEvent) -> void:
 	if _done:
 		return
 	var skip := false
+	if Replay.is_playing() and not event is InputEventAction:
+		return # リプレイの再生中は、記録した入力(アクション)だけで進む
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_SPACE:
 		skip = true
 	elif event.is_action_pressed(&"ui_accept") or (InputMap.has_action(&"UI_Shoot") and event.is_action_pressed(&"UI_Shoot")):
@@ -517,3 +556,111 @@ func close(time : float = 0.5) -> void:
 	t.tween_property(_root, "modulate:a", 0.0, time)
 	await t.finished
 	queue_free()
+
+# ---------------------------------------------------------------- 次は、隠しステージ
+
+## 氷の帯を走り込ませる: ソナーの「ピーン」が鳴り、画面が少し揺れる
+func _play_next() -> void:
+	_next.visible = true
+	_next.play()
+	_shake = 0.5
+	var ping := AudioStreamPlayer.new()
+	ping.stream = SonarReveal.ping_stream()
+	ping.volume_db = -8.0
+	ping.bus = SoundManager.SFX_BUS if AudioServer.get_bus_index(SoundManager.SFX_BUS) >= 0 else &"Master"
+	add_child(ping)
+	ping.play()
+
+## 「NEXT → EXTRA STAGE」の帯: 紙の上を横切る、深い海の色の氷の帯。
+##   ・右から一気に走り込み(白く光る)、文字が少し遅れて、大きくから収まる
+##   ・帯のふちは、氷の水色の線。左に、ゆっくり回る雪の結晶
+##   ・光の筋が、ときどき斜めに走る。まわりで、細かい氷のきらめきが瞬く
+class _ExtraBand extends Control:
+	const ICE := Color(0.55, 0.9, 1.0)
+	const DEEP := Color(0.03, 0.09, 0.18, 0.94)
+	var texts : Array = []
+	var crystals : Array = []
+	var _reveal : float = 0.0
+	var _glow : float = 0.0
+	var _t : float = 0.0
+	var _sparks : Array = [] # [位置, 生まれた時刻, 大きさ]
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for part in texts:
+			(part as Control).modulate.a = 0.0
+
+	func play() -> void:
+		_reveal = 0.0
+		_glow = 1.0
+		var t := create_tween()
+		t.tween_property(self, "_reveal", 1.0, 0.32).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		for i in texts.size():
+			var part := texts[i] as Control
+			part.modulate.a = 0.0
+			part.pivot_offset = part.size * 0.5
+			part.scale = Vector2.ONE * 1.6
+			var p := create_tween().set_parallel(true)
+			p.tween_property(part, "modulate:a", 1.0, 0.18).set_delay(0.22 + 0.08 * i)
+			p.tween_property(part, "scale", Vector2.ONE, 0.32).set_delay(0.22 + 0.08 * i).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	func _process(delta : float) -> void:
+		if not visible:
+			return
+		_t += delta
+		_glow = maxf(_glow - delta * 1.6, 0.0)
+		if _reveal >= 1.0 and randf() < delta * 9.0:
+			_sparks.append([Vector2(randf_range(10.0, size.x - 10.0), randf_range(-6.0, size.y + 6.0)), _t, randf_range(2.0, 4.5)])
+		_sparks = _sparks.filter(func(s : Array) -> bool: return _t - float(s[1]) < 0.7)
+		# 「EXTRA STAGE」が、ゆっくり脈打つ
+		if not texts.is_empty() and _reveal >= 1.0:
+			var dest := texts.back() as Control
+			dest.modulate = Color(1, 1, 1, dest.modulate.a).lerp(Color(1.3, 1.45, 1.6, dest.modulate.a), 0.5 + 0.5 * sin(_t * 4.0))
+		queue_redraw()
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var left := w * (1.0 - _reveal) # 右から走り込む
+		var slant := 10.0
+		var pts := PackedVector2Array([Vector2(left + slant, 0), Vector2(w + slant, 0), Vector2(w, h), Vector2(left, h)])
+		draw_colored_polygon(pts, DEEP)
+		# 帯の中の、下へ向かって明るくなる海の色
+		var inner := PackedVector2Array([Vector2(left + slant * 0.5, h * 0.5), Vector2(w + slant, h * 0.5), Vector2(w, h), Vector2(left, h)])
+		draw_colored_polygon(inner, Color(0.08, 0.25, 0.42, 0.5))
+		# ふちの線(上は太く、下は細く二重)
+		draw_line(Vector2(left + slant, 0), Vector2(w, 0), ICE, 2.0)
+		draw_line(Vector2(left, h), Vector2(w, h), Color(ICE, 0.8), 1.0)
+		draw_line(Vector2(left, h + 3.0), Vector2(w, h + 3.0), Color(ICE, 0.35), 1.0)
+		# 走り込んだ瞬間の、白い光
+		if _glow > 0.0:
+			draw_colored_polygon(pts, Color(1, 1, 1, 0.85 * _glow * _glow))
+		if _reveal < 1.0:
+			# 先頭の光の筋
+			draw_line(Vector2(left + slant, -4), Vector2(left - 2.0, h + 4), Color(1, 1, 1, 0.9), 3.0)
+			return
+		# 光の筋が、ときどき斜めに走る
+		var sweep := fmod(_t, 2.4) / 0.6
+		if sweep < 1.0:
+			var sx := lerpf(-40.0, w + 40.0, sweep)
+			var band := PackedVector2Array([Vector2(sx + 12.0, 0), Vector2(sx + 26.0, 0), Vector2(sx + 14.0, h), Vector2(sx, h)])
+			draw_colored_polygon(band, Color(1, 1, 1, 0.22))
+		# 雪の結晶(6本の枝)
+		for i in crystals.size():
+			var at : Vector2 = crystals[i]
+			var spin := _t * (0.8 if i % 2 == 0 else -0.8) # 左右で、逆に回る
+			for k in 6:
+				var dir := Vector2.from_angle(spin + TAU * k / 6.0)
+				draw_line(at, at + dir * 9.0, ICE, 1.5)
+				var mid := at + dir * 5.5
+				draw_line(mid, mid + dir.rotated(0.8) * 3.0, ICE, 1.0)
+				draw_line(mid, mid + dir.rotated(-0.8) * 3.0, ICE, 1.0)
+			draw_circle(at, 2.0, Color(1, 1, 1, 0.9))
+		# 氷のきらめき(4つ角の星)
+		for s in _sparks:
+			var k := (_t - float(s[1])) / 0.7
+			var r := float(s[2]) * sin(k * PI)
+			var at : Vector2 = s[0]
+			var c := Color(0.85, 0.97, 1.0, 0.9 * sin(k * PI))
+			draw_line(at - Vector2(r, 0), at + Vector2(r, 0), c, 1.0)
+			draw_line(at - Vector2(0, r), at + Vector2(0, r), c, 1.0)

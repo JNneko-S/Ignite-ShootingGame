@@ -253,4 +253,4 @@ func _draw() -> void:
 ## 円を回っているときの、今の角度(ラジアン。0 で自機の右、時計回りに増える)。子機どうしは等間隔
 func orbit_angle() -> float:
 	var count := maxi(_player.options.size(), 1) if is_instance_valid(_player) else 1
-	return deg_to_rad(orbit_speed) * Time.get_ticks_msec() / 1000.0 + TAU * slot / count - PI / 2.0
+	return deg_to_rad(orbit_speed) * GameClock.msec() / 1000.0 + TAU * slot / count - PI / 2.0

@@ -22,7 +22,7 @@ func _ready() -> void:
 func start(seconds : float) -> void:
 	if seconds <= 0.0:
 		return
-	var end_msec := Time.get_ticks_msec() + int(seconds * 1000.0)
+	var end_msec := GameClock.msec() + int(seconds * 1000.0)
 	if _active and end_msec <= _end_msec:
 		return
 	_active = true

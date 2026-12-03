@@ -308,7 +308,7 @@ func _run_pattern(pattern : ShotPattern) -> void:
 				_fire(pattern, shot_index, burst_aim if pattern.aim_once_per_burst else _aim_angle())
 				if debug_log:
 					print("[EnemyShooter] t=%.2f node=%s shot=%d interval=%.2f pause=%.2f pattern=%s" % [
-						Time.get_ticks_msec() / 1000.0, get_path(), shot_index, pattern.interval, pattern.pause,
+						GameClock.msec() / 1000.0, get_path(), shot_index, pattern.interval, pattern.pause,
 						pattern.resource_path if pattern.resource_path != "" else "(シーン内に埋め込み)"])
 			shot_index += 1
 			await _wait(pattern.interval * unit * (_soften_factor() if pattern.yields else 1.0))

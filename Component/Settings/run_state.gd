@@ -42,6 +42,24 @@ static func begin_run() -> void:
 	run_clock = 0.0
 	stage_clock = 0.0
 
+## 機体選択の画面から出撃したとき(リプレイの再生も、同じ状態から始める)。難易度と機体を決めて、一回のプレイの状態をまっさらにする
+static func begin_sortie(difficulty : int, ship : ShipData) -> void:
+	RunConfig.has_selection = true
+	begin_run()
+	RunConfig.consecutive_game_overs = 0
+	RunConfig.loop = 1 # 出撃し直したら、一周目から
+	RunConfig.hidden_boss_defeated = false
+	RunConfig.shot_damage_used = false
+	RunConfig.continues_used = 0
+	RunConfig.retry_used = false
+	RunConfig.ignite_counter_kills = 0
+	RunConfig.difficulty = difficulty
+	HazardRank.reset_run() # ANOTHER のランクは、出撃するたびに 0 から
+	ScoreBoard.begin_run() # スコアボードの記録(被弾数など)も 0 から
+	RunConfig.ship = ship
+	StageIntro.skip_next = false
+	BastionPlayer._last_blast_msec = 0 # GameClock は出撃ごとに同じ値から数え直すので、前のプレイの値を残さない
+
 static func begin_stage() -> void:
 	EnemyShooter.release_fire() # 前のステージの「全員撃つな」を残さない
 	HitStop.reset()

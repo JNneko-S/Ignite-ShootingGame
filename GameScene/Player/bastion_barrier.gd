@@ -107,7 +107,7 @@ func _reflect_bullets() -> void:
 	var params : IgniteParams = player.ignite_aura.params if player.ignite_aura else null
 	if params == null:
 		return
-	var until := Time.get_ticks_msec() + chain_window_msec
+	var until := GameClock.msec() + chain_window_msec
 	var reach := thickness + 6.0
 	for node in get_tree().get_nodes_in_group("enemy_bullet"):
 		var bullet := node as EnemyBullet

@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://Component/Sea/typhoon.gd" id="typhoon"]
 [ext_resource type="Script" path="res://Component/Sea/sea_weather.gd" id="weather"]
 [ext_resource type="Script" path="res://Component/Sea/sea_frost.gd" id="frost"]
+[ext_resource type="Script" path="res://Component/Sea/sea_darkness.gd" id="darkness"]
+[ext_resource type="Script" path="res://Component/Sea/compass_unlock.gd" id="compass_unlock"]
 [ext_resource type="Script" uid="uid://swltn5qbai51" path="res://Component/UI/offscreen_arrows.gd" id="offscreen_arrows"]
 [ext_resource type="Resource" path="res://Resources/StageData/StageSeaIce.tres" id="stage"]
 [ext_resource type="Script" uid="uid://bfilhsngcrmm2" path="res://Component/Camera/stage_camera.gd" id="stage_camera"]
@@ -80,3 +82,9 @@ script = ExtResource("typhoon")
 typhoon_id = "B"
 roam_phase = 3.14
 approach_from = Vector2(-620, -340)
+
+[node name="SeaDarkness" type="Node" parent="." index="20"]
+script = ExtResource("darkness")
+
+[node name="CompassUnlock" type="Node" parent="." index="21"]
+script = ExtResource("compass_unlock")

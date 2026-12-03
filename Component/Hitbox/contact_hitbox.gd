@@ -37,6 +37,6 @@ func _physics_process(delta : float) -> void:
 	if not _active or _hit_timer > 0.0:
 		return
 	_hit_timer = hit_interval
-	for area in get_overlapping_areas():
+	for area in HitOrder.sorted(get_overlapping_areas()): # 順番を決める(実行するたびに変わらないように)
 		if area is Hurtbox:
 			area._apply_damage(self)

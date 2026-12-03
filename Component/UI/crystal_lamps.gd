@@ -60,7 +60,7 @@ func _ready() -> void:
 	if game_manager == null:
 		game_manager = get_tree().current_scene as GameManager
 	if RunConfig.has_selection and RunConfig.ship and RunConfig.ship.texture:
-		ship_icon = RunConfig.ship.texture
+		ship_icon = RunConfig.ship.icon_texture()
 	if HazardRank.active:
 		_murk = _murk_target()
 		_rank_step = _rank_stage()
