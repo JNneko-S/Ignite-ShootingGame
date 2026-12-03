@@ -130,6 +130,12 @@ var score : int = 0
 var ignite_level_in_use : int = 0
 ## 発動した回数(単押しも長押しも数える)。ステージクリアのボーナスに使う
 var ignite_activation_count : int = 0
+## イグナイトの払い戻し: 発動中に焼いた弾・倒した敵の数に応じて、ゲージが少し戻る(うまく使うほど、損が小さい)。
+## 1回の発動で戻るのは、その発動で使ったゲージの Refund Max Ratio まで
+@export var refund_per_burn : float = 0.3
+@export var refund_per_kill : float = 1.5
+@export_range(0.0, 1.0, 0.05) var refund_max_ratio : float = 0.4
+var _refund_left : float = 0.0
 ## 被弾した回数(死亡に至らなかったものも含む)
 var hit_count : int = 0
 ## 死亡した回数(ノーデスの判定用)
@@ -494,7 +500,9 @@ func _on_ignite_requested(full : bool) -> void:
 		if debug_ignite:
 			print("[Ignite] 発動できません: 発動中=%s / レベル=%d" % [player.is_igniting, ignite.level])
 		return
+	var before := ignite.value
 	var used := ignite.consume_levels(ignite.level if full else 1)
+	_refund_left = maxf(before - ignite.value, 0.0) * refund_max_ratio
 	if used <= 0:
 		return
 	HazardRank.on_ignite(full)
@@ -594,6 +602,7 @@ func _on_ignite_toggled(on : bool) -> void:
 	_ignite_time_left = 0.0
 	_extend_left = 0.0
 	ignite_level_in_use = 0
+	_refund_left = 0.0
 	_max_levels = 0
 	player.set_max_ignite(0)
 	player.ignite_shot_level = 0
@@ -609,11 +618,21 @@ func _on_ignite_toggled(on : bool) -> void:
 	if debug_ignite:
 		print("[Ignite] 終了")
 
+## イグナイトの払い戻し: ゲージを amount だけ戻す(この発動で戻せる残りの分まで。ANOTHER のボス戦などで、グレイズの溜まり方を下げているときは、同じだけ下げる)
+func refund_ignite(amount : float) -> void:
+	if _refund_left <= 0.0 or ignite == null:
+		return
+	var add := minf(amount * ignite.graze_gain_scale, _refund_left)
+	_refund_left -= add
+	ignite.add_value(add)
+
 ## 焼いた弾は、その場でスコアアイテムになる(点数は ScoreSystem が決める)。
 ## 発動中なら、焼いた分だけ効果の残り時間が延びる(イグナイトの消費が遅くなる)
 func _on_bullet_burned(bullet_position : Vector2) -> void:
 	if score_system:
 		score_system.spawn_burn_item(bullet_position, ignite_level_in_use)
+	if player.is_igniting:
+		refund_ignite(refund_per_burn) # 焼くと、ゲージが少し戻る
 	if player.is_igniting and _extend_left > 0.0 and player.burn_extends_ignite:
 		var add := minf(burn_extend_time, _extend_left)
 		_extend_left -= add

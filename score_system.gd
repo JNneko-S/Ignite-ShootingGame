@@ -89,6 +89,11 @@ signal burn_finished(count : int)
 ## 通常ショットで倒したとき(周りに小さな爆発)は等倍。
 ## イグナイトの発動中に倒したとき(大きめの爆発)の倍率
 @export var ignite_kill_multiplier : float = 1.2
+## イグナイトの連鎖: 1回の発動中に倒した敵1体ごとに、イグナイトの倍率が この割合だけ上がる(最大 Ignite Chain Max まで。終わると戻る)
+@export var ignite_chain_step : float = 0.05
+@export var ignite_chain_max : float = 1.0
+## 今の発動中に倒した数
+var ignite_chain : int = 0
 ## 近づいて倒したとき(曲線・円・渦巻きに並んだ爆発)の倍率
 @export var close_kill_multiplier : float = 1.2
 ## イグナイトの発動中に、近づいて倒したとき(大きめの爆発 + 並んだ爆発)の倍率
@@ -246,7 +251,8 @@ func _check_extend() -> void:
 func current_ignite_multiplier() -> float:
 	if game_manager == null or game_manager.ignite_level_in_use <= 0 or ignite_multipliers.is_empty():
 		return 1.0
-	return ignite_multipliers[clampi(game_manager.ignite_level_in_use - 1, 0, ignite_multipliers.size() - 1)]
+	var base := ignite_multipliers[clampi(game_manager.ignite_level_in_use - 1, 0, ignite_multipliers.size() - 1)]
+	return base * (1.0 + minf(ignite_chain * ignite_chain_step, ignite_chain_max)) # 倒すほど上がる(連鎖)
 
 # ---------------------------------------------------------------- 撃破
 
@@ -277,6 +283,10 @@ func on_enemy_killed(enemy : Enemy) -> void:
 		add_points(close_kill_bonus, enemy.global_position) # 近づいて倒したご褒美は、その場で入る
 		close_killed.emit(enemy.global_position)
 	_raise_graze_multiplier()
+	if is_ignite_kill():
+		ignite_chain += 1 # この敵から、連鎖の倍率が上がる
+		if game_manager:
+			game_manager.refund_ignite(game_manager.refund_per_kill) # 倒すと、ゲージが少し戻る
 	var ignite_multiplier := current_ignite_multiplier()
 	# ANOTHER: ハザードランクの倍率を、グレイズの倍率に足す(ランク 50 ごとに +0.5)
 	var points := float(reward.score_value) * (graze_multiplier + HazardRank.score_bonus()) * ignite_multiplier * kill_style_multiplier(enemy)
@@ -459,6 +469,7 @@ func on_reflect_hit(at : Vector2) -> void:
 func begin_burn() -> void:
 	_burning = true
 	burn_count = 0
+	ignite_chain = 0
 	collect_all_items() # 発動した瞬間に、画面のスコアアイテムを1回だけ全部回収する
 
 ## 今出ているスコアアイテムを、全部自機へ吸い寄せる(このあと出たアイテムは、いつもどおり)
@@ -476,6 +487,7 @@ func end_burn() -> void:
 	if not _burning:
 		return
 	_burning = false
+	ignite_chain = 0
 	burn_finished.emit(burn_count)
 
 ## スコアアイテムが吸い寄せられ始める距離。発動中は、焼いた弾の数だけ広がる

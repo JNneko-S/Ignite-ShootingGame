@@ -2,6 +2,7 @@ extends Node
 class_name StageRunner
 const _RunState := preload("res://Component/Settings/run_state.gd")
 const _PracticeCatalog := preload("res://Component/Practice/practice_catalog.gd")
+const _StageCaption := preload("res://Component/Stage/stage_caption.gd")
 ## ステージのタイムラインを実行する。ステージのシーンに子ノードとして置く。
 ##
 ## 使い方:
@@ -142,6 +143,8 @@ func start() -> void:
 	_seg_deaths = -1
 	_running = true
 	stage_started.emit()
+	if stage_time <= 0.0:
+		_StageCaption.show_for(self) # 最初から始めたときだけ、左下にステージ名(「STAGE 1 : 渡牙 -基地-」)
 	if debug_log:
 		print("[Stage] 開始 %s イベント%d件" % [stage.stage_name, _entries.size()])
 
