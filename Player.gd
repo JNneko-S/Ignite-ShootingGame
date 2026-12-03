@@ -120,7 +120,7 @@ const POWER_UP_LOCK_PATH := "res://GameScene/Item/power_up_lock.tscn"
 
 @export_group("イグナイト入力")
 ## 長押しで「全レベル消費」になるまでの時間(秒)。それより前に離すと、単押し(1レベル消費)
-@export var ignite_hold_time : float = 1.5
+@export var ignite_hold_time : float = 0.8
 ## 溜めの間、自機の周りに出るリングの半径
 @export var charge_ring_radius : float = 36.0
 

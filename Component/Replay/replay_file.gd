@@ -71,3 +71,12 @@ static func describe(data : Dictionary) -> Dictionary:
 
 static func _utc_offset() -> int:
 	return int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+
+## 保存したリプレイが1つでもあるか(タイトル画面の REPLAY の色に使う)
+static func has_any() -> bool:
+	if FileAccess.file_exists(path_of(LAST)):
+		return true
+	for i in SLOT_COUNT:
+		if FileAccess.file_exists(path_of(slot_name(i))):
+			return true
+	return false

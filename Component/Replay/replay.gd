@@ -88,13 +88,16 @@ var _ending : bool = false
 ## 今の速さ(0 = ふつう・1 = 早送り・2 = シーク中の全速)
 var _speed : int = 0
 var _master_muted : bool = false
+## 1フレームにかける実際の時間(マイクロ秒)。--fixed-fps を付けると Engine.max_fps が効かず、
+## 画面のリフレッシュレート(240Hz なら 240fps)で回って、ゲームが速く進んでしまうので、ここで待つ。0 なら待たない
+var _frame_usec : int = 1_000_000 / FPS
+var _next_frame_usec : int = 0
 var _fast_key : bool = false
 var _overlay : _ReplayOverlay
 var _vsync_mode : int = DisplayServer.VSYNC_ENABLED
 ## 記録: このフレームの入力を、まだ読んでいない
 var _record_pending : bool = false
 var _sampler : Node
-var _physics_seen : int = 0
 ## 再生: 今の区切りより前の区切りの、フレーム数の合計と、全部のフレーム数
 var _frames_before : int = 0
 var _total_frames : int = 0
@@ -105,6 +108,10 @@ var _starting : bool = false
 var _restart_wanted : bool = false
 ## 再生: 左右・イグナイトを押しているか(押した瞬間だけ見る)
 var _held : Dictionary = {}
+## 再生: ウィンドウが選ばれていなくなったフレーム(押していたものが離された)。-1 ならなし
+var _focus_lost_at : int = -1
+## これだけたってもずれていなければ、フォーカスのことは忘れる
+const FOCUS_WATCH : int = 1800
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -134,6 +141,25 @@ func _relaunch_if_needed() -> void:
 	if OS.create_instance(args) > 0:
 		get_tree().quit()
 
+## フレームの最後に、1/60 秒(早送りなら 1/240 秒)たつまで待つ。
+## --fixed-fps 60 は、どのフレームも 1/60 秒進んだことにするだけで、速さは抑えない(Engine.max_fps も効かなくなる)。
+## 待たないと、リフレッシュレートの高い画面では、ゲームがそのぶん速く進む
+func _pace_frame() -> void:
+	if _frame_usec <= 0 or not _fixed_fps_running():
+		_next_frame_usec = 0
+		return
+	var now := Time.get_ticks_usec()
+	if _next_frame_usec == 0 or now - _next_frame_usec > _frame_usec * 4:
+		_next_frame_usec = now # 読み込みなどで大きく遅れたら、取り戻そうとせずに数え直す
+	var wait := _next_frame_usec - now
+	if wait > 0:
+		OS.delay_usec(wait)
+	_next_frame_usec += _frame_usec
+
+## --fixed-fps で動いているか(delta がいつも 1/60 × ゲームの速さ)。付いていなければ Engine.max_fps が効くので、ここでは待たない
+func _fixed_fps_running() -> bool:
+	return is_frame_locked()
+
 ## 今のフレームが、60fps 固定で動いているか(delta が、ちょうど 1/60 × ゲームの速さ)。
 ## ゲームの速さを変えても、delta に効くのは少しあと(1〜2 フレーム)なので、前と、その前のフレームの終わりの速さとも比べる
 func is_frame_locked() -> bool:
@@ -142,6 +168,27 @@ func is_frame_locked() -> bool:
 		if absf(delta - scale / float(FPS)) < 0.000001:
 			return true
 	return false
+
+## ウィンドウが選ばれていなくなった(Alt+Tab など)。Godot は、押しているものを全部離す(Input.release_pressed_events)。
+## 再生中なら、流している入力を、すぐ押し直す(次のフレームの最初から、また押している)。
+## ただ、押し直しは「押した瞬間」にも見えるので(出撃の演出をショットで飛ばす、など)、そのあとの照合でずれが見つかったら、
+## 最初からやり直して、今の位置まで速く進め直す(_verify)
+func _notification(what : int) -> void:
+	if what != NOTIFICATION_APPLICATION_FOCUS_OUT and what != NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		return
+	if mode != Mode.PLAYING or _starting or _ending:
+		return
+	note_focus_lost()
+
+## 押しているものが離されたあと(フォーカスが外れたとき。テストからも呼ぶ)
+func note_focus_lost() -> void:
+	_focus_lost_at = current_frame()
+	for action in _injected:
+		var value = _injected[action]
+		if value is bool and value:
+			_send(action, true, 1.0)
+		elif value is float and value > 0.0:
+			_send(action, true, value)
 
 func is_playing() -> bool:
 	return mode == Mode.PLAYING
@@ -359,10 +406,7 @@ func _physics_process(_delta : float) -> void:
 func _process(_delta : float) -> void:
 	_scale_before = _scale_at_frame_end
 	_scale_at_frame_end = Engine.time_scale
-	var physics_now := Engine.get_physics_frames()
-	if mode != Mode.IDLE and physics_now - _physics_seen != 1:
-		print("[ReplayDbg] このフレームの物理の回数=%d (区切り %d, 記録 %d / 再生 %d)" % [physics_now - _physics_seen, _segment, _frames, _played])
-	_physics_seen = physics_now
+	_pace_frame()
 	if mode != Mode.PLAYING:
 		return
 	if _restart_wanted and not SceneSwitcher._busy:
@@ -400,6 +444,7 @@ func play(data : Dictionary) -> void:
 	_seek_target = -1
 	_total_frames = 0
 	_mismatch = "" # 巻き戻しても消さない(最初にずれたところを残す)
+	_focus_lost_at = -1
 	for segment in data["segments"]:
 		_total_frames += int(segment["frames"])
 	_make_overlay()
@@ -535,6 +580,8 @@ func _play_frame() -> void:
 	if _played % CHECK_EVERY == 0:
 		_verify(_played)
 	_played += 1
+	if _focus_lost_at >= 0 and current_frame() - _focus_lost_at > FOCUS_WATCH:
+		_focus_lost_at = -1
 	if _seek_target >= 0 and current_frame() >= _seek_target:
 		_seek_target = -1 # シーク先に着いた(_process で、ふつうの速さに戻す)
 
@@ -559,26 +606,40 @@ func _verify(frame : int) -> void:
 	var now := _check_values(frame)
 	for i in CHECK_SIZE:
 		if now[i] != _play_checks[index + i]:
+			if _focus_lost_at >= 0:
+				_resync()
+				return
 			if _mismatch == "":
 				_mismatch = "区切り %d のフレーム %d でずれた(記録 %s / 再生 %s)" % [
 					_segment, frame, str(_play_checks.slice(index, index + CHECK_SIZE)), str(now)]
 				push_warning("[Replay] " + _mismatch)
 			return
 
+## フォーカスが外れたあと、ずれが見つかった: 最初からやり直して、今の位置まで速く進め直す(照合のずれとしては残さない)
+func _resync() -> void:
+	var target := current_frame()
+	print("[Replay] ウィンドウの切り替えでずれたので、最初から合わせ直します(%d フレーム)" % target)
+	_focus_lost_at = -1
+	_seek_target = target
+	_restart_wanted = true
+	_apply_speed()
+
 ## 入力を差し替える。実際のキーやボタンと同じく、Input.parse_input_event() でイベントとして流す
 ## (次のフレームの最初に、まとめて Input に入り、_input にも届く。物理でも _process でも、押した瞬間が同じフレームに見える)。
 ## Input.action_press() は使わない: 物理フレーム中に呼ぶと、押した瞬間が1フレームずれる
+## 前に流した値だけでなく、今の Input の状態とも比べる: ウィンドウが選ばれていなくなると(Alt+Tab など)、Godot は押しているものを全部離すので、
+## 変わったときだけ流すと、離されたままになって再生がずれる
 func _inject(bits : int, axes : PackedFloat32Array) -> void:
 	for i in BUTTONS.size():
 		var action := BUTTONS[i]
 		var on := (bits & (1 << i)) != 0
-		if on != bool(_injected.get(action, false)):
+		if on != bool(_injected.get(action, false)) or on != Input.is_action_pressed(action):
 			_injected[action] = on
 			_send(action, on, 1.0 if on else 0.0)
 	for i in AXES.size():
 		var action := AXES[i]
 		var strength : float = axes[i]
-		if strength == float(_injected.get(action, 0.0)):
+		if strength == float(_injected.get(action, 0.0)) and strength == Input.get_action_raw_strength(action):
 			continue
 		_injected[action] = strength
 		_send(action, strength > 0.0, strength)
@@ -703,14 +764,17 @@ func _apply_speed() -> void:
 		0:
 			DisplayServer.window_set_vsync_mode(_vsync_mode)
 			Engine.max_fps = FPS
+			_frame_usec = 1_000_000 / FPS
 			AudioServer.playback_speed_scale = 1.0
 		1:
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 			Engine.max_fps = FPS * FAST_RATE
+			_frame_usec = 1_000_000 / (FPS * FAST_RATE)
 			AudioServer.playback_speed_scale = float(FAST_RATE)
 		2:
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 			Engine.max_fps = 0
+			_frame_usec = 0 # シーク中は待たない
 			AudioServer.playback_speed_scale = 1.0
 
 ## 再生の表示(上の REPLAY と、下のシークバー・時間・操作の説明)

@@ -6,7 +6,8 @@ class_name CompassPlayer
 ##   子機: 移動している向きと逆へ、通常弾を撃つ。低速移動中は、弱いホーミングのミサイル
 ##   イグナイトの代わりにソナー:
 ##     単押し: 一定時間、敵弾を全部隠す(当たらない)。そのあいだ自機に触れた弾を、ソナーが切れたら全部はね返す(CompassSonar)
-##     長押し: まわりの敵弾を全部集めて、自機のまわりにバリアを作る。50 個ごとに 1 回被弾を防ぐ(最大 200 個)(CompassBarrier)
+##     長押し(MAXイグナイト): 発動中は無敵で、画面の敵弾をずっと集め続けて、自機のまわりにバリアを作る。
+##       50 個ごとに 1 回被弾を防ぐ(最大 200 個)。集めた数は、終わっても残る(CompassBarrier)
 
 ## ゲージの名前(IgniteUI に出る)
 var gauge_name : String = "SONAR"
@@ -72,10 +73,13 @@ var _option_dir : Vector2 = Vector2.UP
 var _sonar : CompassSonar
 var _barrier : CompassBarrier
 var _wave_player : AudioStreamPlayer
+## MAXイグナイト(長押し)を出すまでの時間。ほかの機体より短い(ステージ側の設定より優先する)
+const MAX_IGNITE_HOLD_TIME : float = 0.4
 
 func _ready() -> void:
 	super._ready()
 	lock_shot_enabled = false # ロックショットはない(低速移動は衝撃波を溜める)
+	ignite_hold_time = MAX_IGNITE_HOLD_TIME
 	_sonar = CompassSonar.new()
 	_sonar.player = self
 	add_child(_sonar)
@@ -233,7 +237,7 @@ func _draw() -> void:
 ## GameManager が、イグナイトの代わりに呼ぶ。full(長押し)ならバリア、単押しならソナー
 func start_sonar(levels : int, _duration : float, full : bool) -> void:
 	if full:
-		_barrier.form(levels)
+		_barrier.begin_absorb()
 	else:
 		_sonar.start()
 
@@ -241,6 +245,8 @@ func set_igniting(on : bool) -> void:
 	super.set_igniting(on)
 	if not on and _sonar:
 		_sonar.finish()
+	if not on and _barrier:
+		_barrier.end_absorb() # MAXイグナイトが終わった(集めた数は残る)
 
 ## ソナー中か(隠れた弾がある)
 func is_sonar_active() -> bool:
@@ -267,3 +273,7 @@ func die() -> void:
 	if _barrier:
 		_barrier.clear()
 	super.die()
+
+## MAXイグナイト(長押しのバリア)のあいだは、無敵(弾を集め続けている)
+func is_invincible() -> bool:
+	return super.is_invincible() or (is_max_ignite() and _barrier != null and _barrier.is_absorbing())

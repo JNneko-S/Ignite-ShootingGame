@@ -64,6 +64,7 @@ func _begin() -> void:
 		var dump := Node.new()
 		dump.set_script(load("res://tools/replay_dump.gd"))
 		dump.set("path", OS.get_environment("REPLAY_DUMP"))
+		dump.set("limit", int(OS.get_environment("REPLAY_DUMP_LIMIT")))
 		add_child(dump)
 	if _stage.begins_with("play:"):
 		# 記録はせず、保存してあるリプレイを再生だけする(別のプロセスで、最初の再生も同じになるか)
@@ -171,6 +172,9 @@ func _end_recording(why : String) -> void:
 	_phase = "saved"
 	_release_all()
 	print("[ReplayTest] 記録を終えます(%s): %d フレーム" % [why, _frames])
+	# ゲームを動かす・タイトルへ戻す前に、記録を終える(テストがポーズを解いたフレームまで記録すると、
+	# 再生ではゲームオーバーで止まったままなので、最後のフレームだけずれる)
+	Replay._finish_recording("QUIT")
 	get_tree().paused = false
 	HitStop.reset()
 	Engine.time_scale = 1.0
@@ -201,6 +205,8 @@ func _play_next() -> void:
 	Replay.play(_recorded)
 	if n == 1 or OS.get_environment("REPLAY_FAST") != "":
 		Replay._fast_key = true
+	if n == 0 and OS.get_environment("REPLAY_FOCUS") != "":
+		_exercise_focus_loss()
 	if n == 0 and OS.get_environment("REPLAY_SEEK") != "":
 		_exercise_seek()
 		return
@@ -349,3 +355,16 @@ func _exercise_seek() -> void:
 		if not ok:
 			_exit_ok = false
 		await tree.create_timer(0.5).timeout
+
+## REPLAY_FOCUS があるとき、1 回目の再生の 150 フレーム目で、ウィンドウが選ばれていなくなったときと同じことをする
+## (Godot は押しているものを全部離す)。押し直しと、ずれたときの合わせ直しで、最後まで一致するか
+func _exercise_focus_loss() -> void:
+	var tree := get_tree()
+	while Replay.is_playing() and Replay.current_frame() < 150:
+		await tree.physics_frame
+	await tree.process_frame # フレームとフレームのあいだ(実際のフォーカスの知らせと同じところ)
+	for action in Replay.BUTTONS + Replay.AXES:
+		if InputMap.has_action(action) and Input.is_action_pressed(action):
+			Input.action_release(action)
+	print("[ReplayTest] フォーカスが外れたことにした: %d フレーム" % Replay.current_frame())
+	Replay.note_focus_lost()

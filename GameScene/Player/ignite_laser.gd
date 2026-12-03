@@ -17,6 +17,8 @@ const TICK : float = 0.05
 ## レベル(1〜5)ごとの、半分の太さ(px)と、毎秒の威力
 const HALF_WIDTHS : Array[float] = [5.0, 7.0, 10.5, 14.0, 18.0, 23.0]
 const DPS : Array[float] = [0.0, 650.0, 800.0, 950.0, 1100.0, 1300.0]
+## 重なりを調べるときに受け取る最大の数。足りないと、どれが返るかが実行ごとに変わる(リプレイがずれる)ので、十分大きくする
+const MAX_HITS : int = 512
 
 var player : Player
 var muzzle_offset : Vector2 = Vector2(0, -16)
@@ -143,11 +145,13 @@ func _damage_enemies(muzzle : Vector2) -> void:
 	_hit_points.clear()
 	_query_shape.size = Vector2(_half_width * 2.0, _length)
 	_query.transform = Transform2D(0.0, muzzle + Vector2(0, -_length * 0.5))
-	var hits := get_world_2d().direct_space_state.intersect_shape(_query, 32)
+	var hits := get_world_2d().direct_space_state.intersect_shape(_query, MAX_HITS)
 	var damage := DPS[_level] * TICK * player.boost_power_scale() * player.max_ignite_level_scale()
 	var amount := maxi(roundi(damage), 1)
-	for hit in hits:
-		var area := hit.get("collider") as Hurtbox
+	# 当たった順番は、実行するたびに変わる(敵を倒す順番で結果が変わらないように、位置の順に並べる)
+	var colliders := hits.map(func(hit : Dictionary): return hit.get("collider")).filter(func(node): return node != null)
+	for collider in HitOrder.sorted(colliders):
+		var area := collider as Hurtbox
 		if area == null or not area.monitorable:
 			continue
 		var enemy := area._owner_enemy()

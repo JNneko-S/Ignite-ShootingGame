@@ -22,6 +22,8 @@ const HELIX_COUNT : int = 7
 const HELIX_SPEED : float = 480.0
 const HELIX_TURN : float = 2.0
 const HELIX_RADIUS : float = 1.1
+## 重なりを調べるときに受け取る最大の数。足りないと、どれが返るかが実行ごとに変わる(リプレイがずれる)ので、十分大きくする
+const MAX_HITS : int = 512
 
 var _since_fire : float = 999.0
 var _alpha : float = 0.0
@@ -101,7 +103,7 @@ func _find_end() -> void:
 	query.collision_mask = ENEMY_MASK
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
-	for hit in get_world_2d().direct_space_state.intersect_shape(query, 32):
+	for hit in get_world_2d().direct_space_state.intersect_shape(query, MAX_HITS):
 		var area := hit["collider"] as Area2D
 		if area == null or not area.monitorable or _is_dying(area):
 			continue

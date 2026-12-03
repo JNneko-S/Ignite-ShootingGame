@@ -6,6 +6,8 @@ var path : String = ""
 var _file : FileAccess
 var _run : int = -1
 var _was_playing : bool = false
+## このフレーム数まで書いたら、2回目の再生のあとで終わる(0 なら最後まで)
+var limit : int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -26,6 +28,9 @@ func _physics_process(_delta : float) -> void:
 	for node in tree.get_nodes_in_group(&"player"):
 		if node is Node2D:
 			parts.append("P %s %s" % [node.name, _pos(node)])
+			if node is Player:
+				var p := node as Player
+				parts.append("st=%.5f/%s phys=%s shoot=%s vis=%s" % [p.shoot_timer.time_left, p.shoot_timer.is_stopped(), p.is_physics_processing(), Input.is_action_pressed("UI_Shoot"), p.visible])
 	parts.append("score=%d" % Replay._last_score)
 	for group in [&"enemy", &"enemy_bullet", &"player_shot", &"score_item", &"power_up_item"]:
 		var nodes := tree.get_nodes_in_group(group)
@@ -39,6 +44,11 @@ func _physics_process(_delta : float) -> void:
 		if node is Node2D:
 			parts.append("E %s %s" % [node.name, _pos(node)])
 	_file.store_line(" | ".join(parts))
+	if limit > 0 and Replay.current_frame() >= limit:
+		if _run >= 1:
+			get_tree().quit()
+		else:
+			Replay._end_playback() # 次の再生へ
 
 func _pos(node : Node2D) -> String:
 	return "%.2f,%.2f" % [node.global_position.x, node.global_position.y]

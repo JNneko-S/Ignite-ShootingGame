@@ -1,18 +1,17 @@
 extends Node2D
 class_name CompassBarrier
 ## COMPASS:32 の弾のバリア(イグナイトの長押しの代わり)。自機(CompassPlayer)の子に置く。
-##   ・まわりの範囲の敵弾を、全部、自機のまわりへ引き寄せて、輪(バリア)にする
+##   ・MAXイグナイトのあいだ、画面の敵弾を全部、自機のまわりへ引き寄せ続けて、輪(バリア)にする(そのあいだ自機は無敵)
 ##   ・集めた弾 PER_LAYER(50)個ごとに、輪が1重になり、1回だけ被弾を防ぐ(最大 MAX_BULLETS(200)個 = 4重)
 ##   ・集めた弾は、緑のソナーのノイズをまとって小さくなり、そのまま輪になって回る
-##   ・被弾すると、外側の輪から1重ずつ、はじけて消える。輪にならなかった端数の弾は、集まったところで消える
-## 範囲は、使ったレベルが多いほど広い(Lv1 は小さく、MAX はかなり大きい)。
+##   ・被弾すると、外側の輪から1重ずつ、はじけて消える
+##   ・集めた数は、MAXイグナイトが終わっても残る(1重に足りない端数も、次に集めた分に足される)
+
 
 const PER_LAYER : int = 50
 const MAX_BULLETS : int = 200
 const DOT_COLORS : Array[Color] = [Color(0.55, 0.95, 1.0), Color(0.9, 1.0, 1.0)]
 
-## 弾を集める範囲の半径(px)。使ったレベル(Lv1〜Lv5)の順。Lv1 は自機のまわりだけ、MAX は画面の大半
-@export var radius_by_level : Array[float] = [90.0, 150.0, 220.0, 300.0, 430.0]
 ## 集まるのにかかる時間(秒)
 @export var gather_time : float = 0.4
 ## いちばん内側の輪の半径と、輪の間隔(px)・回る速さ(度/秒)
@@ -21,8 +20,14 @@ const DOT_COLORS : Array[Color] = [Color(0.55, 0.95, 1.0), Color(0.9, 1.0, 1.0)]
 @export var spin_speed : float = 90.0
 
 var player : Player
+## 集めた弾の数(0〜MAX_BULLETS)。PER_LAYER 個ごとに1重。端数も残り、次に集めた分に足される
+var _stored : int = 0
+## MAXイグナイト中で、弾を集め続けているか
+var _absorbing : bool = false
 ## 今のバリアの重ね数(あと何回、被弾を防げるか)
-var layers : int = 0
+var layers : int:
+	get:
+		return _stored / PER_LAYER
 var _gathering : Array = [] # {"b": 弾, "from": 集め始めの位置, "slot": 輪の中の番号(-1 なら端数)}
 ## 輪になった弾(輪の中の番号 → 弾)。弾そのものが、自機のまわりを回る
 var _ring : Dictionary = {}
@@ -39,8 +44,6 @@ const WAVE_SPEED : float = 620.0
 const READOUT_FONT : Font = preload("res://Assets/Fonts/DIGITEK.TTF")
 const READOUT_OFFSET : Vector2 = Vector2(22.0, -50.0)
 const READOUT_SIZE : Vector2 = Vector2(64.0, 26.0)
-var _count_base : int = 0 # 集め始める前から輪になっていた数
-var _arrived : int = 0 # 今回、着いた数
 var _readout_a : float = 0.0
 var _readout_hold : float = 0.0
 var _readout_flash : float = 0.0
@@ -54,30 +57,53 @@ func _ready() -> void:
 	z_as_relative = false
 	z_index = 7
 
-## まわりの敵弾を集めて、バリアにする。今あるバリアに足す(最大 4 重)
-func form(levels : int) -> void:
+## MAXイグナイト(長押し)が始まった: ソナーの波を出して、発動中ずっと、画面の敵弾を全部集め続ける(end_absorb まで)
+func begin_absorb() -> void:
 	if player == null:
 		return
-	_reach = radius_by_level[clampi(levels - 1, 0, radius_by_level.size() - 1)] if not radius_by_level.is_empty() else 150.0
+	# 画面の弾を全部集めるので、ソナーの波は、画面のいちばん遠い角まで広がる
+	var view := CameraView.visible_rect(self)
+	_reach = 0.0
+	for corner in [view.position, Vector2(view.end.x, view.position.y), view.end, Vector2(view.position.x, view.end.y)]:
+		_reach = maxf(_reach, player.global_position.distance_to(corner))
 	_wave_r = 16.0
 	_wave_a = 1.0
+	_absorbing = true
+	_readout_hurt = false
+	_absorb(true)
+	_show_readout()
+
+## MAXイグナイトが終わった: 集めるのをやめる(集めた数は、そのまま残る)
+func end_absorb() -> void:
+	_absorbing = false
+
+## 集め続けているか(MAXイグナイト中)
+func is_absorbing() -> bool:
+	return _absorbing
+
+## 画面の中の敵弾を、全部集める。first なら、ソナーの波が届いてから集まり始める(遠い弾ほど遅れる)。
+## 集めた数は、バリアの重ね数の進み具合として残る(端数も、次に集めたときに足される)。MAX_BULLETS より多い弾は消す
+func _absorb(first : bool) -> void:
 	var center := player.global_position
+	var view := CameraView.visible_rect(self).grow(16.0)
 	var found : Array = []
 	for node in get_tree().get_nodes_in_group("enemy_bullet"):
 		var bullet := node as EnemyBullet
-		if bullet and bullet.is_normal() and bullet.global_position.distance_to(center) <= _reach:
+		if bullet and bullet.is_normal() and view.has_point(bullet.global_position):
 			found.append(bullet)
+	if found.is_empty():
+		return
+	# 近い順(同じ距離なら位置の順。リプレイで、毎回同じ順番になるように)
 	found.sort_custom(func(a : EnemyBullet, b : EnemyBullet) -> bool:
-		return a.global_position.distance_squared_to(center) < b.global_position.distance_squared_to(center))
-	var have := layers * PER_LAYER
-	var room := MAX_BULLETS - have
-	var take := mini(found.size(), room)
-	var total := have + take
-	var new_layers := total / PER_LAYER
-	var slots_left := new_layers * PER_LAYER - have # 輪になる弾の数(残りは端数)
-	for i in found.size():
-		var bullet := found[i] as EnemyBullet
-		if i >= take:
+		var da := a.global_position.distance_squared_to(center)
+		var db := b.global_position.distance_squared_to(center)
+		if da != db:
+			return da < db
+		if a.global_position.x != b.global_position.x:
+			return a.global_position.x < b.global_position.x
+		return a.global_position.y < b.global_position.y)
+	for bullet in found:
+		if _stored >= MAX_BULLETS:
 			bullet.vanish(0.1) # バリアに入りきらない弾は、消す
 			continue
 		# 弾を、こちらで動かす(自分では動かず、自機にも当たらない)
@@ -86,24 +112,17 @@ func form(levels : int) -> void:
 		bullet.set_deferred("monitoring", false)
 		bullet.set_physics_process(false)
 		_apply_skin(bullet)
-		var slot := have + i if i < slots_left else -1
-		# 波が届いてから、集まり始める(t が 0 になるまで、その場で止まって待つ)
-		var wait := maxf(bullet.global_position.distance_to(center) - 16.0, 0.0) / WAVE_SPEED
-		_gathering.append({"b": bullet, "from": bullet.global_position, "slot": slot, "t": -wait / maxf(gather_time, 0.05)})
-	layers = new_layers # 守りは、すぐに効く
-	_count_base = have
-	_arrived = 0
-	_readout_hurt = false
-	_show_readout()
+		# 波が届いてから、集まり始める(t が 0 になるまで、その場で止まって待つ)。あとから出た弾は、すぐ集まる
+		var wait := maxf(bullet.global_position.distance_to(center) - 16.0, 0.0) / WAVE_SPEED if first else 0.0
+		_gathering.append({"b": bullet, "from": bullet.global_position, "slot": _stored, "t": -wait / maxf(gather_time, 0.05)})
+		_stored += 1 # 守りは、すぐに効く
 
-## 被弾を1回防ぐ。防げたら true
+## 被弾を1回防ぐ。防げたら true。集めた数が PER_LAYER 減る(端数は、そのまま残る)
 func take_hit() -> bool:
 	if layers <= 0:
 		return false
-	layers -= 1
+	_stored -= PER_LAYER
 	_flash = 1.0
-	_count_base = layers * PER_LAYER # 表示の数も、1重ぶん減る
-	_arrived = 0
 	_readout_hurt = true
 	_show_readout()
 	# 外側の輪が、はじけて消える(輪の弾も、消える)
@@ -112,13 +131,17 @@ func take_hit() -> bool:
 		var at := global_position + Vector2.from_angle(TAU * k / 10.0) * r
 		VanishPuff.spawn(get_tree(), at, DOT_COLORS[0])
 	for slot in _ring.keys():
-		if int(slot) >= layers * PER_LAYER:
+		if int(slot) >= _stored:
 			_free_ring_bullet(slot)
+	for item in _gathering:
+		if int(item["slot"]) >= _stored and is_instance_valid(item["b"]):
+			(item["b"] as Node).queue_free() # 集まる途中の弾も、減った分は消える
 	return true
 
 ## 消す(自機がやられたとき)
 func clear() -> void:
-	layers = 0
+	_stored = 0
+	_absorbing = false
 	for item in _gathering:
 		if is_instance_valid(item["b"]):
 			(item["b"] as Node).queue_free()
@@ -149,11 +172,14 @@ func _physics_process(delta : float) -> void:
 	_spin += deg_to_rad(spin_speed) * delta
 	_flash = maxf(_flash - delta * 3.0, 0.0)
 	_wave_t += delta
+	if _absorbing:
+		_absorb(false) # MAXイグナイト中は、出てきた弾も、ずっと集め続ける
 	if _wave_a > 0.0:
 		_wave_r = minf(_wave_r + WAVE_SPEED * delta, _reach)
 		if _wave_r >= _reach:
 			_wave_a = maxf(_wave_a - delta * 3.0, 0.0) # 範囲の端で、消える
 	# 集めている弾: 輪の位置へ飛んでいき、着いたら輪の点になる
+	var shown_before := _readout_count()
 	for item in _gathering:
 		if not is_instance_valid(item["b"]): # 先に確かめる(消えた弾を型変換すると、エラーになる)
 			continue
@@ -161,7 +187,7 @@ func _physics_process(delta : float) -> void:
 		item["t"] = minf(float(item["t"]) + delta / maxf(gather_time, 0.05), 1.0)
 		var t : float = item["t"]
 		var slot : int = item["slot"]
-		var target := global_position + (_slot_offset(slot) if slot >= 0 else Vector2.ZERO)
+		var target := global_position + _slot_offset(slot)
 		var s := maxf(t, 0.0) # 波が届くまでは、その場(0)
 		var k := 1.0 - (1.0 - s) * (1.0 - s) # 速く飛び出して、ゆっくり収まる
 		bullet.global_position = (item["from"] as Vector2).lerp(target, k)
@@ -169,16 +195,15 @@ func _physics_process(delta : float) -> void:
 			item["scale"] = bullet.scale
 		bullet.scale = (item["scale"] as Vector2).lerp(item["scale"] * ring_bullet_scale, k)
 		if t >= 1.0:
-			_arrived += 1
-			if _readout_count() % PER_LAYER == 0:
-				_readout_flash = 1.0 # 1重ぶん、たまった
-			if slot < 0 or slot >= layers * PER_LAYER:
-				VanishPuff.spawn(get_tree(), bullet.global_position, DOT_COLORS[0]) # 端数の弾は、ここで消える
+			if slot >= _stored:
+				VanishPuff.spawn(get_tree(), bullet.global_position, DOT_COLORS[0]) # 集まる途中で被弾して、減った分
 				bullet.queue_free()
 			else:
 				_free_ring_bullet(slot)
 				_ring[slot] = bullet # 輪の弾になる
 	_gathering = _gathering.filter(func(it : Dictionary) -> bool: return is_instance_valid(it["b"]) and float(it["t"]) < 1.0 and not it["b"].is_queued_for_deletion())
+	if _readout_count() / PER_LAYER > shown_before / PER_LAYER:
+		_readout_flash = 1.0 # 1重ぶん、たまった
 	# 輪の弾: 自機のまわりを回る
 	for slot in _ring.keys():
 		var node : Variant = _ring[slot]
@@ -206,7 +231,7 @@ func _draw() -> void:
 	var arriving := {}
 	for item in _gathering:
 		arriving[int(item["slot"])] = true
-	for slot in layers * PER_LAYER:
+	for slot in _stored:
 		if arriving.has(slot) or _ring.has(slot):
 			continue
 		var color : Color = DOT_COLORS[slot % 2]
@@ -235,9 +260,9 @@ func _draw_wave() -> void:
 
 # ---------------------------------------------------------------- 集めた数の表示
 
-## 今の数(集め始める前の輪 + 今回、着いた数)
+## 今の数(輪になった弾の数)
 func _readout_count() -> int:
-	return mini(_count_base + _arrived, MAX_BULLETS)
+	return clampi(_stored - _gathering.size(), 0, MAX_BULLETS) # 集まる途中の弾は、着いてから数える
 
 ## 次の1重までの数(50, 100, 150, 200)。MAX なら 200
 func _readout_goal(count : int) -> int:
@@ -252,7 +277,7 @@ func _update_readout(delta : float) -> void:
 	_readout_flash = maxf(_readout_flash - delta * 3.0, 0.0)
 	if _readout_a <= 0.0:
 		return
-	if not _gathering.is_empty():
+	if not _gathering.is_empty() or _absorbing:
 		_readout_hold = 1.4
 	elif _readout_hold > 0.0:
 		_readout_hold -= delta

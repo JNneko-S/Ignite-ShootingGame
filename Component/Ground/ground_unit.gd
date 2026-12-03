@@ -468,7 +468,7 @@ func _separate(delta : float) -> void:
 		if gap <= 0.0:
 			continue
 		if away.length() < 0.5:
-			away = Vector2.RIGHT.rotated(float(get_instance_id() % 628) / 100.0) # ぴったり重なったら、決まった向きへ
+			away = Vector2.RIGHT.rotated(float(HitOrder.stable_id(self) % 628) / 100.0) # ぴったり重なったら、ユニットごとに決まった向きへ(インスタンスIDは実行ごとに変わるので使わない)
 		# 相手もよけるなら半分ずつ、相手が動かないなら自分が全部よける
 		push += away.normalized() * gap * (0.5 if other.yield_to_others else 1.0)
 	if push == Vector2.ZERO:

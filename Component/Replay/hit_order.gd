@@ -68,3 +68,8 @@ static func _tree_place(node : Node) -> String:
 		node = node.get_parent()
 	parts.reverse()
 	return "/".join(parts)
+
+## ノードごとに決まる数(get_instance_id() の代わり。インスタンスIDは、実行するたびに変わる)。
+## ツリーの中の場所から作るので、同じ流れなら毎回同じ。同じときにいるノードどうしでは、ほぼ重ならない
+static func stable_id(node : Node) -> int:
+	return absi(hash(_tree_place(node)))

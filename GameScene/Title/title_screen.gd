@@ -228,7 +228,7 @@ func _select(index : int, with_sound : bool = true) -> void:
 		var color := normal_color
 		if i == _index:
 			color = selected_color
-		elif i == Item.REPLAY:
+		elif i == Item.REPLAY and not ReplayFile.has_any():
 			color = disabled_color
 		_items[i].add_theme_color_override("font_color", color)
 		if i == Item.START and _start_arrows:
@@ -285,6 +285,7 @@ func _open_panel(panel : TitlePanel) -> void:
 func _on_panel_closed() -> void:
 	_state = Phase.MENU
 	create_tween().tween_property(_menu, "modulate:a", 1.0, 0.12)
+	_select(_index, false) # REPLAY を残したあとは、REPLAY の色を変える
 
 func _show_toast(text : String) -> void:
 	_toast.text = text
