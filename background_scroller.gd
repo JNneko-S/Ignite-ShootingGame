@@ -75,6 +75,8 @@ func _process(delta : float) -> void:
 		return
 	if is_at_top or external_control:
 		return
+	if StageIntro.hold_scroll:
+		return # 出撃の操作チュートリアル中は止めておく(タイムラインとずれないように)
 
 	# ステージが始まる前: ふつうの速さで流しておく
 	if preroll and _runner and not _runner.get("_running") and _runner.stage_time <= 0.0:

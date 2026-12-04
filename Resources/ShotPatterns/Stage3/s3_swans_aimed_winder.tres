@@ -4,9 +4,12 @@
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_8c03f"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swans_aimed_winder_easy.tres" id="easy_ver"]
+
 [resource]
 script = ExtResource("1")
 bullet_scene = ExtResource("2")
+easy_version = ExtResource("easy_ver")
 shot_count = 36
 interval = 0.06
 loop = false

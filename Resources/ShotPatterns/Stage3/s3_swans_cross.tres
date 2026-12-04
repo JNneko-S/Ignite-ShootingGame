@@ -6,9 +6,12 @@
 [ext_resource type="Resource" uid="uid://dlbyvwixdw15y" path="res://Resources/ShotPatterns/Stage3/s3_swans_cross_another.tres" id="another_ver"]
 [ext_resource type="Resource" uid="uid://dqitscmgyd3uj" path="res://Resources/ShotPatterns/Stage3/s3_swans_cross_black.tres" id="black_ver"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swans_cross_easy.tres" id="easy_ver"]
+
 [resource]
 script = ExtResource("1")
 bullet_scene = ExtResource("2")
+easy_version = ExtResource("easy_ver")
 another_version = ExtResource("another_ver")
 black_version = ExtResource("black_ver")
 start_delay = 0.0

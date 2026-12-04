@@ -129,6 +129,9 @@ var _hidden_ui : Array[CanvasLayer] = []
 
 ## 次のステージ開始で、演出を飛ばす(ゲームオーバーからのやり直しで使う)
 static var skip_next : bool = false
+## true のあいだ、背景(BackgroundScroller)を流さない。操作チュートリアル(長さがプレイヤーしだい)のあいだに
+## 背景だけ先へ進んで、タイムライン(演出のあとに始まる)とずれないようにする
+static var hold_scroll : bool = false
 ## 演出を飛ばすボタン(Input Map のアクション名)
 const SKIP_ACTION : StringName = &"UI_Shoot"
 
@@ -296,6 +299,9 @@ func _play() -> void:
 		return
 	if tutorial_first:
 		# 雲の上で操作チュートリアル(自機を動かせるあいだは、ショットで演出を飛ばす処理は働かない)
+		# チュートリアルと、そのあと雲が晴れるあいだは、背景を止める
+		# (チュートリアルがないときは、雲は母艦が去るのと同時に晴れるので、流れる距離が同じになる)
+		hold_scroll = true
 		_show_ui()
 		player.set_physics_process(true)
 		var tutorial := IntroTutorial.new()
@@ -490,6 +496,7 @@ func _finish(fade_time : float = 0.0) -> void:
 		return
 	_done = true
 	_holding = false
+	hold_scroll = false
 	_show_ui()
 	if player:
 		player.visible = true

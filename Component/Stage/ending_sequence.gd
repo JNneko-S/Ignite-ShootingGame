@@ -215,6 +215,9 @@ func _escape() -> void:
 	if gm and gm.ignite:
 		gm.ignite.value = gm.ignite.max_value()
 		gm.ignite._update(true)
+	# ラスボスを倒したところで止めていたイグナイトを、脱出のあいだだけ使えるようにする
+	if is_instance_valid(_player):
+		_player.ignite_locked = false
 	var scroller := tree.get_first_node_in_group("background_scroller") as BackgroundScroller
 	var back : Tween = scroller.run_back(escape_time) if scroller else null
 	# 追ってくる敵(後ろ = 画面の上から)
@@ -248,6 +251,11 @@ func _escape() -> void:
 		await back.finished
 	else:
 		await tree.create_timer(escape_time, false).timeout
+	# 雲の上へ出たら(回収の演出)、また使えなくする
+	if gm:
+		gm._lock_ignite()
+	elif is_instance_valid(_player):
+		_player.ignite_locked = true
 
 func _spawn_later(wave : Array) -> void:
 	await get_tree().create_timer(wave[0], false).timeout

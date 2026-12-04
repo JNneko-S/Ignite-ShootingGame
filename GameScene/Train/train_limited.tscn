@@ -775,6 +775,8 @@ finale = 2
 area = Rect2(-80, 0, 160, 3119.37)
 count = 30
 duration = 2.6
+keep_scroll = true
+finish_hold_stop = 0.45
 
 [node name="ScoreReward" parent="." unique_id=301000004]
 score_value = 50000
@@ -1671,6 +1673,7 @@ support_armor = true
 script = ExtResource("x6")
 visual = NodePath("../VisualRoot")
 top_extent = 0
+hold_until_finale = true
 
 [node name="BossPhaseController" type="Node" parent="." unique_id=1760000180]
 script = ExtResource("x41")

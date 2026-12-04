@@ -140,6 +140,9 @@ random_from_phase = 99
 shift_steps = Array[float]([6.0])
 shift_max = Array[float]([24.0])
 exclusive_group = &"black_swans"
+easy_tracking = false
+easy_shift_time_scale = 1.6
+easy_volley_gap = 2.0
 next_state = "Dive"
 wait_clear_before_phase = 0
 

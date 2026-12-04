@@ -1,7 +1,8 @@
 extends Node2D
 class_name CompassBarrier
 ## COMPASS:32 の弾のバリア(イグナイトの長押しの代わり)。自機(CompassPlayer)の子に置く。
-##   ・MAXイグナイトのあいだ、画面の敵弾を全部、自機のまわりへ引き寄せ続けて、輪(バリア)にする(そのあいだ自機は無敵)
+##   ・MAXイグナイトのあいだ、範囲の敵弾を、自機のまわりへ引き寄せ続けて、輪(バリア)にする(そのあいだ自機は無敵)
+##   ・範囲は使ったレベルで決まる: Lv1 は自機のすぐまわりだけ(極小)、Lv5 は画面の弾を全部
 ##   ・集めた弾 PER_LAYER(50)個ごとに、輪が1重になり、1回だけ被弾を防ぐ(最大 MAX_BULLETS(200)個 = 4重)
 ##   ・集めた弾は、緑のソナーのノイズをまとって小さくなり、そのまま輪になって回る
 ##   ・被弾すると、外側の輪から1重ずつ、はじけて消える
@@ -12,6 +13,10 @@ const PER_LAYER : int = 50
 const MAX_BULLETS : int = 200
 const DOT_COLORS : Array[Color] = [Color(0.55, 0.95, 1.0), Color(0.9, 1.0, 1.0)]
 
+## 弾を集める範囲の半径(px)。MAXイグナイトで使ったレベル(Lv1〜Lv5)の順。Lv1 は自機のすぐまわりだけ。-1 なら画面の弾を全部
+@export var radius_by_level : Array[float] = [28.0, 80.0, 150.0, 240.0, -1.0]
+## 今の MAXイグナイトで集める範囲(px)。0 未満なら画面全部
+var _radius : float = -1.0
 ## 集まるのにかかる時間(秒)
 @export var gather_time : float = 0.4
 ## いちばん内側の輪の半径と、輪の間隔(px)・回る速さ(度/秒)
@@ -57,15 +62,19 @@ func _ready() -> void:
 	z_as_relative = false
 	z_index = 7
 
-## MAXイグナイト(長押し)が始まった: ソナーの波を出して、発動中ずっと、画面の敵弾を全部集め続ける(end_absorb まで)
-func begin_absorb() -> void:
+## MAXイグナイト(長押し)が始まった: ソナーの波を出して、発動中ずっと、範囲の敵弾を集め続ける(end_absorb まで)。
+## 範囲は使ったレベル(levels)で決まる(Lv1 は極小、Lv5 は画面全部)
+func begin_absorb(levels : int = 5) -> void:
 	if player == null:
 		return
-	# 画面の弾を全部集めるので、ソナーの波は、画面のいちばん遠い角まで広がる
+	_radius = radius_by_level[clampi(levels - 1, 0, radius_by_level.size() - 1)] if not radius_by_level.is_empty() else -1.0
+	# ソナーの波は、範囲の端まで広がる(画面全部なら、画面のいちばん遠い角まで)
 	var view := CameraView.visible_rect(self)
 	_reach = 0.0
 	for corner in [view.position, Vector2(view.end.x, view.position.y), view.end, Vector2(view.position.x, view.end.y)]:
 		_reach = maxf(_reach, player.global_position.distance_to(corner))
+	if _radius >= 0.0:
+		_reach = minf(_reach, _radius)
 	_wave_r = 16.0
 	_wave_a = 1.0
 	_absorbing = true
@@ -81,7 +90,7 @@ func end_absorb() -> void:
 func is_absorbing() -> bool:
 	return _absorbing
 
-## 画面の中の敵弾を、全部集める。first なら、ソナーの波が届いてから集まり始める(遠い弾ほど遅れる)。
+## 範囲(画面の中で、自機から _radius 以内。_radius が負なら画面全部)の敵弾を集める。first なら、ソナーの波が届いてから集まり始める(遠い弾ほど遅れる)。
 ## 集めた数は、バリアの重ね数の進み具合として残る(端数も、次に集めたときに足される)。MAX_BULLETS より多い弾は消す
 func _absorb(first : bool) -> void:
 	var center := player.global_position
@@ -89,7 +98,8 @@ func _absorb(first : bool) -> void:
 	var found : Array = []
 	for node in get_tree().get_nodes_in_group("enemy_bullet"):
 		var bullet := node as EnemyBullet
-		if bullet and bullet.is_normal() and view.has_point(bullet.global_position):
+		if bullet and bullet.is_normal() and view.has_point(bullet.global_position) \
+				and (_radius < 0.0 or bullet.global_position.distance_to(center) <= _radius):
 			found.append(bullet)
 	if found.is_empty():
 		return
@@ -158,12 +168,28 @@ func _free_ring_bullet(slot : int) -> void:
 		(node as Node).queue_free()
 	_ring.erase(slot)
 
-## 弾の絵に、緑のソナーのノイズをかける(弾の中の絵、全部)
+## バリアの弾の濃さ(半透明にして、まわりの弾や自機を見やすくする)
+@export_range(0.0, 1.0, 0.05) var bullet_alpha : float = 0.45
+## バリアの弾の見た目: 機体のノイズより、ずっと強い緑のノイズ(ほぼ緑一色、ざらつきと乱れも強い)
+var _skin : ShaderMaterial
+
+func _barrier_skin() -> ShaderMaterial:
+	if _skin == null:
+		_skin = (SKIN as ShaderMaterial).duplicate() as ShaderMaterial
+		_skin.set_shader_parameter("tint", 1.0)
+		_skin.set_shader_parameter("noise_amount", 0.8)
+		_skin.set_shader_parameter("noise_cells", Vector2(48.0, 48.0))
+		_skin.set_shader_parameter("glitch", 1.0)
+		_skin.set_shader_parameter("glitch_shift", 0.06)
+		_skin.set_shader_parameter("sweep_period", 0.8)
+	return _skin
+
+## 弾の絵に、強い緑のソナーのノイズをかけて、半透明にする(弾の中の絵、全部)
 func _apply_skin(bullet : Node2D) -> void:
 	for child in bullet.find_children("*", "CanvasItem", true, false):
-		(child as CanvasItem).material = SKIN
+		(child as CanvasItem).material = _barrier_skin()
 		(child as CanvasItem).use_parent_material = false
-	bullet.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	bullet.modulate = Color(1.0, 1.0, 1.0, bullet_alpha)
 
 func _physics_process(delta : float) -> void:
 	if player == null or not is_instance_valid(player):

@@ -72,6 +72,14 @@ static var _firing : Dictionary = {}
 ## 画面の真ん中から、これだけ離れたら「その側にいる」とみなす(px)
 @export var track_margin : float = 16.0
 
+@export_group("EASY")
+## オフなら、EASY では自機でずらす向きを決めない(直線が自機の方へ寄ってこない。決まった向きにだけずれる)
+@export var easy_tracking : bool = true
+## EASY では、ずらすのにかける時間をこの倍にする(直線がゆっくり動く)
+@export var easy_shift_time_scale : float = 1.0
+## 0 以上なら、EASY では1回撃ってから次を撃つまでの間(秒)をこれにする(青の直線が流れきってから、紫を撃つ)
+@export var easy_volley_gap : float = -1.0
+
 
 func _init() -> void:
 	hold_position = true # ワインダーの間は、ボスは動かない
@@ -92,7 +100,7 @@ func _run(token : int) -> void:
 			_release()
 			return
 		stop_shooters(shooters)
-		await wait(volley_gap)
+		await wait(easy_volley_gap if easy_volley_gap >= 0.0 and DifficultyTuning.level == DifficultyTuning.EASY else volley_gap)
 		if not running(token):
 			_release()
 			return
@@ -148,7 +156,8 @@ func _volley(token : int, pattern : ShotPattern) -> void:
 	var step : float = _at(shift_steps, p)
 	var limit : float = _at(shift_max, p)
 	var reaction : float = _at(track_reaction, p)
-	var rate := step / maxf(shift_time, 0.01) # 度/秒
+	var easy := DifficultyTuning.level == DifficultyTuning.EASY
+	var rate := step / maxf(shift_time * (easy_shift_time_scale if easy else 1.0), 0.01) # 度/秒
 	var turn := 0.0
 	var target := 0.0
 	var direction := 1.0 if randf() < 0.5 else -1.0
@@ -168,7 +177,7 @@ func _volley(token : int, pattern : ShotPattern) -> void:
 		var dt := get_physics_process_delta_time()
 		elapsed += dt
 		timer += dt
-		var tracking := p >= track_from_phase or elapsed >= length * track_after
+		var tracking := (p >= track_from_phase or elapsed >= length * track_after) and (easy_tracking or not easy)
 		if tracking:
 			var side := _player_side()
 			if side != 0.0 and side != seen_side:

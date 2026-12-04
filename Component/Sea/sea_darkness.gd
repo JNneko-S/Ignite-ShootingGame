@@ -4,6 +4,7 @@ class_name SeaDarkness
 ##   ・自機のまわりだけ、ぼんやり明るい。イグナイト中は、炎で明るい円が大きくなる
 ##   ・敵は、それぞれ小さな灯をともしていて、暗がりでも、どこにいるか分かる
 ##   ・暗がりの弾は、うっすらとしか見えない(完全には黒くしない)
+##   ・COMPASS:32 のソナー中は、ソナーの効果で、暗がりが晴れて明るくなる(終わると、また暗くなる)
 ## シグナル: "dark_on"(Text に暗くなる秒数。空なら 1.5 秒)/ "dark_off"(Text に明るく戻る秒数。空なら 1.2 秒)
 ## 描き方は、レピドの深海(LepidoAbyss)と同じシェーダー。ゲームの世界の中(弾より手前の Z)に描くので、HUD は暗くならない。
 
@@ -27,6 +28,9 @@ var _dark : float = 0.0
 var _fade_in : float = 1.5
 var _fade_out : float = 1.2
 var _radius : float = 105.0
+## COMPASS:32 のソナー中は、ソナーの効果で、暗がりが晴れる(0 = 暗いまま、1 = ソナーで明るい)
+@export_range(0.0, 1.0, 0.05) var sonar_clear : float = 0.85
+var _sonar_lit : float = 0.0
 
 func _ready() -> void:
 	_connect.call_deferred()
@@ -72,11 +76,14 @@ func _physics_process(delta : float) -> void:
 	if player and bool(player.get("is_igniting")):
 		want *= ignite_scale # イグナイトの炎で、まわりが明るくなる
 	_radius = move_toward(_radius, want, delta * 260.0)
+	# ソナー中は、暗がりが晴れていく(終わったら、また暗くなる)
+	var sonar_on := player != null and player.has_method("is_sonar_active") and bool(player.call("is_sonar_active"))
+	_sonar_lit = move_toward(_sonar_lit, 1.0 if sonar_on else 0.0, delta / (0.25 if sonar_on else 0.6))
 	var view := CameraView.visible_rect(player if player else _layer).grow(24.0)
 	_layer.global_position = view.position
 	_rect.size = view.size
 	_mat.set_shader_parameter("rect_size", view.size)
-	_mat.set_shader_parameter("darkness", _dark)
+	_mat.set_shader_parameter("darkness", _dark * (1.0 - sonar_clear * _sonar_lit))
 	_mat.set_shader_parameter("max_dark", max_dark)
 	_mat.set_shader_parameter("light", 0.0)
 	_mat.set_shader_parameter("cone_origin", Vector2(-99999, -99999))

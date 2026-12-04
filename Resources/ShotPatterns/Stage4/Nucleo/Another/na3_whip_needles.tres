@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://bqh4bahxs0o8v"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e2"]
@@ -8,7 +8,6 @@
 [sub_resource type="Resource" id="st2"]
 script = ExtResource("e4")
 duration = 1.5
-target_speed = 0.0
 
 [sub_resource type="Resource" id="st3"]
 script = ExtResource("e4")
@@ -23,6 +22,7 @@ target_speed = 26.0
 [sub_resource type="Resource" id="p1"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
 start_delay = 0.0
 shot_count = 2
 interval = 1.0
@@ -34,25 +34,23 @@ rotate_per_shot = 7.0
 bullet_delay = 0.006
 whip_speed_step = 0.012
 bullet_speed = 120.0
-skip_auto_tuning = true
 motion = Array[ExtResource("e4")]([SubResource("st2"), SubResource("st3"), SubResource("st4")])
 
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+another_made = true
+with_patterns = Array[ExtResource("e1")]([SubResource("p1")])
 start_delay = 0.4
 shot_count = 5
 interval = 0.42
 pause = 0.8
 bullet_count = 3
 spread_angle = 44.0
-aim_at_player = true
 line_count = 5
 line_speed_ratio = 0.12
 bullet_delay = 0.045
 delay_order = 3
 whip_turn_deg = 4.0
 bullet_speed = 135.0
-another_made = true
-skip_auto_tuning = true
-with_patterns = Array[ExtResource("e1")]([SubResource("p1")])

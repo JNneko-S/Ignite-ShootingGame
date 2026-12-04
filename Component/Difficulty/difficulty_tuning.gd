@@ -35,6 +35,29 @@ const MAX_LAYERS : Array[int] = [1, 2, 0]
 ## EASY の弾の速さの倍率(ボスと、雑魚)
 const EASY_SPEED_BOSS := 0.8
 const EASY_SPEED_ZAKO := 0.65
+## 道中の雑魚の弾を、全体に少し緩める(EASY, NORMAL, HARD の順。ANOTHER は変えない)。
+## 撃つ間をこの倍にのばし、弾をこの倍の速さにする
+const ZAKO_RELAX_INTERVAL : Array[float] = [1.15, 1.15, 1.15]
+const ZAKO_RELAX_SPEED : Array[float] = [0.94, 0.94, 0.94]
+
+## NORMAL の雑魚戦のコンセプト: 隙間を縫うのではなく、弾幕の外を大きく回って、グレイズで稼ぎながら倒す。
+## そのために、NORMAL を選んだときの雑魚の弾は(_graze_shape):
+##   ・さらに遅くする(回り込みながら、弾のそばをかすめられる)
+##   ・広い扇・輪の、弾と弾の間を広げる(細かい隙間をくぐらせない。数を減らす)
+##   ・ばらつきをなくす(弾の流れが読めて、沿って動ける)
+##   ・列弾の重ねを2列までにする(厚い壁にしない)
+##   ・壁の隙間(Gap Size)を広げる
+const NORMAL_ZAKO_SPEED := 0.85
+## 広い扇(広がりがこれ以上)は、弾と弾の間がこの角度より狭ければ、数を減らす(度)
+const NORMAL_WIDE_FAN := 45.0
+const NORMAL_FAN_STEP := 16.0
+## 輪(全方位)の、弾と弾の間の最小(度)
+const NORMAL_RING_STEP := 20.0
+## EASY・NORMAL では、ウィップ弾(しなり: Whip Speed Step / Whip Turn Deg)を使わない。ラスボスの弾幕だけは例外
+const FINAL_BOSS_DIRS : Array[String] = [
+	"res://Resources/ShotPatterns/Stage4/Nucleo/",
+	"res://Resources/ShotPatterns/Stage4/Final/",
+]
 
 static var _cache : Dictionary = {}
 
@@ -87,18 +110,73 @@ static func tune(pattern : ShotPattern, zako : bool = false) -> ShotPattern:
 		return pattern
 	if HazardRank.active:
 		return _tune_another(pattern, zako)
-	if zako and zako_interval_scale != 1.0:
-		# 道中の弾が多いステージ: 雑魚の撃つ間をのばしてから、難易度の調整をする
-		var key := "Z:%d:%d:%.2f:%d" % [pattern.get_instance_id(), level, zako_interval_scale, int(hard_plus)]
+	var tuned := _tune_hard_or_below(pattern, zako)
+	# EASY・NORMAL: ウィップ弾をやめる(ラスボスは例外)
+	if chosen() > NORMAL or _is_final_boss(pattern) or not _has_whip(tuned):
+		return tuned
+	var key := "W:%d:%d:%d:%d" % [pattern.get_instance_id(), level, chosen_level, int(zako)]
+	if not _cache.has(key):
+		var p := _strip_whip(tuned)
+		p.set_meta("difficulty_tuned", level)
+		_cache[key] = p
+	return _cache[key]
+
+static func _is_final_boss(pattern : ShotPattern) -> bool:
+	for dir in FINAL_BOSS_DIRS:
+		if pattern.resource_path.begins_with(dir):
+			return true
+	return false
+
+static func _has_whip(p : ShotPattern) -> bool:
+	if p == null:
+		return false
+	return p.whip_speed_step != 0.0 or p.whip_turn_deg != 0.0 or _has_whip(p.split_pattern)
+
+## ウィップ(しなり)を外した写し(割れたあとの弾幕も)
+static func _strip_whip(source : ShotPattern) -> ShotPattern:
+	var p := source.duplicate(false) as ShotPattern
+	p.whip_speed_step = 0.0
+	p.whip_turn_deg = 0.0
+	if _has_whip(p.split_pattern):
+		p.split_pattern = _strip_whip(p.split_pattern)
+	return p
+
+## NORMAL の雑魚の弾を、回り込んでグレイズできる形にする(上の NORMAL_* の説明。p は写し)
+static func _graze_shape(p : ShotPattern) -> void:
+	var n := p.bullet_count
+	if p.spread_angle >= 360.0:
+		if n > 1 and 360.0 / n < NORMAL_RING_STEP:
+			p.bullet_count = maxi(floori(360.0 / NORMAL_RING_STEP), 6)
+	elif p.spread_angle >= NORMAL_WIDE_FAN and n >= 3:
+		if p.spread_angle / (n - 1) < NORMAL_FAN_STEP:
+			p.bullet_count = clampi(floori(p.spread_angle / NORMAL_FAN_STEP) + 1, 3, n)
+	p.random_angle = 0.0
+	p.random_speed_ratio = 0.0
+	p.line_count = mini(p.line_count, 2)
+	if p.gap_size > 0:
+		p.gap_size *= 2
+
+static func _tune_hard_or_below(pattern : ShotPattern, zako : bool) -> ShotPattern:
+	if zako:
+		# 雑魚の弾: 難易度の調整(手で作った版への差し替えも)をしてから、写しを作って、
+		# 撃つ間をのばし(道中の弾が多いステージは、さらに)、少し遅くする。
+		# 調整しない弾幕(Skip Auto Tuning)は、ステージの撃つ間の倍率だけ
+		var key := "Z:%d:%d:%d:%.2f:%d" % [pattern.get_instance_id(), level, chosen_level, zako_interval_scale, int(hard_plus)]
 		if not _cache.has(key):
-			var slow := pattern.duplicate(false) as ShotPattern
-			slow.interval *= zako_interval_scale
-			slow.pause *= zako_interval_scale
-			slow.start_delay *= zako_interval_scale
-			var tuned := _tune_level(slow, zako)
-			if tuned == slow or tuned.resource_path == "":
-				tuned.set_meta("difficulty_tuned", level) # 共有の .tres(Normal Version など)には印を付けない
-			_cache[key] = tuned
+			var lv := clampi(level, 0, ZAKO_RELAX_INTERVAL.size() - 1)
+			var relax := not pattern.skip_auto_tuning
+			var graze := relax and chosen_level == NORMAL # NORMAL のコンセプト(グレイズで稼ぐ雑魚戦)
+			var stretch := zako_interval_scale * (ZAKO_RELAX_INTERVAL[lv] if relax else 1.0)
+			var speed := (ZAKO_RELAX_SPEED[lv] if relax else 1.0) * (NORMAL_ZAKO_SPEED if graze else 1.0)
+			var tuned := _tune_level(pattern, zako)
+			var p := _scale_pattern(tuned, 1.0, speed) # 写し(元の .tres は変えない)
+			p.interval *= stretch
+			p.pause *= stretch
+			p.start_delay *= stretch
+			if graze:
+				_graze_shape(p)
+			p.set_meta("difficulty_tuned", level)
+			_cache[key] = p
 		return _cache[key]
 	return _tune_level(pattern, zako)
 

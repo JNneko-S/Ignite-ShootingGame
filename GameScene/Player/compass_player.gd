@@ -256,7 +256,7 @@ func _draw() -> void:
 ## GameManager が、イグナイトの代わりに呼ぶ。full(長押し)ならバリア、単押しならソナー
 func start_sonar(levels : int, _duration : float, full : bool) -> void:
 	if full:
-		_barrier.begin_absorb()
+		_barrier.begin_absorb(levels) # 使ったレベルで、集める範囲が変わる(Lv1 は極小、Lv5 は画面全部)
 	else:
 		_sonar.start()
 		_play_sonar_note()

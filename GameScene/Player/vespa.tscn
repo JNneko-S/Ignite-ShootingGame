@@ -9,7 +9,7 @@
 [node name="Player" unique_id=257047966 node_paths=PackedStringArray("center_hit_sound", "counter_sound") instance=ExtResource("1_base")]
 script = ExtResource("2_script")
 max_ignite_power_scale = 1.0
-max_ignite_level_power_scales = Array[float]([0.8, 0.8, 0.8, 1.0, 3.03])
+max_ignite_level_power_scales = Array[float]([0.8, 0.8, 0.8, 1.0, 3.36])
 max_ignite_full_focus_power = false
 max_ignite_laser = false
 max_ignite_time_scale = 0.5

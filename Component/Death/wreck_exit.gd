@@ -16,6 +16,8 @@ class_name WreckExit
 @export var delay : float = 0.6
 ## 敵の位置から、見た目の上の端までの距離(px)。上の端が画面の下に出たら消す
 @export var top_extent : float = 900.0
+## オンなら、大爆発(DeathExplosion)が終わるまで、その場で止まっている(delay は使わない)
+@export var hold_until_finale : bool = false
 
 var _enemy : Enemy
 var _speed : float = 0.0
@@ -40,7 +42,15 @@ func _on_died(_e : Enemy) -> void:
 		var tween := create_tween()
 		tween.tween_property(t, "modulate", wreck_color, 0.6)
 	_speed = start_speed
-	await get_tree().create_timer(delay, false).timeout
+	var death := DeathExplosion.of(_enemy)
+	if hold_until_finale and death:
+		await get_tree().physics_frame # DeathExplosion が始まるのを待つ
+		while is_instance_valid(death) and death.playing:
+			await get_tree().physics_frame
+		if not is_instance_valid(_enemy):
+			return
+	else:
+		await get_tree().create_timer(delay, false).timeout
 	_running = true
 	set_physics_process(true)
 

@@ -38,6 +38,10 @@ class_name DeathExplosion
 ## オンなら、大爆発のあとに持ち主を透明にして消えたように見せる。
 ## オフなら、光るだけで姿は残す(列車のボスが、壊れたまま走り去るとき。WreckExit がオフにする)
 @export var fade_out_body : bool = true
+## オンなら、ボスを倒してもスクロールを止めない(背景は流れたまま。列車のボスが、その場で止まるとき)
+@export var keep_scroll : bool = false
+## 0 より大きいと、連鎖爆発が終わったところで、この長さ(秒)だけ止めてから大爆発する
+@export var finish_hold_stop : float = 0.0
 ## 大爆発の効果音(AudioStreamPlayer)
 @export var big_sound : AudioStreamPlayer
 ## ボスの最期の締めくくり方(連鎖爆発のあと)
@@ -119,7 +123,7 @@ func _play_big_body(body : Node2D) -> void:
 	if is_boss:
 		# スクロールをゆっくり止める(止まってから大爆発する。連鎖爆発のあいだに止まりきる)
 		var runner := get_tree().get_first_node_in_group("stage_runner") as StageRunner
-		if runner:
+		if runner and not keep_scroll:
 			runner.set_scroll_speed(0.0, clampf(duration * 0.7, 0.4, 1.5))
 	if burn_bullets:
 		get_tree().call_group("enemy_bullet", "burn") # 画面の敵弾は燃えて消える
@@ -175,12 +179,18 @@ func _play_big_body(body : Node2D) -> void:
 		Finale.LIGHT_BEAMS:
 			await _light_beams(body, center, rect, big_scale)
 		Finale.WHITE_RECT_SINK:
-			# 画面の真ん中(体の左右の真ん中)から広がる。止まった体と一緒に流れる
+			# 画面の真ん中(体の左右の真ん中)から広がる。縦は画面のいちばん上から下まで。
+			# 体には付けない(列車が動いても、四角は画面に対してずれない)。揺れても端が見えないよう、上下に少し余らせる
 			var view := CameraView.visible_rect(body)
 			var at := Vector2(center.x, view.get_center().y)
-			BossFinaleFx.white_rect(tree, at, Vector2(maxf(rect.size.x * 2.0, view.size.x * 0.75), view.size.y * 0.8), 1.1, body)
+			BossFinaleFx.white_rect(tree, at, Vector2(maxf(rect.size.x * 2.0, view.size.x * 0.75), view.size.y + 40.0), 1.1)
 			HitStop.apply(tree, 0.08)
 			await tree.create_timer(0.3, false).timeout
+	if finish_hold_stop > 0.0:
+		# ぐっと止めてから、大爆発
+		HitStop.apply(tree, finish_hold_stop)
+		while HitStop.is_active():
+			await tree.physics_frame
 	# 大爆発: 中心に大きな爆発と衝撃波、周りに小さな爆発
 	Explosion.spawn(tree, Explosion.EXPLOSIVE, center, big_scale)
 	if big_sound:

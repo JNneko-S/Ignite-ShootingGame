@@ -62,6 +62,7 @@ static func begin_sortie(difficulty : int, ship : ShipData) -> void:
 
 static func begin_stage() -> void:
 	EnemyShooter.release_fire() # 前のステージの「全員撃つな」を残さない
+	StageIntro.hold_scroll = false # チュートリアルの途中でやめたときの「背景を止める」を残さない
 	HitStop.reset()
 	Engine.time_scale = 1.0
 	DifficultyTuning._cache.clear()
