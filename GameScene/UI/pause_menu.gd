@@ -42,6 +42,8 @@ const MENU_TEXTS : Array[String] = ["RESUME", "RETRY", "SHIP SELECT", "RETIRE"]
 const UNION_TEXTS : Array[String] = ["RESUME", "CONTINUE"]
 ## プラクティス中のメニュー
 const PRACTICE_TEXTS : Array[String] = ["RESUME", "RETRY", "MISSION LIST"]
+## タイトルの UNION モード(プラクティスの仕組みで動く)。やめるとタイトルへ
+const UNION_MODE_TEXTS : Array[String] = ["RESUME", "RETRY", "TITLE"]
 const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
 ## 裏ボス Union 戦のあいだか(EndingSequence が入れる)。やり直し・機体選択・リタイアはできない
 static var union_mode : bool = false
@@ -394,6 +396,8 @@ func _decide_confirm() -> void:
 ## メニューの項目を並べ直す(Union 戦のあいだは、RESUME と CONTINUE だけ)
 func _apply_menu_texts() -> void:
 	var texts : Array[String] = UNION_TEXTS if union_mode else (PRACTICE_TEXTS if _PracticeRun.active else MENU_TEXTS)
+	if not union_mode and _PracticeRun.active and bool(_PracticeRun.mission.get("full", false)):
+		texts = UNION_MODE_TEXTS
 	for i in _items.size():
 		_items[i].visible = i < texts.size()
 		if i < texts.size():

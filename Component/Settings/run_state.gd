@@ -43,7 +43,7 @@ static func begin_run() -> void:
 	stage_clock = 0.0
 
 ## 機体選択の画面から出撃したとき(リプレイの再生も、同じ状態から始める)。難易度と機体を決めて、一回のプレイの状態をまっさらにする
-static func begin_sortie(difficulty : int, ship : ShipData, legacy : bool = false) -> void:
+static func begin_sortie(difficulty : int, ship : ShipData, legacy : bool = false, assist : int = 0) -> void:
 	RunConfig.has_selection = true
 	RunConfig.legacy_difficulty = legacy and difficulty < RunConfig.ANOTHER
 	begin_run()
@@ -58,6 +58,12 @@ static func begin_sortie(difficulty : int, ship : ShipData, legacy : bool = fals
 	HazardRank.reset_run() # ANOTHER のランクは、出撃するたびに 0 から
 	ScoreBoard.begin_run() # スコアボードの記録(被弾数など)も 0 から
 	RunConfig.ship = ship
+	RunConfig.assist = assist
+	RunConfig.assist_start_pending = (assist & (RunConfig.ASSIST_OPTIONS | RunConfig.ASSIST_IGNITE_MAX)) != 0
+	if assist & RunConfig.ASSIST_LOOP2:
+		RunConfig.loop = 2 # 二周目からスタート(一周目は遊んでいないので、二周目へ進む合図はない)
+		if difficulty == RunConfig.ANOTHER:
+			HazardRank.start_black_loop() # ANOTHER の二周目は BLACK ANOTHER
 	StageIntro.skip_next = false
 	BastionPlayer._last_blast_msec = 0 # GameClock は出撃ごとに同じ値から数え直すので、前のプレイの値を残さない
 
@@ -85,6 +91,7 @@ static func to_title() -> void:
 	if TitleScreen.another_round_pending:
 		return # 二周目へ入る途中: 引き継ぎは、まだ使う
 	_clear_carry()
+	RunConfig.assist = 0 # アシストの効き目は、出撃のあいだだけ(選んだもの assist_choice は残す)
 	EnemyShooter.release_fire()
 	HitStop.reset()
 	Engine.time_scale = 1.0

@@ -3,6 +3,8 @@ extends RefCounted
 ## begin() でステージを読み込み、ステージの中の PracticeDirector が、これを見てミッションを進める。
 
 const PRACTICE_MENU := "res://GameScene/Practice/practice_menu.tscn"
+## タイトルの UNION モード(mission の "full")は、終わるとタイトルへ戻る
+const TITLE := "res://title.tscn"
 ## 本編と同じ切り替え: シャッターが閉まる → ロード画面 → 新しいシーンの上でシャッターが開く
 const SHUTTER := "res://GameScene/UI/shutter.tscn"
 ## プラクティスの戦闘曲(どのミッションでも、これだけを流す)
@@ -60,6 +62,9 @@ static func begin(tree : SceneTree, m : Dictionary, start_lives : int, practice_
 	DebugTools.pending_start_time = maxf(float(m.get("start_time", 0.0)), 0.1)
 	DebugTools.skip_intro_once = true
 	StageIntro.skip_next = true
+	if bool(m.get("full", false)):
+		SceneSwitcher.change(str(m["scene"]), 0.8) # タイトルの UNION モード: 暗転のまま、シャッターを出さずに入る
+		return
 	_shutter_to(tree, str(m["scene"]), true)
 
 ## 生き残る秒数を選べるミッションか(ボス・Union の攻撃。道中と大技は、終わりが決まっている)
@@ -116,6 +121,9 @@ static func finish(tree : SceneTree) -> void:
 	RunConfig.continues_used = 0
 	Engine.time_scale = 1.0
 	tree.paused = false
+	if bool(mission.get("full", false)):
+		SceneSwitcher.change(TITLE, 0.8)
+		return
 	_shutter_to(tree, PRACTICE_MENU, false)
 
 ## シャッターを閉じてから、path へ切り替える(loading: 始めるときは、ロード画面も出す)

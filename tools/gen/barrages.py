@@ -309,11 +309,11 @@ def side_spray(path, angle):
 side_spray(FIN + "fin_side_spray_L.tres", 52.0)
 side_spray(FIN + "fin_side_spray_R.tres", -52.0)
 
-# 後ろの弾ほど速い列: 続けて撃つ扇の、後の弾ほど速いので、前の弾に追いついて詰まった列になって迫る
+# しなる扇(ウィップ弾): 自機を狙う低速の扇が、端から順に少しずつ速く出て、鞭のようにしなって迫る
 reg(FIN + "fin_rush_rows.tres", P(
-    bullet="E_Blue_Cian", start_delay=1.4, shot_count=7, interval=0.07, pause=1.9, yields=True,
-    bullet_count=5, spread_angle=54.0, aim_at_player=True, aim_once_per_burst=True,
-    launch_speed_step=0.17, bullet_speed=88.0))
+    bullet="E_Blue_Cian", start_delay=1.4, shot_count=2, interval=0.45, pause=1.6, yields=True,
+    bullet_count=7, spread_angle=54.0, aim_at_player=True,
+    bullet_delay=0.06, delay_order=0, whip_speed_step=0.06, bullet_speed=92.0))
 
 # ランダムな方向に撃つ長い弾: 細長い列弾を、ばらばらの向きに撃ちまくる(改タンクの暴れ撃ちと同じ)
 reg(FIN + "fin_rampage_lines.tres", P(

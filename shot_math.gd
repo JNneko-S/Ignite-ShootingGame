@@ -101,8 +101,9 @@ static func bullets(pattern : ShotPattern, shot_index : int, aim_angle : float, 
 			result.append({
 				"angle": angle,
 				"speed_scale": speed_scale,
-				# 撃ち出すときだけの速さの倍率(発射ごとに Launch Speed Step ずつ増える。Motion の速度にはかからない)
-				"launch_scale": 1.0 + pattern.launch_speed_step * shot_index,
+				# 撃ち出すときだけの速さの倍率(発射ごとに Launch Speed Step ずつ増える。Motion の速度にはかからない)。
+				# 1回の連射(Shot Count)ごとに数え直す(数え直さないと、繰り返すたびに速くなり続け、画面を一瞬で横切る弾になる)
+				"launch_scale": 1.0 + pattern.launch_speed_step * (shot_index % maxi(pattern.shot_count, 1)),
 				"flip": flip,
 				# 並びの何番目か・何列目か(遅延発射の順番に使う)
 				"index": i,

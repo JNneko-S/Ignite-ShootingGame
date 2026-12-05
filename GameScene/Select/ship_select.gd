@@ -76,7 +76,7 @@ enum Step { BOOT, SHIP, DIFFICULTY, LAUNCH }
 ## 難易度の番号のうち、隠し難易度 ANOTHER(HARD を元に、ハザードランクで強くなる)
 const ANOTHER : int = 3
 const RED_LINE := Color(1.0, 0.13, 0.1)
-const RED_FILL := Color(0.02, 0.0, 0.0, 0.94)
+const RED_FILL := Color(0.02, 0.0, 0.0, 0.8)
 
 @onready var _shutter : ShutterTransition = $Shutter
 @onready var _ui_root : Control = $UI/Root
@@ -110,10 +110,15 @@ var _command_step : int = 0
 var _command_from : int = 1
 ## 赤黒にする前の色
 var _theme_saved : Dictionary = {}
+var _another_backdrop : AnotherBackdrop
 ## ふつうの選択画面の曲(ANOTHER から戻すとき用)
 var _normal_music : AudioStream
 ## 解禁したばかりで、お披露目の演出のあとに並べる隠し機体
 var _reveal_ships : Array[ShipData] = []
+## アシストのメニュー(Tab / L スティック押し込みで開く)と、オンのアシストを出す文字
+var _assist_menu : AssistMenu
+var _assist_label : Label
+var _assist_key_down : bool = false
 
 func _ready() -> void:
 	# 隠し機体は、解禁するまで並べない。解禁したばかりの機体は、お披露目の演出のあとに並べる
@@ -142,6 +147,8 @@ func _ready() -> void:
 		_ship_index_value = maxi(index, 0)
 	if ships.is_empty():
 		push_warning("ShipSelect: Ships に機体がありません")
+	_build_assist()
+	_build_another_backdrop()
 	_show_ship(false)
 	_start_music()
 	_boot()
@@ -188,6 +195,21 @@ func _process(delta : float) -> void:
 	# 機体がふわふわ浮く
 	_preview.position = _preview_base + Vector2(0.0, sin(_time * 2.0) * 3.0)
 	_icon.position = _icon_base + Vector2(0.0, sin(_time * 2.4 + 1.0) * 1.5)
+	var assist_key := _assist_key()
+	if _assist_menu.is_open():
+		match _assist_menu.handle(assist_key):
+			"move":
+				SoundManager.play(move_sound)
+			"toggle":
+				SoundManager.play(confirm_sound)
+				_update_assist_label()
+			"locked", "close":
+				SoundManager.play(back_sound)
+		return
+	if assist_key and (_step == Step.SHIP or _step == Step.DIFFICULTY) and AssistMenu.can_open():
+		SoundManager.play(confirm_sound)
+		_assist_menu.open()
+		return
 	match _step:
 		Step.SHIP:
 			if _pressed(["UI_Left", "UI_StickLeft", "ui_left"]):
@@ -273,6 +295,49 @@ func _toggle_legacy() -> void:
 	_show_difficulty()
 	_flash(_board)
 
+# ---------------------------------------------------------------- アシスト
+
+func _build_assist() -> void:
+	_assist_menu = AssistMenu.new()
+	_assist_menu.closed.connect(_update_assist_label)
+	$UI.add_child(_assist_menu)
+	# 選択画面の文字と同じ: 明朝の朱に、白い縁
+	_assist_label = Label.new()
+	var settings := LabelSettings.new()
+	settings.font = AssistMenu.FONT
+	settings.font_size = 9
+	settings.font_color = AssistMenu.ACCENT
+	settings.outline_size = 3
+	settings.outline_color = Color(1.0, 1.0, 1.0, 0.9)
+	_assist_label.label_settings = settings
+	_assist_label.position = Vector2(4.0, 0.0)
+	_assist_label.size = Vector2(328.0, 12.0)
+	_assist_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_ui_root.add_child(_assist_label)
+	_update_assist_label()
+
+## 右上に、オンのアシスト(なければ開き方)を出す。1つも解禁していなければ何も出さない
+func _update_assist_label() -> void:
+	var summary := AssistMenu.summary()
+	_assist_label.text = summary if summary != "" else ("TAB / L3: ASSIST" if AssistMenu.can_open() else "")
+	_assist_label.label_settings.font_color = AssistMenu.ACCENT if summary != "" else AssistMenu.SUB_INK
+
+## Tab キー・L スティック押し込みを、押した瞬間だけ true
+func _assist_key() -> bool:
+	var down := Input.is_physical_key_pressed(KEY_TAB)
+	for pad in Input.get_connected_joypads():
+		down = down or Input.is_joy_button_pressed(pad, JOY_BUTTON_LEFT_STICK)
+	var edge := down and not _assist_key_down
+	_assist_key_down = down
+	return edge
+
+func _usable_assist() -> int:
+	return AssistMenu.usable()
+
+## 説明の欄の操作の案内(アシストの開き方は、右上の文字で出す)
+func _assist_hint(text : String) -> String:
+	return text
+
 func _pressed(actions : Array) -> bool:
 	for action in actions:
 		if InputMap.has_action(action) and Input.is_action_just_pressed(action):
@@ -292,7 +357,7 @@ func _change_ship(direction : int) -> void:
 
 func _show_ship(animate : bool, direction : int = 1) -> void:
 	_desc_title.text = "FIGHTER"
-	_hint.text = "L/R: SELECT   SHOT: OK"
+	_hint.text = _assist_hint("L/R: SELECT   SHOT: OK")
 	if ships.is_empty():
 		return
 	var ship := ships[_ship_index_value]
@@ -378,13 +443,13 @@ func _change_difficulty(direction : int) -> void:
 	_show_difficulty()
 
 func _show_difficulty() -> void:
-	_hint.text = "L/R: SELECT   SHOT: LAUNCH   IGNITE: BACK"
+	_hint.text = _assist_hint("L/R: SELECT   SHOT: LAUNCH   IGNITE: BACK")
 	if _difficulty == ANOTHER:
 		_board.set_text("< %s >" % another_name, false)
 		_desc_title.text = another_name
 		_desc_sub.text = another_subtitle
 		_desc_text.text = another_text
-		_hint.text = "L: SELECT   SHOT: LAUNCH   IGNITE: BACK"
+		_hint.text = _assist_hint("L: SELECT   SHOT: LAUNCH   IGNITE: BACK")
 		return
 	var d := clampi(_difficulty, 0, difficulty_names.size() - 1)
 	if _legacy:
@@ -459,10 +524,26 @@ func _set_red_theme(on : bool) -> void:
 		paper.modulate = Color(0.3, 0.06, 0.05) if on else Color.WHITE
 	if wash:
 		wash.color = Color(0.05, 0.0, 0.0, 0.7) if on else _theme_saved[wash]["color"]
+	if _another_backdrop:
+		_another_backdrop.show_backdrop(on)
 	for shutter in [$Shutter/ShutterTop, $Shutter/ShutterBottom]:
 		var material := shutter.material as ShaderMaterial
 		material.set_shader_parameter("metal_color", Color(0.16, 0.12, 0.12) if on else _theme_saved[shutter]["metal"])
 		material.set_shader_parameter("stripe_color", Color(0.85, 0.08, 0.06) if on else _theme_saved[shutter]["stripe"])
+
+## ANOTHER のときだけ出す、禍々しい背景(紙と白い紗の上、板や文字の下)
+func _build_another_backdrop() -> void:
+	var wash := get_node_or_null("UI/Root/Wash")
+	if wash == null:
+		return
+	_another_backdrop = AnotherBackdrop.new()
+	var view := get_viewport().get_visible_rect().size
+	var center := _selector.get_global_transform_with_canvas().origin
+	if _selector is Control:
+		center += (_selector as Control).size * 0.5
+	_another_backdrop.focus = Vector2(center.x / maxf(view.x, 1.0), center.y / maxf(view.y, 1.0))
+	wash.get_parent().add_child(_another_backdrop)
+	wash.get_parent().move_child(_another_backdrop, wash.get_index() + 1)
 
 func _save_theme() -> void:
 	for panel in _ui_root.find_children("*", "TechPanel", true, false):
@@ -529,7 +610,8 @@ func _launch() -> void:
 	SoundManager.play(confirm_sound)
 	_stop_music()
 	# 一回のプレイの状態(周回・コンティニュー・ランク・引き継ぎ・クリアタイムなど)を、まっさらにして、難易度と機体を決める
-	_RunState.begin_sortie(_difficulty, ships[_ship_index_value] if not ships.is_empty() else null, _legacy and _difficulty != ANOTHER)
+	_RunState.begin_sortie(_difficulty, ships[_ship_index_value] if not ships.is_empty() else null, _legacy and _difficulty != ANOTHER,
+		_usable_assist())
 	Replay.begin_recording(stage_scene) # ここから、ゲームが終わるまでの入力を記録する
 	await _board.set_text(launch_text, false)
 	await _board.blink(3, 0.1, 0.16)

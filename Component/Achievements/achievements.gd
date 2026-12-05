@@ -84,6 +84,12 @@ var ignite_boss_kills : int = 0
 var ships_unlocked : Array = []
 ## 解禁したが、まだ機体選択で「お披露目」をしていない隠し機体(次に機体選択を開いたときに、1回だけ演出する)
 var ship_reveals_pending : Array = []
+## B エンドの匂わせ(二周目をクリアしたが、裏ボスの条件を満たせなかったときのひと幕)を見た回数。条件を明かす数に使う
+var b_hint_views : int = 0
+## クリアした難易度(0〜3。周は問わない。アシストを使ったクリアは数えない)。アシストの解禁に使う
+var cleared_levels : Array = []
+## 裏ボス Union に出会った難易度(2 = HARD・3 = ANOTHER)。タイトルの Union モードの解禁に使う
+var union_met : Array = []
 ## ANOTHER の解禁に要る、RATE A の回数と、実績の数
 const ANOTHER_RATE_A_NEEDED : int = 5
 const ANOTHER_ACHIEVEMENTS_NEEDED : int = 8
@@ -105,10 +111,73 @@ func _ready() -> void:
 		ignite_boss_kills = config.get_value("progress", "ignite_boss_kills", 0)
 		ships_unlocked = config.get_value("progress", "ships_unlocked", [])
 		ship_reveals_pending = config.get_value("progress", "ship_reveals_pending", [])
+		b_hint_views = config.get_value("progress", "b_hint_views", 0)
+		cleared_levels = config.get_value("progress", "cleared_levels", [])
+		# (前の "union_met" は、昔の実績から推し量って埋めていたので使わない。遭遇した記録だけを "union_encountered" に残す)
+		union_met = config.get_value("progress", "union_encountered", [])
 		# 実績「捻じ曲げられた幻影」より前に隠し機体を解放していたセーブにも、黙って付けておく
 		if not ships_unlocked.is_empty() and not _unlocked.has("phantom_ship"):
 			_unlocked["phantom_ship"] = Time.get_datetime_string_from_system(false, true)
 			_save()
+	_fill_old_progress()
+
+## 実績・進み具合を残さないプレイか(デバッグ機能を使った・アシストを使った)
+func _no_progress() -> bool:
+	return DebugTools.used or RunConfig.assisted()
+
+## アシストの記録より前のセーブ: スコアボードのクリアの記録・二周目のクリアから、埋めておく(Union モードは埋めない。遭遇してから)
+func _fill_old_progress() -> void:
+	var changed := false
+	for entry in ScoreBoard.load_entries():
+		var result := ScoreBoard.result_of(entry)
+		var d := int(entry.get("difficulty", -1))
+		if (result == ScoreBoard.CLEAR or result == ScoreBoard.ALL_CLEAR) and not bool(entry.get("assist", false)) 				and d >= 0 and d <= 3 and not d in cleared_levels:
+			cleared_levels.append(d)
+			changed = true
+	for d in loop2_cleared:
+		if not d in cleared_levels:
+			cleared_levels.append(d)
+			changed = true
+	if another_loop2_cleared and not 3 in cleared_levels:
+		cleared_levels.append(3)
+		changed = true
+	if changed:
+		_save()
+
+## アシストを解禁しているか(RunConfig.ASSIST_*)
+func assist_unlocked(bit : int) -> bool:
+	if DebugTools.unlocked:
+		return true
+	match bit:
+		RunConfig.ASSIST_LOOP2: return not loop2_cleared.is_empty() or another_loop2_cleared
+		RunConfig.ASSIST_OPTIONS: return 0 in cleared_levels
+		RunConfig.ASSIST_IGNITE_MAX: return 1 in cleared_levels
+		RunConfig.ASSIST_INVINCIBLE: return 2 in cleared_levels
+		RunConfig.ASSIST_FULL_POWER: return 3 in cleared_levels
+	return false
+
+## アシストを1つでも解禁しているか(1つもなければ、アシストのメニューは開けない)
+func any_assist_unlocked() -> bool:
+	for bit in RunConfig.ASSIST_BITS:
+		if assist_unlocked(bit):
+			return true
+	return false
+
+## Union モード(タイトル)で選べる難易度
+func union_mode_levels() -> Array:
+	if DebugTools.unlocked:
+		return [2, 3]
+	var out := union_met.duplicate()
+	out.sort()
+	return out
+
+## B エンドの匂わせを1回見た(見た回数を返す)。デバッグ機能を使ったプレイでは、数えるだけで保存しない
+func count_b_hint() -> int:
+	if _no_progress() or _PracticeRun.active:
+		return b_hint_views + 1
+	b_hint_views += 1
+	_save()
+	return b_hint_views
 
 func is_unlocked(id : String) -> bool:
 	return _unlocked.has(id)
@@ -139,7 +208,7 @@ func unlocked_count() -> int:
 func unlock(id : String) -> void:
 	if DebugTools.used and not _unlocked.has(id) and OS.is_debug_build():
 		print("[Achievements] 条件を満たした(デバッグ機能を使ったので解除しない): %s" % id)
-	if _unlocked.has(id) or DebugTools.used or _PracticeRun.active: # プラクティス中は、実績を解除しない
+	if _unlocked.has(id) or _no_progress() or _PracticeRun.active: # プラクティス中は、実績を解除しない
 		return
 	var entry := _entry(id)
 	if entry.is_empty():
@@ -168,6 +237,9 @@ func _save() -> void:
 	config.set_value("progress", "ignite_boss_kills", ignite_boss_kills)
 	config.set_value("progress", "ships_unlocked", ships_unlocked)
 	config.set_value("progress", "ship_reveals_pending", ship_reveals_pending)
+	config.set_value("progress", "b_hint_views", b_hint_views)
+	config.set_value("progress", "cleared_levels", cleared_levels)
+	config.set_value("progress", "union_encountered", union_met)
 	config.save(PATH)
 
 # ---------------------------------------------------------------- 難易度 ANOTHER の解禁
@@ -181,7 +253,7 @@ func can_choose_another() -> bool:
 
 ## スコアボードに記録したとき(ScoreBoard が呼ぶ)
 func on_run_recorded(entry : Dictionary) -> void:
-	if DebugTools.used:
+	if _no_progress():
 		return
 	var grade := ScoreBoard.grade(entry)
 	var rate_a := grade == "S" or grade == "A"
@@ -204,7 +276,7 @@ func _check_another() -> void:
 		_unlock_another()
 
 func _unlock_another() -> void:
-	if another_unlocked or DebugTools.used:
+	if another_unlocked or _no_progress():
 		return # デバッグ機能を使ったプレイでは、解禁しない(セーブを汚さない)
 	another_unlocked = true
 	_save()
@@ -222,7 +294,7 @@ func _entry(id : String) -> Array:
 
 ## 二周目に入った(EndingSequence が呼ぶ)
 func on_loop2_entered(difficulty : int) -> void:
-	if DebugTools.used or _PracticeRun.active or difficulty in loop2_entered:
+	if _no_progress() or _PracticeRun.active or difficulty in loop2_entered:
 		return
 	loop2_entered.append(difficulty)
 	_save()
@@ -264,7 +336,7 @@ func _on_game_clear() -> void:
 	if not RunConfig.shot_damage_used and RunConfig.ship and RunConfig.ship.unlock_id == "":
 		unlock("ignite_only_" + RunConfig.ship.ship_name.to_lower())
 	# Union のプラクティスの解禁: NORMAL 以上でクリアした機体を覚える
-	if RunConfig.ship and RunConfig.difficulty >= 1 and not DebugTools.used and not _PracticeRun.active:
+	if RunConfig.ship and RunConfig.difficulty >= 1 and not _no_progress() and not _PracticeRun.active:
 		var ship_name := RunConfig.ship.ship_name
 		if not ship_name in ships_cleared:
 			ships_cleared.append(ship_name)
@@ -280,6 +352,10 @@ func on_player_died(tree : SceneTree) -> void:
 ## 隠しボス(HiddenBoss)が出てきた・倒された
 func on_hidden_boss_appeared() -> void:
 	unlock("hidden_boss_met")
+	var d := DifficultyTuning.chosen()
+	if not _no_progress() and not _PracticeRun.active and d >= 2 and not d in union_met:
+		union_met.append(d) # タイトルの Union モードを、この難易度で解禁
+		_save()
 
 func on_hidden_boss_defeated() -> void:
 	RunConfig.hidden_boss_defeated = true
@@ -320,7 +396,7 @@ func on_enemy_killed(enemy : Enemy, gm : GameManager) -> void:
 		if n >= 5:
 			unlock("third_strike")
 	# イグナイトでボスを倒した(発動中に倒した、またはとどめが返した弾): HARD の Union の条件に数える
-	if gm and enemy.has_meta(&"boss") and not DebugTools.used and not _PracticeRun.active 			and (gm._killed_by_ignite(enemy) or (is_instance_valid(gm.player) and gm.player.is_igniting)):
+	if gm and enemy.has_meta(&"boss") and not _no_progress() and not _PracticeRun.active 			and (gm._killed_by_ignite(enemy) or (is_instance_valid(gm.player) and gm.player.is_igniting)):
 		ignite_boss_kills += 1
 		_save()
 	if gm == null or not gm._killed_by_ignite(enemy):
@@ -356,11 +432,14 @@ func _tick_max_survive(delta : float) -> void:
 
 ## 周をクリアした(EndingSequence が呼ぶ)
 func on_round_clear() -> void:
+	if RunConfig.has_selection and not _no_progress() and not _PracticeRun.active and not RunConfig.difficulty in cleared_levels:
+		cleared_levels.append(RunConfig.difficulty) # アシストの解禁(周は問わない)
+		_save()
 	var another_run := RunConfig.has_selection and RunConfig.difficulty == RunConfig.ANOTHER
-	if RunConfig.loop >= 2 and another_run and not DebugTools.used and not another_loop2_cleared:
+	if RunConfig.loop >= 2 and another_run and not _no_progress() and not another_loop2_cleared:
 		another_loop2_cleared = true # Union のプラクティスの解禁: ANOTHER を二周目までクリアした
 		_save()
-	if RunConfig.loop >= 2 and RunConfig.has_selection and not another_run and not DebugTools.used and not RunConfig.difficulty in loop2_cleared:
+	if RunConfig.loop >= 2 and RunConfig.has_selection and not another_run and not _no_progress() and not RunConfig.difficulty in loop2_cleared:
 		loop2_cleared.append(RunConfig.difficulty) # プラクティスの「2nd ○○」を出す
 		_save()
 	# この周をノーミスで: 子機なしで NORMAL 以上なら「完全地力主義」、被弾もなければ「クリスタルは砕けない」
@@ -451,7 +530,7 @@ func is_ship_unlocked(id : String) -> bool:
 
 ## 隠し機体を解禁する(label は知らせに出す名前)。デバッグ機能を使ったプレイ・プラクティスでは、解禁しない
 func unlock_ship(id : String, label : String) -> void:
-	if id in ships_unlocked or DebugTools.used or _PracticeRun.active:
+	if id in ships_unlocked or _no_progress() or _PracticeRun.active:
 		return
 	ships_unlocked.append(id)
 	ship_reveals_pending.append(id)

@@ -111,6 +111,9 @@ signal score_changed(score : int)
 ##   ④ イグナイトを使わず、ショットだけでクリアしたステージが END_B_SHOT_ONLY_STAGES 以上(一周目・二周目を通して数える)
 ##   ⑤ 隠しステージ(Sea Ice Stage)を通っている
 const END_B_SHOT_ONLY_STAGES : int = 2
+##   ⑥ この周で、イグナイトを使って倒した中ボス・ボスがこれ以上
+const END_B_IGNITE_BOSS_KILLS : int = 2
+##   ⑦ ポーズの RETRY(ステージのやり直し)を使っていない
 
 @export_group("スコア")
 ## 点数の計算をする ScoreSystem。未設定なら "score_system" グループから探す(なければスコアなし)
@@ -323,6 +326,7 @@ func _ready() -> void:
 		player.ignite_aura.burned.connect(_on_bullet_burned)
 	if lives_label:
 		lives_label.bind(player)
+	_apply_start_assist.call_deferred()
 	if HazardRank.active:
 		var hazard := HazardRank.new()
 		hazard.name = "HazardRank"
@@ -346,6 +350,12 @@ func _physics_process(delta : float) -> void:
 	_RunState.tick(delta) # クリアタイム(ポーズ中は進まない)
 	if player == null:
 		return
+	if RunConfig.has_assist(RunConfig.ASSIST_FULL_POWER):
+		# アシスト(フルパワー): いつも POWER MAX・SPEED MAX
+		if player.rate_boost < Player.BOOST_MAX or player.power_boost < Player.BOOST_MAX:
+			player.rate_boost = Player.BOOST_MAX
+			player.power_boost = Player.BOOST_MAX
+			_apply_level_stats()
 	# 発動の効果時間を数える。終わったら効果を止める
 	if player.is_igniting and _ignite_time_left > 0.0:
 		if _extended:
@@ -383,8 +393,24 @@ func _graze_scale_now() -> float:
 	_hazard_bosses = _hazard_bosses.filter(func(e) -> bool: return is_instance_valid(e) and not e._is_dead)
 	return HAZARD_BOSS_GRAZE_SCALE if not _hazard_bosses.is_empty() else 1.0
 
+## アシスト: 出撃の最初のステージで、子機フル・イグナイトゲージ MAX にする(二周目の引き継ぎより後に)
+func _apply_start_assist() -> void:
+	if player == null:
+		return
+	player.assist_max_shot = RunConfig.has_assist(RunConfig.ASSIST_FULL_POWER)
+	if not RunConfig.assist_start_pending:
+		return
+	RunConfig.assist_start_pending = false
+	if RunConfig.has_assist(RunConfig.ASSIST_OPTIONS):
+		while player.add_option():
+			pass
+	if RunConfig.has_assist(RunConfig.ASSIST_IGNITE_MAX):
+		ignite.add_value(ignite.max_value())
+
 ## 被弾: ゲージ(体力)が減る。0未満になったら死亡
 func _on_player_damaged() -> void:
+	if RunConfig.has_assist(RunConfig.ASSIST_INVINCIBLE):
+		return # アシスト(無敵): 当たっても、ゲージは減らず、撃墜されない
 	hit_count += 1
 	RunConfig.loop_hits += 1
 	Achievements.on_player_hit()
@@ -451,11 +477,16 @@ func _on_game_over() -> void:
 	add_child(screen)
 	screen.play(score_system.score if score_system else score, int(difficulty))
 
-## 復活: ゲージは開始レベルに戻る
+## 復活: ゲージは開始レベルに戻る(アシスト IGNITE MAX なら MAX に、子機フルなら子機も最大に戻す)
 func _on_player_respawned() -> void:
 	_respawning = true # 開始のレベルに戻るときは、LEVEL UP を出さない
 	ignite.reset_to_start()
+	if RunConfig.has_assist(RunConfig.ASSIST_IGNITE_MAX):
+		ignite.add_value(ignite.max_value())
 	_respawning = false
+	if RunConfig.has_assist(RunConfig.ASSIST_OPTIONS) and is_instance_valid(player):
+		while player.add_option():
+			pass
 	# 復活の瞬間に残っている敵弾を消して、しばらく撃たせない
 	get_tree().call_group("enemy_bullet", "queue_free")
 	EnemyShooter.hold_fire(respawn_ceasefire_time)
@@ -484,8 +515,9 @@ func _on_level_changed(level : int) -> void:
 func _apply_level_stats() -> void:
 	if player == null:
 		return
-	player.level_move_scale = _at_level(move_speed_scales, ignite.level) if player.use_level_scales else 1.0
-	player.level_power_scale = (_at_level(shot_power_scales, ignite.level) if player.use_level_scales else 1.0) * player.boost_power_scale()
+	var stat_level := IgniteGauge.MAX_LEVEL if RunConfig.has_assist(RunConfig.ASSIST_FULL_POWER) else ignite.level # フルパワー: いつも Lv5 の強さ
+	player.level_move_scale = _at_level(move_speed_scales, stat_level) if player.use_level_scales else 1.0
+	player.level_power_scale = (_at_level(shot_power_scales, stat_level) if player.use_level_scales else 1.0) * player.boost_power_scale()
 	player.shot_look_level = ignite.level # ショットの見た目(Lv1〜5)。威力は変わらない
 
 # ---------------------------------------------------------------- イグナイト
@@ -687,15 +719,18 @@ func end_b_condition_flags() -> Array[bool]:
 		not RunConfig.loop1_missed,
 		RunConfig.shot_only_stage_count() >= END_B_SHOT_ONLY_STAGES, # 最終面も、ここまでイグナイトを使っていなければ数える
 		RunConfig.secret_stage_passed,
+		RunConfig.loop_ignite_boss_kills >= END_B_IGNITE_BOSS_KILLS,
+		not RunConfig.retry_used,
 	]
 
 ## 最終兵器を倒した瞬間に呼ぶ。エンドBの条件(難易度・イグナイトでのボス撃破・選択条件)を満たすか
 func end_b_conditions_met() -> bool:
 	_count_dead_bosses() # 倒したばかりのラスボスも、ここで数える
 	# 裏ボス Union は、二周目(Another Round)だけに出る。一周目は、条件を満たしても A エンド
-	# ポーズの RETRY を使った出撃は、隠しボスへ進めない
+	# ポーズの RETRY を使った出撃・アシスト(二周目からスタートのほか)を使った出撃は、隠しボスへ進めない
 	return RunConfig.loop >= 2 \
 		and not RunConfig.retry_used \
+		and not RunConfig.assisted() \
 		and DifficultyTuning.chosen() >= 2 \
 		and not end_b_condition_flags().has(false)
 

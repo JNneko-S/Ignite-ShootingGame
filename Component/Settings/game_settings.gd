@@ -70,7 +70,7 @@ var vsync : bool = true
 ## 画面の揺れ・フラッシュの強さ(%。EFFECT_STEPS のどれか)
 var shake_percent : int = 100
 var flash_percent : int = 100
-var hitbox_mode : int = Hitbox.FOCUS
+var hitbox_mode : int = Hitbox.ALWAYS
 var ui_style : int = UiStyle.NEW
 var slow_mode : bool = false
 ## ポーズ画面の RESUME で、3・2・1 と数えてから再開するか
@@ -160,7 +160,7 @@ func reset_to_defaults() -> void:
 	vsync = true
 	shake_percent = 100
 	flash_percent = 100
-	hitbox_mode = Hitbox.FOCUS
+	hitbox_mode = Hitbox.ALWAYS
 	ui_style = UiStyle.NEW
 	slow_mode = false
 	resume_countdown = true

@@ -159,7 +159,7 @@ func _show_detail(entry : Dictionary) -> void:
 	_detail[0].text = "%s    %s" % [str(entry.get("date", "")).replace("T", " ").left(16), str(entry.get("ship", "---"))]
 	if entry.has("play_time"):
 		_detail[0].text += "    %s" % _format_time(float(entry["play_time"]))
-	_detail[1].text = "%s  /  %s  /  %s" % [ScoreBoard.difficulty_name(entry), ScoreBoard.result_of(entry) + ("" if ScoreBoard.result_of(entry) != ScoreBoard.FAILED else "  (" + stage + ")"),
+	_detail[1].text = "%s  /  %s  /  %s" % [ScoreBoard.difficulty_name(entry), ScoreBoard.result_text(entry) + ("" if ScoreBoard.result_of(entry) != ScoreBoard.FAILED else "  (" + stage + ")"),
 		format_score(int(entry.get("score", 0)))]
 	set_color(_detail[1], _result_color(entry))
 	_detail[2].text = "ミス %s   被弾 %d   グレイズ %s   イグナイト %d" % [str(entry.get("misses", "-")), int(entry.get("hits", 0)),
@@ -170,6 +170,8 @@ func _show_detail(entry : Dictionary) -> void:
 
 ## 結果の色: 一周目のクリア(CLEAR)は黄色、二周目のクリア(ALL CLEAR)は赤、それ以外は墨
 func _result_color(entry : Dictionary) -> Color:
+	if bool(entry.get("assist", false)) and ScoreBoard.result_of(entry) != ScoreBoard.FAILED:
+		return Color(0.15, 0.62, 0.3) # アシストを使ったクリアは緑
 	match ScoreBoard.result_of(entry):
 		ScoreBoard.CLEAR:
 			return Color(0.86, 0.62, 0.0)

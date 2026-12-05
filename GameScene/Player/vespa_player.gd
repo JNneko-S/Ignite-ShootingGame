@@ -349,7 +349,7 @@ func _cancel_ignite_hold() -> void:
 	_press_state = PressState.IDLE
 
 func _on_hurtbox_recieved_damage(damage : int) -> void:
-	if is_invincible() or DebugTools.invincible or not _is_alive or _pending_hit:
+	if is_invincible() or Player.no_damage() or not _is_alive or _pending_hit:
 		return
 	var dir := _hit_direction()
 	# 当たる少し前に押していた: カウンター

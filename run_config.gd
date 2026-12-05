@@ -60,6 +60,33 @@ static var secret_stage_passed : bool = false
 ## この出撃で、子機(オプション)のアイテムを取ったか(実績「完全地力主義」。周が変わっても残す)
 static var option_taken : bool = false
 
+## アシスト(クリアの報酬。機体選択・難易度選択で Tab / L スティック押し込みのメニューから選ぶ)。ビットの組み合わせ
+##   LOOP2       … 二周目からスタート(二周目を一度クリアすると解禁。実績・スコアはふつうに残る)
+##   OPTIONS     … 子機フルからスタート(EASY をクリアすると解禁)
+##   IGNITE_MAX  … イグナイトゲージ MAX からスタート(NORMAL をクリアすると解禁)
+##   INVINCIBLE  … 無敵(HARD をクリアすると解禁)
+##   FULL_POWER  … いつも POWER MAX・SPEED MAX で、ふつうのショットが MAXイグナイトのショットになる(ANOTHER をクリアすると解禁)
+## LOOP2 のほかを使った出撃は、実績を解除せず、スコアボードには ASSIST CLEAR と残る
+const ASSIST_LOOP2 := 1
+const ASSIST_OPTIONS := 2
+const ASSIST_IGNITE_MAX := 4
+const ASSIST_INVINCIBLE := 8
+const ASSIST_FULL_POWER := 16
+const ASSIST_BITS : Array[int] = [ASSIST_LOOP2, ASSIST_OPTIONS, ASSIST_IGNITE_MAX, ASSIST_INVINCIBLE, ASSIST_FULL_POWER]
+## アシストのメニューで選んでいるもの(次の出撃に使う。タイトルへ戻っても残す)
+static var assist_choice : int = 0
+## この出撃で使っているアシスト(出撃のときに assist_choice から写す。リプレイは記録した値)
+static var assist : int = 0
+## 出撃の最初のステージで、子機フル・ゲージ MAX にするのが、まだか(GameManager が使って false にする)
+static var assist_start_pending : bool = false
+
+static func has_assist(bit : int) -> bool:
+	return has_selection and (assist & bit) != 0
+
+## アシスト(二周目からスタートのほか)を使った出撃か: 実績を解除せず、スコアボードには ASSIST CLEAR
+static func assisted() -> bool:
+	return has_selection and (assist & ~ASSIST_LOOP2) != 0
+
 ## 周の記録を戻す。whole_run なら、一周目のミスの記録も戻す(出撃し直したとき)
 static func reset_loop_stats(whole_run : bool) -> void:
 	loop_ignite_boss_kills = 0

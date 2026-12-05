@@ -296,7 +296,7 @@ func uses_shot_stage() -> bool:
 	return false
 
 func _on_hurtbox_recieved_damage(damage : int) -> void:
-	var will_hit := not (is_invincible() or DebugTools.invincible)
+	var will_hit := not (is_invincible() or Player.no_damage())
 	super._on_hurtbox_recieved_damage(damage)
 	if will_hit and _is_alive and not _kurai_pending: # 喰らいイグナイトの受付中は、まだ被弾していない
 		_clear_nearby_bullets()

@@ -5,6 +5,8 @@ extends Node
 ##                 耐久(秒数 0)は、やられるまで続け、生き残った秒数を記録する(SURVIVE_TIME 秒以上ならクリア)
 ##   カウンター大技 … すぐ大技を始め、大技が終わるまで生き残れば成功
 ##   Union       … ステージの最後に、裏ボス Union を呼び出して、同じように戦う
+##   Union モード(full) … タイトルの UNION から。Union を本番どおりに、倒れるまで戦う(子機は最大、イグナイトは選んだレベル)。
+##                 倒せば UNION DOWN、やられたら FAILED。終わるとタイトルへ戻る
 ## 残機が尽きたら失敗。成功・失敗のあと、結果を見せて、プラクティスの一覧に戻る
 
 const _Run := preload("res://Component/Practice/practice_run.gd")
@@ -53,9 +55,20 @@ func _ready() -> void:
 	if kind == "union":
 		_spawn_union()
 
+## タイトルの UNION モードか(Union を倒れるまで戦う)
+func _full() -> bool:
+	return bool(_mission.get("full", false))
+
 func _setup_player() -> void:
 	var player := _gm.player
 	if not is_instance_valid(player):
+		return
+	if _full():
+		# Union モード: 残機はふつうのまま、子機は最大、イグナイトは選んだレベルから(やられて戻っても、そのレベル)
+		while player.add_option():
+			pass
+		_gm.ignite.start_level = clampi(int(_mission.get("ignite_level", 0)), IgniteGauge.MIN_LEVEL, IgniteGauge.MAX_LEVEL)
+		_gm.ignite.reset_to_start()
 		return
 	player.lives = _Run.lives
 	player.lives_changed.emit(player.lives)
@@ -65,6 +78,8 @@ func _setup_player() -> void:
 func _physics_process(delta : float) -> void:
 	if _done:
 		return
+	if _full():
+		return # Union モード: 秒数では終わらない(倒すか、やられるまで)
 	if _Run.plus and is_instance_valid(_gm.player):
 		_gm.player.ignite_locked = true # プラクティス+: イグナイトなし
 	var kind : String = _mission.get("kind", "")
@@ -114,6 +129,10 @@ func _on_boss_spawned(enemy : Enemy, _boss_name : String, _t : Array[float]) -> 
 	if _done or _boss != null or enemy.scene_file_path != str(_mission.get("boss_scene", "")):
 		return
 	_boss = enemy
+	if _full():
+		enemy.died.connect(func(_e : Enemy) -> void: _succeed(), CONNECT_ONE_SHOT)
+		_hud.text = ""
+		return
 	if _mission.has("spell") and _mission["spell"] != "":
 		_start_spell.call_deferred()
 		return
@@ -176,7 +195,7 @@ func _controller() -> BossPhaseController:
 ##   ・ダメージ(1 ずつ)が積もって次の形態の境目に近づいたら、HP を戻す
 ##   ・部位(列車の砲台など)が全部壊れたら、少し待って直す(本番なら倒れるところ。耐久を続けられるように)
 func _hold_phase(delta : float) -> void:
-	if not is_instance_valid(_boss) or _mission.has("spell") and str(_mission["spell"]) != "":
+	if _full() or not is_instance_valid(_boss) or _mission.has("spell") and str(_mission["spell"]) != "":
 		return
 	var hp := _boss.get_node_or_null("HPComponent") as HPComponent
 	var controller := _controller()
@@ -278,7 +297,7 @@ func _spawn_union() -> void:
 	await get_tree().create_timer(0.5, false).timeout
 	if ub and is_instance_valid(_boss):
 		ub.begin_fight(home)
-		if not (_mission.has("spell") and _mission["spell"] != ""):
+		if not (_mission.has("spell") and _mission["spell"] != "") and not _full():
 			var hp := _boss.get_node_or_null("HPComponent") as HPComponent
 			if hp:
 				hp.damage_lock = true
@@ -289,6 +308,9 @@ func _succeed() -> void:
 	if _done:
 		return
 	_done = true
+	if _full():
+		_finish("UNION DOWN", Color(0.85, 0.55, 1.0), "%s  IGNITE Lv%d" % [str(_mission.get("title", "")), int(_mission.get("ignite_level", 0))])
+		return
 	if _Run.cut_time > 0.0:
 		# 決まった時間より短い秒数で終えた: 練習にはなるが、クリアにはしない
 		_finish("TIME UP", Color(0.75, 0.8, 0.9), "%s 生存(固定より短いので、クリアにはなりません)" % _Run.duration_text(_Run.cut_time))
@@ -318,6 +340,9 @@ func _on_failed() -> void:
 	if _done:
 		return
 	_done = true
+	if _full():
+		_finish("FAILED", Color(0.7, 0.7, 0.8))
+		return
 	if _counting and _elapsed > 0.0 and _Run.cut_time <= 0.0:
 		# 生き残った秒数を記録する。耐久で標準の秒数を超えていれば、クリアにもなる
 		var key := str(_mission["key"])
@@ -385,7 +410,7 @@ func _make_hud() -> void:
 	layer.layer = 20
 	add_child(layer)
 	var title := Label.new()
-	title.text = "PRACTICE%s  %s" % ["+" if _Run.plus else "", _mission.get("title", "")]
+	title.text = str(_mission.get("title", "")) if _full() else "PRACTICE%s  %s" % ["+" if _Run.plus else "", _mission.get("title", "")]
 	title.position = Vector2(8, 96)
 	title.add_theme_font_size_override("font_size", 11)
 	title.add_theme_color_override("font_color", Color(1.0, 0.35, 0.3) if _Run.plus else Color(1.0, 0.9, 0.6))

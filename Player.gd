@@ -269,9 +269,14 @@ func boost_rate_scale() -> float:
 func boost_power_scale() -> float:
 	return 1.0 + (BOOST_MAX_SCALE - 1.0) * float(power_boost) / BOOST_MAX
 
+## アシスト(フルパワー): ふつうのショットも、MAXイグナイト(Lv5)のときのショットにする(GameManager が入れる)
+var assist_max_shot : bool = false
+
 ## イグナイト中のショットの威力の倍率(イグナイト中でなければ 1)。MAXイグナイト中は Max Ignite Power Scale も掛ける
 func ignite_power_scale() -> float:
 	if not is_igniting:
+		if assist_max_shot:
+			return ignite_damage_scale * max_ignite_power_scale * (max_ignite_level_power_scales[-1] if not max_ignite_level_power_scales.is_empty() else 1.0)
 		return 1.0
 	return ignite_damage_scale * (max_ignite_power_scale if is_max_ignite() else 1.0) * max_ignite_level_scale()
 
@@ -325,7 +330,7 @@ func lock_power() -> float:
 
 ## MAXイグナイト中の、自機と子機の弾の見た目(少し大きく、炎の色に光る)
 func style_max_bullet(bullet : Node2D) -> void:
-	if bullet == null or not is_max_ignite() or max_ignite_power_scale <= 1.0:
+	if bullet == null or not (is_max_ignite() or (assist_max_shot and not is_igniting)) or max_ignite_power_scale <= 1.0:
 		return
 	bullet.scale *= 1.15
 	bullet.modulate = Color(1.6, 1.15, 0.75, bullet.modulate.a)
@@ -661,8 +666,10 @@ func _drop_power_ups() -> void:
 	var scenes : Array[PackedScene] = []
 	var option_scene : PackedScene = power_up_option_scene if power_up_option_scene else load(POWER_UP_OPTION_PATH)
 	var lock_scene : PackedScene = power_up_lock_scene if power_up_lock_scene else load(POWER_UP_LOCK_PATH)
-	for i in options.size():
-		scenes.append(option_scene)
+	# アシスト(子機フル)では、子機は復活のときに最大の数で戻るので、アイテムにしない
+	if not RunConfig.has_assist(RunConfig.ASSIST_OPTIONS):
+		for i in options.size():
+			scenes.append(option_scene)
 	for i in lock_speed_level:
 		scenes.append(lock_scene)
 	lose_options(-1)
@@ -747,7 +754,7 @@ func _on_grazed(bullet : Area2D, density : int) -> void:
 ## 被弾。レベル(体力)を減らすかどうかは、damaged を受けた側(GameManager)が決める
 func _on_hurtbox_recieved_damage(_damage: int) -> void:
 	# 無敵中・死亡中・デバッグの無敵中は被弾を無視する
-	if is_invincible() or DebugTools.invincible:
+	if is_invincible() or no_damage():
 		return
 	if _kurai_pending:
 		return # 喰らいイグナイトの受付中(このあいだの当たりは、まとめて1回)
@@ -919,6 +926,10 @@ func end_guard() -> void:
 	_guard_count = maxi(_guard_count - 1, 0)
 	if _guard_count == 0:
 		start_invincibility(1.0) # 終わった直後に、すぐ当たらないように
+
+## 当たっても被弾にしないか(デバッグの無敵・アシストの無敵)
+static func no_damage() -> bool:
+	return DebugTools.invincible or RunConfig.has_assist(RunConfig.ASSIST_INVINCIBLE)
 
 ## 無敵状態か(死亡中・無敵時間中・演出のあいだのどれか)
 func is_invincible() -> bool:

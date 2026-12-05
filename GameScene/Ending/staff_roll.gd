@@ -18,6 +18,15 @@ static var banner : String = "NORMAL ROUND CLEAR!"
 static var banner_color : Color = Color(0.86, 0.62, 0.0)
 ## 終わったら進むシーン
 static var next_scene : String = "res://title.tscn"
+## 流れ終わったあとの、ひと幕(EndingEpilogue.Kind)。EndingSequence が入れる。出したら NONE に戻す
+static var epilogue : int = 0
+## B エンドの匂わせ(EndingEpilogue.Kind.B_HINT)に出す、条件の文・この周で満たしたか・明かす数・飛ばせるか
+static var b_conditions : Array[String] = []
+static var b_met : Array[bool] = []
+static var b_revealed : int = 1
+## HARD への誘い(NORMAL クリア)に、一周目の匂わせも添えるか
+static var with_loop_hint : bool = false
+static var b_skippable : bool = true
 
 ## 合図を見せる時間(秒)・スタッフロールが流れる速さ(px/秒)・押しているときの倍率
 @export var banner_time : float = 3.5
@@ -84,8 +93,24 @@ func _leave() -> void:
 	var fade := create_tween()
 	fade.tween_property(_black, "color:a", 1.0, 1.2)
 	await fade.finished
+	if epilogue != EndingEpilogue.Kind.NONE:
+		_show_epilogue()
+		return
 	await get_tree().create_timer(0.5).timeout
 	SceneSwitcher.change(next_scene, 0.8)
+
+## 流れ終わったあとの、ひと幕(一周目・二周目の匂わせ)。終わると、ひと幕がタイトルへ進める
+func _show_epilogue() -> void:
+	var node := EndingEpilogue.new()
+	node.kind = epilogue
+	node.conditions = b_conditions
+	node.met = b_met
+	node.revealed = b_revealed
+	node.skippable = b_skippable
+	node.with_loop_hint = with_loop_hint
+	node.next_scene = next_scene
+	epilogue = EndingEpilogue.Kind.NONE
+	add_child(node)
 
 ## エンディングの曲
 ## エンディングの曲の音量(dB)。うるさいと言われたので下げている

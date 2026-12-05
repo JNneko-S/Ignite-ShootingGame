@@ -12,6 +12,7 @@ class_name EndingSequence
 ##   Bエンド(GameManager.end_b_conditions_met)のときは、回収されようとした瞬間に、変化が起きる(_b_end_event)
 
 const STAFF_ROLL := "res://GameScene/Ending/staff_roll.tscn"
+const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
 const INTRO_SCENE := preload("res://GameScene/Intro/stage_intro.tscn")
 const ALARM_SOUND := preload("res://Assets/Sounds/Warn/AS_816725_アラーム_警告音（ループ） (1).mp3")
 const BEE := preload("res://GameScene/Enemy/Stage4/bee_worker.tscn")
@@ -338,6 +339,8 @@ func _pickup() -> void:
 	var away := create_tween().set_parallel(true)
 	away.tween_property(mothership, "global_position:y", stop.y - view.size.y * 1.3, 2.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	away.tween_property(self, "_cloud_speed", 4.0, 2.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	if RunConfig.loop == 1:
+		_a_end_caption()
 	# 雲の上で、リザルト画面(ボーナスの集計もここ。スコアボードへの記録も)。機体が上へ抜けたところで出す
 	await _show_result(1.8)
 	# 5. 白くなって、ゲームクリア
@@ -365,6 +368,31 @@ func _enter_second_loop_if_allowed() -> void:
 		if HazardRank.active:
 			HazardRank.start_black_loop() # ANOTHER の二周目は BLACK ANOTHER
 		TitleScreen.another_round_pending = true
+
+## 一周目の A エンド: 母艦で帰るとき、画面の右下に「A END...任務を遂行し、記録は抹消される。」。
+## リザルト画面(95)の下、白くなる幕(90)の上に出す(リザルトが閉じたあと、白くなる中にも残る)
+const A_END_CAPTION := "A END...任務を遂行し、記録は抹消される。"
+func _a_end_caption() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 94
+	add_child(layer)
+	var label := Label.new()
+	var settings := LabelSettings.new()
+	settings.font = preload("res://Assets/Fonts/ShitataruMinchoShogo-EB.otf")
+	settings.font_size = 12
+	settings.font_color = Color(0.1, 0.07, 0.07)
+	settings.outline_size = 5
+	settings.outline_color = Color(1.0, 0.98, 0.94)
+	label.label_settings = settings
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.text = ""
+	layer.add_child(label)
+	var view := get_viewport().get_visible_rect().size
+	label.size = Vector2(view.x - 12.0, 20.0)
+	label.position = Vector2(0.0, view.y - 30.0)
+	# 1文字ずつ打ち出す(右下に、記録を書き残すように)
+	var typing := create_tween()
+	typing.tween_method(func(n : int) -> void: label.text = A_END_CAPTION.substr(0, n), 0, A_END_CAPTION.length(), 1.6)
 
 ## Bエンド: 回収されようとした瞬間、画面の横から裏ボス Union が母艦を貫いて壊す。
 ## Union は弧を描いて戻り、画面の上の真ん中で止まる → 黒い WARNING → 口を開いて叫ぶ(画面が揺れ、黒い波動) → 裏ボス戦。
@@ -1092,6 +1120,47 @@ func _set_banner() -> void:
 		StaffRoll.banner = "NORMAL ROUND CLEAR!"
 		StaffRoll.banner_color = Color(0.86, 0.62, 0.0)
 	Achievements.on_round_clear()
+	_set_epilogue()
+
+## スタッフロールのあとの、ひと幕を決める(二周目へ進むかを決める前に呼ぶ)
+##   NORMAL をクリア → Union の影と「HARD に挑戦し、二周目をクリアしてみよう...」
+##   一周目を、コンティニュー(か RETRY)してクリア → 「一周目をノーコンティニューでクリアすると...？」
+##   二周目の HARD 以上をクリアしたが、裏ボスの条件を満たさず、裏ボスをまだ一度も倒していない → B エンドの条件を明かす
+func _set_epilogue() -> void:
+	StaffRoll.epilogue = EndingEpilogue.Kind.NONE
+	StaffRoll.with_loop_hint = false
+	if _PracticeRun.active:
+		return
+	if RunConfig.assisted():
+		# アシストを使ったクリア: Union の影も B エンドの条件も見せず、アシストを外して挑むよう背中を押す
+		StaffRoll.epilogue = EndingEpilogue.Kind.ASSIST_HINT
+		return
+	if DifficultyTuning.chosen() == 1:
+		# NORMAL: Union の影を見せて、HARD の二周目へ誘う(一周目でコンティニューしていれば、その匂わせも添える)
+		StaffRoll.epilogue = EndingEpilogue.Kind.HARD_HINT
+		StaffRoll.b_skippable = true
+		StaffRoll.with_loop_hint = RunConfig.loop == 1 and not RunConfig.can_enter_second_loop()
+		return
+	if RunConfig.loop == 1 and not RunConfig.can_enter_second_loop():
+		StaffRoll.epilogue = EndingEpilogue.Kind.LOOP_HINT
+		return
+	var gm := get_tree().current_scene as GameManager
+	if RunConfig.loop >= 2 and DifficultyTuning.chosen() >= 2 and not _b_end and gm 			and not RunConfig.hidden_boss_defeated and not Achievements.is_unlocked("hidden_boss_down"):
+		var views := Achievements.count_b_hint()
+		StaffRoll.epilogue = EndingEpilogue.Kind.B_HINT
+		StaffRoll.b_conditions = [
+			"イグナイトを全開放する (この周で%d回以上)" % gm.end_b_use_count_required,
+			"被弾を%d回以下に抑える (この周)" % gm.end_b_max_hits,
+			"一周目をノーミスで進む",
+			"ショットだけでステージを%dつ越える" % GameManager.END_B_SHOT_ONLY_STAGES,
+			"隠されたステージを通る",
+			"イグナイトでボスを%d体以上倒す (この周)" % GameManager.END_B_IGNITE_BOSS_KILLS,
+			"ポーズの RETRY を使わない",
+		]
+		StaffRoll.b_met.assign(gm.end_b_condition_flags())
+		# 5回見ると、全部の条件が明かされる
+		StaffRoll.b_revealed = mini(ceili(views * StaffRoll.b_conditions.size() / 5.0), StaffRoll.b_conditions.size())
+		StaffRoll.b_skippable = views > 1 # 初めて見るときは、飛ばせない
 
 ## エンディング(スタッフロール)へ。終わったらタイトルへ(二周目へ進むときは、タイトルが合図を見せて一面へ)
 func _to_staff_roll() -> void:

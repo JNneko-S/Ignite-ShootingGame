@@ -127,6 +127,7 @@ static func finish_run(tree : SceneTree, result : String) -> bool:
 			"grazes": carried_grazes + stats["grazes"],
 			"difficulty": stats["difficulty"],
 			"legacy": RunConfig.legacy_difficulty and RunConfig.has_selection, # 旧難易度(↑↑↓↓←→←→BA)で遊んだ記録。OLD-E などと出す
+			"assist": RunConfig.assisted(), # アシスト(子機フル・ゲージ MAX・無敵・フルパワー)を使った記録。ASSIST CLEAR と出し、レートに数えない
 			"ship": RunConfig.ship.ship_name if RunConfig.ship else "---",
 			"stage": _stage_name(tree),
 			"cleared": result != FAILED,
@@ -230,7 +231,7 @@ static func load_high_scores() -> Array:
 static func _top_scores(list : Array) -> Array:
 	var unique := {}
 	for e in list:
-		if e is Dictionary:
+		if e is Dictionary and not bool(e.get("assist", false)): # アシストの記録は、HIGH SCORE(レート)に入れない
 			unique["%s|%s" % [str(e.get("time", "")), str(e.get("score", 0))]] = e
 	var sorted : Array = unique.values()
 	sorted.sort_custom(func(a : Dictionary, b : Dictionary) -> bool: return int(a.get("score", 0)) > int(b.get("score", 0)))
@@ -309,6 +310,8 @@ static func stage_number(entry : Dictionary) -> int:
 
 ## RECENT と HIGH SCORE から出した、今のゲームレート(下がらない決まりを入れる前)
 static func computed_game_rate(entries : Array, high : Array) -> float:
+	entries = entries.filter(func(e) -> bool: return not (e is Dictionary and bool(e.get("assist", false)))) # アシストの記録は数えない
+	high = high.filter(func(e) -> bool: return not (e is Dictionary and bool(e.get("assist", false))))
 	var total := 0.0
 	for i in mini(entries.size(), GAME_RATE_SLOTS):
 		total += play_rate(entries[i])
@@ -353,6 +356,13 @@ static func grade(entry : Dictionary) -> String:
 	return grade_of(skill_value(entry), int(entry.get("difficulty", 1)))
 
 ## 記録の結果(古い記録は cleared から決める)
+## 結果の表示: アシストを使ったクリアは ASSIST CLEAR
+static func result_text(entry : Dictionary) -> String:
+	var result := result_of(entry)
+	if bool(entry.get("assist", false)) and result != FAILED:
+		return "ASSIST CLEAR"
+	return result
+
 static func result_of(entry : Dictionary) -> String:
 	if entry.has("result"):
 		return str(entry["result"])

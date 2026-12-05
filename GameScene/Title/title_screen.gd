@@ -20,8 +20,12 @@ const _AnotherRound := preload("res://GameScene/Title/another_round.gd")
 @export_file("*.tscn") var ship_select_scene : String = "res://GameScene/Select/ship_select.tscn"
 ## START で → を押すと切り替わる、プラクティスの一覧
 @export_file("*.tscn") var practice_scene : String = "res://GameScene/Practice/practice_menu.tscn"
-## START の項目が、今 PRACTICE になっているか
-var _practice : bool = false
+## START の項目が、今どれになっているか(← → で START → PRACTICE → UNION と変わる。UNION は Union と出会った難易度があるときだけ)
+enum StartMode { START, PRACTICE, UNION }
+const START_TEXTS := ["START", "PRACTICE", "UNION"]
+var _start_mode : int = StartMode.START
+## UNION を選んだときの、演出と難易度・イグナイトの選択
+var _union_select : UnionModeSelect
 ## 選ぶものを変えたとき・決めたとき・戻ったとき(シーンに置いた AudioStreamPlayer)
 @export var move_sound : AudioStreamPlayer
 @export var confirm_sound : AudioStreamPlayer
@@ -134,9 +138,13 @@ func _another_round() -> void:
 	# 真っ暗なので、写真を貼る切り替え(SceneSwitcher)はいらない。そのまま読み込んで切り替える
 	get_tree().change_scene_to_file(second_loop_scene)
 
+## タイトルの曲の、ふだんの音量(UNION の演出で下げたのを戻す)
+var _music_db : float = 0.0
+
 func _start_music() -> void:
 	if music == null or music.stream == null:
 		return
+	_music_db = music.volume_db
 	if not music.finished.is_connected(music.play):
 		music.finished.connect(music.play)
 	music.play()
@@ -202,8 +210,10 @@ func _handle_menu() -> void:
 		_select(_index - 1)
 	elif _pressed(["UI_Back", "UI_StickDown", "ui_down"]):
 		_select(_index + 1)
-	elif _index == Item.START and _pressed(["UI_Left", "UI_Right", "UI_StickLeft", "UI_StickRight", "ui_left", "ui_right"]):
-		_toggle_practice()
+	elif _index == Item.START and _pressed(["UI_Left", "UI_StickLeft", "ui_left"]):
+		_toggle_practice(-1)
+	elif _index == Item.START and _pressed(["UI_Right", "UI_StickRight", "ui_right"]):
+		_toggle_practice(1)
 	elif _pressed(["UI_Shoot", "ui_accept"]):
 		_decide()
 	elif _pressed(["UI_Ignite", "ui_cancel"]):
@@ -252,8 +262,11 @@ func _decide() -> void:
 	match _index:
 		Item.START:
 			SoundManager.play(confirm_sound)
-			if _practice:
+			if _start_mode == StartMode.PRACTICE:
 				_go_practice()
+				return
+			if _start_mode == StartMode.UNION:
+				_go_union()
 				return
 			_leave(func() -> void: SceneSwitcher.change(ship_select_scene))
 		Item.OPTION:
@@ -269,12 +282,30 @@ func _decide() -> void:
 			SoundManager.play(confirm_sound)
 			_leave(func() -> void: get_tree().quit())
 
-## START ⇔ PRACTICE(← → で切り替える)
-func _toggle_practice() -> void:
-	_practice = not _practice
-	_items[Item.START].text = "PRACTICE" if _practice else "START"
+## START → PRACTICE → UNION(← → で切り替える。UNION は解禁しているときだけ)
+func _toggle_practice(direction : int = 1) -> void:
+	var count := 3 if not Achievements.union_mode_levels().is_empty() else 2
+	_start_mode = wrapi(_start_mode + direction, 0, count)
+	_items[Item.START].text = START_TEXTS[_start_mode]
 	_update_start_arrows()
 	_select(_index)
+
+## UNION: 鎖と Union の影が降りてきて、難易度とイグナイトを選ぶ(戻ると、メニューへ)
+func _go_union() -> void:
+	_state = Phase.PANEL
+	if _union_select == null:
+		_union_select = UnionModeSelect.make(self) # タイトルの文字より手前の CanvasLayer に置く
+		_union_select.closed.connect(_on_union_closed)
+	if music and music.playing:
+		create_tween().tween_property(music, "volume_db", _music_db - 30.0, 0.8)
+	_union_select.open()
+
+func _on_union_closed() -> void:
+	_state = Phase.MENU
+	_menu.set_meta(&"ready", false) # 戻ったボタンを、メニューの戻るにしない
+	if music:
+		create_tween().tween_property(music, "volume_db", _music_db, 0.6)
+	_select(_index, false)
 
 func _open_panel(panel : TitlePanel) -> void:
 	_state = Phase.PANEL
