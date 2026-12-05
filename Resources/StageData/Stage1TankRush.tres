@@ -26,6 +26,9 @@
 [ext_resource type="Resource" uid="uid://dsmnfqv4lr0mb" path="res://Resources/ShotPatterns/Stage1/s1_graze_lane.tres" id="s_graze_lane"]
 [ext_resource type="Resource" uid="uid://ciqnnmxorfut8" path="res://Resources/ShotPatterns/Stage1/s1_ignite_wall.tres" id="s_ignite_wall"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="wait_script"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Revised/rv_h_feast.tres" id="rv_feast"]
+[ext_resource type="Resource" path="res://Resources/StageData/Revised/Stage1_Revised.tres" id="rv_revised"]
+[ext_resource type="Resource" path="res://Resources/StageData/Revised/Stage1_Hard.tres" id="rv_revised_hard"]
 
 [sub_resource type="Resource" id="scroll_start"]
 script = ExtResource("scroll_script")
@@ -897,6 +900,75 @@ offset = Vector2(-90, 30)
 offset_step = Vector2(90, 0)
 time = 49.5
 
+
+[sub_resource type="Resource" id="rv_hard_0_0"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("m_wall_hold")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 30.0
+
+[sub_resource type="Resource" id="rv_hard_0_1"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("m_wall_hold")
+mirror_x = true
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 31.2
+
+[sub_resource type="Resource" id="rv_hard_1"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
+count = 3
+interval = 0.35
+offset = Vector2(-110, 10)
+offset_step = Vector2(110, 0)
+hard_and_above_only = true
+time = 78.0
+
+[sub_resource type="Resource" id="rv_hard_2_0"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("m_wall_hold")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 106.0
+
+[sub_resource type="Resource" id="rv_hard_2_1"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("m_wall_hold")
+mirror_x = true
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 107.2
 [resource]
 script = ExtResource("stage_script")
 stage_name = "Stage 1 タンクラッシュ"
@@ -904,3 +976,6 @@ events = Array[ExtResource("event_script")]([SubResource("scroll_start"), SubRes
 second_loop = ExtResource("l2_second_loop")
 zako_hp_scale_below_another = 0.8
 boss_hp_scale_below_another = 0.8
+revised_timeline = ExtResource("rv_revised")
+revised_hard_timeline = ExtResource("rv_revised_hard")
+hard_events = Array[ExtResource("event_script")]([SubResource("rv_hard_0_0"), SubResource("rv_hard_0_1"), SubResource("rv_hard_1"), SubResource("rv_hard_2_0"), SubResource("rv_hard_2_1")])

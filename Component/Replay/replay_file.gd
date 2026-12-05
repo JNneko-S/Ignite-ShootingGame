@@ -61,7 +61,7 @@ static func describe(data : Dictionary) -> Dictionary:
 	return {
 		"date": Time.get_datetime_string_from_unix_time(int(data.get("date", 0)) + _utc_offset(), true).substr(5, 11),
 		"ship": ship_name,
-		"level": levels[difficulty] if difficulty >= 0 and difficulty < levels.size() else "?",
+		"level": ("OLD-" + levels[difficulty].left(1)) if difficulty >= 0 and difficulty < 3 and bool(data.get("legacy", true)) 			else (levels[difficulty] if difficulty >= 0 and difficulty < levels.size() else "?"),
 		"score": int(result.get("score", 0)),
 		"kills": int(result.get("kills", 0)),
 		"stage": str(result.get("stage", "")),

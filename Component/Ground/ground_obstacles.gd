@@ -10,6 +10,9 @@ class_name GroundObstacles
 ## 自分で置いた物(箱、柵など)も、Sprite2D をこのグループに入れれば障害物になる。
 
 const GROUP : StringName = &"ground_obstacle"
+## 障害物のうち「くぐれない物」(地面に止まっているボスの姿など)。屋根と違い、下に入ってしまった地上の敵は、
+## 近いほうの横へ抜け出してから、また元の向きへ走る(GroundUnit)。GROUP にも入れておく(前にあればよける)
+const SOLID_GROUP : StringName = &"ground_solid"
 
 ## Texture → Image(ピクセルを読むため)。同じ絵は1回だけ読み込む
 static var _images : Dictionary = {}
@@ -21,6 +24,13 @@ static func is_walled(tree : SceneTree, world_point : Vector2) -> bool:
 		if node is GroundBlocker and (node as GroundBlocker).blocks(world_point):
 			return true
 		if node is GroundBlockArea and (node as GroundBlockArea).blocks(world_point):
+			return true
+	return false
+
+## world_point(画面の座標)が、くぐれない物(SOLID_GROUP の Sprite2D の不透明な所)の上か
+static func is_solid(tree : SceneTree, world_point : Vector2, alpha_threshold : float = 0.6) -> bool:
+	for node in tree.get_nodes_in_group(SOLID_GROUP):
+		if node is Sprite2D and _sprite_blocks(node, world_point, alpha_threshold):
 			return true
 	return false
 

@@ -44,6 +44,7 @@ static func begin(tree : SceneTree, m : Dictionary, start_lives : int, practice_
 	duration = survive_time
 	last_key = m.get("key", "")
 	RunConfig.has_selection = true
+	RunConfig.legacy_difficulty = false # プラクティスは、いつも今の版
 	RunConfig.difficulty = int(m["difficulty"])
 	RunConfig.loop = int(m["loop"])
 	RunConfig.continues_used = 1 # 二周目へは進まない

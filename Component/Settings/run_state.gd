@@ -43,8 +43,9 @@ static func begin_run() -> void:
 	stage_clock = 0.0
 
 ## 機体選択の画面から出撃したとき(リプレイの再生も、同じ状態から始める)。難易度と機体を決めて、一回のプレイの状態をまっさらにする
-static func begin_sortie(difficulty : int, ship : ShipData) -> void:
+static func begin_sortie(difficulty : int, ship : ShipData, legacy : bool = false) -> void:
 	RunConfig.has_selection = true
+	RunConfig.legacy_difficulty = legacy and difficulty < RunConfig.ANOTHER
 	begin_run()
 	RunConfig.consecutive_game_overs = 0
 	RunConfig.loop = 1 # 出撃し直したら、一周目から
@@ -67,6 +68,7 @@ static func begin_stage() -> void:
 	Engine.time_scale = 1.0
 	DifficultyTuning._cache.clear()
 	DifficultyTuning.hard_plus = false
+	DifficultyTuning.revised = false # GameManager が決め直す
 	DifficultyTuning.zako_interval_scale = 1.0
 	EnemyBullet.set_chain_allowed(false)
 	BossDiveState._diving.clear()

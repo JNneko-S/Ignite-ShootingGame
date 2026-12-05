@@ -118,12 +118,42 @@ func is_zako() -> bool:
 					break
 	return _zako == 1
 
+## ---- 雑魚の「怒り」(作り直した EASY / NORMAL。DifficultyTuning.RAGE_*) ----
+## 出てすぐはのんびり撃ち、放っておくと撃つ間が詰まって弾幕の嵐になる。怒ったら、敵に赤い印(RageMark)が付く
+var _born_msec : int = 0
+## -1 = まだ調べていない / 0 = 怒らない / 1 = 怒る
+var _rage : int = -1
+var _rage_marked : bool = false
+
+func _rage_on() -> bool:
+	if _rage < 0:
+		var enemy := _owner_enemy()
+		# 名前の付いた敵(no_rage)と小ボス(mini_boss。じっくり撃ち合う相手)は怒らない
+		var calm := enemy == null or enemy.has_meta(&"no_rage") or enemy.has_meta(&"mini_boss")
+		_rage = 1 if DifficultyTuning.rage_enabled() and is_zako() and not calm else 0
+	return _rage == 1
+
+## 撃つ間・休みに掛ける倍率(怒らない砲口は 1)
+func _rage_scale() -> float:
+	if not _rage_on():
+		return 1.0
+	var age := (GameClock.msec() - _born_msec) / 1000.0
+	if not _rage_marked and DifficultyTuning.is_raging(age):
+		_rage_marked = true
+		var enemy := _owner_enemy()
+		if enemy and not enemy.has_node("RageMark"):
+			var mark := RageMark.new()
+			mark.name = "RageMark"
+			enemy.add_child(mark)
+	return DifficultyTuning.rage_interval_scale(age)
+
 ## stop() で増える。動いている _run_pattern は、これが変わったら止まる
 var _generation : int = 0
 ## aim_once_per_burst 用の、パターンごとのバーストの向き(譜面で撃つとき)
 var _burst_aims : Dictionary = {}
 
 func _ready() -> void:
+	_born_msec = GameClock.msec()
 	if not phases.is_empty() and phases[0]:
 		patterns = phases[0].patterns_for_difficulty()
 		sequence = phases[0].sequence_for_difficulty()
@@ -294,7 +324,10 @@ func _run_pattern(pattern : ShotPattern) -> void:
 	# Timing Unit が BEATS なら、鳴っている曲(MusicClock)のテンポで数える
 	var clock := MusicClock.find_in(get_tree())
 	var unit := ShotMath.time_unit(pattern, clock.seconds_per_beat() if clock else 0.5)
-	await _wait_with_warning(pattern, (pattern.start_delay + _unit_delay(pattern)) * unit, generation)
+	var first_wait := pattern.start_delay + _unit_delay(pattern)
+	if _rage_on():
+		first_wait = DifficultyTuning.rage_first_delay(first_wait) # 作り直した EASY / NORMAL: 雑魚の撃ち始めは遅い
+	await _wait_with_warning(pattern, first_wait * unit, generation)
 	var shot_index := 0
 	while generation == _generation:
 		if not is_inside_tree():
@@ -311,12 +344,12 @@ func _run_pattern(pattern : ShotPattern) -> void:
 						GameClock.msec() / 1000.0, get_path(), shot_index, pattern.interval, pattern.pause,
 						pattern.resource_path if pattern.resource_path != "" else "(シーン内に埋め込み)"])
 			shot_index += 1
-			await _wait(pattern.interval * unit * (_soften_factor() if pattern.yields else 1.0))
+			await _wait(pattern.interval * unit * (_soften_factor() if pattern.yields else 1.0) * _rage_scale())
 			if generation != _generation:
 				return
 		if not pattern.loop:
 			return
-		await _wait_with_warning(pattern, pattern.pause * unit * pause_scale * (_soften_factor() if pattern.yields else 1.0), generation)
+		await _wait_with_warning(pattern, pattern.pause * unit * pause_scale * (_soften_factor() if pattern.yields else 1.0) * _rage_scale(), generation)
 		if Engine.get_process_frames() == cycle_start and is_inside_tree():
 			await get_tree().process_frame # 間も休みも 0 の弾幕でも、1回ごとに必ず1フレーム待つ(固まらないように)
 		# ANOTHER: ランクが変わっていたら、撃ち終わったところで、次の段階の弾幕(ANOTHER 用の弾幕)に切り替える

@@ -278,6 +278,7 @@ func _show_stage_result() -> void:
 		"bombs": ScoreBoard.carried_bombs + (gm.ignite_activation_count if gm else 0),
 		"kills": ScoreBoard.carried_kills + (score_system.kill_count if score_system else 0),
 		"difficulty": RunConfig.difficulty,
+		"legacy": RunConfig.legacy_difficulty and RunConfig.has_selection,
 	}
 	entry["score"] = score_system.score if score_system else 0
 	# ランクは、このステージだけの技術点(ノーミス・ノーダメージ・グレイズ・イグナイト)で決める

@@ -126,6 +126,7 @@ static func finish_run(tree : SceneTree, result : String) -> bool:
 			"misses": carried_misses + stats["misses"],
 			"grazes": carried_grazes + stats["grazes"],
 			"difficulty": stats["difficulty"],
+			"legacy": RunConfig.legacy_difficulty and RunConfig.has_selection, # 旧難易度(↑↑↓↓←→←→BA)で遊んだ記録。OLD-E などと出す
 			"ship": RunConfig.ship.ship_name if RunConfig.ship else "---",
 			"stage": _stage_name(tree),
 			"cleared": result != FAILED,
@@ -361,5 +362,9 @@ static func result_of(entry : Dictionary) -> String:
 static func discard_run() -> void:
 	begin_run()
 
+## 難易度の名前。旧難易度で遊んだ記録は OLD-E / OLD-N / OLD-H
 static func difficulty_name(entry : Dictionary) -> String:
-	return DIFFICULTY_NAMES[clampi(int(entry.get("difficulty", 1)), 0, DIFFICULTY_NAMES.size() - 1)]
+	var d := clampi(int(entry.get("difficulty", 1)), 0, DIFFICULTY_NAMES.size() - 1)
+	if bool(entry.get("legacy", false)) and d < RunConfig.ANOTHER:
+		return "OLD-" + DIFFICULTY_NAMES[d].left(1)
+	return DIFFICULTY_NAMES[d]

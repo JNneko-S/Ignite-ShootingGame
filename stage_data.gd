@@ -12,6 +12,15 @@ class_name StageData
 ## 二周目(Another Round。ANOTHER 以外)で、このステージの代わりに使うタイムライン(雑魚の数・並び・弾を作り直したもの)。
 ## 空なら、二周目もこのタイムラインのまま
 @export var second_loop : StageData
+## 作り直した EASY / NORMAL(一周目)で、このステージの代わりに使うタイムライン。空ならこのまま。
+## 雑魚は多くて柔らかく、列を作って来る。撃ち始めは遅いが、放っておくと「怒って」弾幕が濃くなる(EnemyShooter)。
+## 旧難易度(RunConfig.legacy_difficulty)と二周目では使わない。tools/gen/revised_stages.py が作る
+@export var revised_timeline : StageData
+## 作り直した HARD で使うタイムライン(空なら、このタイムラインに Hard Events を足して使う)。tools/gen/revised_stages.py が作る
+@export var revised_hard_timeline : StageData
+## 作り直した HARD(一周目)のときだけ、events に足して実行するイベント(イグナイトで焼くための、弾の厚い雑魚の波など)。
+## 旧難易度・二周目では足さない
+@export var hard_events : Array[StageEvent] = []
 ## 難易度 ANOTHER のときだけ、events に足して実行するイベント(敵の追加など)
 @export var another_events : Array[StageEvent] = []
 ## ANOTHER のときだけ、タイムラインの「この秒(Another Tail From)」以降のイベントを、この秒数だけ後ろへずらす(Another Tail Delay)。

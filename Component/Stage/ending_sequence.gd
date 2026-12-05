@@ -1185,6 +1185,7 @@ func _show_result(wait : float) -> void:
 		"bombs": ScoreBoard.carried_bombs + (gm.ignite_activation_count if gm else 0),
 		"kills": ScoreBoard.carried_kills + (score_system.kill_count if score_system else 0),
 		"difficulty": RunConfig.difficulty,
+		"legacy": RunConfig.legacy_difficulty and RunConfig.has_selection,
 	}
 	ScoreUI.suppress_stage_bonus = true # いつものステージクリアの表示は出さない
 	if _runner:

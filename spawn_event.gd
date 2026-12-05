@@ -61,6 +61,9 @@ class_name SpawnEvent
 @export var count_by_difficulty : Array[int] = []
 ## オンなら、選んだ難易度が HARD か ANOTHER のときだけ出す(隠しボスなど)。EASY / NORMAL では、この敵は出ない
 @export var hard_and_above_only : bool = false
+## オンなら、作り直した EASY / NORMAL で「小ボス」として扱う(体力が多く、怒らない。長く撃ち合って、その弾をグレイズしてゲージを稼ぐ)。
+## revised_stages.py が付ける
+@export var mini_boss : bool = false
 ## オンなら、選んだ難易度が EASY か NORMAL のときだけ出す(HARD・ANOTHER では、ほかの敵(Hard And Above Only の敵)に置き換えるときに使う)
 @export var normal_and_below_only : bool = false
 

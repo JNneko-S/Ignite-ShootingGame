@@ -35,6 +35,10 @@
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/laser_drone.tscn" id="laser_drone"]
 [ext_resource type="Resource" uid="uid://t03sy2b52ev6" path="res://Resources/ShotPatterns/Stage2/s2_z_fighter.tres" id="z_fighter"]
 [ext_resource type="Resource" uid="uid://bsnvi5b3qu5ki" path="res://Resources/ShotPatterns/Stage2/s2_z_tank.tres" id="z_tank"]
+[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage1/m1_wall_hold.tres" id="rv_wall"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Revised/rv_h_feast.tres" id="rv_feast"]
+[ext_resource type="Resource" path="res://Resources/StageData/Revised/Stage2_Revised.tres" id="rv_revised"]
+[ext_resource type="Resource" path="res://Resources/StageData/Revised/Stage2_Hard.tres" id="rv_revised_hard"]
 
 [sub_resource type="Resource" id="ax1"]
 script = ExtResource("e2")
@@ -1221,6 +1225,75 @@ offset_step = Vector2(220, 0)
 hard_and_above_only = true
 time = 43.7
 
+
+[sub_resource type="Resource" id="rv_hard_0_0"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_wall")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 22.0
+
+[sub_resource type="Resource" id="rv_hard_0_1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_wall")
+mirror_x = true
+shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 23.2
+
+[sub_resource type="Resource" id="rv_hard_1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
+count = 3
+interval = 0.35
+offset = Vector2(-110, 10)
+offset_step = Vector2(110, 0)
+hard_and_above_only = true
+time = 60.0
+
+[sub_resource type="Resource" id="rv_hard_2_0"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_wall")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 80.0
+
+[sub_resource type="Resource" id="rv_hard_2_1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_wall")
+mirror_x = true
+shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 81.2
 [resource]
 script = ExtResource("e27")
 stage_name = "Stage 2"
@@ -1232,3 +1305,6 @@ boss_hp_scale_below_another = 0.8
 zako_power_drops = false
 train_clear_power_up = ExtResource("clear_power")
 train_clear_power_interval = 14.0
+revised_timeline = ExtResource("rv_revised")
+revised_hard_timeline = ExtResource("rv_revised_hard")
+hard_events = Array[ExtResource("e4")]([SubResource("rv_hard_0_0"), SubResource("rv_hard_0_1"), SubResource("rv_hard_1"), SubResource("rv_hard_2_0"), SubResource("rv_hard_2_1")])

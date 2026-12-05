@@ -50,6 +50,9 @@
 [ext_resource type="Resource" uid="uid://byalnpdisln0b" path="res://Resources/ShotPatterns/Stage3/s3_rise_aim.tres" id="z_p_rise"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/bee_queen.tscn" id="z_queen"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/strike_gunship.tscn" id="z_strike"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Revised/rv_h_feast.tres" id="rv_feast"]
+[ext_resource type="Resource" path="res://Resources/StageData/Revised/Stage4_Revised.tres" id="rv_revised"]
+[ext_resource type="Resource" path="res://Resources/StageData/Revised/Stage4_Hard.tres" id="rv_revised_hard"]
 
 [sub_resource type="Resource" id="a_open_1"]
 script = ExtResource("spawn_script")
@@ -1073,6 +1076,104 @@ offset = Vector2(-90, 30)
 offset_step = Vector2(90, 0)
 time = 164.0
 
+
+[sub_resource type="Resource" id="rv_hard_0_0"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("z_formation")
+move_pattern = ExtResource("m_wall_hold")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 38.0
+
+[sub_resource type="Resource" id="rv_hard_0_1"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("z_formation")
+move_pattern = ExtResource("m_wall_hold")
+mirror_x = true
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 39.2
+
+[sub_resource type="Resource" id="rv_hard_1"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
+count = 3
+interval = 0.35
+offset = Vector2(-110, 10)
+offset_step = Vector2(110, 0)
+hard_and_above_only = true
+time = 80.0
+
+[sub_resource type="Resource" id="rv_hard_2_0"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("z_formation")
+move_pattern = ExtResource("m_wall_hold")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 124.0
+
+[sub_resource type="Resource" id="rv_hard_2_1"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("z_formation")
+move_pattern = ExtResource("m_wall_hold")
+mirror_x = true
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 125.2
+
+[sub_resource type="Resource" id="rv_hard_3_0"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("z_formation")
+move_pattern = ExtResource("m_wall_hold")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 183.0
+
+[sub_resource type="Resource" id="rv_hard_3_1"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("z_formation")
+move_pattern = ExtResource("m_wall_hold")
+mirror_x = true
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_feast")])
+hp_override = 260
+count = 3
+interval = 0.12
+offset = Vector2(-150, 0)
+offset_step = Vector2(48, 12)
+power_drop_chance = 0.0
+hard_and_above_only = true
+time = 184.2
 [resource]
 script = ExtResource("stage_script")
 stage_name = "Stage 4 ヌクレオ (1st)"
@@ -1086,3 +1187,6 @@ zako_fire_interval_scale = 1.3
 continue_checkpoint_tag = "midboss2"
 zako_hp_scale_below_another = 0.9
 boss_hp_scale_below_another = 0.9
+revised_timeline = ExtResource("rv_revised")
+revised_hard_timeline = ExtResource("rv_revised_hard")
+hard_events = Array[ExtResource("event_script")]([SubResource("rv_hard_0_0"), SubResource("rv_hard_0_1"), SubResource("rv_hard_1"), SubResource("rv_hard_2_0"), SubResource("rv_hard_2_1"), SubResource("rv_hard_3_0"), SubResource("rv_hard_3_1")])

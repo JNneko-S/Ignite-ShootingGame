@@ -8,6 +8,9 @@ class_name RunConfig
 static var has_selection : bool = false
 ## 選んだ難易度(0 = EASY, 1 = NORMAL, 2 = HARD, 3 = ANOTHER)
 static var difficulty : int = 1
+## 旧難易度(機体選択の難易度で ↑↑↓↓←→←→BA を入れると出る)。オンなら、EASY / NORMAL / HARD を、作り直す前の版で遊ぶ
+## (作り直す前のタイムライン・弾幕の調整。雑魚の「怒り」も、HARD のイグナイトの強化もない)。機体の選択に戻ると、オフに戻る
+static var legacy_difficulty : bool = false
 ## 隠し難易度 ANOTHER の番号(弾幕は HARD を元に、ハザードランクで強くなる)
 const ANOTHER : int = 3
 ## 選んだ機体

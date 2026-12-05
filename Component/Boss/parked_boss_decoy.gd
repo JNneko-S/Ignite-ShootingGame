@@ -46,6 +46,10 @@ func _build() -> void:
 			node.set_script(null)
 	z_index = 0
 	add_child(visual)
+	# 地上の敵(戦車)は、この姿をよけて走る。下に入ってしまったら、横へ抜け出す(くぐらせない)
+	for node in visual.find_children("*", "Sprite2D", true, false):
+		node.add_to_group(GroundObstacles.GROUP)
+		node.add_to_group(GroundObstacles.SOLID_GROUP)
 
 func _setup() -> void:
 	_scroller = get_tree().get_first_node_in_group("background_scroller") as Node2D

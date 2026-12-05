@@ -41,7 +41,7 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..', 'Resources', 'ShotPatterns')
-SKIP_DIRS = ('Counter',)
+SKIP_DIRS = ('Counter', 'Revised')  # Revised: 作り直した難易度の弾幕(revised_stages.py)は、遅延なしで作ってある
 ## 扇と輪に付ける割合(%)
 SHARE = 50
 

@@ -69,6 +69,8 @@ static func stage_data(scene_path : String, difficulty : int, loop : int) -> Sta
 		return stage.another_timeline
 	if loop >= 2 and difficulty < 3 and stage.second_loop:
 		return stage.second_loop
+	if loop < 2 and difficulty <= 1 and stage.revised_timeline:
+		return stage.revised_timeline # 作り直した EASY / NORMAL(プラクティスは、いつも今の版)
 	return stage
 
 static func _find_stage_data(scene_path : String) -> StageData:

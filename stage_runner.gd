@@ -175,6 +175,8 @@ func _build_entries() -> void:
 	var events : Array[StageEvent] = stage.events.duplicate()
 	if HazardRank.active:
 		events.append_array(stage.another_events) # ANOTHER だけの追加の敵
+	elif DifficultyTuning.revised and DifficultyTuning.chosen_level == DifficultyTuning.HARD:
+		events.append_array(stage.hard_events) # 作り直した HARD だけの追加の敵(イグナイトで焼く波)
 	for event in events:
 		if event == null:
 			continue
@@ -372,6 +374,8 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 
 	if event.move_pattern:
 		enemy.pattern = event.move_pattern
+	if event.tag != "":
+		enemy.set_meta(&"no_rage", true) # 名前の付いた敵(中ボス・イグナイトのおとりなど)は、作り直した EASY / NORMAL でも「怒らない」
 	enemy.mirror_x = event.mirror_x != (event.alternate_mirror and unit_index % 2 == 1)
 	enemy.path_offset = event.unit_offset(unit_index)
 	enemy.unit_index = unit_index
@@ -403,6 +407,13 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 	var soft_scale : float = 1.0
 	if not HazardRank.active and stage:
 		soft_scale = stage.boss_hp_scale_below_another if event.is_boss else stage.zako_hp_scale_below_another
+	# 作り直した EASY / NORMAL: 小ボスと中ボスは硬い(長く撃ち合って、その弾でゲージを稼ぐ)
+	if DifficultyTuning.rage_enabled():
+		if event.mini_boss and not event.is_boss:
+			soft_scale *= DifficultyTuning.REVISED_MINIBOSS_HP
+			enemy.set_meta(&"mini_boss", true)
+		elif event.is_boss and event.tag.begins_with("midboss"):
+			soft_scale *= DifficultyTuning.REVISED_MIDBOSS_HP
 	if not is_equal_approx(soft_scale, 1.0):
 		# EASY / NORMAL / HARD: ステージの設定で、雑魚・中ボス・ボスを柔らかくする
 		var soft_hp := enemy.get_node_or_null("HPComponent")

@@ -249,6 +249,8 @@ func _process(delta : float) -> void:
 	if not driving and not _dead and keep_off_roof and drive_speed > 0.0 and _age >= drive_delay \
 			and _spot_blocked(_enemy.global_position):
 		driving = true # 止まる時間だが、屋根の下: 抜けるまで走り続ける
+	if not driving and not _dead and drive_speed > 0.0 and _inside_solid():
+		driving = true # くぐれない物(止まっているボスの姿など)の下: 横へ抜けるまで走る
 	var speed := 0.0
 	if driving:
 		speed = _steer(delta)
@@ -317,6 +319,11 @@ func _is_drive_time() -> bool:
 ## 前を見て、障害物があれば曲がる。今の速さを返す(曲がっている間は遅くなる。行き場がなければ 0)
 func _steer(delta : float) -> float:
 	var wanted := _drive_direction()
+	# くぐれない物の下に入ってしまった: 近いほうの横へまっすぐ抜け出す(抜けたら、下の _ahead_blocked で
+	# 前が空くまで横へ走り、空いたら元の向きへ戻る)
+	if _inside_solid():
+		_heading = _escape_direction()
+		return maxf(drive_speed, SOLID_ESCAPE_SPEED)
 	if not avoid_obstacles:
 		_heading = wanted
 		return drive_speed
@@ -332,6 +339,33 @@ func _steer(delta : float) -> float:
 	# 大きく曲がっている途中は減速する
 	var turn := absf(_heading.angle_to(target))
 	return drive_speed * clampf(cos(turn), 0.3, 1.0)
+
+## くぐれない物の下から抜け出す速さ(px/秒。遅い戦車でも、すぐに出てくるように)
+const SOLID_ESCAPE_SPEED := 70.0
+## 抜け出す向きを探す距離(px)と刻み
+const SOLID_ESCAPE_REACH := 240.0
+const SOLID_ESCAPE_STEP := 6.0
+
+func _inside_solid() -> bool:
+	return not _dead and GroundObstacles.is_solid(get_tree(), _enemy.global_position, obstacle_alpha)
+
+## くぐれない物の下から、横へ抜け出す向き(左右のうち近く空いているほう。同じなら画面の真ん中へ向かうほう)
+func _escape_direction() -> Vector2:
+	var tree := get_tree()
+	var pos := _enemy.global_position
+	var view := CameraView.visible_rect(_enemy)
+	var left := INF
+	var right := INF
+	var d := SOLID_ESCAPE_STEP
+	while d <= SOLID_ESCAPE_REACH and (left == INF or right == INF):
+		if left == INF and pos.x - d >= view.position.x and not GroundObstacles.is_solid(tree, pos + Vector2(-d, 0.0), obstacle_alpha):
+			left = d
+		if right == INF and pos.x + d <= view.end.x and not GroundObstacles.is_solid(tree, pos + Vector2(d, 0.0), obstacle_alpha):
+			right = d
+		d += SOLID_ESCAPE_STEP
+	if left == right:
+		return Vector2.RIGHT if pos.x < view.get_center().x else Vector2.LEFT
+	return Vector2.LEFT if left < right else Vector2.RIGHT
 
 ## 空いている向きを、今の向きに近い順に探す(右か左かは Prefer Right)
 func _find_clear(from : Vector2) -> Vector2:

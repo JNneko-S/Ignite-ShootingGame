@@ -128,8 +128,20 @@ static func rotation_degrees(pattern : ShotPattern, shot_index : int) -> float:
 	var k := float(rotation_steps(pattern, shot_index))
 	var degrees := pattern.rotate_per_shot * k + 0.5 * pattern.rotate_accel * k * k
 	if pattern.angle_wave_amplitude != 0.0 and pattern.angle_wave_shots > 0:
-		degrees += pattern.angle_wave_amplitude * sin(TAU * shot_index / pattern.angle_wave_shots)
+		degrees += angle_wave_degrees(pattern, shot_index)
 	return degrees
+
+## 揺れ(Angle Wave)の角度(度)。Angle Wave Step があれば、その刻みで段々に行って戻る(三角波)
+static func angle_wave_degrees(pattern : ShotPattern, shot_index : int) -> float:
+	var amp := pattern.angle_wave_amplitude
+	if pattern.angle_wave_step <= 0.0:
+		return amp * sin(TAU * shot_index / pattern.angle_wave_shots)
+	var steps := maxi(roundi(absf(amp) * 2.0 / pattern.angle_wave_step), 1) # 端から端までの段の数
+	var cycle := steps * 2
+	var hold := maxi(roundi(float(pattern.angle_wave_shots) / cycle), 1)
+	var k := floori(float(shot_index) / hold) % cycle
+	var pos := k if k <= steps else cycle - k
+	return signf(amp) * (-absf(amp) + pos * pattern.angle_wave_step)
 
 static func rotation_steps(pattern : ShotPattern, shot_index : int) -> int:
 	var n := pattern.reverse_every_shots

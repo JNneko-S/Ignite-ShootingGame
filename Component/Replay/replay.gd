@@ -216,6 +216,7 @@ func begin_recording(stage_scene : String) -> void:
 		"seed": randi(),
 		"stage_scene": stage_scene,
 		"difficulty": RunConfig.difficulty,
+		"legacy": RunConfig.legacy_difficulty, # 旧難易度(作り直す前の EASY / NORMAL / HARD)
 		"ship": RunConfig.ship.resource_path if RunConfig.ship else "",
 		"slow_mode": GameSettings.slow_mode,
 		"tutorial_intro_done": TutorialProgress._intro_done,
@@ -439,6 +440,7 @@ func play(data : Dictionary) -> void:
 	_restore = {
 		"has_selection": RunConfig.has_selection,
 		"difficulty": RunConfig.difficulty,
+		"legacy": RunConfig.legacy_difficulty,
 		"ship": RunConfig.ship,
 		"slow_mode": GameSettings.slow_mode,
 		"debug_used": DebugTools.used,
@@ -474,7 +476,8 @@ func _start_run() -> void:
 	var ship_path : String = _data.get("ship", "")
 	if ship_path != "" and ResourceLoader.exists(ship_path):
 		ship = load(ship_path) as ShipData
-	RunState.begin_sortie(int(_data.get("difficulty", 1)), ship)
+	# 難易度を作り直す前に記録したリプレイ("legacy" がない)は、旧難易度で流す
+	RunState.begin_sortie(int(_data.get("difficulty", 1)), ship, bool(_data.get("legacy", true)))
 	_segment = -1
 	_last_score = 0
 	_last_kills = 0
@@ -699,6 +702,7 @@ func stop_playback() -> void:
 	TutorialProgress._ignite_used = _restore.get("ignite_used", false)
 	RunConfig.has_selection = _restore.get("has_selection", RunConfig.has_selection)
 	RunConfig.difficulty = _restore.get("difficulty", RunConfig.difficulty)
+	RunConfig.legacy_difficulty = _restore.get("legacy", RunConfig.legacy_difficulty)
 	RunConfig.ship = _restore.get("ship", RunConfig.ship)
 	_data = {}
 	if _overlay:

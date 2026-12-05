@@ -114,6 +114,10 @@ enum TimingUnit {
 @export var angle_wave_amplitude : float = 0.0
 ## 揺れ1往復にかける発射数
 @export var angle_wave_shots : int = 20
+## 0 より大きければ、揺れをなめらかにせず、この角度(度)ずつ段々に動かす。
+## -Angle Wave Amplitude から +Angle Wave Amplitude までを行って戻る(例: 振れ幅 10・刻み 4 なら -10,-6,-2,2,6,10 の6段で計20度)。
+## 1段にとどまる発射数は、Angle Wave Shots(1往復の発射数)を段の数で割ったもの
+@export var angle_wave_step : float = 0.0
 ## true なら、自機狙いの向きをバーストの最初の1発で決めて、バーストの間は固定する
 @export var aim_once_per_burst : bool = false
 ## 弾を、砲口からこの距離(px)の円周上に出す。0 なら砲口から

@@ -167,6 +167,8 @@ func _enter_tree() -> void:
 	DifficultyTuning.chosen_level = int(difficulty) # 限定弾幕は、選んだ難易度で決める
 	DifficultyTuning.hard_plus = false
 	DifficultyTuning.zako_interval_scale = 1.0
+	# 作り直した EASY / NORMAL / HARD か(機体選択から出撃した一周目で、旧難易度でないとき)
+	DifficultyTuning.revised = RunConfig.has_selection and not RunConfig.legacy_difficulty 		and RunConfig.difficulty < RunConfig.ANOTHER and RunConfig.loop < 2
 	# ステージによっては、弾幕だけ一段上の難易度として扱う(最終面など。ゲージなどは選んだ難易度のまま)
 	var runner := get_node_or_null("StageRunner")
 	HazardRank.small_bullet_hitbox = false
@@ -177,6 +179,12 @@ func _enter_tree() -> void:
 	# 二周目(ANOTHER 以外): 作り直した二周目用のタイムラインに差し替える(雑魚の数・並び・弾)
 	elif runner and runner.get("stage") and RunConfig.second_round() and runner.stage.second_loop:
 		runner.stage = runner.stage.second_loop
+	# 作り直した EASY / NORMAL: 雑魚の多い、作り直したタイムラインにする
+	elif runner and runner.get("stage") and DifficultyTuning.revised and difficulty <= Difficulty.NORMAL and runner.stage.revised_timeline:
+		runner.stage = runner.stage.revised_timeline
+	# 作り直した HARD: 1・2面は雑魚が柔らかく、3・4面は少し間引いてイージングで来る、HARD の版にする
+	elif runner and runner.get("stage") and DifficultyTuning.revised and difficulty == Difficulty.HARD and runner.stage.revised_hard_timeline:
+		runner.stage = runner.stage.revised_hard_timeline
 	if runner and runner.get("stage"):
 		# HARD を選んだとき、ステージによっては ANOTHER と同じく敵弾の当たり判定を半分にする
 		HazardRank.small_bullet_hitbox = runner.stage.small_bullet_hitbox_hard and difficulty == Difficulty.HARD
@@ -370,7 +378,8 @@ var _hazard_bosses : Array = []
 
 func _graze_scale_now() -> float:
 	if not HazardRank.active:
-		return 1.0
+		# 作り直した HARD: イグナイトが主役なので、ゲージが溜まりやすい
+		return DifficultyTuning.REVISED_HARD_GRAZE if DifficultyTuning.revised_hard() else 1.0
 	_hazard_bosses = _hazard_bosses.filter(func(e) -> bool: return is_instance_valid(e) and not e._is_dead)
 	return HAZARD_BOSS_GRAZE_SCALE if not _hazard_bosses.is_empty() else 1.0
 

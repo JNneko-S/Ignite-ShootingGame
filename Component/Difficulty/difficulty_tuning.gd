@@ -59,6 +59,54 @@ const FINAL_BOSS_DIRS : Array[String] = [
 	"res://Resources/ShotPatterns/Stage4/Final/",
 ]
 
+## ---- 作り直した EASY / NORMAL / HARD(2026-12。旧難易度は RunConfig.legacy_difficulty) ----
+## 作り直した難易度で遊んでいるか(機体選択から出撃した一周目で、旧難易度でないとき。GameManager が決める)。
+##   EASY / NORMAL … 自機が撃つ気持ちよさが主役。雑魚は多くて柔らかく、撃ち始めは HARD より遅い。
+##                   ただし放っておくと「怒って」撃つ間が詰まり、弾幕の嵐になる(倒す順番が大事)。下の RAGE_*
+##   HARD          … イグナイトが主役。グレイズでゲージが溜まりやすく(REVISED_HARD_GRAZE)、焼くと点が多い。
+##                   ステージの Hard Events(焼くための弾の厚い雑魚の波)が足される
+static var revised : bool = false
+## 作り直した HARD の、グレイズで溜まるゲージの倍率と、イグナイトで焼いた弾の点の倍率
+const REVISED_HARD_GRAZE := 1.2
+## 作り直した HARD: ボス・中ボスの弾幕を少し強く(撃つ頻度と弾の速さの倍率。雑魚の弾は変えない)
+const REVISED_HARD_BOSS_RATE := 1.1
+const REVISED_HARD_BOSS_SPEED := 1.05
+const REVISED_HARD_BURN_POINTS := 2.0
+## 作り直した EASY / NORMAL: 小ボス(SpawnEvent の Mini Boss)と中ボスの体力の倍率(長く撃ち合い、その弾をグレイズしてゲージを稼ぐ)
+const REVISED_MINIBOSS_HP := 1.6
+const REVISED_MIDBOSS_HP := 1.4
+## 雑魚の「怒り」(EASY, NORMAL の順)。出てから RAGE_AT 秒までは落ち着いていて、撃つ間が RAGE_CALM 倍(のんびり)。
+## そこから RAGE_RAMP 秒かけて、撃つ間が RAGE_STORM 倍まで詰まる(嵐)。撃ち始めの待ちは RAGE_FIRST 倍 + RAGE_FIRST_ADD 秒
+const RAGE_AT : Array[float] = [4.5, 3.5]
+const RAGE_RAMP : Array[float] = [3.0, 2.5]
+const RAGE_CALM : Array[float] = [1.45, 1.25]
+const RAGE_STORM : Array[float] = [0.45, 0.32]
+const RAGE_FIRST : Array[float] = [1.5, 1.3]
+const RAGE_FIRST_ADD : Array[float] = [0.45, 0.3]
+
+## 作り直した HARD か
+static func revised_hard() -> bool:
+	return revised and chosen_level == HARD and not HazardRank.active
+
+## 雑魚の「怒り」を使うか(作り直した EASY / NORMAL)
+static func rage_enabled() -> bool:
+	return revised and chosen_level <= NORMAL and not HazardRank.active
+
+## 出てから age 秒たった雑魚の、撃つ間の倍率(落ち着き → 嵐)
+static func rage_interval_scale(age : float) -> float:
+	var d := clampi(chosen_level, 0, 1)
+	var t := clampf((age - RAGE_AT[d]) / RAGE_RAMP[d], 0.0, 1.0)
+	return lerpf(RAGE_CALM[d], RAGE_STORM[d], t * t * (3.0 - 2.0 * t))
+
+## 出てから age 秒たった雑魚が、怒っているか(見た目の印を出す)
+static func is_raging(age : float) -> bool:
+	return age >= RAGE_AT[clampi(chosen_level, 0, 1)]
+
+## 雑魚の撃ち始めの待ち(秒)
+static func rage_first_delay(seconds : float) -> float:
+	var d := clampi(chosen_level, 0, 1)
+	return seconds * RAGE_FIRST[d] + RAGE_FIRST_ADD[d]
+
 static var _cache : Dictionary = {}
 
 ## 同時に撃つ弾幕のうち、この難易度で撃つもの(前から上限の数まで)
@@ -187,6 +235,13 @@ static func _tune_level(pattern : ShotPattern, zako : bool) -> ShotPattern:
 			var key := "H+:%d:%d" % [pattern.get_instance_id(), int(zako)]
 			if not _cache.has(key):
 				var p := _scale_pattern(pattern, HARD_PLUS_RATE, HARD_PLUS_SPEED)
+				p.set_meta("difficulty_tuned", HARD)
+				_cache[key] = p
+			return _cache[key]
+		if not zako and revised_hard() and not pattern.skip_auto_tuning:
+			var key := "RH:%d" % pattern.get_instance_id()
+			if not _cache.has(key):
+				var p := _scale_pattern(pattern, REVISED_HARD_BOSS_RATE, REVISED_HARD_BOSS_SPEED)
 				p.set_meta("difficulty_tuned", HARD)
 				_cache[key] = p
 			return _cache[key]

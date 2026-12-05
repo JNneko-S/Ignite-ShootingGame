@@ -1,7 +1,7 @@
 extends Node
 ## 開発用: ステージを頭なしで最後まで流す(自機は無敵、敵は少しずつ削る)。出てきた敵・弾の数・エラーを記録する。
 ##   godot --headless --path . --fixed-fps 60 res://tools/probe_stage.tscn -- res://stage4.tscn 420 0.004
-##   引数: ステージ 秒数 削る割合 難易度 [始める秒] [continued|-] [loop2]
+##   引数: ステージ 秒数 削る割合 難易度 [始める秒] [continued|-] [loop2|-] [legacy]
 var _t := 0.0
 var _next := 0.0
 var _stage : Node
@@ -29,6 +29,8 @@ func _ready() -> void:
 		HazardRank.on_continue()
 	if args.size() > 6 and args[6] == "loop2":
 		RunConfig.loop = 2 # 二周目(二周目のタイムラインと弾幕)
+	if args.size() > 7 and args[7] == "legacy":
+		RunConfig.legacy_difficulty = true # 旧難易度(作り直す前の EASY / NORMAL / HARD)
 	if args.size() > 4 and float(args[4]) > 0.0:
 		# デバッグの「途中から始める」と同じ(この秒数から、出撃の演出なしで)
 		DebugTools.pending_start_time = float(args[4])

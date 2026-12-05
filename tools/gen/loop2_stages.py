@@ -91,6 +91,10 @@ def build(src, dst, ground_more, column_scene, column_times, extra=None):
     # 一周目につないだ二周目(自分自身)への参照は、写さない
     s = re.sub(r'^\[ext_resource [^\n]*id="l2_second_loop"\]\n', "", s, flags=re.M)
     s = re.sub(r'^second_loop = .*\n?', "", s, flags=re.M)
+    # 作り直した EASY / NORMAL / HARD のつながり(revised_stages.py)も、二周目には写さない
+    s = re.sub(r'^(revised_timeline|revised_hard_timeline|hard_events) = .*\n?', "", s, flags=re.M)
+    s = re.sub(r'^\[ext_resource [^\n]*id="rv_revised"\]\n', "", s, flags=re.M)
+    s = re.sub(r'\n\[sub_resource type="Resource" id="rv_hard_[^"]+"\]\n.*?(?=\n\[)', "", s, flags=re.S)
     ext = {m.group(2): m.group(1) for m in re.finditer(r'\[ext_resource [^\]]*path="([^"]+)" id="([^"]+)"\]', s)}
     pid = {v: k for k, v in ext.items()}
     spawn_id = pid["res://spawn_event.gd"]

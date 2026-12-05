@@ -32,10 +32,19 @@ const _RunState := preload("res://Component/Settings/run_state.gd")
 @export var difficulty_subtitles : Array[String] = ["はじめての人向け", "慣れた人向け", "上級者向け"]
 ## 説明の欄に出す説明
 @export var difficulty_texts : Array[String] = [
-	"イグナイトゲージが通常より多く、グレイズできる範囲も広い。\nまた、いくらかゲージ回復が早くなっているぞ。\n何もSTGを知らないルーキーなら、ここからスタートしよう。",
-	"グレイズでゲージを溜め、イグナイトで焼き払う。\nこのゲームのちょうどいい難易度に設定されている。\n様々なSTGを通って訓練された君に向けての挑戦状だ。",
-	"通常より少ないゲージで出撃し、グレイズできる範囲が狭い。\nまた、ゲージの貯めやすさもいくらか難しくなっている。\n行き先は地獄、地獄帰りの切符は用意されていない。",
+	"敵は多いが、どれも脆く、弾もまばらだ。撃てば撃つほど落ちていく。\nただし放っておいた敵は怒り、弾幕の嵐を呼ぶ。赤い印から撃ち落とせ。\n何もSTGを知らないルーキーなら、ここからスタートしよう。",
+	"群れで押し寄せる敵を、倒す順番を見極めて撃ち落とせ。\n弾は多いが、動き回れば当たらない。放っておくと嵐になる。\n様々なSTGを通って訓練された君に向けての挑戦状だ。",
+	"グレイズでゲージを溜め、イグナイトで焼き払う。\nゲージは溜まりやすく、焼いた弾は高く売れる。厚い弾幕こそ稼ぎ場だ。\n行き先は地獄、地獄帰りの切符は用意されていない。",
 ]
+## 旧難易度(↑↑↓↓←→←→BA で出る、作り直す前の EASY / NORMAL / HARD)の説明
+@export var legacy_subtitle : String = "作り直す前の難易度"
+@export var legacy_texts : Array[String] = [
+	"イグナイトゲージが通常より多く、グレイズできる範囲も広い。\nまた、いくらかゲージ回復が早くなっているぞ。\n(作り直す前の EASY。機体の選択に戻ると元に戻る)",
+	"グレイズでゲージを溜め、イグナイトで焼き払う。\nこのゲームのちょうどいい難易度に設定されている。\n(作り直す前の NORMAL。機体の選択に戻ると元に戻る)",
+	"通常より少ないゲージで出撃し、グレイズできる範囲が狭い。\nまた、ゲージの貯めやすさもいくらか難しくなっている。\n(作り直す前の HARD。機体の選択に戻ると元に戻る)",
+]
+## 旧難易度の掲示板の文字の色
+@export var legacy_color : Color = Color(0.78, 0.72, 0.6)
 ## 掲示板の文字の色
 @export var difficulty_colors : Array[Color] = [Color(0.35, 1.0, 0.4), Color(1.0, 0.62, 0.12), Color(1.0, 0.22, 0.15)]
 ## 最初に選んである難易度(前に選んだことがあれば、そちらを使う)
@@ -93,6 +102,12 @@ var _preview_base : Vector2
 var _icon_base : Vector2
 ## HARD で右を押した回数(ANOTHER を出すため)
 var _secret_presses : int = 0
+## 旧難易度(作り直す前の EASY / NORMAL / HARD)を選んでいるか。機体の選択に戻ると false に戻る
+var _legacy : bool = false
+## 隠しコマンド ↑↑↓↓←→←→BA の、どこまで入ったか。と、入れ始めたときの難易度(←→ で動いた分を戻す)
+const LEGACY_COMMAND : Array[String] = ["U", "U", "D", "D", "L", "R", "L", "R", "B", "A"]
+var _command_step : int = 0
+var _command_from : int = 1
 ## 赤黒にする前の色
 var _theme_saved : Dictionary = {}
 ## ふつうの選択画面の曲(ANOTHER から戻すとき用)
@@ -184,6 +199,8 @@ func _process(delta : float) -> void:
 			elif _pressed(["UI_Ignite", "ui_cancel"]) and title_scene != "":
 				_to_title()
 		Step.DIFFICULTY:
+			if _legacy_command_input():
+				return
 			if _pressed(["UI_Left", "UI_StickLeft", "ui_left"]):
 				_change_difficulty(-1)
 			elif _pressed(["UI_Right", "UI_StickRight", "ui_right"]):
@@ -202,6 +219,59 @@ func _to_title() -> void:
 		_ui_root.modulate.a = alpha
 		await get_tree().create_timer(0.04).timeout
 	SceneSwitcher.change(title_scene)
+
+## 隠しコマンド ↑↑↓↓←→←→BA(旧難易度)。B と A の入力を、ここで使ったら true(戻る・出撃をしない)。
+## ←→ は、ふつうに難易度も動かす(入れ終わったら、入れ始めたときの難易度に戻す)
+func _legacy_command_input() -> bool:
+	# キーボードの B キー(アクションに割り当てられていないので、押した瞬間を自分で見る)
+	var b_now := Input.is_physical_key_pressed(KEY_B)
+	var b_key := b_now and not _key_b_down
+	_key_b_down = b_now
+	var token := ""
+	if _pressed(["UI_Forward", "UI_StickUp", "ui_up"]):
+		token = "U"
+	elif _pressed(["UI_Back", "UI_StickDown", "ui_down"]):
+		token = "D"
+	elif _pressed(["UI_Left", "UI_StickLeft", "ui_left"]):
+		token = "L"
+	elif _pressed(["UI_Right", "UI_StickRight", "ui_right"]):
+		token = "R"
+	elif _pressed(["UI_Ignite", "ui_cancel"]) or b_key:
+		token = "B"
+	elif _pressed(["UI_Shoot", "ui_accept"]):
+		token = "A"
+	if token == "":
+		return false
+	if _difficulty == ANOTHER:
+		_command_step = 0
+		return false
+	if token == LEGACY_COMMAND[_command_step]:
+		if _command_step == 0:
+			_command_from = _difficulty
+		_command_step += 1
+	else:
+		_command_step = 1 if token == "U" else 0
+		if _command_step == 1:
+			_command_from = _difficulty
+	if _command_step >= LEGACY_COMMAND.size():
+		_command_step = 0
+		_toggle_legacy()
+		return true
+	# B・A の途中の入力は、戻る・出撃に使わない(コマンドの一部として飲み込む)
+	return (token == "B" and _command_step == 9) or (token == "A" and _command_step == 10)
+
+var _key_b_down : bool = false
+
+func _toggle_legacy() -> void:
+	_legacy = not _legacy
+	_difficulty = clampi(_command_from, 0, difficulty_names.size() - 1)
+	_secret_presses = 0
+	SoundManager.play(spark_sound if spark_sound else confirm_sound)
+	var board_center := _board.position + _board.size * 0.5
+	SparkBurst.spawn(_ui_root, board_center, 18, legacy_color if _legacy else Color(1.0, 0.85, 0.5))
+	_shake(_ui_root, 3.0)
+	_show_difficulty()
+	_flash(_board)
 
 func _pressed(actions : Array) -> bool:
 	for action in actions:
@@ -317,6 +387,15 @@ func _show_difficulty() -> void:
 		_hint.text = "L: SELECT   SHOT: LAUNCH   IGNITE: BACK"
 		return
 	var d := clampi(_difficulty, 0, difficulty_names.size() - 1)
+	if _legacy:
+		# 旧難易度: くすんだ色で「OLD」を付ける
+		var base_color := difficulty_colors[d] if d < difficulty_colors.size() else _board_color
+		_board.lit_color = base_color.lerp(legacy_color, 0.6)
+		_board.set_text("< OLD %s >" % difficulty_names[d])
+		_desc_title.text = "OLD " + difficulty_names[d]
+		_desc_sub.text = legacy_subtitle
+		_desc_text.text = legacy_texts[d] if d < legacy_texts.size() else ""
+		return
 	_board.lit_color = difficulty_colors[d] if d < difficulty_colors.size() else _board_color
 	_board.set_text("< %s >" % difficulty_names[d])
 	_desc_title.text = difficulty_names[d]
@@ -437,6 +516,8 @@ func _to_ship() -> void:
 		_set_red_theme(false)
 		_switch_music(_normal_music)
 	_secret_presses = 0
+	_legacy = false # 機体の選択に戻ったら、旧難易度は元に戻す
+	_command_step = 0
 	_board.lit_color = _board_color
 	_board.set_text(title_text)
 	_show_ship(false)
@@ -448,7 +529,7 @@ func _launch() -> void:
 	SoundManager.play(confirm_sound)
 	_stop_music()
 	# 一回のプレイの状態(周回・コンティニュー・ランク・引き継ぎ・クリアタイムなど)を、まっさらにして、難易度と機体を決める
-	_RunState.begin_sortie(_difficulty, ships[_ship_index_value] if not ships.is_empty() else null)
+	_RunState.begin_sortie(_difficulty, ships[_ship_index_value] if not ships.is_empty() else null, _legacy and _difficulty != ANOTHER)
 	Replay.begin_recording(stage_scene) # ここから、ゲームが終わるまでの入力を記録する
 	await _board.set_text(launch_text, false)
 	await _board.blink(3, 0.1, 0.16)

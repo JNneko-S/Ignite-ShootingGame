@@ -451,7 +451,10 @@ func _check_close_grazes() -> void:
 ## アイテムは Burn Item Hold Time 秒その場にとどまってから、自動で自機へ吸い寄せられる
 func spawn_burn_item(at : Vector2, level : int) -> void:
 	var extra := maxi(burn_item_scale, 1)
-	for item in spawn_items(at, burn_points_per_level * maxi(level, 1) * extra, extra, 0.5 + 0.25 * (extra - 1)):
+	var points := burn_points_per_level * maxi(level, 1) * extra
+	if DifficultyTuning.revised_hard():
+		points = roundi(points * DifficultyTuning.REVISED_HARD_BURN_POINTS) # 作り直した HARD: 焼くほど稼げる
+	for item in spawn_items(at, points, extra, 0.5 + 0.25 * (extra - 1)):
 		item.hold(burn_item_hold_time)
 	if _burning:
 		burn_count += 1
