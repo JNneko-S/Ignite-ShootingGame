@@ -270,11 +270,18 @@ func _start_spell() -> void:
 ## 裏ボス Union を、ステージの上の真ん中に呼び出す
 func _spawn_union() -> void:
 	# 本番と同じ場所: 脱出したあとの、暗く禍々しい雲の空(曲も Union 戦のもの)
+	var sequence : Node = null
 	for node in get_tree().current_scene.find_children("*", "", true, false):
 		if node.has_method("practice_union_backdrop"):
 			node.practice_union_backdrop()
+			sequence = node
 			break
 	await get_tree().create_timer(1.0, false).timeout
+	# Union モード: 黒い波動が左・右・真ん中に広がり、画面の上で大きく広がってから現れる
+	var entrance := _full() and sequence != null and sequence.has_method("union_mode_entrance")
+	if entrance:
+		var area := CameraView.visible_rect(get_tree().current_scene as CanvasItem)
+		await sequence.union_mode_entrance(Vector2(area.get_center().x, area.position.y + area.size.y * 0.24))
 	var packed := load(str(_mission["boss_scene"])) as PackedScene
 	if packed == null:
 		return
@@ -294,7 +301,14 @@ func _spawn_union() -> void:
 	var home := Vector2(view.get_center().x, view.position.y + view.size.y * 0.24)
 	_boss.global_position = home
 	var ub := _boss.get_node_or_null("UnionBoss")
-	await get_tree().create_timer(0.5, false).timeout
+	if entrance:
+		# 波動の中から、にじみ出るように現れる
+		_boss.modulate.a = 0.0
+		var appear := _boss.create_tween()
+		appear.tween_property(_boss, "modulate:a", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
+		await get_tree().create_timer(0.9, false).timeout
+	else:
+		await get_tree().create_timer(0.5, false).timeout
 	if ub and is_instance_valid(_boss):
 		ub.begin_fight(home)
 		if not (_mission.has("spell") and _mission["spell"] != "") and not _full():

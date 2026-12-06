@@ -528,7 +528,7 @@ time = 51.0
 [sub_resource type="Resource" id="e28"]
 script = ExtResource("wait")
 tag = "midboss"
-timeout = 120.0
+timeout = 60.0
 another_timeout = 0.0
 retreat_on_timeout = true
 loop2_timeout = 60.0
@@ -1028,7 +1028,7 @@ time = 103.0
 [sub_resource type="Resource" id="e54"]
 script = ExtResource("wait")
 tag = "midboss"
-timeout = 120.0
+timeout = 60.0
 another_timeout = 0.0
 retreat_on_timeout = true
 loop2_timeout = 60.0

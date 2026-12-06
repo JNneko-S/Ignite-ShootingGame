@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StageData" format=3]
+[gd_resource type="Resource" script_class="StageData" format=3 uid="uid://1hkilkfj767j"]
 
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="4_58da7"]
 [ext_resource type="Resource" uid="uid://cff51e5n3b6da" path="res://Resources/MovePatterns/Stage3/m3_bomber_sweep.tres" id="18_58da7"]
@@ -64,7 +64,7 @@ offset_step = Vector2(120, 0)
 emerge = 2
 emerge_time = 1.4
 time = 149.0
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="an_e57"]
 script = ExtResource("spawn")
@@ -75,6 +75,7 @@ count = 8
 interval = 0.26
 normal_and_below_only = true
 time = 150.0
+hp_override = 75
 count_by_difficulty = Array[int]([7, 8])
 mirror_x = true
 
@@ -86,6 +87,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("p_side")])
 count = 8
 interval = 0.26
 time = 150.3
+hp_override = 75
 count_by_difficulty = Array[int]([7, 8])
 
 [sub_resource type="Resource" id="an_e59"]
@@ -96,6 +98,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_n_chon"), ExtResourc
 count = 9
 interval = 0.26
 time = 151.5
+hp_override = 75
 count_by_difficulty = Array[int]([8, 9])
 mirror_x = true
 
@@ -116,7 +119,7 @@ count = 8
 interval = 0.0
 flight_curve = SubResource("c7")
 time = 152.5
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="an_e61"]
 script = ExtResource("spawn")
@@ -142,7 +145,7 @@ interval = 0.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(60, 0)
 time = 159.0
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([3, 3])
 
 [sub_resource type="Resource" id="ac_c1"]
@@ -162,7 +165,7 @@ interval = 0.0
 count_by_difficulty = Array[int]([3, 4, 6])
 flight_curve = SubResource("ac_c1")
 time = 163.0
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="an_ac9"]
 script = ExtResource("spawn")
@@ -172,6 +175,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_n_crescent"), ExtRes
 count = 9
 count_by_difficulty = Array[int]([8, 9])
 time = 165.0
+hp_override = 75
 interval = 0.26
 
 [sub_resource type="Resource" id="an_ac10"]
@@ -183,6 +187,7 @@ count = 9
 mirror_x = true
 count_by_difficulty = Array[int]([8, 9])
 time = 166.5
+hp_override = 75
 interval = 0.26
 
 [sub_resource type="Resource" id="an_ac11"]
@@ -204,6 +209,7 @@ count = 5
 interval = 0.26
 count_by_difficulty = Array[int]([4, 5])
 time = 170.0
+hp_override = 75
 
 [sub_resource type="Resource" id="an_ac13"]
 script = ExtResource("spawn")
@@ -215,6 +221,7 @@ interval = 0.06
 mirror_x = true
 count_by_difficulty = Array[int]([4, 5])
 time = 170.0
+hp_override = 75
 offset = Vector2(-88, 0)
 offset_step = Vector2(44, 0)
 
@@ -226,6 +233,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_slow3")])
 count = 6
 count_by_difficulty = Array[int]([5, 6])
 time = 172.5
+hp_override = 75
 interval = 0.26
 
 [sub_resource type="Resource" id="an_ac15"]
@@ -237,6 +245,7 @@ count = 6
 mirror_x = true
 count_by_difficulty = Array[int]([5, 6])
 time = 172.5
+hp_override = 75
 interval = 0.26
 
 [sub_resource type="Resource" id="ac_c2"]
@@ -256,7 +265,7 @@ interval = 0.0
 count_by_difficulty = Array[int]([3, 4, 6])
 flight_curve = SubResource("ac_c2")
 time = 175.0
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="an_ac17"]
 script = ExtResource("spawn")
@@ -267,6 +276,7 @@ count = 5
 interval = 0.06
 count_by_difficulty = Array[int]([4, 5])
 time = 177.0
+hp_override = 75
 offset = Vector2(-88, 0)
 offset_step = Vector2(44, 0)
 
@@ -280,6 +290,7 @@ interval = 0.26
 mirror_x = true
 count_by_difficulty = Array[int]([4, 5])
 time = 177.0
+hp_override = 75
 
 [sub_resource type="Resource" id="an_ac19"]
 script = ExtResource("spawn")
@@ -324,7 +335,7 @@ interval = 0.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(60, 0)
 time = 14.0
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([3, 3])
 
 [sub_resource type="Resource" id="e5"]
@@ -336,6 +347,7 @@ count = 6
 interval = 0.26
 normal_and_below_only = true
 time = 15.5
+hp_override = 75
 count_by_difficulty = Array[int]([5, 6])
 
 [sub_resource type="Resource" id="e6"]
@@ -348,6 +360,7 @@ interval = 0.06
 offset = Vector2(-88, 0)
 offset_step = Vector2(44, 0)
 time = 17.0
+hp_override = 75
 count_by_difficulty = Array[int]([4, 5])
 mirror_x = true
 
@@ -365,7 +378,7 @@ count = 6
 interval = 0.0
 flight_curve = SubResource("c1")
 time = 18.5
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="e8"]
 script = ExtResource("spawn")
@@ -374,6 +387,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("z_fighter")])
 count = 8
 emerge = 1
 time = 20.0
+hp_override = 75
 
 [sub_resource type="Resource" id="e9"]
 script = ExtResource("spawn")
@@ -383,6 +397,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("p_side")])
 count = 6
 interval = 0.26
 time = 22.0
+hp_override = 75
 count_by_difficulty = Array[int]([5, 6])
 
 [sub_resource type="Resource" id="e10"]
@@ -395,7 +410,7 @@ offset_step = Vector2(120, 0)
 emerge = 2
 emerge_time = 1.4
 time = 23.5
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="e11"]
 script = ExtResource("spawn")
@@ -407,6 +422,7 @@ interval = 0.06
 offset = Vector2(-110, 0)
 offset_step = Vector2(44, 0)
 time = 25.0
+hp_override = 75
 count_by_difficulty = Array[int]([5, 6])
 mirror_x = true
 
@@ -436,7 +452,7 @@ count = 5
 interval = 0.45
 offset_step = Vector2(0, 40)
 time = 31.0
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="Resource_p15fs"]
@@ -449,7 +465,7 @@ interval = 0.45
 offset_step = Vector2(0, 40)
 mirror_x = true
 time = 33.2
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="Resource_q7f36"]
@@ -461,7 +477,7 @@ count = 5
 interval = 0.45
 offset_step = Vector2(0, 40)
 time = 35.4
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="Resource_x3gml"]
@@ -472,7 +488,7 @@ interval = 0.25
 offset = Vector2(-25, 0)
 offset_step = Vector2(37.5, 0)
 time = 37.0
-hp_override = 90
+hp_override = 45
 shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_p_rv_sniper_whip")])
 count_by_difficulty = Array[int]([8, 9])
 
@@ -486,7 +502,7 @@ interval = 0.45
 offset_step = Vector2(0, 40)
 mirror_x = true
 time = 37.6
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="Resource_o7j5x"]
@@ -498,7 +514,7 @@ count = 5
 interval = 0.45
 offset_step = Vector2(0, 40)
 time = 39.8
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="Resource_s8xme"]
@@ -511,7 +527,7 @@ interval = 0.45
 offset_step = Vector2(0, 40)
 mirror_x = true
 time = 42.0
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="e22"]
@@ -539,7 +555,7 @@ count = 3
 interval = 0.0
 flight_curve = SubResource("c4")
 time = 44.5
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="e24"]
 script = ExtResource("spawn")
@@ -549,6 +565,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("p_rise")])
 count = 6
 interval = 0.26
 time = 46.0
+hp_override = 75
 count_by_difficulty = Array[int]([5, 6])
 
 [sub_resource type="Resource" id="e25"]
@@ -576,7 +593,7 @@ time = 51.0
 [sub_resource type="Resource" id="e28"]
 script = ExtResource("wait")
 tag = "midboss"
-timeout = 120.0
+timeout = 60.0
 another_timeout = 0.0
 retreat_on_timeout = true
 loop2_timeout = 60.0
@@ -602,7 +619,7 @@ count = 14
 interval = 0.16
 offset = Vector2(-180, 0)
 time = 54.5
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_2181a"]
@@ -614,7 +631,7 @@ count = 14
 interval = 0.16
 offset = Vector2(-60, 0)
 time = 54.5
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_wq42m"]
@@ -626,7 +643,7 @@ count = 14
 interval = 0.16
 offset = Vector2(60, 0)
 time = 54.5
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_akd68"]
@@ -638,7 +655,7 @@ count = 14
 interval = 0.16
 offset = Vector2(180, 0)
 time = 54.5
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_ixama"]
@@ -649,7 +666,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("26_x3gml")])
 count = 14
 interval = 0.24
 time = 57.7
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_fq7rf"]
@@ -661,7 +678,7 @@ count = 14
 interval = 0.24
 offset = Vector2(0, 90)
 time = 57.7
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_8s5lw"]
@@ -673,7 +690,7 @@ count = 14
 interval = 0.24
 offset = Vector2(0, 180)
 time = 57.7
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_lpk2e"]
@@ -685,7 +702,7 @@ count = 14
 interval = 0.24
 offset = Vector2(0, 270)
 time = 57.7
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_kw1ew"]
@@ -697,7 +714,7 @@ count = 14
 interval = 0.16
 offset = Vector2(180, 0)
 time = 60.9
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_tnjie"]
@@ -709,7 +726,7 @@ count = 14
 interval = 0.16
 offset = Vector2(60, 0)
 time = 60.9
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_3frt2"]
@@ -721,7 +738,7 @@ count = 14
 interval = 0.16
 offset = Vector2(-60, 0)
 time = 60.9
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_bwvay"]
@@ -733,7 +750,7 @@ count = 14
 interval = 0.16
 offset = Vector2(-180, 0)
 time = 60.9
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_smf0q"]
@@ -746,7 +763,7 @@ interval = 0.24
 offset = Vector2(0, 270)
 mirror_x = true
 time = 61.3
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_4olo3"]
@@ -759,7 +776,7 @@ interval = 0.24
 offset = Vector2(0, 180)
 mirror_x = true
 time = 61.3
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_jbwio"]
@@ -772,7 +789,7 @@ interval = 0.24
 offset = Vector2(0, 90)
 mirror_x = true
 time = 61.3
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_rxxra"]
@@ -784,7 +801,7 @@ count = 14
 interval = 0.24
 mirror_x = true
 time = 61.3
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_72j23"]
@@ -796,7 +813,7 @@ count = 14
 interval = 0.16
 offset = Vector2(-180, 0)
 time = 64.3
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_mf72h"]
@@ -808,7 +825,7 @@ count = 14
 interval = 0.16
 offset = Vector2(-60, 0)
 time = 64.3
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_0xpx4"]
@@ -820,7 +837,7 @@ count = 14
 interval = 0.16
 offset = Vector2(60, 0)
 time = 64.3
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_jqv86"]
@@ -832,7 +849,7 @@ count = 14
 interval = 0.16
 offset = Vector2(180, 0)
 time = 64.3
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_cqs6l"]
@@ -843,7 +860,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("26_x3gml")])
 count = 14
 interval = 0.24
 time = 64.7
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_2ye6s"]
@@ -855,7 +872,7 @@ count = 14
 interval = 0.24
 offset = Vector2(0, 90)
 time = 64.7
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_5o84p"]
@@ -867,7 +884,7 @@ count = 14
 interval = 0.24
 offset = Vector2(0, 180)
 time = 64.7
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="Resource_yuf8c"]
@@ -879,7 +896,7 @@ count = 14
 interval = 0.24
 offset = Vector2(0, 270)
 time = 64.7
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([13, 14])
 
 [sub_resource type="Resource" id="e30"]
@@ -890,7 +907,7 @@ interval = 0.0
 offset = Vector2(-180, 0)
 offset_step = Vector2(72, 0)
 time = 68.0
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([5, 6])
 
 [sub_resource type="Resource" id="e31"]
@@ -902,6 +919,7 @@ count = 8
 interval = 0.26
 normal_and_below_only = true
 time = 69.0
+hp_override = 75
 count_by_difficulty = Array[int]([7, 8])
 mirror_x = true
 
@@ -913,6 +931,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_n_crescent"), ExtRes
 count = 8
 interval = 0.26
 time = 69.3
+hp_override = 75
 count_by_difficulty = Array[int]([7, 8])
 
 [sub_resource type="Resource" id="e33"]
@@ -923,6 +942,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("p_rise")])
 count = 9
 interval = 0.26
 time = 70.5
+hp_override = 75
 count_by_difficulty = Array[int]([8, 9])
 mirror_x = true
 
@@ -954,7 +974,7 @@ count = 5
 interval = 0.0
 flight_curve = SubResource("c5")
 time = 73.0
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="e36"]
 script = ExtResource("spawn")
@@ -964,6 +984,7 @@ count = 22
 interval = 0.16
 emerge = 1
 time = 75.0
+hp_override = 75
 
 [sub_resource type="Resource" id="e37"]
 script = ExtResource("spawn")
@@ -973,6 +994,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_n_chon"), ExtResourc
 count = 9
 interval = 0.26
 time = 76.5
+hp_override = 75
 count_by_difficulty = Array[int]([8, 9])
 
 [sub_resource type="Resource" id="e38"]
@@ -1001,7 +1023,7 @@ count = 5
 interval = 0.45
 offset_step = Vector2(0, 40)
 time = 82.5
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="Resource_tf1j2"]
@@ -1014,7 +1036,7 @@ interval = 0.45
 offset_step = Vector2(0, 40)
 mirror_x = true
 time = 84.7
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="Resource_do38r"]
@@ -1026,7 +1048,7 @@ count = 5
 interval = 0.45
 offset_step = Vector2(0, 40)
 time = 86.9
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="Resource_x6uah"]
@@ -1039,7 +1061,7 @@ interval = 0.45
 offset_step = Vector2(0, 40)
 mirror_x = true
 time = 89.10000000000001
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="Resource_770st"]
@@ -1050,7 +1072,7 @@ interval = 0.25
 offset = Vector2(-25, 0)
 offset_step = Vector2(37.5, 0)
 time = 89.5
-hp_override = 90
+hp_override = 45
 shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_p_rv_sniper_whip")])
 count_by_difficulty = Array[int]([8, 9])
 
@@ -1063,7 +1085,7 @@ count = 5
 interval = 0.45
 offset_step = Vector2(0, 40)
 time = 91.3
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="Resource_wm3d5"]
@@ -1076,7 +1098,7 @@ interval = 0.45
 offset_step = Vector2(0, 40)
 mirror_x = true
 time = 93.5
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="Resource_s32yp"]
@@ -1088,7 +1110,7 @@ count = 5
 interval = 0.45
 offset_step = Vector2(0, 40)
 time = 95.7
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([4, 5])
 
 [sub_resource type="Resource" id="e48"]
@@ -1121,6 +1143,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_n_crescent"), ExtRes
 count = 9
 interval = 0.26
 time = 98.5
+hp_override = 75
 count_by_difficulty = Array[int]([8, 9])
 mirror_x = true
 
@@ -1149,7 +1172,7 @@ time = 103.0
 [sub_resource type="Resource" id="e54"]
 script = ExtResource("wait")
 tag = "midboss"
-timeout = 120.0
+timeout = 60.0
 another_timeout = 0.0
 retreat_on_timeout = true
 loop2_timeout = 60.0
@@ -1176,7 +1199,7 @@ offset_step = Vector2(120, 0)
 emerge = 2
 emerge_time = 1.4
 time = 107.0
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="e57"]
 script = ExtResource("spawn")
@@ -1187,6 +1210,7 @@ count = 8
 interval = 0.26
 normal_and_below_only = true
 time = 108.0
+hp_override = 75
 count_by_difficulty = Array[int]([7, 8])
 
 [sub_resource type="Resource" id="e58"]
@@ -1198,6 +1222,7 @@ count = 8
 interval = 0.26
 mirror_x = true
 time = 108.3
+hp_override = 75
 count_by_difficulty = Array[int]([7, 8])
 
 [sub_resource type="Resource" id="e59"]
@@ -1208,6 +1233,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_n_crescent"), ExtRes
 count = 9
 interval = 0.26
 time = 109.5
+hp_override = 75
 count_by_difficulty = Array[int]([8, 9])
 
 [sub_resource type="Resource" id="e60"]
@@ -1217,7 +1243,7 @@ count = 8
 interval = 0.0
 flight_curve = SubResource("c7")
 time = 110.5
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="e61"]
 script = ExtResource("spawn")
@@ -1243,7 +1269,7 @@ interval = 0.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(60, 0)
 time = 117.0
-hp_override = 78
+hp_override = 200
 count_by_difficulty = Array[int]([3, 3])
 
 [sub_resource type="Resource" id="e64"]
@@ -1300,6 +1326,7 @@ count = 6
 interval = 0.06
 count_by_difficulty = Array[int]([5, 6])
 time = 119.0
+hp_override = 75
 offset = Vector2(-110, 0)
 offset_step = Vector2(44, 0)
 mirror_x = true
@@ -1313,6 +1340,7 @@ count = 6
 interval = 0.26
 count_by_difficulty = Array[int]([5, 6])
 time = 120.5
+hp_override = 75
 
 [sub_resource type="Resource" id="ac3"]
 script = ExtResource("spawn")
@@ -1322,6 +1350,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_n_crescent"), ExtRes
 count = 8
 count_by_difficulty = Array[int]([7, 8])
 time = 122.5
+hp_override = 75
 interval = 0.26
 mirror_x = true
 
@@ -1333,6 +1362,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_slow3")])
 count = 8
 count_by_difficulty = Array[int]([7, 8])
 time = 124.0
+hp_override = 75
 interval = 0.26
 
 [sub_resource type="Resource" id="ac5"]
@@ -1344,6 +1374,7 @@ count = 5
 interval = 0.26
 count_by_difficulty = Array[int]([4, 5])
 time = 126.0
+hp_override = 75
 mirror_x = true
 
 [sub_resource type="Resource" id="ac6"]
@@ -1355,6 +1386,7 @@ count = 5
 interval = 0.06
 count_by_difficulty = Array[int]([4, 5])
 time = 126.6
+hp_override = 75
 offset = Vector2(-88, 0)
 offset_step = Vector2(44, 0)
 
@@ -1377,7 +1409,7 @@ interval = 0.0
 count_by_difficulty = Array[int]([3, 4, 6])
 flight_curve = SubResource("ac_c1")
 time = 130.0
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="ac9"]
 script = ExtResource("spawn")
@@ -1387,6 +1419,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("ac_slow3")])
 count = 9
 count_by_difficulty = Array[int]([8, 9])
 time = 132.0
+hp_override = 75
 interval = 0.26
 mirror_x = true
 
@@ -1398,6 +1431,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_n_chon"), ExtResourc
 count = 9
 count_by_difficulty = Array[int]([8, 9])
 time = 133.5
+hp_override = 75
 interval = 0.26
 
 [sub_resource type="Resource" id="ac11"]
@@ -1419,6 +1453,7 @@ count = 5
 interval = 0.06
 count_by_difficulty = Array[int]([4, 5])
 time = 137.0
+hp_override = 75
 offset = Vector2(-88, 0)
 offset_step = Vector2(44, 0)
 mirror_x = true
@@ -1432,6 +1467,7 @@ count = 5
 interval = 0.26
 count_by_difficulty = Array[int]([4, 5])
 time = 137.0
+hp_override = 75
 
 [sub_resource type="Resource" id="ac14"]
 script = ExtResource("spawn")
@@ -1441,6 +1477,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_n_chon"), ExtResourc
 count = 6
 count_by_difficulty = Array[int]([5, 6])
 time = 139.5
+hp_override = 75
 offset = Vector2(-110, 0)
 offset_step = Vector2(44, 0)
 interval = 0.06
@@ -1454,6 +1491,7 @@ shot_patterns = Array[ExtResource("shot")]([ExtResource("rv_n_crescent"), ExtRes
 count = 6
 count_by_difficulty = Array[int]([5, 6])
 time = 139.5
+hp_override = 75
 interval = 0.26
 
 [sub_resource type="Resource" id="ac16"]
@@ -1464,7 +1502,7 @@ interval = 0.0
 count_by_difficulty = Array[int]([3, 4, 6])
 flight_curve = SubResource("ac_c2")
 time = 142.0
-hp_override = 78
+hp_override = 200
 
 [sub_resource type="Resource" id="ac17"]
 script = ExtResource("spawn")
@@ -1475,6 +1513,7 @@ count = 5
 interval = 0.26
 count_by_difficulty = Array[int]([4, 5])
 time = 144.0
+hp_override = 75
 mirror_x = true
 
 [sub_resource type="Resource" id="ac18"]
@@ -1486,6 +1525,7 @@ count = 5
 interval = 0.06
 count_by_difficulty = Array[int]([4, 5])
 time = 144.0
+hp_override = 75
 offset = Vector2(-88, 0)
 offset_step = Vector2(44, 0)
 
@@ -1510,7 +1550,7 @@ offset = Vector2(-110, 0)
 offset_step = Vector2(110, 0)
 hard_and_above_only = true
 time = 15.5
-hp_override = 96
+hp_override = 48
 count_by_difficulty = Array[int]([3, 3])
 
 [sub_resource type="Resource" id="ld_s3b"]
@@ -1522,7 +1562,7 @@ offset = Vector2(-110, 0)
 offset_step = Vector2(110, 0)
 hard_and_above_only = true
 time = 69.0
-hp_override = 96
+hp_override = 48
 count_by_difficulty = Array[int]([3, 3])
 
 [sub_resource type="Resource" id="ld_s3c"]
@@ -1534,7 +1574,7 @@ offset = Vector2(-110, 0)
 offset_step = Vector2(110, 0)
 hard_and_above_only = true
 time = 108.0
-hp_override = 96
+hp_override = 48
 count_by_difficulty = Array[int]([3, 3])
 
 

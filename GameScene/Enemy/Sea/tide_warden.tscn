@@ -9,7 +9,7 @@
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_surge.tres" id="p_surge"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_backwash.tres" id="p_backwash"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_whitecap.tres" id="p_whitecap"]
-[ext_resource type="PackedScene" path="res://GameScene/Item/ignite_item.tscn" id="drop"]
+[ext_resource type="PackedScene" path="res://GameScene/Item/ignite_item_lv.tscn" id="drop"]
 
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(100, 46)

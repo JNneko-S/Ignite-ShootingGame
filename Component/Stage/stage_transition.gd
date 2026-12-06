@@ -19,7 +19,7 @@ const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
 
 ## 次のステージのシーン。空なら、クリアしても次へは移らない
 @export_file("*.tscn") var next_stage : String = ""
-## 隠しステージのシーン(Sea Ice Stage)。二周目で、ブラックスワンズを時間切れで2回とも帰らせたときだけ、Next Stage の代わりにここへ進む。ファイルがなければ使わない
+## 隠しステージのシーン(Sea Ice Stage)。周を問わず、ブラックスワンズを時間切れで2回とも帰らせたときだけ、Next Stage の代わりにここへ進む。ファイルがなければ使わない
 @export_file("*.tscn") var secret_stage : String = ""
 ## 次のステージへ、霧ではなく雲を抜けて降りていく(雲の切れ間から、次のステージの地上が見えてくる)。
 ## 出ていくステージで設定する。入ってくるステージは、前のステージがどちらだったかを StageCarry から知る
@@ -69,7 +69,7 @@ func _ready() -> void:
 
 ## 次に進むシーン: 隠しステージの出現条件を満たしていれば隠しステージ、そうでなければ Next Stage
 func _next_target() -> String:
-	if secret_stage != "" and RunConfig.loop >= 2 and RunConfig.timeout_retreats >= SECRET_RETREATS_NEEDED and ResourceLoader.exists(secret_stage):
+	if secret_stage != "" and RunConfig.timeout_retreats >= SECRET_RETREATS_NEEDED and ResourceLoader.exists(secret_stage):
 		RunConfig.secret_stage_scene = secret_stage # エンドBの条件: ここをクリアしたら、隠しステージを通ったことになる
 		return secret_stage
 	return next_stage
@@ -299,6 +299,9 @@ func _show_stage_result() -> void:
 	}
 	if secret_stage != "" and _next_target() == secret_stage:
 		data["next"] = "Extra Stage" # 隠しステージ(Sea Ice)へ進むときは、リザルトの下に「Next -> Extra Stage」
+	# EX ステージをクリアしたのに、隠し機体がまだ解禁されていない: スコアのところに、短く一言出る
+	if tree.current_scene and tree.current_scene.scene_file_path.get_file() == "stage_sea_ice.tscn" and not Achievements.is_ship_unlocked("compass"):
+		data["phantom"] = true
 	var screen := ResultScreen.show_result(tree, data)
 	await screen.finished
 	await screen.close()

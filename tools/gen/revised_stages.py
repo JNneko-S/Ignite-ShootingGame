@@ -146,11 +146,14 @@ STAGES = [
     dict(src="Resources/StageData/Stage3.tres", dst="Resources/StageData/Revised/Stage3_Revised.tres",
          hard_dst="Resources/StageData/Revised/Stage3_Hard.tres", hard_thin=True,
          forbidden=[(31.0, -40), (122.0, 40)], late_from=60.0,
+         hp_mult=0.5,  # 爆撃機以外の雑魚(戦闘機も)は、体力を半分に
+         hp_fixed={"bomber": 200},  # 爆撃機(爆撃機+自機狙いのゾーンも)は、Lv4 の Vespa のロックショット1連(2発)で落ちる硬さ
          keep_hp=FORMATION_SCENES,  # 3面の戦闘機は元の体力のまま(Lv5 の Vespa で1発で落ちる硬さがちょうどよい)
          hard=[(28.0, "feast"), (88.0, "bait"), (128.0, "feast")]),
     dict(src="Resources/StageData/Stage4_Loop1.tres", dst="Resources/StageData/Revised/Stage4_Revised.tres",
          hard_dst="Resources/StageData/Revised/Stage4_Hard.tres", hard_thin=True,
          forbidden=[(48.0, 40), (176.0, -40)], late_from=0.0,
+         keep_all_hp=True,  # 最後のステージは、雑魚も前の難易度と同じ体力(柔らかくしない・突撃機も元のまま)
          hard=[(38.0, "feast"), (80.0, "bait"), (124.0, "feast"), (183.0, "feast")]),
 ]
 
@@ -258,13 +261,20 @@ def build(stage):
         if not (air or ground):
             continue  # 小ボス・中ボス・ボス・列車・おとり・ワゴンなどは、そのまま(硬いまま)
         # ---- 体力: 柔らかく(突撃してくる敵は1発で落ちる)
-        if sc == "charger":
+        if stage.get("keep_all_hp"):
+            pass
+        elif sc in stage.get("hp_fixed", {}):
+            body = kv_set(body, "hp_override", str(stage["hp_fixed"][sc]))
+        elif sc == "charger":
             body = kv_set(body, "hp_override", "1")
         elif sc in stage.get("keep_hp", ()):
             pass
         else:
             base = int(kv_get(body, "hp_override") or 0) or scene_hp(b["path"]) or 100
             body = kv_set(body, "hp_override", str(max(ZAKO_HP_MIN, round(base * ZAKO_HP))))
+        if stage.get("hp_mult") and sc not in stage.get("hp_fixed", {}) and sc != "charger" and not stage.get("keep_all_hp"):
+            base = int(kv_get(body, "hp_override") or 0) or scene_hp(b["path"]) or 100
+            body = kv_set(body, "hp_override", str(max(ZAKO_HP_MIN, round(base * stage["hp_mult"]))))
         if special(b):
             b["body"] = body
             continue
@@ -348,7 +358,8 @@ def build(stage):
         s = s[:m.start(2)] + m.group(2) + "".join(', SubResource("%s")' % rid for rid, _ in new_blocks) + s[m.end(2):]
 
     # ---- ステージの設定: 雑魚の体力は上で決めたので、倍率は掛けない(小ボスは元の硬さ)。名前に印
-    s = re.sub(r'^zako_hp_scale_below_another = .*\n', "", s, flags=re.M)
+    if not stage.get("keep_all_hp"):
+        s = re.sub(r'^zako_hp_scale_below_another = .*\n', "", s, flags=re.M)
     s = re.sub(r'^(stage_name = ")(.*)(")$', lambda mm: mm.group(1) + mm.group(2) + " (Revised)" + mm.group(3), s, count=1, flags=re.M)
     s = re.sub(r'^(\[gd_resource [^\]]*?) uid="[^"]*"', r'\1', s, count=1)
     out = os.path.normpath(os.path.join(ROOT, stage["dst"]))
@@ -395,12 +406,19 @@ def build_hard(stage):
         ground = sc in GROUND_ZAKO
         if not (air or ground) or kv_get(body, "is_boss") == "true" or kv_get(body, "tag"):
             continue
+        if sc in stage.get("hp_fixed", {}):
+            body = kv_set(body, "hp_override", str(int(stage["hp_fixed"][sc] / hp_scale)))  # ステージの倍率を掛けたあとで、決めた体力になる
+            counts["hp"] += 1
         cap = stage.get("hard_hp_cap")
         if cap and sc != "charger":
             base = int(kv_get(body, "hp_override") or 0) or scene_hp(b["path"]) or 100
             if base * hp_scale > cap:  # ステージの倍率(zako_hp_scale_below_another)を掛けたあとで、上限に収める
                 body = kv_set(body, "hp_override", str(int(cap / hp_scale)))
                 counts["hp"] += 1
+        if stage.get("hp_mult") and sc not in stage.get("hp_fixed", {}) and sc != "charger":
+            base = int(kv_get(body, "hp_override") or 0) or scene_hp(b["path"]) or 100
+            body = kv_set(body, "hp_override", str(max(ZAKO_HP_MIN, round(base * stage["hp_mult"]))))
+            counts["hp"] += 1
         if stage.get("hard_thin") and not (kv_get(body, "flight_curve") or kv_get(body, "emerge") not in (None, "0")):
             full = int(kv_get(body, "count") or 1)
             cba = kv_get(body, "count_below_another")

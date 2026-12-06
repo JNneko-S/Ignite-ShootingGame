@@ -42,7 +42,7 @@ var close_kill : bool = false
 var ignite_kill : bool = false
 ## 中ボスか(StageRunner が、ボスのゲージを出すがボスの時間ボーナスのない敵に入れる)。大きいスコアアイテムを落とす
 var is_midboss : bool = false
-## 倒されずに画面の外へ帰った(時間切れで帰らせた・動きが終わって飛び去った)。二周目の中ボスなら、隠しステージの条件に数える
+## 倒されずに画面の外へ帰った(時間切れで帰らせた・動きが終わって飛び去った)。中ボスなら、隠しステージの条件に数える
 var escaped : bool = false
 ## 同じ出現イベントで出た何体目か(0 から)。StageRunner が入れる
 var unit_index : int = 0
@@ -271,10 +271,33 @@ func retreat() -> void:
 			child.process_mode = Node.PROCESS_MODE_DISABLED # 動きや攻撃の部品を止める
 	if _tween:
 		_tween.kill()
+	if is_in_group("black_swans"):
+		_retreat_swan()
+		return
 	var away := create_tween().set_parallel(true)
 	away.tween_property(self, "global_position:y", global_position.y - 900.0, 1.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	away.tween_property(self, "modulate:a", 0.0, 1.8).set_delay(0.6)
 	away.chain().tween_callback(queue_free)
+
+## ブラックスワンズの退場: 2機なら左右に分かれる。3機なら、左右の機は左右へ、真ん中の機は上へ。そのあと画面の外でフェードアウト
+func _retreat_swan() -> void:
+	var mates : Array[Node2D] = []
+	for node in get_tree().get_nodes_in_group("black_swans"):
+		if node is Enemy and not node._is_dead:
+			mates.append(node)
+	mates.sort_custom(func(a : Node2D, b : Node2D) -> bool: return a.global_position.x < b.global_position.x)
+	var index := mates.find(self)
+	var dir := Vector2.UP
+	if mates.size() == 2:
+		dir = Vector2.LEFT if index == 0 else Vector2.RIGHT
+	elif mates.size() >= 3 and index != mates.size() / 2:
+		dir = Vector2.LEFT if index < mates.size() / 2 else Vector2.RIGHT
+	var area := CameraView.visible_rect(self)
+	var target := global_position + dir * (maxf(area.size.x, area.size.y) + 160.0)
+	var away := create_tween()
+	away.tween_property(self, "global_position", target, 1.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	away.tween_property(self, "modulate:a", 0.0, 0.5) # 画面の外で消える
+	away.tween_callback(queue_free)
 
 ## 残骸になっているか
 func is_wreck() -> bool:

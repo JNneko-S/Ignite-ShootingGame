@@ -114,6 +114,11 @@ func start() -> void:
 	ItemDrop.enabled = stage.zako_power_drops
 	Train.setup_clear_power_up(stage.train_clear_power_up, stage.train_clear_power_interval)
 	_build_entries()
+	if ForbiddenDirector.applies(get_tree()) and get_node_or_null("ForbiddenDirector") == null:
+		var director := ForbiddenDirector.new() # 倒してはいけない敵を、全難易度で足す
+		director.name = "ForbiddenDirector"
+		director.runner = self
+		add_child(director)
 	_formations.clear()
 	_kills.clear()
 	_kill_wait = null
@@ -405,15 +410,20 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 			strong_hp.max_hp = strong
 			strong_hp.hp = strong
 	var soft_scale : float = 1.0
+	# 最後のステージと隠しステージ(ANOTHER 以外)の雑魚: 地上は半分、空中は7割の体力
+	var finale_scale : float = 1.0
+	if DifficultyTuning.finale and not HazardRank.active and not event.is_boss and not event.mini_boss and _zako_sized(enemy):
+		finale_scale = DifficultyTuning.FINALE_ZAKO_HP_GROUND if GroundUnit.is_ground(enemy) else DifficultyTuning.FINALE_ZAKO_HP_AIR
 	if not HazardRank.active and stage:
 		soft_scale = stage.boss_hp_scale_below_another if event.is_boss else stage.zako_hp_scale_below_another
 	# 作り直した EASY / NORMAL: 小ボスと中ボスは硬い(長く撃ち合って、その弾でゲージを稼ぐ)
-	if DifficultyTuning.rage_enabled():
+	if DifficultyTuning.rage_enabled() and not DifficultyTuning.finale: # 最後のステージ・隠しステージは、前の難易度の硬さのまま
 		if event.mini_boss and not event.is_boss:
 			soft_scale *= DifficultyTuning.REVISED_MINIBOSS_HP
 			enemy.set_meta(&"mini_boss", true)
 		elif event.is_boss and event.tag.begins_with("midboss"):
 			soft_scale *= DifficultyTuning.REVISED_MIDBOSS_HP
+	soft_scale *= finale_scale
 	if not is_equal_approx(soft_scale, 1.0):
 		# EASY / NORMAL / HARD: ステージの設定で、雑魚・中ボス・ボスを柔らかくする
 		var soft_hp := enemy.get_node_or_null("HPComponent")
@@ -707,14 +717,14 @@ func _retreat_waiting_enemies() -> void:
 		if node is Enemy and not node._is_dead:
 			node.retreat()
 
-## 中ボスが消えるとき: 倒されずに帰ったなら、二周目では隠しステージ(Sea Ice)の条件に数える(どのステージの中ボスでもよい)。
+## 中ボスが消えるとき: 倒されずに帰ったなら、(周を問わず)隠しステージ(Sea Ice)の条件に数える(どのステージの中ボスでもよい)。
 ## 時間切れで帰らせたときも、動きが終わって自分で飛び去ったときも数える。何機かで出る中ボスは、1回の出現で1回
 func _on_midboss_exiting(enemy : Enemy, event : SpawnEvent) -> void:
-	if not enemy.escaped or enemy._is_dead or RunConfig.loop < 2 or _escaped_midboss_events.has(event):
+	if not enemy.escaped or enemy._is_dead or _escaped_midboss_events.has(event):
 		return
 	_escaped_midboss_events[event] = true
 	RunConfig.timeout_retreats += 1
-	print("[Stage] 中ボスが帰った(二周目) 回数=%d" % RunConfig.timeout_retreats)
+	print("[Stage] 中ボスが帰った 回数=%d" % RunConfig.timeout_retreats)
 
 func _update_wait(delta : float) -> void:
 	if _kill_wait:
@@ -772,3 +782,8 @@ func emit_stage_signal(signal_name : String, text : String) -> void:
 	if debug_log:
 		print("[Stage] シグナル %s %s" % [signal_name, text])
 	stage_signal.emit(signal_name, text)
+
+## 体力が大きい敵(小ボス級)は、雑魚の体力の調整から外す
+func _zako_sized(enemy : Node) -> bool:
+	var hp := enemy.get_node_or_null("HPComponent")
+	return hp != null and hp.max_hp < 400

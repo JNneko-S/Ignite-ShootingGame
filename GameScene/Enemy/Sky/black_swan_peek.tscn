@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/blackswan_kai.tscn" id="base"]
+[ext_resource type="Script" path="res://Component/Boss/swan_peek.gd" id="peek"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swan_peek_shot.tres" id="shot"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swan_peek_shot_alt.tres" id="shot_alt"]
+[ext_resource type="AudioStream" uid="uid://cq6dud8jkv8ec" path="res://Assets/Sounds/Explosive/AS_833264_フィルターが掛かったような爆破音.mp3" id="snd_ignite"]
+
+[node name="BlackSwanPeek" instance=ExtResource("base")]
+pattern = null
+
+[node name="HPComponent" parent="."]
+max_hp = 400
+hp = 400
+
+[node name="SwanPeek" type="Node" parent="." node_paths=PackedStringArray("cannon_left", "cannon_right", "engines", "sound")]
+script = ExtResource("peek")
+shot = ExtResource("shot")
+shot_alt = ExtResource("shot_alt")
+cannon_left = NodePath("../Sprite2D6/CannonL")
+cannon_right = NodePath("../Sprite2D6/CannonR")
+engines = [NodePath("../Sprite2D4/EngineL"), NodePath("../Sprite2D4/EngineR")]
+sound = NodePath("IgniteSound")
+
+[node name="IgniteSound" type="AudioStreamPlayer" parent="SwanPeek"]
+stream = ExtResource("snd_ignite")
+volume_db = -12.0

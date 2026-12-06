@@ -1,5 +1,6 @@
 extends Node
 const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
+const _PracticeRecords := preload("res://Component/Practice/practice_records.gd")
 ## 実績(自動読み込み: Achievements)。user://achievements.cfg に保存する。
 ## 解除すると、画面の右上に小さく知らせる。デバッグ機能を使ったプレイ(DebugTools.used)では解除しない。
 ##
@@ -125,7 +126,7 @@ func _ready() -> void:
 func _no_progress() -> bool:
 	return DebugTools.used or RunConfig.assisted()
 
-## アシストの記録より前のセーブ: スコアボードのクリアの記録・二周目のクリアから、埋めておく(Union モードは埋めない。遭遇してから)
+## アシストの記録より前のセーブ: スコアボードのクリアの記録・二周目のクリアから、埋めておく(Union モードは、遭遇した記録と難易度が分かるときだけ)
 func _fill_old_progress() -> void:
 	var changed := false
 	for entry in ScoreBoard.load_entries():
@@ -141,8 +142,44 @@ func _fill_old_progress() -> void:
 	if another_loop2_cleared and not 3 in cleared_levels:
 		cleared_levels.append(3)
 		changed = true
+	if _fill_old_union():
+		changed = true
 	if changed:
 		_save()
+
+## Union モードの記録より前のセーブ: 実際に遭遇した記録(実績「目覚める災厄」)があるときだけ、難易度の分かる記録から埋める(埋めたら true)
+##   ・プラクティスの解禁の記録: ふつうのプレイで Union の攻撃を受けた難易度(プラクティス中・デバッグ機能を使ったプレイでは付かない)
+##   ・リプレイ(直前・保存したもの)に「隠しボス撃破」が残っていれば、その難易度
+##   ・実績を解除してから1時間以内に記録された、二周目のプレイ(HARD 以上・アシストなし)の難易度
+func _fill_old_union() -> bool:
+	if not _unlocked.has("hidden_boss_met") and not _unlocked.has("hidden_boss_down"):
+		return false
+	var found : Array = []
+	var records := ConfigFile.new()
+	if records.load(_PracticeRecords.PATH) == OK and records.has_section("unlocked"):
+		for key in records.get_section_keys("unlocked"):
+			var parts : PackedStringArray = key.split("|")
+			if parts.size() >= 5 and parts[4] == "union_boss" and bool(records.get_value("unlocked", key, false)):
+				found.append(int(parts[2]))
+	for slot in [ReplayFile.LAST] + range(ReplayFile.SLOT_COUNT).map(func(i : int) -> String: return ReplayFile.slot_name(i)):
+		var data := ReplayFile.load_slot(slot)
+		if bool(data.get("result", {}).get("hidden_boss", false)):
+			found.append(int(data.get("difficulty", -1)))
+	var entries := ScoreBoard.load_entries()
+	for id in ["hidden_boss_met", "hidden_boss_down"]:
+		if not _unlocked.has(id):
+			continue
+		var when := Time.get_unix_time_from_datetime_string(str(_unlocked[id]).replace(" ", "T"))
+		for entry in entries:
+			var at := float(entry.get("time", 0.0))
+			if at >= when and at <= when + 3600.0 and int(entry.get("loop", 1)) >= 2 and not bool(entry.get("assist", false)):
+				found.append(int(entry.get("difficulty", -1)))
+	var changed := false
+	for d in found:
+		if d >= 2 and d <= 3 and not d in union_met:
+			union_met.append(d)
+			changed = true
+	return changed
 
 ## アシストを解禁しているか(RunConfig.ASSIST_*)
 func assist_unlocked(bit : int) -> bool:

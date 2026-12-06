@@ -75,6 +75,7 @@ static func begin_stage() -> void:
 	DifficultyTuning._cache.clear()
 	DifficultyTuning.hard_plus = false
 	DifficultyTuning.revised = false # GameManager が決め直す
+	DifficultyTuning.finale = false
 	DifficultyTuning.zako_interval_scale = 1.0
 	EnemyBullet.set_chain_allowed(false)
 	BossDiveState._diving.clear()

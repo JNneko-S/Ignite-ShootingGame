@@ -16,6 +16,9 @@ signal collected(amount : float)
 ## 0 より大きければ、自機がこの距離まで近づくと、少しだけ寄ってくる(px)。0 なら全く寄らない
 @export var assist_radius : float = 44.0
 
+## true なら、拾うとゲージではなく、イグナイトの Lv が 1 上がる(小ボスのドロップ。ItemDrop で出すので、setup は呼ばれない)
+@export var raise_level : bool = false
+
 @export_group("動き")
 ## 散らばったあと、止まるまでの減速(px/秒²)
 @export var burst_drag : float = 320.0
@@ -84,6 +87,8 @@ func _physics_process(delta : float) -> void:
 	_move(delta)
 	rotation += spin_speed * delta
 
+	if not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group("player") as Node2D # ItemDrop で出たもの(setup なし)
 	if _age >= pickup_delay and _can_pick():
 		var distance := global_position.distance_to(_player.global_position)
 		if distance <= pickup_radius:
@@ -139,6 +144,10 @@ func _can_pick() -> bool:
 
 func _collect() -> void:
 	_done = true
+	if raise_level:
+		var gm := get_tree().current_scene as GameManager
+		if gm:
+			gm.raise_ignite_level()
 	collected.emit(amount)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(self, "scale", Vector2(1.8, 1.8), 0.12)

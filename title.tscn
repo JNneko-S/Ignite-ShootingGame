@@ -131,7 +131,7 @@ offset_left = 139.0
 offset_top = -295.0
 offset_right = 238.0
 offset_bottom = -277.0
-text = "v0.96 Beta"
+text = "v0.97 Beta"
 label_settings = SubResource("LabelSettings_jhy2k")
 
 [node name="Bar" type="ColorRect" parent="Menu" unique_id=1500000002]

@@ -30,7 +30,14 @@ class_name StageBGM
 ## 空でなければ、道中・ボスの曲の代わりに、ずっとこの曲を流す(プラクティスの戦闘曲。PracticeRun が入れる)
 static var override_music : AudioStream
 
+## 曲の終わりに長い無音がある曲は、音のある所まででループして、つなぎ目の空白をなくす(曲のファイル名 → ループする位置(秒))。
+## 無音の長さは、曲を鳴らして測った(音のある最後の位置 + 少しの余裕)。ここにない曲は、ファイルの終わりまで流してループする
+const LOOP_ENDS : Dictionary = {
+	"AS_111997_ＦＭ音源、ＳＴＧ、ＲＰＧ向け.mp3": 141.3, # 3面の道中。終わりに約7.5秒の無音
+}
+
 var _base_volume : float
+var _loop_end : float = 0.0
 var _boss_pending : bool = false
 var _fade : Tween
 
@@ -105,7 +112,15 @@ func _play_music(music : AudioStream) -> void:
 		music.loop = true # mp3 / ogg は、取り込み設定によらずループさせる
 	stream = music
 	volume_db = _base_volume
+	_loop_end = float(LOOP_ENDS.get(music.resource_path.get_file(), 0.0))
 	play()
+
+## 無音の手前まで来たら、頭へ戻す(曲のファイルの終わりまで待つと、無音のぶんだけ空白ができる)
+func _process(_delta : float) -> void:
+	if _loop_end > 0.0 and playing:
+		var position := get_playback_position() + AudioServer.get_time_since_last_mix()
+		if position >= _loop_end:
+			seek(0.0)
 
 ## その曲が、今ふつうの音量で流れているか
 func _is_playing(music : AudioStream) -> bool:

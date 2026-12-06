@@ -66,6 +66,9 @@ const FINAL_BOSS_DIRS : Array[String] = [
 ##   HARD          … イグナイトが主役。グレイズでゲージが溜まりやすく(REVISED_HARD_GRAZE)、焼くと点が多い。
 ##                   ステージの Hard Events(焼くための弾の厚い雑魚の波)が足される
 static var revised : bool = false
+## 作り直した難易度(ANOTHER 以外)の、最後のステージ(4面)と隠しステージ(Sea Ice)か(GameManager が決める)。
+## ここでは、雑魚・小ボス・中ボスの体力を前の難易度と同じにして(StageRunner)、弾幕を少し強くする(下の FINALE_*)
+static var finale : bool = false
 ## 作り直した HARD の、グレイズで溜まるゲージの倍率と、イグナイトで焼いた弾の点の倍率
 const REVISED_HARD_GRAZE := 1.2
 ## 作り直した HARD: ボス・中ボスの弾幕を少し強く(撃つ頻度と弾の速さの倍率。雑魚の弾は変えない)
@@ -84,6 +87,25 @@ const RAGE_STORM : Array[float] = [0.45, 0.32]
 const RAGE_FIRST : Array[float] = [1.5, 1.3]
 const RAGE_FIRST_ADD : Array[float] = [0.45, 0.3]
 
+## 最後のステージと隠しステージ(finale)の、弾幕の強化。
+##   雑魚の弾: 道中の「のんびり」の緩め(ZAKO_RELAX_*)をやめる。EASY / NORMAL の怒りは、早く・詰まりやすく(RAGE_* の FINALE 版)
+##   ボスの弾: EASY / NORMAL は撃つ頻度・速さを少し上げる。作り直した HARD は、HARD のボス強化をさらに上げる
+const FINALE_ZAKO_RELAX_INTERVAL := 1.0
+const FINALE_ZAKO_RELAX_SPEED := 1.0
+## 雑魚の体力(旧難易度に対する倍率): 地上・空中
+const FINALE_ZAKO_HP_GROUND := 0.5
+const FINALE_ZAKO_HP_AIR := 0.7
+const FINALE_BOSS_RATE := 1.12
+const FINALE_BOSS_SPEED := 1.06
+const FINALE_HARD_BOSS_RATE := 1.2
+const FINALE_HARD_BOSS_SPEED := 1.08
+const FINALE_RAGE_AT : Array[float] = [3.5, 3.0]
+const FINALE_RAGE_RAMP : Array[float] = [2.6, 2.2]
+const FINALE_RAGE_CALM : Array[float] = [1.2, 1.05]
+const FINALE_RAGE_STORM : Array[float] = [0.4, 0.3]
+const FINALE_RAGE_FIRST : Array[float] = [1.25, 1.15]
+const FINALE_RAGE_FIRST_ADD : Array[float] = [0.3, 0.2]
+
 ## 作り直した HARD か
 static func revised_hard() -> bool:
 	return revised and chosen_level == HARD and not HazardRank.active
@@ -95,17 +117,26 @@ static func rage_enabled() -> bool:
 ## 出てから age 秒たった雑魚の、撃つ間の倍率(落ち着き → 嵐)
 static func rage_interval_scale(age : float) -> float:
 	var d := clampi(chosen_level, 0, 1)
-	var t := clampf((age - RAGE_AT[d]) / RAGE_RAMP[d], 0.0, 1.0)
-	return lerpf(RAGE_CALM[d], RAGE_STORM[d], t * t * (3.0 - 2.0 * t))
+	var at := (FINALE_RAGE_AT if finale else RAGE_AT)[d]
+	var ramp := (FINALE_RAGE_RAMP if finale else RAGE_RAMP)[d]
+	var t := clampf((age - at) / ramp, 0.0, 1.0)
+	return lerpf(rage_calm(), rage_storm(), t * t * (3.0 - 2.0 * t))
+
+## 怒る前ののんびり(撃つ間の倍率)と、嵐のとき(同)
+static func rage_calm() -> float:
+	return (FINALE_RAGE_CALM if finale else RAGE_CALM)[clampi(chosen_level, 0, 1)]
+
+static func rage_storm() -> float:
+	return (FINALE_RAGE_STORM if finale else RAGE_STORM)[clampi(chosen_level, 0, 1)]
 
 ## 出てから age 秒たった雑魚が、怒っているか(見た目の印を出す)
 static func is_raging(age : float) -> bool:
-	return age >= RAGE_AT[clampi(chosen_level, 0, 1)]
+	return age >= (FINALE_RAGE_AT if finale else RAGE_AT)[clampi(chosen_level, 0, 1)]
 
 ## 雑魚の撃ち始めの待ち(秒)
 static func rage_first_delay(seconds : float) -> float:
 	var d := clampi(chosen_level, 0, 1)
-	return seconds * RAGE_FIRST[d] + RAGE_FIRST_ADD[d]
+	return seconds * (FINALE_RAGE_FIRST if finale else RAGE_FIRST)[d] + (FINALE_RAGE_FIRST_ADD if finale else RAGE_FIRST_ADD)[d]
 
 static var _cache : Dictionary = {}
 
@@ -159,6 +190,14 @@ static func tune(pattern : ShotPattern, zako : bool = false) -> ShotPattern:
 	if HazardRank.active:
 		return _tune_another(pattern, zako)
 	var tuned := _tune_hard_or_below(pattern, zako)
+	# 最後のステージ・隠しステージ(作り直した EASY / NORMAL): ボス・中ボスの弾を少し強くする(ラスボスの弾幕は、もともと強いのでそのまま)
+	if finale and not zako and chosen_level <= NORMAL and not tuned.skip_auto_tuning and not _is_final_boss(pattern):
+		var buff_key := "FB:%d:%d:%d" % [pattern.get_instance_id(), level, chosen_level]
+		if not _cache.has(buff_key):
+			var buffed := _scale_pattern(tuned, FINALE_BOSS_RATE, FINALE_BOSS_SPEED)
+			buffed.set_meta("difficulty_tuned", level)
+			_cache[buff_key] = buffed
+		tuned = _cache[buff_key]
 	# EASY・NORMAL: ウィップ弾をやめる(ラスボスは例外)
 	if chosen() > NORMAL or _is_final_boss(pattern) or not _has_whip(tuned):
 		return tuned
@@ -209,13 +248,15 @@ static func _tune_hard_or_below(pattern : ShotPattern, zako : bool) -> ShotPatte
 		# 雑魚の弾: 難易度の調整(手で作った版への差し替えも)をしてから、写しを作って、
 		# 撃つ間をのばし(道中の弾が多いステージは、さらに)、少し遅くする。
 		# 調整しない弾幕(Skip Auto Tuning)は、ステージの撃つ間の倍率だけ
-		var key := "Z:%d:%d:%d:%.2f:%d" % [pattern.get_instance_id(), level, chosen_level, zako_interval_scale, int(hard_plus)]
+		var key := "Z:%d:%d:%d:%.2f:%d:%d" % [pattern.get_instance_id(), level, chosen_level, zako_interval_scale, int(hard_plus), int(finale)]
 		if not _cache.has(key):
 			var lv := clampi(level, 0, ZAKO_RELAX_INTERVAL.size() - 1)
 			var relax := not pattern.skip_auto_tuning
 			var graze := relax and chosen_level == NORMAL # NORMAL のコンセプト(グレイズで稼ぐ雑魚戦)
-			var stretch := zako_interval_scale * (ZAKO_RELAX_INTERVAL[lv] if relax else 1.0)
-			var speed := (ZAKO_RELAX_SPEED[lv] if relax else 1.0) * (NORMAL_ZAKO_SPEED if graze else 1.0)
+			var relax_interval := FINALE_ZAKO_RELAX_INTERVAL if finale else ZAKO_RELAX_INTERVAL[lv]
+			var relax_speed := FINALE_ZAKO_RELAX_SPEED if finale else ZAKO_RELAX_SPEED[lv]
+			var stretch := zako_interval_scale * (relax_interval if relax else 1.0)
+			var speed := (relax_speed if relax else 1.0) * (NORMAL_ZAKO_SPEED if graze else 1.0)
 			var tuned := _tune_level(pattern, zako)
 			var p := _scale_pattern(tuned, 1.0, speed) # 写し(元の .tres は変えない)
 			p.interval *= stretch
@@ -239,9 +280,9 @@ static func _tune_level(pattern : ShotPattern, zako : bool) -> ShotPattern:
 				_cache[key] = p
 			return _cache[key]
 		if not zako and revised_hard() and not pattern.skip_auto_tuning:
-			var key := "RH:%d" % pattern.get_instance_id()
+			var key := "RH:%d:%d" % [pattern.get_instance_id(), int(finale)]
 			if not _cache.has(key):
-				var p := _scale_pattern(pattern, REVISED_HARD_BOSS_RATE, REVISED_HARD_BOSS_SPEED)
+				var p := _scale_pattern(pattern, FINALE_HARD_BOSS_RATE if finale else REVISED_HARD_BOSS_RATE, FINALE_HARD_BOSS_SPEED if finale else REVISED_HARD_BOSS_SPEED)
 				p.set_meta("difficulty_tuned", HARD)
 				_cache[key] = p
 			return _cache[key]

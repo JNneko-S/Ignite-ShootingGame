@@ -4,6 +4,7 @@ class_name ResultScreen
 ##   ・出てすぐに、サウンドロゴ(アイキャッチ)が鳴る
 ##   ・4秒の表示アニメーション: 白く光る → 背景と輪が出る → 「GAME CLEAR」 → ボーナスの欄 → 記録の欄 → スコアが数え上がる → 評価の判子が押される
 ##   ・Space(決定・ショットのボタンも)を押すと、1回目は全部表示し、全部出たあとの2回目で終わる。出てから 10 秒たっても終わる
+##       "phantom"(true なら、スコアのところに「The phantom plane was nowhere to be found.」と1.2秒出て、ノイズで消える。EX ステージで隠し機体が未解禁のとき)
 ## 使い方: var screen := ResultScreen.show_result(get_tree(), data); await screen.finished
 ## data: "score" / "hi_score" / "lines"(ScoreSystem の stage_bonus の行: [名前, 点か文字]) / "bonus" / "kills" / "misses" /
 ##       "ignites" / "grade" / "difficulty" / "ship" / "banner" / "title"(見出し。なければ GAME CLEAR)
@@ -177,6 +178,8 @@ func _build() -> void:
 		new_record.name = "NewRecord"
 		new_record.modulate.a = 0.0
 		score_box.add_child(new_record)
+	if _data.get("phantom", false):
+		_build_phantom(score_box)
 	# 評価の判子
 	var stamp := _Stamp.new()
 	stamp.grade = str(_data.get("grade", "C"))
@@ -239,6 +242,57 @@ func _build() -> void:
 	_root.add_child(_flash)
 
 ## ボーナスの1行: 紋章・名前・点(数え上げる)
+const _NOISE := "shader_type canvas_item;
+uniform float amount : hint_range(0.0, 1.0) = 0.0;
+float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void fragment() {
+	float tick = floor(TIME * 40.0);
+	float n = h(floor(FRAGCOORD.xy / vec2(5.0, 2.0)) + tick);
+	float band = h(vec2(floor(FRAGCOORD.y / 5.0), tick));
+	float k = clamp(amount + step(0.8, band) * amount * 0.5, 0.0, 1.0);
+	COLOR.rgb = mix(COLOR.rgb, vec3(n), k * 0.6);
+	COLOR.a *= step(k, n);
+}
+"
+
+## 「The phantom plane was nowhere to be found.」: スコア欄の中に、紙色の下地と一緒に置く(ノイズのシェーダーで消す)
+func _build_phantom(score_box : Control) -> void:
+	var holder := Control.new()
+	holder.name = "Phantom"
+	holder.position = Vector2(3, 15)
+	holder.size = score_box.size - Vector2(6, 19)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.visible = false
+	var shader := Shader.new()
+	shader.code = _NOISE
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	holder.material = mat
+	var back := ColorRect.new()
+	back.color = Color(1.0, 0.99, 0.97, 1.0)
+	back.size = holder.size
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.use_parent_material = true
+	holder.add_child(back)
+	var text := "The phantom plane was nowhere to be found."
+	var font_size := 11
+	while font_size > 6 and FONT_NUM.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > holder.size.x - 104.0: # 右の判子にかからない幅に収める
+		font_size -= 1
+	var label := _label(text, FONT_NUM, font_size, INK, holder.size.x - 100.0, HORIZONTAL_ALIGNMENT_LEFT)
+	label.position = Vector2(8.0, 5.0)
+	label.use_parent_material = true
+	holder.add_child(label)
+	# 下に、解禁の条件のヒント
+	var hint_text := "Make it a flawless victory(NO MISS)..."
+	var hint_size := font_size
+	while hint_size > 6 and FONT_NUM.get_string_size(hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size).x > holder.size.x - 104.0:
+		hint_size -= 1
+	var hint := _label(hint_text, FONT_NUM, hint_size, RED, holder.size.x - 100.0, HORIZONTAL_ALIGNMENT_LEFT)
+	hint.position = Vector2(8.0, 5.0 + font_size + 8.0)
+	hint.use_parent_material = true
+	holder.add_child(hint)
+	score_box.add_child(holder)
+
 func _row(frame : Control, name_text : String, value : int, index : int) -> Control:
 	var row := Control.new()
 	row.size = Vector2(frame.size.x - 16, 24)
@@ -381,6 +435,16 @@ func _animate() -> void:
 	var new_record := score_box.get_node_or_null("NewRecord")
 	if new_record:
 		t.tween_property(new_record, "modulate:a", 1.0, 0.2).set_delay(3.6)
+	var phantom := score_box.get_node_or_null("Phantom") as Control
+	if phantom:
+		# スコアが数え上がったあと、点数のところに一言。1.2秒出て、ノイズがかかって消える(下のスコアが現れる)
+		var mat := phantom.material as ShaderMaterial
+		t.tween_callback(func() -> void:
+			mat.set_shader_parameter("amount", 0.7)
+			phantom.visible = true).set_delay(3.65)
+		t.tween_method(func(v : float) -> void: mat.set_shader_parameter("amount", v), 0.7, 0.04, 0.16).set_delay(3.65)
+		t.tween_method(func(v : float) -> void: mat.set_shader_parameter("amount", v), 0.04, 1.0, 0.55).set_delay(3.65 + 1.2)
+		t.tween_callback(func() -> void: phantom.visible = false).set_delay(3.65 + 1.2 + 0.56)
 	# 評価の判子: どんと押される
 	var stamp := _root.get_node("Stamp") as Control
 	stamp.scale = Vector2.ONE * 2.6

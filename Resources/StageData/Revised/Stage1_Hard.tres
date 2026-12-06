@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StageData" format=3]
+[gd_resource type="Resource" script_class="StageData" format=3 uid="uid://bprloromup5lm"]
 
 [ext_resource type="PackedScene" uid="uid://dro6tqpru25cy" path="res://GameScene/Enemy/BOSS_TANK.tscn" id="32_vix8p"]
 [ext_resource type="PackedScene" path="res://GameScene/Prop/ignite_target.tscn" id="45_vix8p"]

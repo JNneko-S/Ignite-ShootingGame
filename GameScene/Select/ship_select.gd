@@ -117,6 +117,8 @@ var _normal_music : AudioStream
 var _reveal_ships : Array[ShipData] = []
 ## アシストのメニュー(Tab / L スティック押し込みで開く)と、オンのアシストを出す文字
 var _assist_menu : AssistMenu
+var _ship_guide : ShipGuide
+var _escape_down : bool = false
 var _assist_label : Label
 var _assist_key_down : bool = false
 
@@ -148,6 +150,8 @@ func _ready() -> void:
 	if ships.is_empty():
 		push_warning("ShipSelect: Ships に機体がありません")
 	_build_assist()
+	_ship_guide = ShipGuide.new()
+	$UI.add_child(_ship_guide)
 	_build_another_backdrop()
 	_show_ship(false)
 	_start_music()
@@ -196,6 +200,14 @@ func _process(delta : float) -> void:
 	_preview.position = _preview_base + Vector2(0.0, sin(_time * 2.0) * 3.0)
 	_icon.position = _icon_base + Vector2(0.0, sin(_time * 2.4 + 1.0) * 1.5)
 	var assist_key := _assist_key()
+	if _ship_guide.is_open():
+		match _ship_guide.handle():
+			"move":
+				SoundManager.play(move_sound)
+			"close":
+				SoundManager.play(back_sound)
+				_close_guide()
+		return
 	if _assist_menu.is_open():
 		match _assist_menu.handle(assist_key):
 			"move":
@@ -218,7 +230,10 @@ func _process(delta : float) -> void:
 				_change_ship(1)
 			elif _pressed(["UI_Shoot", "ui_accept"]):
 				_to_difficulty()
-			elif _pressed(["UI_Ignite", "ui_cancel"]) and title_scene != "":
+			elif _pressed(["UI_Ignite"]) and not ships.is_empty():
+				SoundManager.play(confirm_sound)
+				_ship_guide.open(ships, _ship_index_value) # 機体説明(イグナイトキー)
+			elif (_escape_key() or _pressed(["ui_cancel"])) and title_scene != "":
 				_to_title()
 		Step.DIFFICULTY:
 			if _legacy_command_input():
@@ -338,6 +353,21 @@ func _usable_assist() -> int:
 func _assist_hint(text : String) -> String:
 	return text
 
+## 機体説明を閉じる: 見ていた機体を、選択の機体にする
+func _close_guide() -> void:
+	if _ship_guide.ship_index() != _ship_index_value:
+		_ship_index_value = _ship_guide.ship_index()
+		_show_ship(true, 1)
+
+## Esc キー・パッドの BACK ボタン(タイトルへ戻る)を、押した瞬間だけ true
+func _escape_key() -> bool:
+	var down := Input.is_physical_key_pressed(KEY_ESCAPE)
+	for pad in Input.get_connected_joypads():
+		down = down or Input.is_joy_button_pressed(pad, JOY_BUTTON_BACK)
+	var edge := down and not _escape_down
+	_escape_down = down
+	return edge
+
 func _pressed(actions : Array) -> bool:
 	for action in actions:
 		if InputMap.has_action(action) and Input.is_action_just_pressed(action):
@@ -357,7 +387,7 @@ func _change_ship(direction : int) -> void:
 
 func _show_ship(animate : bool, direction : int = 1) -> void:
 	_desc_title.text = "FIGHTER"
-	_hint.text = _assist_hint("L/R: SELECT   SHOT: OK")
+	_hint.text = _assist_hint("L/R: SELECT   SHOT: OK   IGNITE: GUIDE")
 	if ships.is_empty():
 		return
 	var ship := ships[_ship_index_value]

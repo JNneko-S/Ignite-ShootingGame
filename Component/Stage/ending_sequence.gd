@@ -1088,6 +1088,30 @@ func practice_union_backdrop() -> void:
 	_set_cloud(0.55, "coverage")
 	_darken_sky(0.01)
 	_cloud_speed = 1.4 # 曲は、プラクティスの戦闘曲のまま
+	if is_instance_valid(_intro):
+		_intro.z_index = -1 # 雲の空を Union の後ろへ(本番の B エンドと同じ。しないと雲が Union に重なって、オーラが欠けて見える)
+
+## Union モードの登場の前ぶれ: 黒い波動が、左・右・真ん中の順に3回広がり、最後に画面の上(home)で大きく広がる。
+## 終わったら、Union を出してよい
+func union_mode_entrance(home : Vector2) -> void:
+	var tree := get_tree()
+	var view := CameraView.visible_rect(tree.current_scene as CanvasItem)
+	var camera := StageCamera.of(tree.current_scene)
+	var spots := [0.25, 0.75, 0.5]
+	for i in spots.size():
+		var at := Vector2(view.position.x + view.size.x * spots[i], view.position.y + view.size.y * 0.5)
+		_BlackWave.spawn(tree, at, 240.0 + 40.0 * i, 0.9)
+		_play_sfx(ROAR_SOUNDS[0], 0.7 + 0.08 * i, -10.0 + 2.0 * i)
+		if camera:
+			camera.shake(3.0 + 1.5 * i, 0.35)
+		await tree.create_timer(0.6, false).timeout
+	await tree.create_timer(0.35, false).timeout
+	_BlackWave.spawn(tree, home, 460.0, 1.2)
+	_BlackWave.spawn(tree, home, 260.0, 0.8, 30.0)
+	_play_sfx(MOTHERSHIP_BLAST_SOUND, 0.9, 0.0)
+	_play_sfx(ROAR_SOUNDS[1], 0.7, -6.0)
+	if camera:
+		camera.shake(8.0, 0.8)
 
 ## Union を出せなかったとき(読み込めないなど): 前の B エンド(暗転して終わる)
 func _plain_b_end() -> void:

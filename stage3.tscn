@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://k0t63g5fjkmx"]
 
-[ext_resource type="AudioStream" uid="uid://b7nyt2vw5sw71" path="res://Assets/Sounds/Music/AS_1059216_◣WARNING！攻撃的で激しいロック◥.mp3" id="5_ensf7"]
+[ext_resource type="AudioStream" uid="uid://bk4duun6lvv33" path="res://Assets/Sounds/Music/AS_111997_ＦＭ音源、ＳＴＧ、ＲＰＧ向け.mp3" id="4_ensf7"]
+[ext_resource type="AudioStream" uid="uid://ban0wgf2s5107" path="res://Assets/Sounds/Music/AS_64978_躍動感のあるロック・オーケストラ.mp3" id="5_c6o3c"]
 [ext_resource type="AudioStream" uid="uid://cy03smqtitfhk" path="res://Assets/Sounds/Music/AS_1259553_テンポ速めのメタルドラムンベース.mp3" id="5_i604o"]
+[ext_resource type="AudioStream" uid="uid://dsicghb17ooo6" path="res://Assets/Sounds/Music/AS_111996_FM音源、ステージ、バトル向け.mp3" id="6_so1jd"]
 [ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
-[ext_resource type="AudioStream" uid="uid://dk506wt1c7udi" path="res://Assets/Sounds/Music/AS_114335_ＦＭ音源、ＳＴＧ、ＲＰＧ向け.mp3" id="music_stage3"]
 [ext_resource type="Texture2D" uid="uid://cph1ljbpdgefn" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/BG/Stage_Base_strip3.png" id="sea_tex"]
 [ext_resource type="Script" uid="uid://cepvjotc1qur4" path="res://Component/Stage/sky_background.gd" id="sky_background"]
 [ext_resource type="Resource" uid="uid://c3y24ii5htao4" path="res://Resources/StageData/Stage3.tres" id="stage"]
@@ -33,10 +34,10 @@ visible = false
 play_intro = false
 
 [node name="AudioStreamPlayer" parent="." index="11" unique_id=1308156288]
-stage_music = ExtResource("music_stage3")
-boss_music = ExtResource("5_ensf7")
+stage_music = ExtResource("4_ensf7")
+boss_music = ExtResource("5_c6o3c")
 boss_music_by_name = Dictionary[String, AudioStream]({
-"ブラックスワン -改-": ExtResource("5_i604o")
+"ブラックスワン -改-": ExtResource("6_so1jd")
 })
 another_boss_music = ExtResource("5_i604o")
 

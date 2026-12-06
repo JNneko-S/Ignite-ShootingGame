@@ -174,6 +174,8 @@ func _enter_tree() -> void:
 	DifficultyTuning.revised = RunConfig.has_selection and not RunConfig.legacy_difficulty 		and RunConfig.difficulty < RunConfig.ANOTHER and RunConfig.loop < 2
 	# ステージによっては、弾幕だけ一段上の難易度として扱う(最終面など。ゲージなどは選んだ難易度のまま)
 	var runner := get_node_or_null("StageRunner")
+	# 作り直した難易度の、最後のステージ(4面)と隠しステージ: 体力は前の難易度と同じ・弾幕は少し強く
+	DifficultyTuning.finale = DifficultyTuning.revised and scene_file_path.get_file() in ["stage4.tscn", "stage_sea_ice.tscn"]
 	HazardRank.small_bullet_hitbox = false
 	# ANOTHER: ANOTHER 用のタイムラインがあれば、それにする(一周目だけ軽くしたステージでも、ANOTHER は元のまま)
 	var another := RunConfig.has_selection and RunConfig.difficulty == RunConfig.ANOTHER
@@ -499,6 +501,12 @@ func refill_ignite(to_level : int) -> bool:
 	ignite.value = ignite.threshold(to_level)
 	ignite._update()
 	return true
+
+## イグナイトの Lv を 1 上げる(最大なら、ゲージを満タンにする)
+func raise_ignite_level() -> void:
+	var to_level := mini(ignite.level + 1, IgniteGauge.MAX_LEVEL)
+	ignite.value = maxf(ignite.value, ignite.threshold(to_level))
+	ignite._update()
 
 func _on_level_changed(level : int) -> void:
 	_apply_level_stats()

@@ -1,19 +1,17 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://6frcs27y58aq"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="2"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="3"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="3"]
 
 [sub_resource type="Resource" id="step0"]
 script = ExtResource("3")
 duration = 0.9
-target_speed = 0.0
 speed_trans = 4
 
 [sub_resource type="Resource" id="step1"]
 script = ExtResource("3")
 duration = 0.35
-target_speed = 0.0
 
 [sub_resource type="Resource" id="step2"]
 script = ExtResource("3")
@@ -33,7 +31,6 @@ interval = 0.5
 pause = 1.6
 bullet_count = 22
 spread_angle = 360.0
-aim_at_player = true
 rotate_per_shot = 8.0
 bullet_delay = 0.0114
 whip_speed_step = 0.0143

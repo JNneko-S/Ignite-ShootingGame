@@ -1,70 +1,71 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bqla0n7xlm4hl"]
 
+[ext_resource type="AudioStream" uid="uid://cnmp2vxvtobi3" path="res://Assets/Sounds/Music/AS_1685193_冷たい雰囲気のリキッドファンク.mp3" id="6_ww8op"]
 [ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/Secret/AS_1615220_ピアノ×ブレイクコア.mp3" id="music_stage"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/Secret/AS_1584827_激しくカオスなブレイクコア.mp3" id="music_boss"]
-[ext_resource type="Texture2D" uid="uid://cph1ljbpdgefn" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/BG/Stage_Base_strip3.png" id="sea_tex"]
-[ext_resource type="Script" path="res://Component/Sea/sea_ice_ground.gd" id="sea_ground"]
-[ext_resource type="Script" path="res://Component/Sea/typhoon.gd" id="typhoon"]
-[ext_resource type="Script" path="res://Component/Sea/sea_weather.gd" id="weather"]
-[ext_resource type="Script" path="res://Component/Sea/sea_frost.gd" id="frost"]
-[ext_resource type="Script" path="res://Component/Sea/sea_darkness.gd" id="darkness"]
-[ext_resource type="Script" path="res://Component/Sea/compass_unlock.gd" id="compass_unlock"]
+[ext_resource type="Script" uid="uid://df2u1s6vci0sy" path="res://Component/Sea/compass_unlock.gd" id="compass_unlock"]
+[ext_resource type="Script" uid="uid://cl4wk5j3vksku" path="res://Component/Sea/sea_darkness.gd" id="darkness"]
+[ext_resource type="Script" uid="uid://d5aodnaavk1i" path="res://Component/Sea/sea_frost.gd" id="frost"]
+[ext_resource type="AudioStream" uid="uid://b46cg4ps01rr5" path="res://Assets/Sounds/Music/Secret/AS_1615220_ピアノ×ブレイクコア.mp3" id="music_stage"]
 [ext_resource type="Script" uid="uid://swltn5qbai51" path="res://Component/UI/offscreen_arrows.gd" id="offscreen_arrows"]
+[ext_resource type="Script" uid="uid://no2xsxf75hov" path="res://Component/Sea/sea_ice_ground.gd" id="sea_ground"]
+[ext_resource type="Texture2D" uid="uid://cph1ljbpdgefn" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/BG/Stage_Base_strip3.png" id="sea_tex"]
 [ext_resource type="Resource" path="res://Resources/StageData/StageSeaIce.tres" id="stage"]
 [ext_resource type="Script" uid="uid://bfilhsngcrmm2" path="res://Component/Camera/stage_camera.gd" id="stage_camera"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
+[ext_resource type="Script" uid="uid://dtuy8gw4o8117" path="res://Component/Sea/typhoon.gd" id="typhoon"]
+[ext_resource type="Script" uid="uid://c6kl0irpnlapn" path="res://Component/Sea/sea_weather.gd" id="weather"]
 
-[node name="StageSeaIce" instance=ExtResource("base")]
+[node name="StageSeaIce" unique_id=1383784990 instance=ExtResource("base")]
 
-[node name="SeaFrost" type="CanvasLayer" parent="." index="0"]
+[node name="SeaFrost" type="CanvasLayer" parent="." index="0" unique_id=324419898]
 script = ExtResource("frost")
 
-[node name="Node2D" parent="." index="0"]
+[node name="Node2D" parent="." index="1" unique_id=740174183]
 stage = ExtResource("stage")
 
-[node name="StageRunner" parent="." index="2"]
+[node name="StageRunner" parent="." index="3" unique_id=1973239994]
 stage = ExtResource("stage")
 debug_log = true
 
-[node name="Scroller" parent="." index="4"]
+[node name="Scroller" parent="." index="5" unique_id=944740712]
 process_mode = 4
 visible = false
 
-[node name="BackgroundSway" parent="." index="6"]
+[node name="BackgroundSway" parent="." index="7" unique_id=418265093]
 process_mode = 4
 
-[node name="Camera2D" parent="." index="7"]
+[node name="Camera2D" parent="." index="8" unique_id=1832352645]
 script = ExtResource("stage_camera")
 dead_zone = 0.0
 
-[node name="StageIntro" parent="." index="8"]
+[node name="StageIntro" parent="." index="9" unique_id=875853486]
 play_intro = false
 
-[node name="AudioStreamPlayer" parent="." index="11"]
+[node name="AudioStreamPlayer" parent="." index="12" unique_id=1308156288]
 volume_db = -12.5
 stage_music = ExtResource("music_stage")
-boss_music = ExtResource("music_boss")
+boss_music = ExtResource("6_ww8op")
+another_boss_music = ExtResource("6_ww8op")
 
-[node name="SeaIceGround" type="Node2D" parent="." index="14"]
+[node name="SeaIceGround" type="Node2D" parent="." index="14" unique_id=38080570]
 position = Vector2(250.4, 0)
 script = ExtResource("sea_ground")
 texture = ExtResource("sea_tex")
 
-[node name="Typhoon" type="Node2D" parent="." index="15"]
+[node name="Typhoon" type="Node2D" parent="." index="15" unique_id=1930492783]
 script = ExtResource("typhoon")
 
-[node name="SeaWeather" type="Node2D" parent="." index="16"]
+[node name="SeaWeather" type="Node2D" parent="." index="16" unique_id=453605347]
 script = ExtResource("weather")
 
-[node name="StageTransition" type="Node" parent="." index="17"]
+[node name="StageTransition" type="Node" parent="." index="17" unique_id=1135849287]
 script = ExtResource("stage_transition")
 next_stage = "res://stage4.tscn"
 
-[node name="OffscreenLayer" type="CanvasLayer" parent="." index="18"]
+[node name="OffscreenLayer" type="CanvasLayer" parent="." index="18" unique_id=1920445516]
 layer = 5
 
-[node name="OffscreenArrows" type="Control" parent="OffscreenLayer" index="0"]
+[node name="OffscreenArrows" type="Control" parent="OffscreenLayer" index="0" unique_id=1306010714]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -74,17 +75,16 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("offscreen_arrows")
 
-[editable path="UI/ScoreUI"]
-
-
-[node name="Typhoon2" type="Node2D" parent="." index="19"]
+[node name="Typhoon2" type="Node2D" parent="." index="19" unique_id=840296468]
 script = ExtResource("typhoon")
 typhoon_id = "B"
 roam_phase = 3.14
 approach_from = Vector2(-620, -340)
 
-[node name="SeaDarkness" type="Node" parent="." index="20"]
+[node name="SeaDarkness" type="Node" parent="." index="20" unique_id=6759700]
 script = ExtResource("darkness")
 
-[node name="CompassUnlock" type="Node" parent="." index="21"]
+[node name="CompassUnlock" type="Node" parent="." index="21" unique_id=1454458785]
 script = ExtResource("compass_unlock")
+
+[editable path="UI/ScoreUI"]
