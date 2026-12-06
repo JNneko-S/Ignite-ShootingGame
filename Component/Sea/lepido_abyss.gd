@@ -14,9 +14,9 @@ const SHADER : Shader = preload("res://Component/Sea/lepido_abyss.gdshader")
 @export var cone_half_deg : float = 13.0
 @export var cone_length : float = 1000.0
 @export var sweep_deg : float = 55.0
-@export var sweep_period : float = 4.6
+@export var sweep_period : float = 7.2
 ## ライトに入ったとき、光の中の弾が自機へ向く速さ(度/秒)と、ライトの振れる向きに流される強さ(px/秒)
-@export var gather_turn_deg : float = 95.0
+@export var gather_turn_deg : float = 190.0
 @export var drag_speed : float = 70.0
 
 var _enemy : Enemy

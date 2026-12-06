@@ -9,6 +9,12 @@ extends Node
 @export var ship_label : String = "COMPASS:32"
 
 var _deaths_at_boss : int = -1
+## このステージで、一度でも無敵(デバッグの無敵・アシストの無敵)にしたか。したら解禁しない
+var _invincible_used : bool = false
+
+func _process(_delta : float) -> void:
+	if not _invincible_used and Player.no_damage():
+		_invincible_used = true
 
 func _ready() -> void:
 	Achievements.unlock("extra_reach") # Extra ステージに着いた(実績「出航する時」)
@@ -27,6 +33,8 @@ func _deaths() -> int:
 	return gm.death_count if gm else -1
 
 func _on_final_boss_defeated() -> void:
+	if _invincible_used or Player.no_damage():
+		return # 無敵を使ったプレイでは、解禁しない
 	if _deaths_at_boss < 0 or _deaths() != _deaths_at_boss:
 		return
 	Achievements.unlock_ship(ship_id, ship_label)

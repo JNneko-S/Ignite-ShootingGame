@@ -365,7 +365,7 @@ func _physics_process(delta: float) -> void:
 	_update_ignite_input(delta)
 
 	var dir := move_input()
-	var speed := move_speed * level_move_scale
+	var speed := move_speed * level_move_scale * move_speed_scale()
 	if is_focusing:
 		speed *= focus_speed_multiplier
 	velocity = dir * speed
@@ -1058,4 +1058,8 @@ func _create_hitbox_marker() -> void:
 
 ## グレイズ1回で入るゲージの倍率(GameManager が掛ける)。ふだんは 1
 func graze_gain_scale() -> float:
+	return 1.0
+
+## 移動の速さの倍率(機体ごとの状態で変える。ふだんは 1)
+func move_speed_scale() -> float:
 	return 1.0

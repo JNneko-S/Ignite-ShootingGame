@@ -3,9 +3,9 @@ class_name IceBlock
 ## 氷塊(Sea Ice Stage)。海に浮かぶ大きな氷で、地面と一緒に流れる。
 ##   ・敵の弾は、氷塊に当たると消える(氷塊の陰に隠れられる)。敵のレーザーも止まる("beam_blocker")
 ##   ・ショットを当てると、ひびが入って、Shot HP 分で割れる(ショットは氷に吸われる)
-##   ・イグナイトの焼却範囲(単押し・長押しとも)や、フェニックスのイグナイトレーザーに触れると、溶けて消える
-##   ・割れる・溶けるとき「氷砕」: まわりの敵弾が凍って砕け散る(弾消し)。消した数に応じて、スコアアイテムが出る。
-##     イグナイトで溶かしたときは、範囲が広い(使ったイグナイトのぶん、まとめて弾を消せる)
+##   ・イグナイトでは壊れない(ショットだけで割れる)
+##   ・割れるとき「氷砕」: 氷塊の大きさの Shatter Range 倍(1.5倍)の範囲の敵弾が、全部凍って砕け散る(弾消し)。
+##     消した数に応じて、スコアアイテムが出る
 ##   ・弾の多いところでは、氷塊の陰に隠れながら進み、弾が集まったところで割って、一気に消す
 ## SeaIceGround の GroundLayer の子に置く(IceEvent が置く)。
 
@@ -19,9 +19,8 @@ const REGION := Rect2(83, 1216, 124, 90)
 
 ## ショットで割れるまでの硬さ(氷塊の大きさ 1 あたり。氷塊が小さいほど、もろい)
 @export var shot_hp : float = 900.0
-## 氷砕で弾を消す半径(氷塊の大きさ 1 あたり)。ショットで割ったとき / イグナイトで溶かしたとき
-@export var shatter_radius : float = 210.0
-@export var ignite_shatter_radius : float = 330.0
+## 氷砕で弾を消す範囲: 氷塊自身の大きさ(半径)に対する倍率
+@export var shatter_range : float = 1.5
 ## 消した弾 1 発あたりの点
 @export var points_per_bullet : int = 1500
 ## 「雪解けの三つの核」の核か(ThawEvent が立てる)。中に、光る核が見える。三つ溶かすとボーナス
@@ -101,8 +100,6 @@ func _physics_process(delta : float) -> void:
 			if _spark_wait <= 0.0:
 				_spark_wait = 0.06
 				SparkBurst.spawn(get_tree().current_scene, bullet.global_position, 3, Color(0.8, 0.95, 1.0))
-	if _is_burned(rect):
-		melt(true)
 
 ## 自機のショットが、氷に当たった: 吸い込んで、ひびが入る(雪解けの核は、イグナイトでしか溶けない)
 func _take_shots(rect : Rect2) -> void:
@@ -153,7 +150,7 @@ func melt(by_ignite : bool = true) -> void:
 	remove_from_group("ice_block")
 	if thaw_core:
 		remove_from_group("thaw_core")
-	_shatter((ignite_shatter_radius if by_ignite else shatter_radius) * scale.x)
+	_shatter(REGION.size.x * pixel_scale * 0.5 * scale.x * shatter_range)
 	var tree := get_tree()
 	Explosion.spawn(tree, Explosion.WAVE, global_position, 1.6)
 	for i in 5:

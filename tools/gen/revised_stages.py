@@ -78,7 +78,7 @@ def build_shots():
     # 作り直した HARD: 焼くための厚い幕(遅くて濃い。グレイズしてゲージを溜め、イグナイトで焼く)
     write_shot(SHOT_DIR + "rv_h_feast.tres", P(
         bullet="E_Indigo_Slow", aim_at_player=True, skip_auto_tuning=True,
-        start_delay=0.9, shot_count=4, interval=0.22, pause=1.1, bullet_count=9, spread_angle=80.0,
+        start_delay=0.9, shot_count=1, loop=False, pause=1.1, bullet_count=9, spread_angle=80.0,
         bullet_speed=85.0, aim_once_per_burst=True))
 
 # ======================================================================= 移動(イージング)

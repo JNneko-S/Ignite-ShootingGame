@@ -276,6 +276,17 @@ func set_igniting(on : bool) -> void:
 	if not on and _barrier:
 		_barrier.end_absorb() # MAXイグナイトが終わった(集めた数は残る)
 
+## ソナー(エコー)を使っている間は、移動の速さが2倍
+const SONAR_MOVE_SCALE : float = 2.0
+## バリアをまとっている間(集めた弾が50個以上)は、グレイズで貯まるゲージが1.5倍
+const BARRIER_GRAZE_SCALE : float = 1.5
+
+func move_speed_scale() -> float:
+	return SONAR_MOVE_SCALE if is_sonar_active() else 1.0
+
+func graze_gain_scale() -> float:
+	return BARRIER_GRAZE_SCALE if barrier_layers() >= 1 else 1.0
+
 ## ソナー中か(隠れた弾がある)
 func is_sonar_active() -> bool:
 	return _sonar != null and _sonar.is_active()

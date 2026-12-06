@@ -27,7 +27,6 @@
 [ext_resource type="Script" uid="uid://cebo166p6gckc" path="res://stage_signal_event.gd" id="signal_script"]
 [ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="spawn_script"]
 [ext_resource type="Script" uid="uid://ceg02jlh6ynpy" path="res://stage_data.gd" id="stage_script"]
-[ext_resource type="Script" uid="uid://byhmsp8lr885k" path="res://Component/Sea/thaw_event.gd" id="thaw_script"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="wait_script"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_icicle.tres" id="z_icicle"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_pressure.tres" id="z_pressure"]
@@ -101,15 +100,18 @@ mirror_x = true
 time = 132.0
 
 [sub_resource type="Resource" id="h1"]
-script = ExtResource("thaw_script")
+script = ExtResource("ice_script")
+x = 300.0
 time = 34.0
 
 [sub_resource type="Resource" id="h2"]
-script = ExtResource("thaw_script")
+script = ExtResource("ice_script")
+x = 200.0
 time = 99.0
 
 [sub_resource type="Resource" id="h3"]
-script = ExtResource("thaw_script")
+script = ExtResource("ice_script")
+x = 280.0
 time = 127.0
 
 [sub_resource type="Resource" id="s4"]
@@ -1065,8 +1067,143 @@ mirror_x = true
 count_by_difficulty = Array[int]([4, 5, 6])
 time = 67.5
 
+[sub_resource type="Resource" id="ix0"]
+script = ExtResource("ice_script")
+x = 120.0
+time = 9.0
+
+[sub_resource type="Resource" id="ix1"]
+script = ExtResource("ice_script")
+x = 330.0
+time = 13.0
+
+[sub_resource type="Resource" id="ix2"]
+script = ExtResource("ice_script")
+x = 220.0
+time = 17.0
+
+[sub_resource type="Resource" id="ix3"]
+script = ExtResource("ice_script")
+x = 400.0
+time = 21.0
+
+[sub_resource type="Resource" id="ix4"]
+script = ExtResource("ice_script")
+x = 170.0
+time = 24.0
+
+[sub_resource type="Resource" id="ix5"]
+script = ExtResource("ice_script")
+x = 280.0
+time = 31.0
+
+[sub_resource type="Resource" id="ix6"]
+script = ExtResource("ice_script")
+x = 360.0
+time = 36.0
+
+[sub_resource type="Resource" id="ix7"]
+script = ExtResource("ice_script")
+x = 150.0
+time = 41.0
+
+[sub_resource type="Resource" id="ix8"]
+script = ExtResource("ice_script")
+x = 250.0
+time = 45.0
+
+[sub_resource type="Resource" id="ix9"]
+script = ExtResource("ice_script")
+x = 340.0
+time = 49.0
+
+[sub_resource type="Resource" id="ix10"]
+script = ExtResource("ice_script")
+x = 190.0
+time = 53.0
+
+[sub_resource type="Resource" id="ix11"]
+script = ExtResource("ice_script")
+x = 300.0
+time = 57.0
+
+[sub_resource type="Resource" id="ix12"]
+script = ExtResource("ice_script")
+x = 120.0
+time = 62.0
+
+[sub_resource type="Resource" id="ix13"]
+script = ExtResource("ice_script")
+x = 330.0
+time = 70.0
+
+[sub_resource type="Resource" id="ix14"]
+script = ExtResource("ice_script")
+x = 220.0
+time = 74.0
+
+[sub_resource type="Resource" id="ix15"]
+script = ExtResource("ice_script")
+x = 400.0
+time = 78.0
+
+[sub_resource type="Resource" id="ix16"]
+script = ExtResource("ice_script")
+x = 170.0
+time = 86.0
+
+[sub_resource type="Resource" id="ix17"]
+script = ExtResource("ice_script")
+x = 280.0
+time = 90.0
+
+[sub_resource type="Resource" id="ix18"]
+script = ExtResource("ice_script")
+x = 360.0
+time = 97.0
+
+[sub_resource type="Resource" id="ix19"]
+script = ExtResource("ice_script")
+x = 150.0
+time = 103.0
+
+[sub_resource type="Resource" id="ix20"]
+script = ExtResource("ice_script")
+x = 250.0
+time = 108.0
+
+[sub_resource type="Resource" id="ix21"]
+script = ExtResource("ice_script")
+x = 340.0
+time = 112.0
+
+[sub_resource type="Resource" id="ix22"]
+script = ExtResource("ice_script")
+x = 190.0
+time = 116.0
+
+[sub_resource type="Resource" id="ix23"]
+script = ExtResource("ice_script")
+x = 300.0
+time = 122.0
+
+[sub_resource type="Resource" id="ix24"]
+script = ExtResource("ice_script")
+x = 120.0
+time = 131.0
+
+[sub_resource type="Resource" id="ix25"]
+script = ExtResource("ice_script")
+x = 330.0
+time = 135.0
+
+[sub_resource type="Resource" id="ix26"]
+script = ExtResource("ice_script")
+x = 220.0
+time = 139.0
+
 [resource]
 script = ExtResource("stage_script")
 stage_name = "Sea Ice"
-events = Array[ExtResource("event_script")]([SubResource("h1"), SubResource("h2"), SubResource("h3"), SubResource("s4"), SubResource("i5"), SubResource("s6"), SubResource("t7"), SubResource("s8"), SubResource("s9"), SubResource("s10"), SubResource("t11"), SubResource("t12"), SubResource("t13"), SubResource("t14"), SubResource("t15"), SubResource("t16"), SubResource("t17"), SubResource("t18"), SubResource("i19"), SubResource("i20"), SubResource("s21"), SubResource("s22"), SubResource("s23"), SubResource("i24"), SubResource("s25"), SubResource("s26"), SubResource("s27"), SubResource("s28"), SubResource("t29"), SubResource("s30"), SubResource("s31"), SubResource("i32"), SubResource("i33"), SubResource("s34"), SubResource("s35"), SubResource("s36"), SubResource("i37"), SubResource("g41"), SubResource("g42"), SubResource("g43"), SubResource("mb"), SubResource("mbwait"), SubResource("c45"), SubResource("c46"), SubResource("g47"), SubResource("g48"), SubResource("g49"), SubResource("g50"), SubResource("g51"), SubResource("g52"), SubResource("g53"), SubResource("g54"), SubResource("s55"), SubResource("s56"), SubResource("s57"), SubResource("i58"), SubResource("i59"), SubResource("s60"), SubResource("t61"), SubResource("t62"), SubResource("t63"), SubResource("t64"), SubResource("t65"), SubResource("t66"), SubResource("t67"), SubResource("t68"), SubResource("t69"), SubResource("t70"), SubResource("s71"), SubResource("i72"), SubResource("s73"), SubResource("t74"), SubResource("s75"), SubResource("s76"), SubResource("s77"), SubResource("s78"), SubResource("i79"), SubResource("i80"), SubResource("s81"), SubResource("s82"), SubResource("s83"), SubResource("s84"), SubResource("t85"), SubResource("t86"), SubResource("t87"), SubResource("t88"), SubResource("s89"), SubResource("s90"), SubResource("i91"), SubResource("g96"), SubResource("g97"), SubResource("g98"), SubResource("t99"), SubResource("t100"), SubResource("t101"), SubResource("t102"), SubResource("t103"), SubResource("g104"), SubResource("g105"), SubResource("g106"), SubResource("g107"), SubResource("g108"), SubResource("g109"), SubResource("g110"), SubResource("lep_boss"), SubResource("lep_wait"), SubResource("weak0"), SubResource("weak1"), SubResource("weak2"), SubResource("weak3"), SubResource("weak4"), SubResource("weak5"), SubResource("weak6"), SubResource("weak7")])
+events = Array[ExtResource("event_script")]([SubResource("h1"), SubResource("h2"), SubResource("h3"), SubResource("s4"), SubResource("i5"), SubResource("s6"), SubResource("t7"), SubResource("s8"), SubResource("s9"), SubResource("s10"), SubResource("t11"), SubResource("t12"), SubResource("t13"), SubResource("t14"), SubResource("t15"), SubResource("t16"), SubResource("t17"), SubResource("t18"), SubResource("i19"), SubResource("i20"), SubResource("s21"), SubResource("s22"), SubResource("s23"), SubResource("i24"), SubResource("s25"), SubResource("s26"), SubResource("s27"), SubResource("s28"), SubResource("t29"), SubResource("s30"), SubResource("s31"), SubResource("i32"), SubResource("i33"), SubResource("s34"), SubResource("s35"), SubResource("s36"), SubResource("i37"), SubResource("g41"), SubResource("g42"), SubResource("g43"), SubResource("mb"), SubResource("mbwait"), SubResource("c45"), SubResource("c46"), SubResource("g47"), SubResource("g48"), SubResource("g49"), SubResource("g50"), SubResource("g51"), SubResource("g52"), SubResource("g53"), SubResource("g54"), SubResource("s55"), SubResource("s56"), SubResource("s57"), SubResource("i58"), SubResource("i59"), SubResource("s60"), SubResource("t61"), SubResource("t62"), SubResource("t63"), SubResource("t64"), SubResource("t65"), SubResource("t66"), SubResource("t67"), SubResource("t68"), SubResource("t69"), SubResource("t70"), SubResource("s71"), SubResource("i72"), SubResource("s73"), SubResource("t74"), SubResource("s75"), SubResource("s76"), SubResource("s77"), SubResource("s78"), SubResource("i79"), SubResource("i80"), SubResource("s81"), SubResource("s82"), SubResource("s83"), SubResource("s84"), SubResource("t85"), SubResource("t86"), SubResource("t87"), SubResource("t88"), SubResource("s89"), SubResource("s90"), SubResource("i91"), SubResource("g96"), SubResource("g97"), SubResource("g98"), SubResource("t99"), SubResource("t100"), SubResource("t101"), SubResource("t102"), SubResource("t103"), SubResource("g104"), SubResource("g105"), SubResource("g106"), SubResource("g107"), SubResource("g108"), SubResource("g109"), SubResource("g110"), SubResource("lep_boss"), SubResource("lep_wait"), SubResource("weak0"), SubResource("weak1"), SubResource("weak2"), SubResource("weak3"), SubResource("weak4"), SubResource("weak5"), SubResource("weak6"), SubResource("weak7"), SubResource("ix0"), SubResource("ix1"), SubResource("ix2"), SubResource("ix3"), SubResource("ix4"), SubResource("ix5"), SubResource("ix6"), SubResource("ix7"), SubResource("ix8"), SubResource("ix9"), SubResource("ix10"), SubResource("ix11"), SubResource("ix12"), SubResource("ix13"), SubResource("ix14"), SubResource("ix15"), SubResource("ix16"), SubResource("ix17"), SubResource("ix18"), SubResource("ix19"), SubResource("ix20"), SubResource("ix21"), SubResource("ix22"), SubResource("ix23"), SubResource("ix24"), SubResource("ix25"), SubResource("ix26")])
 another_events = Array[ExtResource("event_script")]([SubResource("x38"), SubResource("x39"), SubResource("x40"), SubResource("x92"), SubResource("x93"), SubResource("x94"), SubResource("x95")])

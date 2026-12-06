@@ -176,7 +176,8 @@ func _enter_tree() -> void:
 	var runner := get_node_or_null("StageRunner")
 	# 作り直した難易度の、最後のステージ(4面)と隠しステージ: 体力は前の難易度と同じ・弾幕は少し強く
 	DifficultyTuning.finale = DifficultyTuning.revised and scene_file_path.get_file() in ["stage4.tscn", "stage_sea_ice.tscn"]
-	HazardRank.small_bullet_hitbox = false
+	HazardRank.small_bullet_hitbox = true
+	PauseMenu.union_mode = false # Union 戦のポーズ(RESUME / CONTINUE だけ)を、ほかのステージに持ち越さない
 	# ANOTHER: ANOTHER 用のタイムラインがあれば、それにする(一周目だけ軽くしたステージでも、ANOTHER は元のまま)
 	var another := RunConfig.has_selection and RunConfig.difficulty == RunConfig.ANOTHER
 	if runner and runner.get("stage") and another and runner.stage.another_timeline:
@@ -192,7 +193,7 @@ func _enter_tree() -> void:
 		runner.stage = runner.stage.revised_hard_timeline
 	if runner and runner.get("stage"):
 		# HARD を選んだとき、ステージによっては ANOTHER と同じく敵弾の当たり判定を半分にする
-		HazardRank.small_bullet_hitbox = runner.stage.small_bullet_hitbox_hard and difficulty == Difficulty.HARD
+		HazardRank.small_bullet_hitbox = true # 全難易度で、敵弾の当たり判定を半分にする(ANOTHER・HARD の最終面と同じ)
 		DifficultyTuning.level = mini(DifficultyTuning.level + int(runner.stage.difficulty_step), DifficultyTuning.HARD)
 		DifficultyTuning.hard_plus = runner.stage.difficulty_step > 0 and difficulty == Difficulty.HARD
 		DifficultyTuning.zako_interval_scale = runner.stage.zako_fire_interval_scale
