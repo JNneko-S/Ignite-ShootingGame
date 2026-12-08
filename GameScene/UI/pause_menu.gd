@@ -6,7 +6,7 @@ class_name PauseMenu
 ##   RESUME     : 続ける(Pause Action でも戻れる)。オプションの COUNTDOWN がオンなら、3・2・1 と数えてから再開する
 ##                (数えているあいだに Pause Action を押すと、メニューへ戻る)。
 ##                再開するとき、ショットのボタンは一度離したことにする(決定に使った SHOT / Space で、そのまま撃たない)
-##   RETRY      : シャッターが閉まって、ステージを最初からやり直す(使うと、ノーコンティニューのクリア・二周目・隠しボスの対象外)
+##   RETRY      : シャッターが閉まって、ステージを最初からやり直す(2面以降で使うと、ノーコンティニューのクリア・二周目・隠しボスの対象外)
 ##   SHIP SELECT: シャッターが閉まって、機体選択の画面へ戻る(選んでいた機体・難易度のまま)
 ## 上下で選び、ショットで決める。
 ## ゲームオーバーの画面が出ているあいだと、自機がいないときは開かない。
@@ -34,6 +34,8 @@ class_name PauseMenu
 @export var debug_code_time : float = 2.0
 
 enum Item { RESUME, RETRY, SHIP_SELECT, RETIRE }
+## この面の RETRY は、条件の「RETRY」に数えない
+const FIRST_STAGE : String = "res://stage1.tscn"
 ## リタイアの確かめ: 記録を残す・残さない・もどる(コンティニューしたあとは、リタイア・もどる)
 const CONFIRM_TEXTS : Array[String] = ["RECORD", "NO RECORD", "BACK"]
 const CONFIRM_TEXTS_CONTINUED : Array[String] = ["RETIRE", "BACK"]
@@ -296,18 +298,34 @@ func _decide() -> void:
 		Item.RESUME:
 			_close_menu()
 		Item.RETRY:
-			StageIntro.skip_next = true # やり直しは、出撃の演出を飛ばす
-			RunConfig.retry_used = true # ノーコンティニューのクリア・二周目・隠しボスの対象外になる
-			_leave(get_tree().current_scene.scene_file_path, true)
+			var path := get_tree().current_scene.scene_file_path
+			if path == FIRST_STAGE:
+				_leave(path, true, _restart_first_stage) # 1面の RETRY は、条件の「RETRY」に数えない
+			else:
+				StageIntro.skip_next = true # やり直しは、出撃の演出を飛ばす
+				RunConfig.retry_used = true # ノーコンティニューのクリア・二周目・隠しボスの対象外になる
+				_leave(path, true)
 		Item.SHIP_SELECT:
 			_leave(ship_select_scene, false)
 		Item.RETIRE:
 			_open_confirm()
 
+## 1面の RETRY(シャッターが閉じたあと、読み込む直前に呼ぶ)。条件の「RETRY」には数えない。
+##   出撃した最初のステージなら、同じ設定で出撃し直したのと同じにする(失敗した回のミス・被弾なども残さない)
+##   二周目の1面は、一周目の記録を残すので、何も戻さない
+func _restart_first_stage() -> void:
+	var fresh := RunConfig.has_selection and (RunConfig.loop == 1 or (RunConfig.assist & RunConfig.ASSIST_LOOP2) != 0)
+	if fresh and not Replay.is_playing():
+		RunState.begin_sortie(RunConfig.difficulty, RunConfig.ship, RunConfig.legacy_difficulty, RunConfig.assist)
+		Replay.begin_recording(FIRST_STAGE) # リプレイは、やり直したところから記録し直す
+	else:
+		Replay.stop_for_retry() # 途中からのやり直しは再現できないので、記録はそこまで
+	StageIntro.skip_next = true # やり直しは、出撃の演出を飛ばす(begin_sortie が戻すので、あとで)
+
 ## シャッターが閉まってから、ステージを出る。
 ## reopen がオンなら、読み込んだ先でシャッターが開く(やり直し)。オフなら、閉まったまま切り替える
 ## (機体選択の画面は、閉まったシャッターが背景なので、そのままつながる)
-func _leave(path : String, reopen : bool) -> void:
+func _leave(path : String, reopen : bool, before_change : Callable = Callable()) -> void:
 	if path == "":
 		return
 	_busy = true
@@ -324,6 +342,8 @@ func _leave(path : String, reopen : bool) -> void:
 	shutter.layout_open()
 	await shutter.close()
 	await get_tree().create_timer(0.15, true, false, true).timeout
+	if before_change.is_valid():
+		before_change.call()
 	if reopen:
 		shutter.change_scene_and_open(path)
 	else:

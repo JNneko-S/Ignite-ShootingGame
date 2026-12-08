@@ -1,0 +1,159 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://Assets/EmeraldDoom/emerald_doom_sheet.png" id="body_tex"]
+[ext_resource type="Script" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
+[ext_resource type="Script" path="res://shooter_phase.gd" id="shooter_phase"]
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Script" path="res://boss_phase.gd" id="boss_phase"]
+[ext_resource type="Script" path="res://boss_phase_controller.gd" id="controller"]
+[ext_resource type="Script" path="res://Component/Boss/entrance_blast.gd" id="entrance"]
+[ext_resource type="Script" path="res://Component/Boss/figure_eight_mover.gd" id="eight"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Explosive/AS_1373492_爆発／攻撃／破壊／爆破／ドカーン.mp3" id="snd"]
+
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_half_washer.tres" id="half_washer"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_half_washer_rev.tres" id="half_washer_rev"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_pair.tres" id="pair"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_doom.tres" id="doom"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_half_fast.tres" id="half_fast"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_half_fast_rev.tres" id="half_fast_rev"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_scatter.tres" id="scatter"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_cross_core.tres" id="cross_core"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_cage_core.tres" id="cage_core"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_sudare.tres" id="sudare"]
+[ext_resource type="Script" path="res://Component/Boss/doom_bit.gd" id="bit"]
+[ext_resource type="Script" path="res://Component/Boss/doom_bits.gd" id="bits"]
+[ext_resource type="PackedScene" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
+
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_needle.tres" id="turn_needle"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_cross.tres" id="turn_cross"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_cage.tres" id="turn_cage"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_sudare.tres" id="turn_sudare"]
+
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_math_rose.tres" id="math_rose"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_math_polygon.tres" id="math_polygon"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_math_golden.tres" id="math_golden"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_lissajous.tres" id="turn_lissajous"]
+
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_hibachi_cross.tres" id="hibachi_cross"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_hibachi_bloom.tres" id="hibachi_bloom"]
+
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_rail_core.tres" id="rail_core"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_rail_top.tres" id="rail_top"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_rail_bottom.tres" id="rail_bottom"]
+[ext_resource type="Script" path="res://Component/Boss/doom_rail_bits.gd" id="rail"]
+
+[sub_resource type="RectangleShape2D" id="body_shape"]
+size = Vector2(92, 104)
+
+[sub_resource type="Resource" id="shot_p1"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot")]([ExtResource("half_washer"), ExtResource("turn_needle"), ExtResource("math_rose"), ExtResource("half_washer_rev"), ExtResource("turn_cross"), ExtResource("scatter")])
+
+[sub_resource type="Resource" id="shot_p2"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot")]([ExtResource("rail_core"), ExtResource("pair"), ExtResource("turn_cage"), ExtResource("math_polygon"), ExtResource("cross_core"), ExtResource("rail_core"), ExtResource("turn_lissajous"), ExtResource("half_washer"), ExtResource("half_washer_rev"), ExtResource("cage_core")])
+
+[sub_resource type="Resource" id="shot_p3"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot")]([ExtResource("hibachi_cross"), ExtResource("half_fast"), ExtResource("half_fast_rev"), ExtResource("hibachi_bloom"), ExtResource("turn_sudare"), ExtResource("math_golden"), ExtResource("doom"), ExtResource("turn_lissajous"), ExtResource("sudare")])
+
+[sub_resource type="Resource" id="phase_1"]
+script = ExtResource("boss_phase")
+
+[sub_resource type="Resource" id="phase_2"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.66
+
+[sub_resource type="Resource" id="phase_3"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.33
+boss_modulate = Color(1, 0.74, 0.7, 1)
+
+[node name="EmeraldDoom" instance=ExtResource("base")]
+pattern = null
+
+[node name="Sprite2D" parent="." index="0"]
+scale = Vector2(1.15, 1.15)
+texture = ExtResource("body_tex")
+hframes = 8
+vframes = 4
+
+[node name="TextureCycle" type="Node" parent="Sprite2D" index="0"]
+script = ExtResource("cycle")
+fps = 14.0
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+position = Vector2(0, 0)
+shape = SubResource("body_shape")
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 40000
+hp = 40000
+
+[node name="EnemyShooterComponent" parent="." index="4"]
+position = Vector2(0, -4)
+phases = Array[ExtResource("shooter_phase")]([SubResource("shot_p1"), SubResource("shot_p2"), SubResource("shot_p3")])
+
+[node name="DeathExplosion" parent="." index="6"]
+big = true
+area = Rect2(-75, -90, 150, 180)
+
+[node name="BossPhaseController" type="Node" parent="."]
+script = ExtResource("controller")
+phases = Array[ExtResource("boss_phase")]([SubResource("phase_1"), SubResource("phase_2"), SubResource("phase_3")])
+
+[node name="EntranceBlast" type="Node" parent="." node_paths=PackedStringArray("sound")]
+script = ExtResource("entrance")
+sound = NodePath("EntranceSound")
+main_scale = 3.5
+chain_count = 10
+shake_strength = 7.0
+hold_fire_time = 3.0
+
+[node name="EntranceSound" type="AudioStreamPlayer" parent="EntranceBlast"]
+stream = ExtResource("snd")
+volume_db = -10.0
+
+[node name="FigureEightMover" type="Node" parent="."]
+script = ExtResource("eight")
+
+[node name="Bit1" type="Node2D" parent="."]
+z_index = 3
+script = ExtResource("bit")
+
+[node name="Shooter" parent="Bit1" instance=ExtResource("shooter_scene")]
+autostart = false
+
+[node name="Bit2" type="Node2D" parent="."]
+z_index = 3
+script = ExtResource("bit")
+
+[node name="Shooter" parent="Bit2" instance=ExtResource("shooter_scene")]
+autostart = false
+
+[node name="Bit3" type="Node2D" parent="."]
+z_index = 3
+script = ExtResource("bit")
+
+[node name="Shooter" parent="Bit3" instance=ExtResource("shooter_scene")]
+autostart = false
+
+[node name="Bit4" type="Node2D" parent="."]
+z_index = 3
+script = ExtResource("bit")
+
+[node name="Shooter" parent="Bit4" instance=ExtResource("shooter_scene")]
+autostart = false
+
+[node name="DoomBits" type="Node" parent="." node_paths=PackedStringArray("main_shooter", "bits")]
+script = ExtResource("bits")
+main_shooter = NodePath("../EnemyShooterComponent")
+bits = [NodePath("../Bit1"), NodePath("../Bit2"), NodePath("../Bit3"), NodePath("../Bit4")]
+
+[node name="DoomRailBits" type="Node" parent="." node_paths=PackedStringArray("main_shooter")]
+script = ExtResource("rail")
+main_shooter = NodePath("../EnemyShooterComponent")
+core_pattern = ExtResource("rail_core")
+top_pattern = ExtResource("rail_top")
+bottom_pattern = ExtResource("rail_bottom")

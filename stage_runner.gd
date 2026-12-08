@@ -402,6 +402,9 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 		if hp:
 			hp.max_hp = event.hp_override
 			hp.hp = event.hp_override
+	# 二周目の体力の調整に使う、倍率を掛ける前の体力(雑魚か小ボスかを見分ける)
+	var base_hp_node := enemy.get_node_or_null("HPComponent")
+	var base_hp : int = base_hp_node.max_hp if base_hp_node else 0
 	# このステージの雑魚は、ふつうより強い(全部の難易度で、雑魚のHPに倍率をかける)
 	if stage and not event.is_boss and not is_equal_approx(stage.zako_hp_scale, 1.0):
 		var strong_hp := enemy.get_node_or_null("HPComponent")
@@ -452,6 +455,7 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 			var scaled := maxi(roundi(hp_node.max_hp * hp_scale * enemy.another_hp_scale), 1)
 			hp_node.max_hp = scaled
 			hp_node.hp = scaled
+	_apply_loop2_hp(enemy, event, base_hp)
 	if event.flight_curve:
 		# 数式の曲線に沿って飛ぶ(敵がツリーに入る前に付けて、移動パターンの代わりにする)
 		var flight := CurveFlight.new()
@@ -784,6 +788,29 @@ func emit_stage_signal(signal_name : String, text : String) -> void:
 	stage_signal.emit(signal_name, text)
 
 ## 体力が大きい敵(小ボス級)は、雑魚の体力の調整から外す
+## 二周目(全難易度)の体力と撃ち方: 雑魚は柔らかく。4面の小ボス(大型機・ピンクの母艦。銀の戦車は除く)は硬くして、長く居座らせる。
+## 4面の飛んでいる敵は、画面の下のほうまで来たら撃たない
+func _apply_loop2_hp(enemy : Node, event : SpawnEvent, base_hp : int) -> void:
+	if RunConfig.loop < 2 or event.is_boss:
+		return
+	var scene := get_tree().current_scene
+	var stage4 := scene != null and scene.scene_file_path.get_file() == "stage4.tscn"
+	if stage4 and not GroundUnit.is_ground(enemy):
+		enemy.set_meta(&"hold_fire_low", true)
+	var scale := 1.0
+	if enemy.scene_file_path.get_file() in DifficultyTuning.LOOP2_HP_KEPT:
+		return
+	if base_hp >= DifficultyTuning.LOOP2_SUB_BOSS_HP_FROM:
+		if stage4:
+			scale = DifficultyTuning.LOOP2_STAGE4_SUB_BOSS_HP
+	elif not event.mini_boss:
+		scale = DifficultyTuning.LOOP2_ZAKO_HP
+	var hp := enemy.get_node_or_null("HPComponent")
+	if hp == null or is_equal_approx(scale, 1.0):
+		return
+	hp.max_hp = maxi(roundi(hp.max_hp * scale), 1)
+	hp.hp = hp.max_hp
+
 func _zako_sized(enemy : Node) -> bool:
 	var hp := enemy.get_node_or_null("HPComponent")
 	return hp != null and hp.max_hp < 400

@@ -38,6 +38,13 @@ var _bombs : int = 0
 var _hunters : int = 0
 var _d : int = 0
 var _warning_at : float = -1.0
+## 二周目の4面に足す、撃ち返しの敵を出す時刻(ステージの秒)と、次に出す番号
+const LOOP2_STAGE4_BAIT_AT : Array[float] = [16.0, 30.0, 44.0, 58.0, 72.0, 86.0, 100.0, 124.0, 160.0, 182.0]
+## 出る横の位置のずれ(画面の中央から。左右に散らす)
+const LOOP2_BAIT_X : Array[float] = [-96.0, 72.0, -40.0, 108.0, -120.0, 36.0, -72.0, 96.0, -24.0, 60.0]
+var _extra : int = 0
+var _extra_ready_at : float = 0.0
+var _stage4_loop2 : bool = false
 
 ## この場面で使うか(出撃したゲームの、2〜4 面。プラクティスと、プレビューなどは使わない)
 static func applies(tree : SceneTree) -> bool:
@@ -53,6 +60,7 @@ func _ready() -> void:
 	_next_bait = first + 6.0
 	_next_bomb = first
 	_next_hunter = first + 12.0
+	_stage4_loop2 = RunConfig.loop >= 2 and get_tree().current_scene.scene_file_path.get_file() == "stage4.tscn"
 	if runner:
 		_warning_at = runner.signal_time("warning")
 
@@ -69,6 +77,14 @@ func _physics_process(delta : float) -> void:
 		return
 	var enemies := _zako()
 	if _boss_present():
+		return
+	# 二周目の4面: 撃ち返しの敵を、決まった時刻に 10 体足す(ボスがいて出せなかったぶんは、間をあけて順に出す)
+	if _stage4_loop2 and _extra < LOOP2_STAGE4_BAIT_AT.size() and _t >= maxf(LOOP2_STAGE4_BAIT_AT[_extra], _extra_ready_at):
+		var event := _event(SCENE_BAIT, load(MOVE_BAIT) as MovePattern)
+		event.offset = Vector2(LOOP2_BAIT_X[_extra], 0.0)
+		_spawn(event, SCENE_BAIT)
+		_extra += 1
+		_extra_ready_at = _t + 3.0
 		return
 	if BAIT_EVERY[_d] > 0.0 and _t >= _next_bait and not DifficultyTuning.rage_enabled():
 		_next_bait = _t + BAIT_EVERY[_d]

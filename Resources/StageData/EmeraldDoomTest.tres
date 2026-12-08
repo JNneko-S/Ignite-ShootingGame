@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://stage_event.gd" id="event"]
+[ext_resource type="Script" path="res://stage_data.gd" id="stage"]
+[ext_resource type="Script" path="res://scroll_speed_event.gd" id="scroll"]
+[ext_resource type="Script" path="res://spawn_event.gd" id="spawn"]
+[ext_resource type="Script" path="res://wait_clear_event.gd" id="wait"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/EmeraldDoom/emerald_doom_v2.tscn" id="boss_scene"]
+[ext_resource type="Resource" path="res://Resources/MovePatterns/EmeraldDoom/m_emerald_doom.tres" id="move"]
+
+[sub_resource type="Resource" id="scroll_start"]
+script = ExtResource("scroll")
+speed_multiplier = 1.4
+duration = 1.0
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("boss_scene")
+move_pattern = ExtResource("move")
+tag = "boss"
+is_boss = true
+boss_name = "ネクサニア・ディザスター"
+boss_phase_thresholds = Array[float]([0.537, 0.28])
+boss_time_bonus = true
+time = 1.0
+
+[sub_resource type="Resource" id="wait_boss"]
+script = ExtResource("wait")
+tag = "boss"
+time = 3.0
+
+[resource]
+script = ExtResource("stage")
+stage_name = "ネクサニア・ディザスター テスト"
+events = Array[ExtResource("event")]([SubResource("scroll_start"), SubResource("boss"), SubResource("wait_boss")])

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
+[ext_resource type="Resource" path="res://Resources/StageData/EmeraldDoomClassicTest.tres" id="stage"]
+[ext_resource type="Script" path="res://tools/emerald_doom_test.gd" id="helper"]
+
+[node name="EmeraldDoomClassicTest" instance=ExtResource("base")]
+difficulty = 2
+
+[node name="StageRunner" parent="." index="2"]
+stage = ExtResource("stage")
+
+[node name="TestHelper" type="Node" parent="."]
+script = ExtResource("helper")

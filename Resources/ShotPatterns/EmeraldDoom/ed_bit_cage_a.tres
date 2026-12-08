@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="bullet"]
+
+[sub_resource type="Resource" id="brake"]
+script = ExtResource("step")
+duration = 0.33
+target_speed = 87.5
+speed_trans = 3
+speed_ease = 1
+
+[sub_resource type="Resource" id="crack"]
+script = ExtResource("step")
+duration = 0.55
+target_speed = 255.2
+speed_trans = 7
+speed_ease = 0
+
+[resource]
+script = ExtResource("shot")
+bullet_scene = ExtResource("bullet")
+start_delay = 0.4
+shot_count = 46
+interval = 0.157
+loop = false
+bullet_count = 2
+spread_angle = 360.0
+aim_at_player = false
+base_angle = 0.0
+rotate_per_shot = 11.310
+line_count = 2
+bullet_delay = 0.03
+whip_speed_step = 0.1
+whip_turn_deg = 3.0
+line_speed_ratio = 0.0
+delay_order = 3
+bullet_speed = 337.0
+motion = Array[ExtResource("step")]([SubResource("brake"), SubResource("crack")])

@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://Assets/EmeraldDoom/butterfly/body.png" id="body_tex"]
+[ext_resource type="Script" path="res://Component/Boss/doom_wings.gd" id="wings"]
+[ext_resource type="Script" path="res://Component/Boss/doom_barrier.gd" id="barrier"]
+[ext_resource type="Script" path="res://boss_phase.gd" id="boss_phase"]
+[ext_resource type="Script" path="res://boss_phase_controller.gd" id="controller"]
+[ext_resource type="Script" path="res://Component/Boss/entrance_blast.gd" id="entrance"]
+[ext_resource type="Script" path="res://Component/Boss/doom_script.gd" id="script"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Explosive/AS_1373492_爆発／攻撃／破壊／爆破／ドカーン.mp3" id="snd"]
+
+[sub_resource type="RectangleShape2D" id="body_shape"]
+size = Vector2(92, 104)
+
+[sub_resource type="Resource" id="phase_1"]
+script = ExtResource("boss_phase")
+
+[sub_resource type="Resource" id="phase_2"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.5366
+
+[sub_resource type="Resource" id="phase_3"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.2802
+boss_modulate = Color(1, 0.93, 0.9, 1)
+
+[node name="EmeraldDoomV2" instance=ExtResource("base")]
+pattern = null
+
+[node name="Sprite2D" parent="." index="0"]
+scale = Vector2(0.45, -0.45)
+texture = ExtResource("body_tex")
+offset = Vector2(0, 19.7)
+hframes = 1
+
+[node name="Wings" type="Node2D" parent="Sprite2D" index="0"]
+script = ExtResource("wings")
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+position = Vector2(0, 0)
+shape = SubResource("body_shape")
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 46400
+hp = 46400
+
+[node name="HitFlash" parent="." index="5"]
+damage_tint = 0.2
+
+[node name="DeathExplosion" parent="." index="6"]
+big = true
+area = Rect2(-75, -80, 150, 160)
+
+[node name="BossPhaseController" type="Node" parent="."]
+script = ExtResource("controller")
+phases = Array[ExtResource("boss_phase")]([SubResource("phase_1"), SubResource("phase_2"), SubResource("phase_3")])
+
+[node name="EntranceBlast" type="Node" parent="." node_paths=PackedStringArray("sound")]
+script = ExtResource("entrance")
+sound = NodePath("EntranceSound")
+main_scale = 3.5
+chain_count = 10
+shake_strength = 7.0
+hold_fire_time = 2.8
+
+[node name="EntranceSound" type="AudioStreamPlayer" parent="EntranceBlast"]
+stream = ExtResource("snd")
+volume_db = -10.0
+
+[node name="HoneycombBarrier" type="Node2D" parent="."]
+script = ExtResource("barrier")
+
+[node name="DoomScript" type="Node" parent="."]
+script = ExtResource("script")

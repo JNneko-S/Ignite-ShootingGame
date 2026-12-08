@@ -359,6 +359,8 @@ func _run_pattern(pattern : ShotPattern) -> void:
 func _can_fire() -> bool:
 	if not enabled or blocked or suppressed or is_holding_fire():
 		return false
+	if _held_low():
+		return false
 	var view := CameraView.visible_rect(self)
 	if only_offscreen_sideways:
 		var in_height := global_position.y >= view.position.y - 120.0 and global_position.y <= view.end.y
@@ -366,6 +368,16 @@ func _can_fire() -> bool:
 	if fire_offscreen_sideways:
 		return global_position.y >= view.position.y and global_position.y <= view.end.y # 高さが画面の中なら、左右の外でも撃つ
 	return not only_when_on_screen or view.has_point(global_position)
+
+## 画面の下のほうにいる敵は撃たない(持ち主に hold_fire_low が付いているとき。二周目の4面の飛んでいる敵)
+const LOW_FIRE_LINE : float = 0.72
+
+func _held_low() -> bool:
+	var enemy := _owner_enemy()
+	if enemy == null or not enemy.has_meta(&"hold_fire_low"):
+		return false
+	var view := CameraView.visible_rect(self)
+	return enemy.global_position.y > view.position.y + view.size.y * LOW_FIRE_LINE
 
 func _fire(pattern : ShotPattern, shot_index : int, aim_angle : float) -> void:
 	if pattern.marker_only:
@@ -377,6 +389,8 @@ func _fire(pattern : ShotPattern, shot_index : int, aim_angle : float) -> void:
 	if pattern.aim_at_point:
 		target = global_position + Vector2(-pattern.aim_point.x if mirror else pattern.aim_point.x, pattern.aim_point.y)
 	_delay_owner = self # 遅延発射の弾は、この砲口の、その時の位置から出す
+	var source := _owner_enemy()
+	_source_id = source.get_instance_id() if source else 0 # 弾に、撃った敵を覚えさせる
 	if pattern.muzzle_offsets.is_empty() and not pattern.aim_at_point:
 		spawn_bullets(pattern, shot_index, aim_angle, global_position, parent, default_bullet_scene, mirror, deg_to_rad(turn_degrees),
 				0, heading)
@@ -398,6 +412,7 @@ func _fire(pattern : ShotPattern, shot_index : int, aim_angle : float) -> void:
 			spawn_bullets(pattern, shot_index, angle, origin, parent, default_bullet_scene, mirror, deg_to_rad(turn_degrees),
 					0, heading, target)
 	_delay_owner = null
+	_source_id = 0
 	if _boss_fx():
 		AttackFx.muzzle(self, pattern, aim_angle) # ボスの発射の光と火花
 	last_fire_swing = pattern.swing_barrel
@@ -475,6 +490,7 @@ static func spawn_bullets(pattern : ShotPattern, shot_index : int, aim_angle : f
 			var shooter_ref : WeakRef = weakref(_delay_owner) if is_instance_valid(_delay_owner) else null
 			var from_offset := origin - _delay_owner.global_position if shooter_ref else Vector2.ZERO
 			var parent_ref : WeakRef = weakref(parent)
+			var source_id := _source_id
 			DelayedFireQueue.add(parent.get_tree(), wait, func() -> void:
 				var p : Node = parent_ref.get_ref()
 				if p == null or not p.is_inside_tree():
@@ -489,9 +505,15 @@ static func spawn_bullets(pattern : ShotPattern, shot_index : int, aim_angle : f
 					if enemy and enemy._is_dead:
 						return
 					at = shooter.global_position + from_offset # その時の砲口の位置から
-				_spawn_one(pattern, shot, cluster, ring, scene, p, at, turn, mirror, split_depth, split_heading, arrive_at, top_y))
+				_source_id = source_id
+				_spawn_one(pattern, shot, cluster, ring, scene, p, at, turn, mirror, split_depth, split_heading, arrive_at, top_y)
+				_source_id = 0)
 			continue
 		_spawn_one(pattern, shot, cluster, ring, scene, parent, origin, turn, mirror, split_depth, split_heading, arrive_at, top_y)
+
+## 今出している弾を撃った敵(Enemy)の instance id。弾の source_id に入る(0 = 覚えない: 撃ち返しや仕掛けの弾)。
+## spawn_bullets を呼ぶあいだだけ入れる
+static var _source_id : int = 0
 
 ## 遅延発射で、遅れて出る弾を撃った砲口(spawn_bullets を呼ぶあいだだけ入れる。分裂弾などでは null)
 static var _delay_owner : EnemyShooter = null
@@ -556,6 +578,8 @@ static func _spawn_one(pattern : ShotPattern, shot : Dictionary, cluster : Array
 		if pattern.bullet_scale != 1.0 and split_depth == 0:
 			bullet.scale *= pattern.bullet_scale # 巨大弾(当たり判定も一緒に大きくなる)
 		parent.add_child(bullet)
+		if "source_id" in bullet:
+			bullet.source_id = _source_id
 		bullet.z_index = 5
 		var offset : Vector2 = shot["offset"]
 		var in_group : Vector2 = member.rotated(shot["angle"] + turn + PI * 0.25) # ひし形の角を、飛ぶ向きに合わせる

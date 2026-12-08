@@ -676,6 +676,32 @@ func refund_ignite(amount : float) -> void:
 	_refund_left -= add
 	ignite.add_value(add)
 
+## イグナイト中に雑魚・小ボスを倒すと、その敵が撃った弾が、敵に近いものから順に燃えてスコアアイテムになる。
+## アイテムの価値は、MAXイグナイトなら使ったレベル、ふつうのイグナイトなら Lv1 の分。ゲージは戻らない
+const CANCEL_WAVE_SPEED : float = 900.0 # 波が広がる速さ(px/秒)
+const CANCEL_WAVE_MAX : float = 0.25 # いちばん遠い弾でも、この秒数で変わる
+
+func cancel_bullets_of(enemy : Enemy) -> void:
+	if score_system == null or ignite_level_in_use <= 0:
+		return
+	var id := enemy.get_instance_id()
+	var from := enemy.global_position
+	var level := _max_levels if _max_levels > 0 else 1
+	for node in get_tree().get_nodes_in_group("enemy_bullet"):
+		var bullet := node as EnemyBullet
+		if bullet == null or bullet.source_id != id or not bullet.is_normal():
+			continue
+		var wait := minf(bullet.global_position.distance_to(from) / CANCEL_WAVE_SPEED, CANCEL_WAVE_MAX)
+		var ref : WeakRef = weakref(bullet)
+		# 物理フレームで数える列に入れる(ポーズで止まり、リプレイでも同じになる)
+		DelayedFireQueue.add(get_tree(), wait, func() -> void:
+			var b : EnemyBullet = ref.get_ref()
+			if b == null or not b.is_inside_tree():
+				return
+			var at := b.global_position
+			if b.burn() and score_system:
+				score_system.spawn_burn_item(at, level))
+
 ## 焼いた弾は、その場でスコアアイテムになる(点数は ScoreSystem が決める)。
 ## 発動中なら、焼いた分だけ効果の残り時間が延びる(イグナイトの消費が遅くなる)
 func _on_bullet_burned(bullet_position : Vector2) -> void:

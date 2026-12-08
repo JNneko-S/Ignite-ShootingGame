@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+
+[resource]
+script = ExtResource("shot")
+marker_only = true
+start_delay = 0.2
+shot_count = 1
+interval = 6.6
+pause = 0.8

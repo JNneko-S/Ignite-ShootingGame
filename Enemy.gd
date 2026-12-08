@@ -210,6 +210,11 @@ func _die() -> void:
 	died.emit(self)
 	HazardRank.on_enemy_killed(self) # ANOTHER: 撃破数・中ボスで、ランクが上がる
 	get_tree().call_group("score_system", "on_enemy_killed", self)
+	# イグナイト中に雑魚・小ボスを倒した: その敵が撃った弾が、スコアアイテムになる(ボス・中ボスは撃破の演出で弾が消える)
+	if ignite_kill and boss_reach_time < 0.0 and not is_midboss:
+		var manager := get_tree().current_scene as GameManager
+		if manager:
+			manager.cancel_bullets_of(self)
 	ItemDrop.drop_all(self, global_position)
 	var death := DeathExplosion.of(self)
 	var stay := wreck_texture != null or keep_after_death

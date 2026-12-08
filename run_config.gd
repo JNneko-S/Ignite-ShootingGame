@@ -21,7 +21,7 @@ static var consecutive_game_overs : int = 0
 static var loop : int = 1
 ## この出撃で、コンティニュー(ゲームオーバーからのやり直し)をした回数
 static var continues_used : int = 0
-## この出撃で、ポーズの RETRY(ステージのやり直し)を使ったか。使うと、ノーコンティニューのクリア・二周目・隠しボスの対象外になる
+## この出撃で、ポーズの RETRY(ステージのやり直し。1面は数えない)を使ったか。使うと、ノーコンティニューのクリア・二周目・隠しボスの対象外になる
 static var retry_used : bool = false
 ## この出撃で、イグナイトのチャンス(おとりの雑魚)を、イグナイトで返して倒した数(エンドBの選択条件)
 static var ignite_counter_kills : int = 0

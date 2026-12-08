@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Massive_Light_Green.tscn" id="bullet"]
+
+[resource]
+script = ExtResource("shot")
+bullet_scene = ExtResource("bullet")
+start_delay = 1.2
+shot_count = 1
+interval = 0.1
+pause = 1.61
+bullet_count = 3
+bullet_scale = 1.8
+spread_angle = 56.0
+aim_at_player = true
+bullet_speed = 121.0

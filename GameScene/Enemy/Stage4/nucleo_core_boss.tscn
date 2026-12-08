@@ -79,6 +79,7 @@
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Final/fin_side_spray_R.tres" id="fin_side_spray_R"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Final/fin_rush_rows.tres" id="fin_rush_rows"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Final/fin_rampage_lines.tres" id="fin_rampage_lines"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Final/fin_rampage_lines_last.tres" id="fin_rampage_lines_last"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Final/fin_residue_terraces.tres" id="fin_residue_terraces"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Final/fin_residue_spiral.tres" id="fin_residue_spiral"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Exclusive/ex_n_residue_net.tres" id="ex_n_residue_net"]
@@ -228,7 +229,7 @@ patterns = Array[ExtResource("shot_script")]([ExtResource("n_side_snow_L"), ExtR
 
 [sub_resource type="Resource" id="tripleL_p4"]
 script = ExtResource("shooter_phase")
-patterns = Array[ExtResource("shot_script")]([ExtResource("fin_rampage_lines")])
+patterns = Array[ExtResource("shot_script")]([ExtResource("fin_rampage_lines_last")])
 
 
 [sub_resource type="Resource" id="tripleR_p1"]
@@ -245,7 +246,7 @@ patterns = Array[ExtResource("shot_script")]([ExtResource("n_side_snow_R"), ExtR
 
 [sub_resource type="Resource" id="tripleR_p4"]
 script = ExtResource("shooter_phase")
-patterns = Array[ExtResource("shot_script")]([ExtResource("fin_rampage_lines")])
+patterns = Array[ExtResource("shot_script")]([ExtResource("fin_rampage_lines_last")])
 
 
 [sub_resource type="Resource" id="smallL_p1"]

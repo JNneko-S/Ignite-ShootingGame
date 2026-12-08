@@ -26,7 +26,12 @@ class_name BossShadowRush
 @export var pass_sound : AudioStream
 @export var arrive_sound : AudioStream
 
+## 決まっていれば、次に出るボスは、影と突入をせずに、この場所へそのまま現れる(-亜- が -改- を倒して入れ替わるとき)。
+## 出す側が、出す直前に入れて、直後に INF へ戻す
+static var appear_at : Vector2 = Vector2.INF
+
 var _enemy : Enemy
+var _appear : Vector2 = Vector2.INF
 
 func _ready() -> void:
 	_enemy = get_parent() as Enemy
@@ -34,10 +39,15 @@ func _ready() -> void:
 		push_warning("BossShadowRush: 親が Enemy ではありません")
 		return
 	_enemy.pattern = null # 移動パターンは使わない(親の _ready より先に呼ばれる)
+	_appear = appear_at
 	_run.call_deferred()
 
 func _run() -> void:
 	if not is_instance_valid(_enemy):
+		return
+	if _appear != Vector2.INF:
+		_enemy.global_position = _appear
+		_on_arrive()
 		return
 	var tree := get_tree()
 	var view := CameraView.visible_rect(_enemy)

@@ -37,6 +37,9 @@ signal finished
 @export var burn_reward_points : int = 400
 @export var burn_reward_max_items : int = 60
 
+## オンなら、二周目(ANOTHER 以外)の大技は、一周目の NORMAL の弾幕(EASY は EASY の弾幕)に、薙ぎ払うレーザーを足したものにする
+@export var loop2_normal_with_lasers : bool = false
+
 const _SHOOTER_SCENE := preload("res://Component/Shooter/enemy_shooter_component.tscn")
 
 var _enemy : Enemy
@@ -121,12 +124,53 @@ func _start() -> void:
 	if _anchored():
 		_spell_shooter.top_level = true # ボスが動いても、ついていかない
 		_spell_shooter.global_position = _anchor_point()
-	_spell_shooter.set_patterns(patterns, [], false, true) # どの難易度でも、残留弾・軽い攻撃・カウンター弾をそろえて撃つ
+	var second := loop2_normal_with_lasers and RunConfig.second_round()
+	_spell_shooter.set_patterns(_loop2_patterns() if second else patterns, [], false, true) # どの難易度でも、残留弾・軽い攻撃・カウンター弾をそろえて撃つ
+	if second:
+		_add_lasers()
 	_burned_at_start = EnemyBullet.burned_total
 	await tree.create_timer(duration, false).timeout
 	if not _still_alive():
 		return
 	_finish()
+
+## 二周目の大技の弾幕: 一周目の NORMAL(EASY を選んでいれば EASY)の段の弾幕を、選んだ難易度に関係なく撃てる写しにする
+func _loop2_patterns() -> Array[ShotPattern]:
+	var tier := mini(DifficultyTuning.chosen(), 1)
+	var list : Array[ShotPattern] = []
+	for p in patterns:
+		if p and p.min_difficulty == tier and p.max_difficulty == tier:
+			var copy := p.duplicate(false) as ShotPattern
+			copy.min_difficulty = 0
+			copy.max_difficulty = 3
+			list.append(copy)
+	return list if not list.is_empty() else patterns
+
+## 二周目の大技のレーザー: ボスの左右から、外側から内側へゆっくり薙ぐ。左右が交互に撃つ(同時には閉じない)
+var _lasers : Array[BeamShooter] = []
+
+func _add_lasers() -> void:
+	for side in [-1.0, 1.0]:
+		var beam := BeamShooter.new()
+		beam.position = Vector2(90.0 * side, 20.0)
+		beam.start_angle_deg = 90.0 - 40.0 * side
+		beam.sweep_deg = 28.0
+		beam.clockwise = side > 0.0
+		beam.width = 18.0
+		beam.warn_time = 1.2
+		beam.fire_time = 1.8
+		beam.rest_time = 3.6
+		beam.start_delay = 2.0 if side < 0.0 else 5.3
+		beam.color = Color(1.0, 0.62, 0.2)
+		_enemy.add_child(beam)
+		_lasers.append(beam)
+
+func _remove_lasers() -> void:
+	for beam in _lasers:
+		if is_instance_valid(beam):
+			beam.stop_beam()
+			beam.queue_free()
+	_lasers.clear()
 
 ## 大技のあいだにイグナイトで焼いた弾の数だけ、最後にボスからスコアアイテムが落ちる(たくさん焼くほど、たくさん落ちる)
 func _drop_burn_reward() -> void:
@@ -155,6 +199,7 @@ func _still_alive() -> bool:
 	return is_inside_tree() and is_instance_valid(_enemy) and not _enemy._is_dead
 
 func _finish() -> void:
+	_remove_lasers()
 	_active = false
 	_done = true
 	if is_instance_valid(_spell_shooter):

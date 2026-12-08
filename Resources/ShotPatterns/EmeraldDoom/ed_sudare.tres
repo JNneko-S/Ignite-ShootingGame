@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_medium_flamy.tscn" id="bullet"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_sudare_aim.tres" id="c1"]
+
+[sub_resource type="Resource" id="brake"]
+script = ExtResource("step")
+duration = 0.33
+target_speed = 87.5
+speed_trans = 3
+speed_ease = 1
+
+[sub_resource type="Resource" id="crack"]
+script = ExtResource("step")
+duration = 0.55
+target_speed = 218.7
+speed_trans = 7
+speed_ease = 0
+
+[resource]
+script = ExtResource("shot")
+bullet_scene = ExtResource("bullet")
+with_patterns = Array[ExtResource("shot")]([ExtResource("c1")])
+start_delay = 0.7
+shot_count = 26
+interval = 0.261
+pause = 1.2
+bullet_count = 4
+spread_angle = 130.0
+aim_at_player = false
+random_angle = 24.0
+random_speed_ratio = 0.2
+random_seed = 29
+line_count = 2
+bullet_delay = 0.04
+whip_speed_step = 0.12
+line_speed_ratio = 0.0
+delay_order = 3
+bullet_speed = 324.0
+motion = Array[ExtResource("step")]([SubResource("brake"), SubResource("crack")])

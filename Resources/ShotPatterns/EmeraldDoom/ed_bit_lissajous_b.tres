@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="bullet"]
+
+[sub_resource type="Resource" id="brake"]
+script = ExtResource("step")
+duration = 0.34
+target_speed = 118.8
+speed_trans = 3
+speed_ease = 1
+
+[sub_resource type="Resource" id="crack"]
+script = ExtResource("step")
+duration = 0.55
+target_speed = 291.6
+speed_trans = 7
+speed_ease = 0
+
+[resource]
+script = ExtResource("shot")
+bullet_scene = ExtResource("bullet")
+start_delay = 0.6
+shot_count = 51
+interval = 0.122
+loop = false
+bullet_count = 3
+spread_angle = 46.0
+aim_at_player = false
+bullet_speed = 324.0
+motion = Array[ExtResource("step")]([SubResource("brake"), SubResource("crack")])

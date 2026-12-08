@@ -40,6 +40,17 @@ const EASY_SPEED_ZAKO := 0.65
 const ZAKO_RELAX_INTERVAL : Array[float] = [1.15, 1.15, 1.15]
 const ZAKO_RELAX_SPEED : Array[float] = [0.94, 0.94, 0.94]
 
+## 二周目(全難易度)の雑魚の体力の倍率。体力が LOOP2_SUB_BOSS_HP_FROM 以上の敵は小ボスとして扱い、
+## 4面では LOOP2_STAGE4_SUB_BOSS_HP を掛ける。LOOP2_HP_KEPT の敵(銀の戦車・ブラッドスワンの翼)は、変えない
+const LOOP2_ZAKO_HP : float = 0.75
+const LOOP2_SUB_BOSS_HP_FROM : int = 900
+const LOOP2_STAGE4_SUB_BOSS_HP : float = 1.2
+const LOOP2_HP_KEPT : Array[String] = ["tank_heavy_kai.tscn", "tank_parked_kai.tscn", "blood_swan_wing.tscn"]
+## 二周目の中枢防衛艦(4面)の弾幕を間引く。弾の数・撃つ回数に掛ける倍率(EASY, NORMAL, HARD の順)
+const LOOP2_GUARD_RATE : Array[float] = [0.6, 0.65, 0.75]
+const LOOP2_GUARD_DIRS : Array[String] = ["res://Resources/ShotPatterns/Stage4/Guard/", "res://Resources/ShotPatterns/Loop2/g1_",
+	"res://Resources/ShotPatterns/Loop2/g2_", "res://Resources/ShotPatterns/Loop2/g3_", "res://Resources/ShotPatterns/Stage4/s4_final_"]
+
 ## NORMAL の雑魚戦のコンセプト: 隙間を縫うのではなく、弾幕の外を大きく回って、グレイズで稼ぎながら倒す。
 ## そのために、NORMAL を選んだときの雑魚の弾は(_graze_shape):
 ##   ・さらに遅くする(回り込みながら、弾のそばをかすめられる)
@@ -198,12 +209,38 @@ static func tune(pattern : ShotPattern, zako : bool = false) -> ShotPattern:
 			buffed.set_meta("difficulty_tuned", level)
 			_cache[buff_key] = buffed
 		tuned = _cache[buff_key]
+	tuned = _thin_guard(pattern, tuned)
 	# EASY・NORMAL: ウィップ弾をやめる(ラスボスは例外)
 	if chosen() > NORMAL or _is_final_boss(pattern) or not _has_whip(tuned):
 		return tuned
 	var key := "W:%d:%d:%d:%d" % [pattern.get_instance_id(), level, chosen_level, int(zako)]
 	if not _cache.has(key):
 		var p := _strip_whip(tuned)
+		p.set_meta("difficulty_tuned", level)
+		_cache[key] = p
+	return _cache[key]
+
+## 二周目の中枢防衛艦の弾幕は、弾の数・列・撃つ回数を減らして、休みをのばす(翼と煙突の砲口は、さらに間をあける)
+static func _thin_guard(source : ShotPattern, tuned : ShotPattern) -> ShotPattern:
+	if not RunConfig.second_round():
+		return tuned
+	var path := source.resource_path
+	if not LOOP2_GUARD_DIRS.any(func(dir : String) -> bool: return path.begins_with(dir)):
+		return tuned
+	var key := "G:%d:%d:%d" % [source.get_instance_id(), level, chosen_level]
+	if not _cache.has(key):
+		var rate : float = LOOP2_GUARD_RATE[clampi(chosen_level, 0, LOOP2_GUARD_RATE.size() - 1)]
+		var p := tuned.duplicate(false) as ShotPattern
+		if p.bullet_count >= 4:
+			p.bullet_count = maxi(roundi(p.bullet_count * rate), 3)
+		if p.line_count >= 3:
+			p.line_count -= 1
+		if p.shot_count >= 6:
+			p.shot_count = roundi(p.shot_count * (rate + 0.1))
+		var side_gun := path.contains("/g_wing_") or path.contains("/g_stack_")
+		p.pause *= 1.5 if side_gun else 1.2
+		if side_gun:
+			p.interval *= 1.25
 		p.set_meta("difficulty_tuned", level)
 		_cache[key] = p
 	return _cache[key]

@@ -174,6 +174,7 @@ script = ExtResource("swan_usurper")
 [node name="CounterSpell" type="Node" parent="." node_paths=PackedStringArray("freeze_nodes")]
 script = ExtResource("counter_spell")
 spell_name = "大砂嵐 -サンドストーム-"
+loop2_normal_with_lasers = true
 trigger_hp_ratio = 0.5
 start_delay = 0.6
 duration = 16.0

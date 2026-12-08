@@ -83,6 +83,8 @@ const BREAK_HURTBOX_PATH : String = "res://Component/Hurtbox/hurtbox.tscn"
 ## 壊したときの点と、出るスコアアイテムの合計
 const BREAK_POINTS : int = 5000
 const BREAK_ITEM_POINTS : int = 4000
+## この弾を撃った敵(Enemy)の instance id(0 = 覚えていない)。割れた弾にも引き継ぐ
+var source_id : int = 0
 var _break_hp : int = 0
 var _break_hurtbox : Hurtbox
 
@@ -198,13 +200,15 @@ func set_split(pattern : ShotPattern, mirror : bool = false, depth : int = 0) ->
 
 ## 割れた弾幕を、割れた場所から順番に出す(割れた弾はすぐ消えるので、出すのは親に置いた小さなノードが続ける)
 static func _emit_sequence(parent : Node, pattern : ShotPattern, aim : float, at : Vector2, fallback : PackedScene,
-		mirror : bool, turn : float, depth : int) -> void:
+		mirror : bool, turn : float, depth : int, source : int = 0) -> void:
 	var emitter := Node.new()
 	parent.add_child(emitter)
 	for i in pattern.shot_count:
 		if not is_instance_valid(emitter) or not emitter.is_inside_tree():
 			return
+		EnemyShooter._source_id = source
 		EnemyShooter.spawn_bullets(pattern, i, aim, at, parent, fallback, mirror, turn, depth)
+		EnemyShooter._source_id = 0
 		if i < pattern.shot_count - 1:
 			await emitter.get_tree().create_timer(maxf(pattern.interval, 0.01), false).timeout
 	if is_instance_valid(emitter):
@@ -250,9 +254,11 @@ func _split() -> void:
 		turn = split_heading - Vector2.DOWN.angle() # 撃った敵の進む向きを基準にする(2発・180度なら、進む向きと直角に割れる)
 	if child.shot_count > 1 and parent:
 		# 割れた場所から、Interval ごとに1発ずつ順番に出す(Rotate Per Shot で回せば、渦を巻いて出てくる)
-		_emit_sequence(parent, child, aim, global_position, fallback, _mirror, turn, _split_depth + 1)
+		_emit_sequence(parent, child, aim, global_position, fallback, _mirror, turn, _split_depth + 1, source_id)
 	else:
+		EnemyShooter._source_id = source_id
 		EnemyShooter.spawn_bullets(child, 0, aim, global_position, parent, fallback, _mirror, turn, _split_depth + 1)
+		EnemyShooter._source_id = 0
 	# 割れたあとの弾幕の With Patterns も、同じ場所から一緒に出す(大蛇と花火など、2種類を重ねて割れる)
 	if parent:
 		for companion in child.with_patterns:
@@ -260,9 +266,11 @@ func _split() -> void:
 				continue
 			var companion_aim := aim if companion.aim_at_player else Vector2.DOWN.angle()
 			if companion.shot_count > 1:
-				_emit_sequence(parent, companion, companion_aim, global_position, fallback, _mirror, 0.0, _split_depth + 1)
+				_emit_sequence(parent, companion, companion_aim, global_position, fallback, _mirror, 0.0, _split_depth + 1, source_id)
 			else:
+				EnemyShooter._source_id = source_id
 				EnemyShooter.spawn_bullets(companion, 0, companion_aim, global_position, parent, fallback, _mirror, 0.0, _split_depth + 1)
+				EnemyShooter._source_id = 0
 	# 割れた場所が一瞬光る
 	if parent:
 		var flash := Sprite2D.new()

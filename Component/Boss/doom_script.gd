@@ -1,0 +1,649 @@
+extends Node
+## ネクサニア・ディザスター(EMERALD DOOM 第2版)の台本: 3つの形態の攻撃と本体の動きを、フレーム単位(60F = 1秒)で進める。ボス(Enemy)の子に置く。
+## 形態は BossPhaseController の段階に合わせる。弾の役割: 針 = 線・壁 / 玉と楕円 = ばらまき・リング / 米 = 螺旋・雨。
+## 乱数は自前の種つきで、時間は物理の delta を積むので、同じ操作なら同じ弾幕になる。
+## 数と速さは HARD が基準。NORMAL / EASY は、way 数と速さを減らし、間隔をあける。
+## 開幕はまばらで、Ramp Time かけて本来の密度になる。
+
+## 第1形態で使う玉の大きさ(1.0 は第3形態の大玉)
+const SMALL_BALL := 0.72
+const _DIR := "res://GameScene/Bullet/EmeraldDoom/"
+const NEEDLE := preload(_DIR + "needle_blue.tscn")
+const OVAL := preload(_DIR + "oval_blue.tscn")
+const OVAL_PINK := preload(_DIR + "oval_pink.tscn")
+const OVAL_SMALL := preload(_DIR + "oval_small.tscn")
+const RICE := preload(_DIR + "rice_red.tscn")
+const RICE_BLUE := preload(_DIR + "rice_blue.tscn")
+const BALL_RED := preload(_DIR + "ball_red.tscn")
+const BALL_BLUE := preload(_DIR + "ball_blue.tscn")
+const FIRE := preload("res://GameScene/Bullet/E_medium_flamy.tscn")
+const CLONE := preload("res://GameScene/Enemy/EmeraldDoom/doom_clone.tscn")
+## 大きいビットを1機撃ち出す間隔(F)と、軌道に乗るまでの時間(F)
+const LAUNCH_EVERY := 5
+const LAUNCH_TIME := 55
+
+## 戦闘曲で、各形態に入る時刻(秒)
+const FORM_TIMES : Array[float] = [0.0, 46.0, 67.0]
+## 難易度(EASY / NORMAL / HARD)ごとの、way 数・速さ・間隔の倍率
+const WAYS : Array[float] = [0.6, 0.8, 1.0]
+const SPEEDS : Array[float] = [0.75, 0.87, 1.0]
+const GAPS : Array[float] = [1.5, 1.22, 1.0]
+
+## 最初の攻撃と同時に頭から流す戦闘曲(空なら、ステージの曲のまま)。体力はこの曲の 0:46 で第2形態、1:07 で第3形態になる量にしてある
+## (登場してから曲が始まるまでは、体力は減らない)
+@export var battle_music : AudioStream = preload("res://Assets/EmeraldDoom/emerald_doom_bgm.mp3")
+## 戦闘曲の音量の上乗せ(dB)。ステージの曲の音量(-18dB)に足す。+6 で、およそ2倍の大きさ
+@export var battle_music_volume_db : float = 13.0
+## 登場の移動が終わって撃ち始めるまでの時間(秒)
+@export var start_after : float = 3.0
+## 開幕の薄い密度から、本来の密度になるまでの時間(秒)と、開幕の密度
+@export var ramp_time : float = 30.0
+@export var ramp_from : float = 0.65
+## 本体が撃ち出す大きいビットの数
+@export var clone_count : int = 16
+## 第2形態の大きいビットが回る楕円の半径(px)。横は画面より広く、左右の外まで回る
+@export var orbit_radius : Vector2 = Vector2(410, 278)
+## 大きいビットがこの距離(px)より自機に近いときは撃たない
+@export var safe_distance : float = 80.0
+## 弾の速さの倍率(全形態)。止まる位置や曲がり方(軌道の形)は変えずに、速くする
+@export var bullet_speed_scale : float = 1.35
+## 第1形態だけの追加の倍率: 弾の速さと、撃つ間隔(小さいほど詰まる)
+@export var form1_speed_scale : float = 1.2
+@export var form1_interval_scale : float = 0.7
+## 1-3(青楕円の輪)だけの弾の速さの追加倍率。撃つ間隔も、この倍率ぶん詰めてある
+@export var ring_speed_scale : float = 1.8
+## 1-3 の輪で、奇数番の弾がばらつく角度(±度)
+@export var ring_jitter_deg : float = 5.0
+## 1-2 の青針の、セットとセットの間の休み(F)。小さいほど、前の列と次の列がつながって見える
+@export var needle_set_pause : int = 6
+## 1-1 のピンク弾を、1回に何発ばらまくか
+@export var pink_per_shot : int = 3
+## 第2形態の本体の高さ(画面の上端 0 〜 下端 1)
+@export var form2_height : float = 0.27
+## 第2形態で、中央にいてから上へ移り始めるまで(F)。ビットを撃ち出し終わる頃
+@export var form2_rise_after : int = 160
+## 1-1 のピンク弾の速さの追加倍率
+@export var pink_speed_scale : float = 1.5
+## 1-1 のピンク弾をばらまく角度(自機の向きから ±度)
+@export var pink_spread_deg : float = 70.0
+## 1-1 のピンク弾: 撃ち出してから Slow After 秒までは今の速さ、そのあと Slow To 倍まで落とす
+@export var pink_slow_after : float = 0.35
+@export var pink_slow_to : float = 0.8
+## 第2形態: 大きいビットの青楕円の列が、縦から傾く角度(度)と、赤の 3way の開き(度)
+@export var bit_line_tilt : float = 0.0
+## 大きいビットの青楕円: 1列の発数と、1発ごとの間隔(F)
+@export var bit_line_count : int = 7
+@export var bit_line_every : int = 6
+@export var bit_fan_spread : float = 22.0
+
+var _rng := RandomNumberGenerator.new()
+var _boss : Enemy
+var _controller : BossPhaseController
+var _level : int = 2
+var _form : int = -1
+## 形態の中の何番目の攻撃か・その攻撃が始まってからのフレーム・形態が始まってからのフレーム
+var _attack : int = 0
+var _frame : int = 0
+var _form_frame : int = 0
+var _acc : float = 0.0
+var _elapsed : float = 0.0
+## 本体の向かう先と、追いかける強さ
+var _target : Vector2
+var _follow : float = 0.06
+## 1-4 の回転の向き
+var _spin_sign : float = 1.0
+var _spin_angle : float = 0.0
+## 第2形態の大きいビット: {node, index}
+var _clones : Array[Dictionary] = []
+var _orbit : float = 0.0
+var _orbit_speed : float = 0.0
+var _orbit_goal : float = 30.0
+var _orbit_change : int = 0
+## 第3形態: 3-1 の撃っている波、3-2 の回る発射点、米を撒きながら飛ぶ玉、本体の揺れ
+var _waves : Array[Dictionary] = []
+var _arms : Array[Dictionary] = []
+var _carriers : Array[Dictionary] = []
+var _sway : Array[Dictionary] = []
+var _gear_sign : float = 1.0
+var _arm_sign : float = 1.0
+var _shield : Node2D
+var _guarding : bool = false
+
+func _ready() -> void:
+	_rng.seed = 20261208
+	_boss = get_parent() as Enemy
+	_level = clampi(DifficultyTuning.chosen_level, 0, 2)
+
+## ステージのBGMのプレイヤーで、戦闘曲を頭から流す
+func _play_battle_music() -> void:
+	if battle_music == null or not is_inside_tree():
+		return
+	for node in get_tree().current_scene.find_children("*", "StageBGM", true, false):
+		var bgm := node as StageBGM
+		bgm._kill_fade()
+		bgm._play_music(battle_music)
+		bgm.volume_db = bgm._base_volume + battle_music_volume_db
+		var form := _controller.current_phase() if _controller else 0
+		if form > 0:
+			bgm.seek(FORM_TIMES[clampi(form, 0, 2)])
+
+func _exit_tree() -> void:
+	_remove_clones()
+
+func _physics_process(delta : float) -> void:
+	if _boss == null:
+		return
+	if _boss._is_dead:
+		_remove_clones()
+		_carriers.clear()
+		_set_guard(false)
+		return
+	# 曲が始まるまで(登場の間)は、削れないようにする
+	if _form < 0 and _boss.alive_time < start_after:
+		_boss.hp_component.damage_lock = true
+	if _boss.alive_time < start_after:
+		return
+	if _form < 0:
+		for child in _boss.get_children():
+			if child is BossPhaseController:
+				_controller = child
+		_target = _boss.global_position
+		_boss.hp_component.damage_lock = false
+		_play_battle_music()
+	_acc += delta * 60.0
+	while _acc >= 0.999:
+		_acc -= 1.0
+		_tick()
+
+func _tick() -> void:
+	_elapsed += 1.0 / 60.0
+	var form := _controller.current_phase() if _controller else 0
+	if form != _form:
+		_enter_form(form)
+	_form_frame += 1
+	_set_guard(_form == 2 and _player() != null and _player().get("is_igniting") == true)
+	# 形態が変わった直後は、少し間をあける(最初の形態は、曲の頭からすぐ撃つ)
+	if _form_frame > (60 if _form > 0 else 0):
+		_frame += 1
+		match _form:
+			0: _run_form1()
+			1: _run_form2()
+			_: _run_form3()
+	_boss.global_position = _boss.global_position.lerp(_target, _follow)
+
+func _enter_form(form : int) -> void:
+	_form = form
+	_form_frame = 0
+	_carriers.clear()
+	_remove_clones()
+	_next_attack(0)
+	var view := CameraView.visible_rect(_boss)
+	_follow = 0.05
+	match form:
+		0: _target = Vector2(view.get_center().x, 150)
+		1:
+			_target = view.get_center()
+			_spawn_clones()
+		_: _start_form3()
+
+func _next_attack(index : int) -> void:
+	_attack = index
+	_frame = 0
+
+# ---------------------------------------------------------------- 道具
+
+func _player() -> Node2D:
+	return get_tree().get_first_node_in_group("player") as Node2D
+
+func _aim(from : Vector2) -> float:
+	var player := _player()
+	return (player.global_position - from).angle() if player else PI / 2.0
+
+func _density() -> float:
+	return lerpf(ramp_from, 1.0, clampf(_elapsed / maxf(ramp_time, 0.1), 0.0, 1.0))
+
+func _ways(count : int) -> int:
+	return maxi(roundi(count * WAYS[_level]), 1)
+
+## 撃つ間隔(F)。難易度と、開幕の薄さで広がる
+func _gap(frames : int) -> int:
+	var rate := form1_interval_scale if _form == 0 else 1.0
+	return maxi(roundi(frames * rate * GAPS[_level] / _density()), 1)
+
+func _every(frames : int, offset : int = 0) -> bool:
+	return (_frame - offset) % frames == 0 and _frame >= offset
+
+## 動きの1区間。speed が負なら速さを変えない
+func _step(duration : float, speed : float, trans := Tween.TRANS_QUAD, ease := Tween.EASE_OUT,
+		turn := BulletStep.TurnMode.KEEP, angle := 0.0) -> BulletStep:
+	var step := BulletStep.new()
+	step.duration = duration
+	step.change_speed = speed >= 0.0
+	step.target_speed = maxf(speed, 0.0) * SPEEDS[_level]
+	step.speed_trans = trans
+	step.speed_ease = ease
+	step.turn_mode = turn
+	step.turn_angle = angle
+	return step
+
+## angle(ラジアン)の向きに撃つ弾幕を作る。count と spread(度)で扇や輪、lines と ratio で速さ違いの層
+func _pattern(scene : PackedScene, speed : float, count := 1, spread := 0.0, lines := 1, ratio := 0.12) -> ShotPattern:
+	var p := ShotPattern.new()
+	p.bullet_scene = scene
+	p.bullet_speed = speed * SPEEDS[_level]
+	p.bullet_count = count
+	p.spread_angle = spread
+	p.line_count = lines
+	p.line_speed_ratio = ratio
+	p.aim_at_player = true # 渡す角度を、そのまま基準の向きにする
+	return p
+
+func _shoot(p : ShotPattern, angle : float, from : Vector2) -> void:
+	if EnemyShooter.is_holding_fire():
+		return
+	var k := bullet_speed_scale * (form1_speed_scale if _form == 0 else 1.0)
+	if _form == 0 and _attack == 2:
+		k *= ring_speed_scale
+	_quicken(p, maxf(k, 0.1))
+	EnemyShooter.spawn_bullets(p, 0, angle, from, get_tree().current_scene, p.bullet_scene)
+
+## 弾幕を k 倍速にする: 速さは k 倍、加速は k² 倍、時間は 1/k 倍(同じ軌道を速くたどる)。作ったばかりの弾幕に1回だけかける
+func _quicken(p : ShotPattern, k : float) -> void:
+	p.bullet_speed *= k
+	p.bullet_accel *= k * k
+	for i in p.motion.size():
+		var step := p.motion[i]
+		# 止まったまま待つ区間(1-2 の 6F など)は、長さを変えない
+		var waiting := i > 0 and step.change_speed and step.target_speed == 0.0 and p.motion[i - 1].target_speed == 0.0
+		if not waiting:
+			step.duration /= k
+			step.angular_velocity *= k
+		step.target_speed *= k
+	if p.split_pattern:
+		p.split_time /= k
+		_quicken(p.split_pattern, k)
+
+## 全方位の輪。偶数番の弾はそのままの角度、奇数番の弾は ±ring_jitter_deg 度の間でばらつかせる
+func _ring_jitter(scene : PackedScene, speed : float, count : int, base : float, from : Vector2) -> void:
+	for i in count:
+		var angle := base + TAU * i / count
+		if i % 2 == 1:
+			angle += deg_to_rad(_rng.randf_range(-ring_jitter_deg, ring_jitter_deg))
+		_shoot(_pattern(scene, speed), angle, from)
+
+## 1-1 のピンク弾: 勢いよく出て今の速さで飛び、途中から遅くなる
+func _pink(speed : float) -> ShotPattern:
+	# _shoot で k 倍速にするので、秒数は先に k 倍しておく
+	var k := bullet_speed_scale * form1_speed_scale
+	# Motion を持つ弾には撃ち出しの勢いが付かないので、ここで同じ形を作る
+	var boost := EnemyBullet.LAUNCH_BOOST if EnemyBullet.launch_easing else 1.0
+	var p := _pattern(OVAL_PINK, speed * boost)
+	var motion : Array[BulletStep] = [
+		_step(EnemyBullet.LAUNCH_TIME * k, speed),
+		_step(maxf(pink_slow_after - EnemyBullet.LAUNCH_TIME, 0.0) * k, -1.0),
+		_step(0.3 * k, speed * pink_slow_to, Tween.TRANS_SINE, Tween.EASE_IN_OUT)]
+	p.motion = motion
+	return p
+
+# ---------------------------------------------------------------- 第1形態
+
+func _run_form1() -> void:
+	var at := _boss.global_position
+	var center_x := CameraView.visible_rect(_boss).get_center().x
+	match _attack:
+		0: # 1-1(470F): ランダムに揺れながら、狙いのばらまき + 止まってから青針を撃つ弾
+			_follow = 0.045
+			if _every(40, 1):
+				_target = Vector2(center_x + _rng.randf_range(-95, 95), _rng.randf_range(115, 195))
+			if _every(_gap(4)):
+				for i in _ways(pink_per_shot):
+					_shoot(_pink(_rng.randf_range(135, 290) * pink_speed_scale), _aim(at) + deg_to_rad(_rng.randf_range(-pink_spread_deg, pink_spread_deg)), at)
+			if _every(_gap(46), 20):
+				for i in _ways(6):
+					var seed_shot := _pattern(BALL_BLUE, _rng.randf_range(560, 850))
+					var motion : Array[BulletStep] = [_step(0.75, 0.0, Tween.TRANS_CUBIC)]
+					seed_shot.bullet_scale = SMALL_BALL
+					seed_shot.motion = motion
+					seed_shot.split_time = 1.0
+					var needle := _pattern(NEEDLE, 270.0, 1, 0.0, _rng.randi_range(2, 4), 0.14)
+					seed_shot.split_pattern = needle
+					_shoot(seed_shot, _rng.randf() * TAU, at)
+			if _frame >= 470:
+				_next_attack(1)
+		1: # 1-2: 高速の円運動 + 自機中心の5way青針を2F間隔で連射(減速して停止 → 6F → 再加速)。5セット
+			_follow = 0.2
+			var turn := TAU * _frame / 84.0
+			_target = Vector2(center_x, 165) + Vector2(sin(turn) * 105.0, -cos(turn) * 52.0 + 10.0)
+			var set_length := 24 + maxi(roundi(needle_set_pause * GAPS[_level]), 2)
+			var inside := (_frame - 1) % set_length
+			if inside < 24 and inside % 2 == 0:
+				var needle := _pattern(NEEDLE, 400.0, _ways(5), 52.0)
+				var motion : Array[BulletStep] = [_step(0.4, 0.0), _step(0.1, 0.0), _step(0.5, 420.0, Tween.TRANS_CUBIC, Tween.EASE_IN)]
+				needle.motion = motion
+				_shoot(needle, _aim(at) + deg_to_rad(_rng.randf_range(-3, 3)), at)
+			if _frame >= set_length * 5:
+				_next_attack(2)
+		2: # 1-3(280F): 青楕円の16way 2層(半ピッチずらした壁)→ 32way の小楕円リング
+			_follow = 0.07
+			_target = Vector2(center_x, 150)
+			var base := PI / 2.0
+			for wave in 13:
+				var start := 12 + wave * 10
+				var pitch := TAU / _ways(16)
+				if _frame == start:
+					base = _aim(at) + _rng.randf_range(-0.1, 0.1)
+					_ring_jitter(OVAL, 175.0, _ways(16), base, at)
+					_ring_jitter(OVAL, 175.0, _ways(16), base + pitch * 0.5, at)
+				elif _frame == start + 2:
+					_ring_jitter(OVAL, 175.0, _ways(16), _aim(at) + pitch * 0.25, at)
+			if _frame >= 140 and _frame < 270 and _every(_gap(6), 140):
+				var n := _ways(32)
+				var half := TAU / n * 0.5 * ((_frame - 140) / _gap(6) % 2)
+				_ring_jitter(OVAL_SMALL, 160.0, n, PI / 2.0 + half, at)
+			if _frame >= 280:
+				_next_attack(3)
+		3: # 1-4(320F): 4方向対称の3種類。波(80F)ごとに回る向きを入れ替える
+			var inside := (_frame - 1) % 80
+			if inside == 0:
+				_spin_sign = -_spin_sign
+			_spin_angle += deg_to_rad(1.6) * _spin_sign
+			if inside < 64:
+				if inside % _gap(4) == 0: # 赤米の回転螺旋
+					_shoot(_pattern(RICE, 190.0, 4, 360.0), _spin_angle * 1.7, at)
+				if inside % _gap(12) == 3 % _gap(12): # 横に曲がる赤玉
+					var curve := _pattern(BALL_RED, 140.0, 4, 360.0)
+					var bend := _step(1.4, -1.0)
+					bend.angular_velocity = 58.0 * _spin_sign
+					var motion : Array[BulletStep] = [bend]
+					curve.motion = motion
+					curve.bullet_scale = SMALL_BALL
+					_shoot(curve, -_spin_angle + PI / 4.0, at)
+				if inside % _gap(11) == 6 % _gap(11): # 2速度の赤玉の、8腕の風車
+					var mill := _pattern(BALL_RED, 128.0, 8, 360.0, 2, 0.45)
+					mill.bullet_scale = SMALL_BALL
+					_shoot(mill, _spin_angle * 0.55 + PI / 8.0, at)
+			if _frame >= 320:
+				_next_attack(0)
+
+# ---------------------------------------------------------------- 第2形態
+
+func _spawn_clones() -> void:
+	var parent := _boss.get_parent()
+	for i in clone_count:
+		var clone := CLONE.instantiate() as Enemy
+		clone.visible = false
+		clone.set_meta(&"no_rage", true)
+		parent.add_child.call_deferred(clone)
+		clone.global_position = _boss.global_position
+		_clones.append({"node": clone, "index": i})
+	_orbit = 0.0
+	_orbit_speed = 0.0
+	_orbit_goal = 32.0
+	_orbit_change = 170
+
+func _remove_clones() -> void:
+	for entry in _clones:
+		var clone = entry["node"]
+		if is_instance_valid(clone) and not clone._is_dead:
+			clone.queue_free()
+	_clones.clear()
+
+func _run_form2() -> void:
+	var view := CameraView.visible_rect(_boss)
+	var center := view.get_center()
+	# 本体はまず画面の中央へ行ってビットを撃ち出し、そのあと上へ移る(その先はほとんど動かない)
+	_follow = 0.03
+	var height := view.position.y + view.size.y * form2_height if _frame >= form2_rise_after else center.y
+	_target = Vector2(center.x + sin(_frame / 150.0) * 14.0, height)
+	# 周回の速さは変わり、止まったり逆回転したりする
+	_orbit_change -= 1
+	if _orbit_change <= 0:
+		_orbit_change = _rng.randi_range(110, 220)
+		var goals : Array[float] = [34.0, 58.0, 0.0, -42.0, -26.0, 22.0]
+		_orbit_goal = goals[_rng.randi() % goals.size()]
+	_orbit_speed = move_toward(_orbit_speed, _orbit_goal, 0.9)
+	_orbit += deg_to_rad(_orbit_speed) / 60.0
+	var player := _player()
+	var period := _gap(46)
+	for entry in _clones:
+		var clone = entry["node"]
+		if not is_instance_valid(clone) or not clone.is_inside_tree() or clone._is_dead:
+			continue
+		var i : int = entry["index"]
+		var angle := _orbit + TAU * i / clone_count
+		var spot := center + Vector2(cos(angle) * orbit_radius.x, sin(angle) * orbit_radius.y)
+		# 本体が1機ずつ撃ち出して、回りながら軌道に乗る
+		var launch := clampf((_frame - i * LAUNCH_EVERY) / float(LAUNCH_TIME), 0.0, 1.0)
+		var out := 1.0 - pow(1.0 - launch, 3.0)
+		clone.visible = launch > 0.0
+		clone.hurtbox.monitoring = launch >= 1.0
+		clone.hurtbox.monitorable = launch >= 1.0
+		clone.global_position = _boss.global_position.lerp(spot, out)
+		# 下側では砲口が上、上側では下を向く
+		var below := spot.y > center.y
+		var sprite : Sprite2D = clone.get_node("Sprite2D")
+		if launch < 1.0:
+			sprite.rotation = (spot - _boss.global_position).angle() + PI / 2.0 + (1.0 - out) * TAU * 2.0
+		else:
+			sprite.rotation = rotate_toward(sprite.rotation, 0.0 if below else PI, 0.14)
+		if launch < 1.0:
+			continue
+		var dir := -PI / 2.0 if below else PI / 2.0
+		var from : Vector2 = clone.global_position + Vector2.from_angle(dir) * 36.0
+		# 画面の外にいる間と、自機のすぐそばでは撃たない
+		var blocked : bool = not view.grow(-6.0).has_point(from) \
+				or (player != null and player.global_position.distance_to(from) < safe_distance)
+		# 青楕円の列と、赤米の 3way を交互に
+		if (_frame + i * 7) % period == 0:
+			if ((_frame + i * 7) / period + i) % 2 == 0:
+				entry["line_left"] = bit_line_count
+				entry["line_wait"] = 0
+			elif not blocked:
+				_shoot(_pattern(RICE, 145.0, 3, bit_fan_spread), dir, from)
+		# 青楕円は1発ずつ撃つ。ビットが回りながら撃つので、動いているぶん列がずれて並ぶ
+		if entry.get("line_left", 0) > 0:
+			if entry["line_wait"] <= 0:
+				entry["line_left"] -= 1
+				entry["line_wait"] = bit_line_every
+				if not blocked:
+					_shoot(_pattern(OVAL, 170.0), dir + deg_to_rad(bit_line_tilt), from)
+			entry["line_wait"] -= 1
+	# 約10秒後から: 本体の、左右対称の「止まってから自機狙い」になる赤火弾
+	if _frame >= 600 and _every(_gap(100), 600):
+		var offset := deg_to_rad(_rng.randf_range(-6, 6))
+		var turn := _rng.randf_range(-7, 7)
+		for k in range(1, _ways(6) + 1):
+			for side : float in [-1.0, 1.0]:
+				var fire := _pattern(FIRE, 470.0, 1, 0.0, 2, 0.22)
+				fire.bullet_scale = 1.25
+				var motion : Array[BulletStep] = [_step(0.7, 0.0), _step(0.35, 0.0),
+						_step(0.55, 290.0, Tween.TRANS_CUBIC, Tween.EASE_IN, BulletStep.TurnMode.AIM_PLAYER, turn * side)]
+				fire.motion = motion
+				_shoot(fire, PI / 2.0 + side * (deg_to_rad(17.0 * k - 6.0) + offset), _boss.global_position)
+
+# ---------------------------------------------------------------- 第3形態
+# 参考スクリプト(東方弾幕風の「ドゥーム」第3段階)の数値を、この画面に直して使う。
+# 向こうの遊ぶ範囲は 354x472px で、こちらと同じ縦横比。長さは 1.2655 倍、速さは px/F → px/s、加速は px/F² → px/s²。
+
+const SRC_SCALE := 448.0 / 354.0
+const SRC_SPEED := SRC_SCALE * 60.0
+const SRC_ACCEL := SRC_SCALE * 3600.0
+## 難易度(EASY / NORMAL / HARD)に対応する、参考側の難易度(0 EASY / 1 NORMAL / 2 HARD / 3 LUNATIC)
+const SRC_LEVEL : Array[int] = [0, 1, 3]
+## 3-1: 5波を撃ち始める時刻(間隔 93 → 67 → 41 → 39F)、各波の連射数、連射の間隔(F)
+const GEAR_WAVES : Array[int] = [0, 93, 160, 201, 240]
+const GEAR_VOLLEYS : Array[int] = [18, 12, 6, 6, 6]
+const GEAR_VOLLEY_EVERY := 4
+const GEAR_LENGTH := 360
+## 3-2: 回転が逆になるのにかける時間(F)と、赤が撃ち始めるまでの遅れ(F)
+const REVERSE_TIME := 208
+const RED_DELAY := 80
+
+func _src() -> int:
+	return SRC_LEVEL[_level]
+
+## 参考側の数値のまま撃つ弾幕(難易度の倍率はかけない)。速さと加速は px/s、px/s²
+func _exact(scene : PackedScene, speed : float, accel := 0.0) -> ShotPattern:
+	var p := _pattern(scene, speed / SPEEDS[_level])
+	# 0 だと撃ち出しの勢いがついて軌道がずれるので、ごく小さい値を入れておく
+	p.bullet_accel = accel if accel != 0.0 else 0.01
+	return p
+
+func _start_form3() -> void:
+	_waves.clear()
+	_arms.clear()
+	_sway = [_new_sway(5.0, 6.0, 1.0, 1.8), _new_sway(7.0, 8.0, 0.8, 1.2)]
+
+## 本体の小刻みな揺れ(1軸ぶん)
+func _new_sway(turn_min : float, turn_max : float, speed_min : float, speed_max : float) -> Dictionary:
+	return {"phase": _rng.randf() * TAU, "turn": deg_to_rad(_rng.randf_range(turn_min, turn_max)),
+			"speed": _rng.randf_range(speed_min, speed_max), "min": speed_min, "max": speed_max, "change": 150}
+
+func _sway_step(sway : Dictionary, offset : float, limit : float) -> float:
+	sway["change"] -= 1
+	if sway["change"] <= 0:
+		sway["change"] = _rng.randi_range(120, 200)
+		sway["speed"] = _rng.randf_range(sway["min"], sway["max"])
+		sway["turn"] = absf(sway["turn"]) * (1.0 if _rng.randf() < 0.5 else -1.0)
+	sway["phase"] += sway["turn"]
+	var move : float = sway["speed"] * sin(sway["phase"]) * SRC_SCALE
+	# 端まで来たら、中央へ戻る
+	if absf(offset) > limit:
+		move -= signf(offset) * 1.4
+	return move
+
+func _run_form3() -> void:
+	var view := CameraView.visible_rect(_boss)
+	var home := Vector2(view.get_center().x, view.position.y + 100.0 * SRC_SCALE + 30.0)
+	if _frame < 60:
+		_follow = 0.07
+		_target = home
+		return
+	var at := _boss.global_position
+	_follow = 1.0
+	_target = at + Vector2(_sway_step(_sway[0], at.x - home.x, 50.0 * SRC_SCALE),
+			_sway_step(_sway[1], at.y - home.y, 34.0))
+	var time := _frame - 60
+	if time < GEAR_LENGTH:
+		_run_gear(time, at)
+	else:
+		_run_comb(time - GEAR_LENGTH, at, view)
+
+## 3-1: 玉の輪を連射する波が5つ。弾は 40F で止まり、40°曲がって加速する(波ごとに曲がる向きが逆)
+func _run_gear(time : int, at : Vector2) -> void:
+	var src := _src()
+	var wave := GEAR_WAVES.find(time)
+	if wave >= 0:
+		if wave == 0:
+			_gear_sign = 1.0 if _rng.randf() < 0.5 else -1.0
+		var v_min : float = [5.0, 6.0, 6.5, 7.0][src] * 0.9
+		_waves.append({"age": 0, "left": GEAR_VOLLEYS[wave], "sign": _gear_sign, "angle": _rng.randf() * TAU,
+				"speed": _rng.randf_range(v_min, v_min + 0.45), "scene": BALL_BLUE if wave % 2 == 0 else BALL_RED})
+		_gear_sign = -_gear_sign
+	var way : int = [8, 10, 12, 14][src]
+	var accel : float = [0.08, 0.16, 0.18, 0.20][src] * SRC_ACCEL
+	for w in _waves:
+		if w["left"] <= 0:
+			continue
+		if w["age"] % GEAR_VOLLEY_EVERY == 0:
+			w["left"] -= 1
+			for k in way:
+				var angle : float = w["angle"]
+				var ball := _exact(w["scene"], w["speed"] * SRC_SPEED)
+				var stop := _step(40.0 / 60.0, 0.0, Tween.TRANS_LINEAR)
+				var go := _step(1.2, 0.0, Tween.TRANS_LINEAR, Tween.EASE_IN, BulletStep.TurnMode.ADD, 40.0 * w["sign"])
+				go.target_speed = accel * 1.2
+				var motion : Array[BulletStep] = [stop, go]
+				ball.motion = motion
+				_shoot(ball, angle, at + Vector2.from_angle(angle) * 25.0 * SRC_SCALE)
+				w["angle"] += TAU / way
+			w["angle"] -= TAU / way * 0.333 * w["sign"]
+		w["age"] += 1
+
+## 3-2: 青と赤の2組の回る発射点から玉を撃ち、玉は進みながら直角に米を撒き続ける(櫛のような螺旋)
+func _new_arm(blue : bool, sign_ : float) -> Dictionary:
+	return {"blue": blue, "angle": _rng.randf() * TAU, "count": 0, "time": 0,
+			"turn": deg_to_rad(5.7 if blue else -9.789) * sign_,
+			"shed_angle": (-PI / 2.0 if blue else PI / 2.0) * sign_,
+			"wait": _reverse_wait(), "reversing": 0, "turn_add": 0.0, "shed_add": 0.0}
+
+func _reverse_wait() -> int:
+	return 1050 + 200 * _rng.randi_range(0, 3)
+
+func _run_comb(time : int, at : Vector2, view : Rect2) -> void:
+	var src := _src()
+	if time == 0:
+		_arm_sign = 1.0 if _rng.randf() < 0.5 else -1.0
+		_arms.append(_new_arm(true, _arm_sign))
+	elif time == RED_DELAY:
+		_arms.append(_new_arm(false, _arm_sign))
+	var every : int = [26, 13, 13, 13][src]
+	for arm in _arms:
+		# ときどき、208F かけて回転が逆になる
+		if arm["reversing"] > 0:
+			arm["reversing"] -= 1
+			arm["turn"] += arm["turn_add"]
+			arm["shed_angle"] += arm["shed_add"]
+			if arm["reversing"] == 0:
+				arm["wait"] = _reverse_wait()
+		else:
+			arm["wait"] -= 1
+			if arm["wait"] <= 0:
+				arm["reversing"] = REVERSE_TIME
+				arm["turn_add"] = -2.0 * arm["turn"] / REVERSE_TIME
+				arm["shed_add"] = -2.0 * arm["shed_angle"] / REVERSE_TIME
+		if arm["time"] % every == 0:
+			# 最初の13発は1方向、そのあとは向かい合う2方向
+			for k in (1 if arm["count"] < 13 else 2):
+				_shoot_carrier(arm, arm["angle"] + PI * k, at)
+			arm["count"] += 1
+			arm["angle"] += arm["turn"]
+		arm["time"] += 1
+	_run_carriers(view)
+
+func _shoot_carrier(arm : Dictionary, angle : float, at : Vector2) -> void:
+	var src := _src()
+	var blue : bool = arm["blue"]
+	var speed : float = ([4.1, 6.2, 6.2, 6.2] if blue else [3.5, 5.3, 5.3, 5.3])[src]
+	var from := at + Vector2.from_angle(angle) * 27.0 * SRC_SCALE + Vector2(0, 11.0 * SRC_SCALE)
+	var before := get_tree().get_node_count_in_group("enemy_bullet")
+	_shoot(_exact(BALL_BLUE if blue else BALL_RED, speed * SRC_SPEED), angle, from)
+	var bullets := get_tree().get_nodes_in_group("enemy_bullet")
+	if bullets.size() > before:
+		var shed : int = ([13, 6, 5, 3] if blue else [15, 8, 6, 4])[src]
+		_carriers.append({"node": bullets[bullets.size() - 1], "angle": angle + arm["shed_angle"], "age": 0,
+				"every": maxi(roundi(shed / bullet_speed_scale), 2), "blue": blue})
+
+func _run_carriers(view : Rect2) -> void:
+	var accel : float = [0.07, 0.09469, 0.09469, 0.09469][_src()] * SRC_ACCEL
+	for i in range(_carriers.size() - 1, -1, -1):
+		var carrier := _carriers[i]
+		var bullet = carrier["node"]
+		# 画面の外へ出た・焼かれた・返された玉は、もう撒かない
+		if not is_instance_valid(bullet) or bullet.is_queued_for_deletion() or bullet.get("_state") != 0 \
+				or not view.has_point(bullet.global_position):
+			_carriers.remove_at(i)
+			continue
+		if carrier["age"] % carrier["every"] == 0:
+			var rice : PackedScene = RICE_BLUE if carrier["blue"] else RICE
+			_shoot(_exact(rice, 1.45679 * SRC_SPEED, accel), carrier["angle"], bullet.global_position)
+		carrier["age"] += 1
+
+# ---------------------------------------------------------------- 第3形態の守り
+
+## ボム(このゲームではイグナイト)の発動中は、本体が無敵になる
+func _set_guard(on : bool) -> void:
+	if on == _guarding:
+		return
+	_guarding = on
+	_boss.hurtbox.set_deferred("monitoring", not on)
+	_boss.hurtbox.set_deferred("monitorable", not on)
+	_boss.hp_component.damage_lock = on
+	if _shield == null:
+		_shield = Node2D.new()
+		_shield.z_index = 4
+		_shield.draw.connect(func() -> void:
+			_shield.draw_circle(Vector2.ZERO, 95.0, Color(0.3, 1.0, 0.8, 0.14))
+			_shield.draw_arc(Vector2.ZERO, 95.0, 0.0, TAU, 64, Color(0.7, 1.0, 0.9, 0.85), 2.5))
+		_boss.add_child(_shield)
+	_shield.visible = on

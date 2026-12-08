@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://boss_phase.gd" id="boss_phase"]
 [ext_resource type="Script" path="res://Component/Beam/beam_shooter.gd" id="beam"]
 [ext_resource type="Script" path="res://Component/Boss/States/boss_center_state.gd" id="st_center"]
+[ext_resource type="Script" path="res://Component/Boss/States/boss_missile_state.gd" id="st_missile"]
 [ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3x_fan_p1.tres" id="fan1"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3x_fan_p2.tres" id="fan2"]
@@ -63,6 +64,10 @@ shooter = NodePath("../../EnemyShooterComponent")
 patterns = Array[ExtResource("shot")]([ExtResource("fan1"), ExtResource("fan2"), ExtResource("fan3")])
 target_ratio = Vector2(0.5, 0.3)
 fire_time = 6.0
+next_state = "XMissile"
+
+[node name="XMissile" type="Node" parent="StateMachine"]
+script = ExtResource("st_missile")
 next_state = "XStorm"
 
 [node name="XSwirl" type="Node" parent="StateMachine" unique_id=1840000302 node_paths=PackedStringArray("shooter")]

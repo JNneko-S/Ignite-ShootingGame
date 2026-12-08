@@ -423,6 +423,8 @@ func _way_angles(count : int) -> Array[float]:
 func _fire_volley(angles : Array) -> void:
 	if not _is_alive:
 		return
+	# 連射の2発目からは遅れて撃つので、そのあいだに消えた敵を、ロックから先に外す(消えた敵を渡すとエラーになる)
+	lock_targets.assign(lock_targets.filter(func(t) -> bool: return is_instance_valid(t)))
 	_fire_options()
 	if _is_lock_shooting():
 		if not lock_targets.is_empty():

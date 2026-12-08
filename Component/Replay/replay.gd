@@ -237,6 +237,15 @@ func begin_recording(stage_scene : String) -> void:
 	_last_score = 0
 	_last_kills = 0
 	_kills_before = 0
+	# 記録の途中で始め直したとき(1面の RETRY)の、前の分を残さない
+	_buf = PackedByteArray()
+	_checks = PackedInt64Array()
+	_frames = 0
+	_last_deaths = 0
+
+## ポーズの RETRY で記録を終える(RETRY に数えない1面で、出撃し直しにもしないとき)
+func stop_for_retry() -> void:
+	_finish_recording("RETRY")
 
 ## ゲームオーバーの画面が出た(ゲームが止まった)
 func note_game_over() -> void:

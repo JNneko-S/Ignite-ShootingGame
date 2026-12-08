@@ -1147,7 +1147,7 @@ func _set_banner() -> void:
 	_set_epilogue()
 
 ## スタッフロールのあとの、ひと幕を決める(二周目へ進むかを決める前に呼ぶ)
-##   NORMAL をクリア → Union の影と「HARD に挑戦し、二周目をクリアしてみよう...」
+##   二周目の NORMAL 以下をクリア → Union の影と「HARD に挑戦し、二周目をクリアしてみよう...」
 ##   一周目を、コンティニュー(か RETRY)してクリア → 「一周目をノーコンティニューでクリアすると...？」
 ##   二周目の HARD 以上をクリアしたが、裏ボスの条件を満たさず、裏ボスをまだ一度も倒していない → B エンドの条件を明かす
 func _set_epilogue() -> void:
@@ -1159,11 +1159,10 @@ func _set_epilogue() -> void:
 		# アシストを使ったクリア: Union の影も B エンドの条件も見せず、アシストを外して挑むよう背中を押す
 		StaffRoll.epilogue = EndingEpilogue.Kind.ASSIST_HINT
 		return
-	if DifficultyTuning.chosen() == 1:
-		# NORMAL: Union の影を見せて、HARD の二周目へ誘う(一周目でコンティニューしていれば、その匂わせも添える)
+	if RunConfig.loop >= 2 and DifficultyTuning.chosen() <= 1:
+		# 二周目の NORMAL 以下(EASY・NORMAL): Union の影を見せて、HARD の二周目へ誘う
 		StaffRoll.epilogue = EndingEpilogue.Kind.HARD_HINT
 		StaffRoll.b_skippable = true
-		StaffRoll.with_loop_hint = RunConfig.loop == 1 and not RunConfig.can_enter_second_loop()
 		return
 	if RunConfig.loop == 1 and not RunConfig.can_enter_second_loop():
 		StaffRoll.epilogue = EndingEpilogue.Kind.LOOP_HINT

@@ -100,8 +100,8 @@ func _physics_process(delta : float) -> void:
 func _explode() -> void:
 	_done = true
 	var tree := get_tree()
-	Explosion.spawn(tree, Explosion.EXPLOSIVE, global_position, 1.5)
-	Explosion.spawn(tree, Explosion.WAVE, global_position, 1.0)
+	_in_front(Explosion.spawn(tree, Explosion.EXPLOSIVE, global_position, 1.5))
+	_in_front(Explosion.spawn(tree, Explosion.WAVE, global_position, 1.0))
 	var beam := BeamShooter.new()
 	beam.autostart = false
 	beam.aim_at_player = true
@@ -123,8 +123,14 @@ func _explode() -> void:
 ## 撃ったボスがいなくなった: 小さく爆発して消える
 func _fizzle() -> void:
 	_done = true
-	Explosion.spawn(get_tree(), Explosion.ZAKO, global_position, 1.0)
+	_in_front(Explosion.spawn(get_tree(), Explosion.ZAKO, global_position, 1.0))
 	queue_free()
+
+## ミサイルの爆発は、ミサイルと同じ高さに出す(ふつうの爆発だと、ボスの機体の下に隠れる)
+func _in_front(effect : Node2D) -> void:
+	if effect:
+		effect.z_as_relative = false
+		effect.z_index = z_index
 
 func _draw() -> void:
 	# 噴射の光(ミサイルの後ろ)。弾の中でも見分けやすいように
