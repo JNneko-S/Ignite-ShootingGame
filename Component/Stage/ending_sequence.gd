@@ -9,6 +9,8 @@ class_name EndingSequence
 ##      弾幕を避けながら、オプション(と自機のショット)で撃ち落とす
 ##   4. ステージの最初(地上の出口)を抜けると雲の上へ。自機は上を向き直し、上から降りてきた母艦のアームに回収される
 ##   5. 母艦と一緒に飛び去って、白くなり、ゲームクリア(タイトルへ)
+##   二周目の HARD と ANOTHER は、2・3(緊急事態と脱出)の代わりに、ネクサニア・ディザスター戦(_disaster)。倒すと 4 へ。
+##   Bエンドの条件を満たしているときは、Union が優先(ディザスターは出ず、2・3 から)
 ##   Bエンド(GameManager.end_b_conditions_met)のときは、回収されようとした瞬間に、変化が起きる(_b_end_event)
 
 const STAFF_ROLL := "res://GameScene/Ending/staff_roll.tscn"
@@ -24,6 +26,16 @@ const M_HOLD := preload("res://Resources/MovePatterns/Stage4/m4_scramble_hold.tr
 const M_BOMBER := preload("res://Resources/MovePatterns/Stage4/m4_bomber_down.tres")
 ## 裏ボス Union(Bエンド)。重い(3D のモデル)ので、Bエンドのときだけ、ラスボスを倒したところで読み込む
 const UNION_SCENE := "res://GameScene/Enemy/SECRET/union_boss.tscn"
+## 二周目の脱出の代わりに出る、ネクサニア・ディザスターと、その背景
+const DISASTER_SCENE := "res://GameScene/Enemy/EmeraldDoom/emerald_doom_v2.tscn"
+const _ShaftScroll := preload("res://Component/Stage/shaft_scroll.gd")
+## ディザスター戦の背景の速さ(ステージの背景の速さの何倍か)
+## ディザスター戦のデバフ: 攻撃力は、イグナイトのこのレベルより上がらない
+const DISASTER_POWER_LEVEL_CAP : int = 3
+## ディザスターが飛び出すのは撃破の何秒後か・弧を描いて上へ戻る時間(秒)
+const DISASTER_EMERGE_AT : float = 1.2
+const DISASTER_ARC_TIME : float = 1.8
+const DISASTER_SCROLL_SCALE : float = 6.0
 const WARNING_SCENE := preload("res://GameScene/UI/warning_display.tscn")
 const _BlackWave := preload("res://GameScene/Effect/black_wave.gd")
 const _FireFx := preload("res://GameScene/Effect/fire_fx.gd")
@@ -74,6 +86,9 @@ var _union_scene : PackedScene
 ## 裏ボス戦が終わった(勝ったら true。負けたら false で、A エンドで終える)
 signal union_battle_over(won : bool)
 var _union_over : bool = false
+## 脱出で自機が下を向いているか(ディザスター戦のあとは、上を向いたまま)
+var _flipped : bool = true
+var _shaft : Node2D
 
 func _ready() -> void:
 	PauseMenu.union_mode = false
@@ -99,6 +114,8 @@ func _process(delta : float) -> void:
 			_cables[i].points = PackedVector2Array([top, top.lerp(hook, _cable_reach)])
 
 func _on_final_boss_defeated() -> void:
+	_dismiss_zako()
+	_bullets_to_score() # StageRunner が弾を消すより先に呼ばれる
 	var gm := get_tree().current_scene as GameManager
 	# Bエンド(裏ボス Union)は、二周目の HARD と ANOTHER だけ。一周目と、EASY・NORMAL は、条件を満たしても A エンド
 	_b_end = (gm != null and gm.end_b_conditions_met() and DifficultyTuning.chosen() >= 2) or DebugTools.force_b_end
@@ -132,13 +149,233 @@ func _on_final_boss_defeated() -> void:
 			finale = node
 	if _b_end:
 		_union_scene = load(UNION_SCENE) as PackedScene # 裏ボスを先に読み込んでおく(画面が揺れている今のうちに)
-	if finale:
+	# ネクサニア・ディザスターは、二周目の HARD と ANOTHER だけ。裏ボス Union の条件を満たしていたら、Union が優先
+	var disaster := RunConfig.loop >= 2 and DifficultyTuning.chosen() >= 2 and not _b_end and not _PracticeRun.active
+	if DebugTools.force_disaster:
+		DebugTools.force_disaster = false
+		disaster = true
+		_b_end = false
+	if finale and disaster:
+		finale.quick = true
+	if finale and not finale.done:
 		await finale.finished
 	else:
 		await get_tree().create_timer(5.0, false).timeout
-	await _emergency()
-	await _escape()
+	if disaster:
+		await _disaster(finale)
+	else:
+		await _emergency()
+		await _escape()
 	await _pickup()
+
+# ---------------------------------------------------------------- 二周目: ネクサニア・ディザスター戦
+
+## ラスボスが爆発した下から、ディザスターが飛び出して、弧を描いて画面の上へ。背景は鉄の通路が下へ高速で流れ続ける。
+## 倒すまで続く
+func _disaster(finale : NucleoFinale) -> void:
+	var tree := get_tree()
+	_cap_power(DISASTER_POWER_LEVEL_CAP) # ゲージが最大になる前に掛ける
+	_dismiss_zako() # このあと撃てるようになるので、その前に、残った雑魚がいないようにする
+	_bullets_to_score()
+	_flipped = false
+	_quiet_alarm() # 回収の場面が、静める相手
+	var view := CameraView.visible_rect(tree.current_scene as CanvasItem)
+	var from := Vector2(view.get_center().x, view.position.y + view.size.y * 0.3)
+	if is_instance_valid(finale) and finale.get_parent() is Node2D:
+		from = (finale.get_parent() as Node2D).global_position
+	from.x = clampf(from.x, view.position.x + 80.0, view.end.x - 80.0)
+	from.y = clampf(from.y, view.position.y + 120.0, view.position.y + view.size.y * 0.55)
+	_white_flash() # 倒した瞬間のフラッシュ。明けたときには、もう通路が流れている
+	_start_shaft()
+	# 爆発(このあとヌクレオは、NucleoFinale が爆発させ続ける)
+	var camera := StageCamera.of(tree.current_scene)
+	if camera:
+		camera.shake(14.0, 1.0)
+	Explosion.spawn(tree, Explosion.WAVE, from, 3.2)
+	# ラスボスで止めたイグナイトと射撃を戻して、ゲージは最大から
+	var gm := tree.current_scene as GameManager
+	if gm and gm.ignite:
+		gm.ignite.value = gm.ignite.max_value()
+		gm.ignite._update(true)
+	if is_instance_valid(_player):
+		_player.ignite_locked = false
+	EnemyShooter.release_fire()
+	# ヌクレオが爆発している最中に、その下から飛び出す
+	await tree.create_timer(DISASTER_EMERGE_AT, false).timeout
+	var boss := _spawn_disaster()
+	if is_instance_valid(boss) and is_instance_valid(_shaft):
+		_shaft.follow = boss # ディザスターが動くと、背景も少し動く
+	if boss == null:
+		return
+	var died := [false]
+	boss.died.connect(func(_e : Enemy) -> void:
+		_bullets_to_score() # 爆発が弾を消すより先に、アイテムに変える
+		died[0] = true, CONNECT_ONE_SHOT)
+	var side := -1.0 if from.x > view.get_center().x else 1.0
+	var out := from + Vector2(side * 130.0, 150.0)
+	out.y = minf(out.y, view.position.y + view.size.y * 0.62) # 自機のいる下のほうまでは行かない
+	var full_scale := boss.scale
+	var z := boss.z_index
+	var burn_left := 0.0
+	var nucleo : Node2D = null
+	if is_instance_valid(finale):
+		nucleo = finale.get_parent() as Node2D
+		burn_left = maxf(finale.quick_burn_time - DISASTER_EMERGE_AT, 0.0)
+	# ヌクレオより奥(下)に描いて、下からくぐり出るように
+	if nucleo and nucleo.get_parent() == boss.get_parent():
+		boss.z_index = nucleo.z_index
+		boss.get_parent().move_child(boss, nucleo.get_index())
+	# 撃ち始め(と、体力が削れ始めるの)は、上に着いてから
+	for child in boss.get_children():
+		if child.get(&"start_after") != null:
+			child.set(&"start_after", burn_left + DISASTER_ARC_TIME + 0.5)
+	boss.global_position = from
+	boss.scale = full_scale * 0.4
+	Explosion.spawn(tree, Explosion.WAVE, from, 2.4)
+	if camera:
+		camera.shake(10.0, 0.5)
+	var burst := boss.create_tween().set_parallel(true)
+	burst.tween_property(boss, "global_position", out, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	burst.tween_property(boss, "scale", full_scale * 0.8, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# ヌクレオが爆発し終わるまで、そこで待つ
+	while is_instance_valid(finale) and not finale.burned:
+		await tree.process_frame
+	# 爆発し終わった: 横へふくらむ弧を描いて、画面の上部の中央へ
+	if is_instance_valid(boss):
+		burst.kill()
+		var home := Vector2(view.get_center().x, view.position.y + 150.0)
+		var start := boss.global_position
+		var bend_a := start + Vector2(side * 220.0, 40.0)
+		var bend_b := home + Vector2(side * 240.0, -20.0)
+		boss.z_index = z
+		boss.get_parent().move_child(boss, -1)
+		var fly := boss.create_tween().set_parallel(true)
+		fly.tween_method(func(t : float) -> void:
+			if is_instance_valid(boss):
+				boss.global_position = start.bezier_interpolate(bend_a, bend_b, home, t), 0.0, 1.0, DISASTER_ARC_TIME)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		fly.tween_property(boss, "scale", full_scale, DISASTER_ARC_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# ラスボスの撃破のごほうび(少し遅れて出る)も、自動で回収する
+	CinematicSafety.collect_items(tree)
+	while not died[0] and is_instance_valid(boss):
+		await tree.process_frame
+	# 倒した: すぐに曲を止めて、通路を抜けてステージの最初の場所へ
+	for node in tree.current_scene.find_children("*", "AudioStreamPlayer", true, false):
+		if node is StageBGM:
+			(node as StageBGM)._kill_fade()
+			(node as StageBGM).stop()
+	tree.call_group("enemy_bullet", "vanish", 0.2)
+	if gm:
+		gm._lock_ignite()
+	_cap_power(IgniteGauge.MAX_LEVEL)
+	await _arrive_at_start()
+	while is_instance_valid(boss):
+		await tree.process_frame
+
+## 自機の攻撃力に使うイグナイトのレベルの上限を変える
+func _cap_power(level : int) -> void:
+	if not is_instance_valid(_player):
+		return
+	_player.power_level_cap = level
+	var gm := get_tree().current_scene as GameManager
+	if gm:
+		gm._apply_level_stats()
+
+## ラスボスを倒した: ラスボス戦で呼ばれた雑魚は、もう撃たずに消える。
+## まだ "enemy" グループに入っていない(出てきたばかりの)雑魚は StageRunner の片付けから漏れて、撃ち続けるので、ここで全部拾う
+func _dismiss_zako() -> void:
+	for node in get_tree().current_scene.find_children("*", "Enemy", true, false):
+		var enemy := node as Enemy
+		if enemy == null or enemy._is_dead or enemy.boss_reach_time >= 0.0:
+			continue
+		for shooter in enemy.find_children("*", "", true, false):
+			if shooter is EnemyShooter or shooter is BeamShooter:
+				shooter.process_mode = Node.PROCESS_MODE_DISABLED
+				shooter.queue_free()
+		enemy.remove_from_group("enemy")
+		var fade := enemy.create_tween()
+		fade.tween_property(enemy, "modulate:a", 0.0, 0.6)
+		fade.tween_callback(enemy.queue_free)
+
+## ラスボスを倒した: 残っている敵弾を全部スコアアイテムに変えて、落ちているアイテムも自動で回収する
+func _bullets_to_score() -> void:
+	CinematicSafety.bullets_to_items(get_tree())
+	CinematicSafety.collect_items(get_tree())
+
+## 画面全体の白いフラッシュ
+func _white_flash() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	var rect := ColorRect.new()
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.color = Color(1.0, 1.0, 1.0, GameSettings.flash_scale())
+	layer.add_child(rect)
+	var fade := layer.create_tween()
+	fade.tween_interval(0.05)
+	fade.tween_property(rect, "color:a", 0.0, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fade.tween_callback(layer.queue_free)
+
+## 通路の終わりが上から下へ抜けて、ステージの最初の場所が、流れてきて止まる
+func _arrive_at_start() -> void:
+	var scroller := get_tree().get_first_node_in_group("background_scroller") as BackgroundScroller
+	if scroller == null or not is_instance_valid(_shaft):
+		return
+	var height := CameraView.visible_rect(scroller).size.y
+	var time := 2.0 * height / maxf(_shaft.target_speed, 1.0) # 通路と同じ速さで入ってきて、止まる
+	scroller.external_control = true
+	scroller._looping = false
+	var origin := scroller._origin_y
+	scroller.position.y = origin - height
+	var arrive := create_tween().set_parallel(true)
+	arrive.tween_method(func(v : float) -> void:
+		scroller.position.y = origin - height + v
+		if is_instance_valid(_shaft):
+			_shaft.reveal = v, 0.0, height, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	arrive.tween_property(_shaft, "target_speed", 0.0, time)
+	await arrive.finished
+	if is_instance_valid(_shaft):
+		_shaft.queue_free()
+
+func _spawn_disaster() -> Enemy:
+	if _runner == null or not is_instance_valid(_runner):
+		return null
+	var scene := load(DISASTER_SCENE) as PackedScene
+	var event := SpawnEvent.new()
+	event.enemy_scene = scene
+	event.is_boss = true
+	event.boss_name = "ネクサニア・ディザスター"
+	event.boss_phase_thresholds = [0.537, 0.28] as Array[float]
+	event.boss_time_bonus = true
+	var found : Array = []
+	var on_spawn := func(enemy : Enemy, _name : String, _thresholds : Array[float]) -> void: found.append(enemy)
+	_runner.boss_spawned.connect(on_spawn)
+	_runner.spawn(event, 0)
+	_runner.boss_spawned.disconnect(on_spawn)
+	if found.is_empty():
+		return null
+	var boss := found[0] as Enemy
+	# 体力は、戦闘曲に合わせたシーンの値のまま(ステージの倍率は掛けない)
+	var base := scene.instantiate()
+	var base_hp := (base.get_node("HPComponent") as HPComponent).max_hp
+	base.free()
+	var hp := boss.get_node("HPComponent") as HPComponent
+	hp.max_hp = base_hp
+	hp.hp = base_hp
+	return boss
+
+## 背景: ステージの背景の上(敵や自機より下)に、鉄の通路を重ねて、下へ流し始める
+func _start_shaft() -> void:
+	var scroller := get_tree().get_first_node_in_group("background_scroller") as BackgroundScroller
+	_shaft = _ShaftScroll.new()
+	_shaft.z_index = 0 # Scroller のすぐ後ろに置くので、背景の全部より手前、敵や自機より下
+	if scroller:
+		_shaft.target_speed = scroller.scroll_speed * DISASTER_SCROLL_SCALE
+		scroller.get_parent().add_child(_shaft)
+		scroller.get_parent().move_child(_shaft, scroller.get_index() + 1)
+	else:
+		get_tree().current_scene.add_child(_shaft)
 
 # ---------------------------------------------------------------- 2. 緊急事態
 
@@ -306,9 +543,12 @@ func _pickup() -> void:
 	if is_instance_valid(_player):
 		_player.set_physics_process(false)
 		var settle := create_tween().set_parallel(true)
-		settle.tween_property(_player, "rotation_degrees", 360.0, 0.6).from(180.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if _flipped:
+			settle.tween_property(_player, "rotation_degrees", 360.0, 0.6).from(180.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		settle.tween_property(_player, "global_position", Vector2(view.get_center().x, view.end.y - view.size.y * 0.22), 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tree.create_timer(1.8, false).timeout
+	if is_instance_valid(_shaft):
+		_shaft.queue_free() # 空に隠れたので、片付ける
 	if _b_end:
 		HudFader.cinematic(tree, true, 0.6) # Bエンド: 母艦が来るところから、Union が咆哮し終わるまで、UI を全部隠す
 	# 母艦が上から降りてくる

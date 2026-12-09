@@ -16,6 +16,7 @@ const RICE := preload(_DIR + "rice_red.tscn")
 const RICE_BLUE := preload(_DIR + "rice_blue.tscn")
 const BALL_RED := preload(_DIR + "ball_red.tscn")
 const BALL_BLUE := preload(_DIR + "ball_blue.tscn")
+const _DoomWave := preload("res://Component/Boss/doom_wave.gd")
 const FIRE := preload("res://GameScene/Bullet/E_medium_flamy.tscn")
 const CLONE := preload("res://GameScene/Enemy/EmeraldDoom/doom_clone.tscn")
 ## 大きいビットを1機撃ち出す間隔(F)と、軌道に乗るまでの時間(F)
@@ -123,9 +124,23 @@ func _play_battle_music() -> void:
 		bgm._kill_fade()
 		bgm._play_music(battle_music)
 		bgm.volume_db = bgm._base_volume + battle_music_volume_db
+		# この曲はループさせない。流れきったら、自爆する
+		if "loop" in bgm.stream:
+			bgm.stream.loop = false
+		if not bgm.finished.is_connected(_on_music_finished):
+			bgm.finished.connect(_on_music_finished.bind(bgm))
 		var form := _controller.current_phase() if _controller else 0
 		if form > 0:
 			bgm.seek(FORM_TIMES[clampi(form, 0, 2)])
+
+## 戦闘曲が終わった: 自爆する(倒したことにはならないので、点は入らない)
+func _on_music_finished(bgm : StageBGM) -> void:
+	if bgm.stream != battle_music or _boss == null or _boss._is_dead:
+		return
+	_boss.set_meta(&"self_destruct", true)
+	_boss.hp_component.damage_lock = false
+	_boss.hp_component.hp_floor = 0
+	_boss.hp_component.apply_damage(_boss.hp_component.hp)
 
 func _exit_tree() -> void:
 	_remove_clones()
@@ -184,7 +199,9 @@ func _enter_form(form : int) -> void:
 		1:
 			_target = view.get_center()
 			_spawn_clones()
-		_: _start_form3()
+		_:
+			_DoomWave.spawn(_boss) # 第3形態: 波動が出て、画面が一瞬揺れて歪む
+			_start_form3()
 
 func _next_attack(index : int) -> void:
 	_attack = index

@@ -1109,7 +1109,6 @@ time = 41.0
 
 [sub_resource type="Resource" id="ix8"]
 script = ExtResource("ice_script")
-x = 250.0
 time = 45.0
 
 [sub_resource type="Resource" id="ix9"]
@@ -1169,7 +1168,6 @@ time = 103.0
 
 [sub_resource type="Resource" id="ix20"]
 script = ExtResource("ice_script")
-x = 250.0
 time = 108.0
 
 [sub_resource type="Resource" id="ix21"]

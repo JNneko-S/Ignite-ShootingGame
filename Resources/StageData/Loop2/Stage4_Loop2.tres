@@ -1,8 +1,6 @@
 [gd_resource type="Resource" script_class="StageData" format=3 uid="uid://fmuprwxsfbnx"]
 
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="3_sy4tp"]
-[ext_resource type="Script" path="res://Component/Stage/shadow_swans_event.gd" id="shadow_swans_script"]
-[ext_resource type="Script" path="res://Component/Stage/shadow_swan_event.gd" id="shadow_swan_script"]
 [ext_resource type="Resource" uid="uid://dmfinvkyfy5yb" path="res://Resources/MovePatterns/Stage4/m4_bomber_down.tres" id="22_awoan"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/carrier_kai.tscn" id="23_b06xr"]
 [ext_resource type="Resource" uid="uid://bilndlbhn0r38" path="res://Resources/MovePatterns/Stage4/m4_bomber_side.tres" id="24_p56hy"]
@@ -21,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/turret_ground_kai.tscn" id="e_turret"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/conveyor_wagon.tscn" id="e_wagon"]
 [ext_resource type="Resource" uid="uid://dvorcwn7qs45n" path="res://Resources/MovePatterns/Stage1/m1_wall_hold.tres" id="m_wall_hold"]
+[ext_resource type="Script" uid="uid://c7qacixncjyv6" path="res://Component/Stage/shadow_swans_event.gd" id="shadow_swans_script"]
+[ext_resource type="Script" uid="uid://cgl7xdqixqksh" path="res://Component/Stage/shadow_swan_event.gd" id="shadow_swan_script"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 [ext_resource type="Script" uid="uid://cebo166p6gckc" path="res://stage_signal_event.gd" id="signal_script"]
 [ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="spawn_script"]
@@ -636,6 +636,14 @@ script = ExtResource("wait_script")
 timeout = 6.0
 time = 146.0
 
+[sub_resource type="Resource" id="swans_shadow"]
+script = ExtResource("shadow_swans_script")
+time = 141.1
+
+[sub_resource type="Resource" id="blood_shadow"]
+script = ExtResource("shadow_swan_script")
+time = 146.1
+
 [sub_resource type="Resource" id="c_warning"]
 script = ExtResource("signal_script")
 signal_name = "warning"
@@ -1076,14 +1084,6 @@ interval = 0.35
 offset = Vector2(-90, 30)
 offset_step = Vector2(90, 0)
 time = 164.0
-
-[sub_resource type="Resource" id="blood_shadow"]
-script = ExtResource("shadow_swan_script")
-time = 146.1
-
-[sub_resource type="Resource" id="swans_shadow"]
-script = ExtResource("shadow_swans_script")
-time = 141.1
 
 [resource]
 script = ExtResource("stage_script")

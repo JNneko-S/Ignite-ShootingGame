@@ -262,6 +262,8 @@ const LOOP2_EXTRA_ITEMS := Vector2i(2, 5)
 const _UnionWhisper := preload("res://Component/Stage/union_whisper.gd")
 
 func on_enemy_killed(enemy : Enemy) -> void:
+	if enemy.has_meta(&"self_destruct"):
+		return # 自爆(時間切れ): 倒した数・実績・点に入れない
 	kill_count += 1
 	Achievements.on_enemy_killed(enemy, game_manager)
 	_UnionWhisper.on_kill(enemy, game_manager) # ANOTHER 4面: MAXイグナイトで中ボスを倒すと、Union の声がかすかに聞こえる

@@ -25,7 +25,7 @@ shadow_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_jhy2k"]
 font = ExtResource("14_3ranr")
-font_color = Color(0, 0, 0, 1)
+font_color = Color(0.31923908, 0, 0.022215892, 1)
 outline_size = 4
 shadow_size = 3
 shadow_color = Color(0, 0, 0, 1)
@@ -131,7 +131,7 @@ offset_left = 139.0
 offset_top = -295.0
 offset_right = 238.0
 offset_bottom = -277.0
-text = "v0.97 Beta"
+text = "v0.98 EVAC"
 label_settings = SubResource("LabelSettings_jhy2k")
 
 [node name="Bar" type="ColorRect" parent="Menu" unique_id=1500000002]

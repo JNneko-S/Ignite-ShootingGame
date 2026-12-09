@@ -6,7 +6,7 @@ class_name DebugPanel
 ##   1 無敵 / 2 イグナイト Lv+1 / 3 Lv-1 / 4 全部最大(ゲージ・子機・ロック速度)
 ##   5 中ボスへ / 6 ボスへ(ステージを読み直して、その少し前から。出撃の演出はしない)
 ##   7 ボスを次の形態へ(最後の形態なら倒す) / 8 スロー(1 → 0.5 → 0.25) / 9 当たり判定の表示
-##   0 画面の弾を消す / - 画面の雑魚を倒す / P 次のステージへ(点数・残機・ゲージなどを持ち越して、霧を抜けて入る) / K 隠しステージ Sea Ice へ(同じく持ち越して入る)
+##   0 ネクサニア・ディザスター戦へ(ラスボスを倒したところから。二周目になる) / B 画面の弾を消す / - 画面の雑魚を倒す / P 次のステージへ(点数・残機・ゲージなどを持ち越して、霧を抜けて入る) / K 隠しステージ Sea Ice へ(同じく持ち越して入る)
 ## パネルには、FPS・弾と敵の数・ステージの時間・ボスの HP などを出し続ける。
 
 ## ジャンプしたときに、中ボス・ボスが出る何秒前から始めるか
@@ -71,7 +71,8 @@ func _input(event : InputEvent) -> void:
 		KEY_7: _next_boss_phase()
 		KEY_8: _toggle_slow()
 		KEY_9: _toggle_hitboxes()
-		KEY_0: _clear_bullets()
+		KEY_0: _to_disaster()
+		KEY_B: _clear_bullets()
 		KEY_MINUS: _kill_zako()
 		KEY_P: _next_stage()
 		KEY_K: _to_sea_ice()
@@ -116,8 +117,8 @@ func _build_text() -> String:
 	lines.append("7 ボスを次の形態へ")
 	lines.append("8 スロー: x%.2f" % SLOW_STEPS[_slow_index])
 	lines.append("9 当たり判定: %s" % ("ON" if get_tree().debug_collisions_hint else "OFF"))
-	lines.append("0 弾消し  - 雑魚を倒す")
-	lines.append("P 次のステージへ")
+	lines.append("B 弾消し  - 雑魚を倒す")
+	lines.append("P 次のステージへ  0 ディザスター戦へ")
 	lines.append("K Sea Ice(隠しステージ)へ")
 	lines.append("L ラスボス戦へ  E エンディングへ  U 裏ボス(Union)戦へ")
 	lines.append("O プラクティス全解禁  C 隠し機体(COMPASS:32)解禁")
@@ -197,6 +198,7 @@ func _jump(boss : bool) -> void:
 ## ラスボス戦へ(ending がオンなら、ラスボスが出たらすぐ倒して、エンディングへ)。
 ## 今のステージの状態(自機・点数)を持ち越して、ラストステージのラスボスの少し前から始める
 func _to_final_boss(ending : bool) -> void:
+	DebugTools.force_disaster = false
 	var data = load(FINAL_STAGE).instantiate()
 	var runner := data.get_node_or_null("StageRunner") as StageRunner
 	var time := -1.0
@@ -216,6 +218,14 @@ func _to_final_boss(ending : bool) -> void:
 	get_tree().paused = false
 	StageCarry.save(get_tree())
 	SceneSwitcher.change(FINAL_STAGE)
+
+## ネクサニア・ディザスター戦へ: 二周目にして、ラスボスをすぐ倒す(難易度と Bエンドの条件は問わない)
+func _to_disaster() -> void:
+	RunConfig.loop = 2
+	DebugTools.force_b_end = false
+	DebugTools.union_direct = false
+	_to_final_boss(true)
+	DebugTools.force_disaster = true
 
 ## エンディングへ飛ぶとき: ラスボスが出てきたら、少し待ってから倒す
 func _watch_pending_ending() -> void:

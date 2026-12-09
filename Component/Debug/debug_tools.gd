@@ -20,3 +20,5 @@ static var pending_ending : bool = false
 static var force_b_end : bool = false
 ## オンなら、次のエンディングで、ラスボスの最期・緊急事態・脱出を飛ばして、すぐ回収の場面(裏ボス Union の登場)から始める。使ったら false に戻る
 static var union_direct : bool = false
+## オンなら、次のエンディングで、難易度などを問わず、ネクサニア・ディザスター戦にする。使ったら false に戻る
+static var force_disaster : bool = false

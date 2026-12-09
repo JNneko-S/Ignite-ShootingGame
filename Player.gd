@@ -198,6 +198,8 @@ var is_igniting : bool = false
 ## ゲージのレベルによる補正(GameManager が設定する)
 var level_move_scale : float = 1.0
 var level_power_scale : float = 1.0
+## 攻撃力に使うイグナイトのレベルの上限(ディザスター戦のデバフでは 3)。ゲージや、イグナイトの範囲・時間は変わらない
+var power_level_cap : int = IgniteGauge.MAX_LEVEL
 ## ショットの見た目のレベル(イグナイトのレベル。GameManager が設定する)。Lv2〜3 は平行な弾、Lv4〜5 はビーム
 var shot_look_level : int = 1
 ## 長押し(全レベル消費)で発動したイグナイトの、消費したレベル(発動中だけ。それ以外は 0。GameManager が設定する)。
@@ -276,7 +278,7 @@ var assist_max_shot : bool = false
 func ignite_power_scale() -> float:
 	if not is_igniting:
 		if assist_max_shot:
-			return ignite_damage_scale * max_ignite_power_scale * (max_ignite_level_power_scales[-1] if not max_ignite_level_power_scales.is_empty() else 1.0)
+			return ignite_damage_scale * max_ignite_power_scale * (max_ignite_level_power_scales[mini(max_ignite_level_power_scales.size(), power_level_cap) - 1] if not max_ignite_level_power_scales.is_empty() else 1.0)
 		return 1.0
 	return ignite_damage_scale * (max_ignite_power_scale if is_max_ignite() else 1.0) * max_ignite_level_scale()
 
@@ -289,7 +291,7 @@ func max_ignite_level_scale() -> float:
 		return ignite_tap_power_scale
 	if max_ignite_level_power_scales.is_empty():
 		return 1.0
-	return max_ignite_level_power_scales[clampi(max_ignite_level - 1, 0, max_ignite_level_power_scales.size() - 1)]
+	return max_ignite_level_power_scales[clampi(mini(max_ignite_level, power_level_cap) - 1, 0, max_ignite_level_power_scales.size() - 1)]
 
 # ---------------------------------------------------------------- MAXイグナイト
 

@@ -146,7 +146,7 @@ func _damage_enemies(muzzle : Vector2) -> void:
 	_query_shape.size = Vector2(_half_width * 2.0, _length)
 	_query.transform = Transform2D(0.0, muzzle + Vector2(0, -_length * 0.5))
 	var hits := get_world_2d().direct_space_state.intersect_shape(_query, MAX_HITS)
-	var damage := DPS[_level] * TICK * player.boost_power_scale() * player.max_ignite_level_scale()
+	var damage := DPS[mini(_level, player.power_level_cap)] * TICK * player.boost_power_scale() * player.max_ignite_level_scale()
 	var amount := maxi(roundi(damage), 1)
 	# 当たった順番は、実行するたびに変わる(敵を倒す順番で結果が変わらないように、位置の順に並べる)
 	var colliders := hits.map(func(hit : Dictionary): return hit.get("collider")).filter(func(node): return node != null)

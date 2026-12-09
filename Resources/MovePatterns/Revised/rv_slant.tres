@@ -7,10 +7,7 @@
 script = ExtResource("2")
 target = Vector2(360, 230)
 duration = 3.4
-x_trans = 0
-x_ease = 2
 y_trans = 1
-y_ease = 2
 
 [resource]
 script = ExtResource("1")

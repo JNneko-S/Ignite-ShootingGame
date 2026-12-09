@@ -10,7 +10,6 @@ duration = 1.5
 x_trans = 4
 x_ease = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
@@ -19,7 +18,6 @@ duration = 1.5
 x_trans = 4
 x_ease = 0
 y_trans = 1
-y_ease = 2
 
 [resource]
 script = ExtResource("1")

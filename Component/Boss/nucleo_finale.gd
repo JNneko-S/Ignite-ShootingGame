@@ -32,6 +32,12 @@ var _visual : Node2D
 var _area : Rect2 = Rect2(-180, -150, 360, 300)
 ## 最期の演出が終わったか(finished を出したあとに待ち始めた人が、待ちぼうけにならないように)
 var done : bool = false
+## ディザスター戦に続く最期(EndingSequence が入れる): すぐ finished を出して、そのあと爆発し続けて消える
+var quick : bool = false
+## quick のとき、爆発し終わって消えたか
+var burned : bool = false
+## quick のときに、爆発し続ける時間(秒)
+@export var quick_burn_time : float = 3.2
 
 func _ready() -> void:
 	_enemy = get_parent() as Enemy
@@ -63,6 +69,13 @@ func _on_died(_e : Enemy) -> void:
 	for node in _enemy.find_children("*", "", true, false):
 		if node is BeamShooter:
 			node.queue_free()
+	# ディザスター戦に続くときは、最期の足掻きと墜落はなし。その場で爆発し続け、その最中にディザスターが飛び出す
+	await tree.process_frame # EndingSequence が quick を決めて、待ち始めてから
+	if quick:
+		done = true
+		finished.emit()
+		await _burn_out()
+		return
 	# 1. 最後の足掻き
 	HitStop.apply(tree, 0.2)
 	ScreenFlash.play(tree, 0.6)
@@ -91,6 +104,35 @@ func _on_died(_e : Enemy) -> void:
 	await _crash()
 	done = true
 	finished.emit()
+
+## その場で爆発し続けて(だんだん激しく)、大爆発とともに消える
+func _burn_out() -> void:
+	var tree := get_tree()
+	var camera := StageCamera.of(_enemy)
+	if _visual:
+		var blink := _visual.create_tween().set_loops(int(quick_burn_time / 0.16))
+		blink.tween_property(_visual, "modulate", Color(2.2, 0.6, 0.5), 0.08)
+		blink.tween_property(_visual, "modulate", Color(0.8, 0.4, 0.35), 0.08)
+	var time := 0.0
+	while time < quick_burn_time and is_instance_valid(_enemy):
+		var k := time / quick_burn_time
+		_blast(Explosion.EXPLOSIVE if randf() < 0.3 + 0.4 * k else Explosion.ZAKO, randf_range(1.0, 1.6) + k)
+		if camera:
+			camera.shake(3.0 + 5.0 * k, 0.1)
+		var step := lerpf(0.09, 0.035, k)
+		await tree.create_timer(step, false).timeout
+		time += step
+	if is_instance_valid(_enemy):
+		var at := _enemy.global_position
+		ScreenFlash.play(tree, 0.7)
+		if camera:
+			camera.shake(16.0, 0.8)
+		for i in 3:
+			Explosion.spawn(tree, Explosion.WAVE, at, 3.4 - i * 0.7)
+		for i in 20:
+			Explosion.spawn(tree, Explosion.EXPLOSIVE, at + Vector2.from_angle(randf() * TAU) * randf_range(10.0, 170.0), randf_range(1.6, 2.8))
+		_enemy.visible = false
+	burned = true
 
 ## レーザーを1本撃つ: 体のどこかから、下のほうのランダムな向きへ伸びて、なぎ払いながら消える。
 ## 伸びた先(ステージ)が、レーザーに沿って次々に爆発する

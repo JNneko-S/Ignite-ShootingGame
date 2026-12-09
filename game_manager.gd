@@ -526,8 +526,8 @@ func _apply_level_stats() -> void:
 		return
 	var stat_level := IgniteGauge.MAX_LEVEL if RunConfig.has_assist(RunConfig.ASSIST_FULL_POWER) else ignite.level # フルパワー: いつも Lv5 の強さ
 	player.level_move_scale = _at_level(move_speed_scales, stat_level) if player.use_level_scales else 1.0
-	player.level_power_scale = (_at_level(shot_power_scales, stat_level) if player.use_level_scales else 1.0) * player.boost_power_scale()
-	player.shot_look_level = ignite.level # ショットの見た目(Lv1〜5)。威力は変わらない
+	player.level_power_scale = (_at_level(shot_power_scales, mini(stat_level, player.power_level_cap)) if player.use_level_scales else 1.0) * player.boost_power_scale()
+	player.shot_look_level = mini(ignite.level, player.power_level_cap) # ショットの見た目(Lv1〜5)。VESPA・BASTION は威力もこのレベル
 
 # ---------------------------------------------------------------- イグナイト
 
@@ -559,7 +559,7 @@ func _on_ignite_requested(full : bool) -> void:
 	if full and used >= IgniteGauge.MAX_LEVEL:
 		full_use_count += 1
 		RunConfig.loop_full_uses += 1
-	player.ignite_shot_level = used if full else 0
+	player.ignite_shot_level = mini(used, player.power_level_cap) if full else 0
 	_max_levels = used if full else 0 # 長押し(全レベル)は MAXイグナイト
 	_start_ignite_effect(used)
 	# Lv5 のイグナイト(全部使った)で、ショットが1段階強くなる(被弾すると失う)

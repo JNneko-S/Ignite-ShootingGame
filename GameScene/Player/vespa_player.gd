@@ -437,7 +437,7 @@ func _update_charge(delta : float) -> void:
 			_charge_time = 0.0
 			_charge_stage = 0
 			# 威力のもとにするレベル: MAXイグナイトで使ったレベル(ゲージは 0 になっているので)
-			_charge_level = maxi(max_ignite_level, shot_look_level)
+			_charge_level = maxi(mini(max_ignite_level, power_level_cap), shot_look_level)
 			_orb = VespaChargeOrb.new()
 			_orb.follow = self
 			_orb.offset = muzzle_offset
