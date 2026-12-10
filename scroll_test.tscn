@@ -5,27 +5,27 @@
 [ext_resource type="Script" uid="uid://bkyv48cijhwac" path="res://stage_preview.gd" id="2_nxg43"]
 [ext_resource type="Script" uid="uid://c7pvbus1k2x0h" path="res://stage_runner.gd" id="2_yintm"]
 [ext_resource type="Script" uid="uid://ce41j8w4twusb" path="res://lives_label.gd" id="3_n7bgm"]
-[ext_resource type="PackedScene" uid="uid://ctusdf1x37n0w" path="res://player.tscn" id="4_nr4bh"]
+[ext_resource type="PackedScene" uid="uid://ul2o805ej4sw" path="res://player.tscn" id="4_nr4bh"]
 [ext_resource type="Script" uid="uid://b7vmnigxshh4w" path="res://shot_preview.gd" id="4_yintm"]
 [ext_resource type="Texture2D" uid="uid://53vdxebofh7" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Train Stage/Stage_Lower_Layer.png" id="6_kku2p"]
 [ext_resource type="Script" uid="uid://cy01axe4ckhws" path="res://background_scroller.gd" id="6_spej0"]
 [ext_resource type="Texture2D" uid="uid://bpmwsg86hpo15" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Train Stage/Stage_Top_Layer.png" id="7_nxg43"]
 [ext_resource type="Texture2D" uid="uid://cx4gd465fu883" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Train Stage/Loop this at the end.png" id="7_sf26y"]
 [ext_resource type="FontFile" uid="uid://dy711ao2u2w0u" path="res://Assets/Fonts/micronian.ttf" id="11_32fuh"]
-[ext_resource type="FontFile" uid="uid://c6l5nx7okgnhu" path="res://Assets/Fonts/ShitataruMinchoShogo-EB.otf" id="30_mincho"]
 [ext_resource type="PackedScene" path="res://GameScene/UI/boss_gauge.tscn" id="14_0u1li"]
 [ext_resource type="AudioStream" uid="uid://ce7p8gonc583" path="res://Assets/Sounds/Music/AS_1240332_勇壮なプログレッシブブレイクス.mp3" id="19_sf26y"]
 [ext_resource type="AudioStream" uid="uid://dhj4htoqrenf0" path="res://Assets/Sounds/Music/AS_951085_ハードコア＆DANCE：EDM【ループ】.mp3" id="20_32fuh"]
+[ext_resource type="FontFile" uid="uid://c6l5nx7okgnhu" path="res://Assets/Fonts/ShitataruMinchoShogo-EB.otf" id="30_mincho"]
 [ext_resource type="Script" uid="uid://b3ktyv1grf8rc" path="res://background_sway.gd" id="bg_sway"]
+[ext_resource type="Script" uid="uid://c2jequcs0skp8" path="res://Component/UI/crystal_lamps.gd" id="crystal_lamps"]
 [ext_resource type="Script" uid="uid://bwysosabdx413" path="res://hud_fader.gd" id="hud_fader"]
+[ext_resource type="Shader" uid="uid://ba4su8b7onbuf" path="res://Component/UI/logo_gradient_text.gdshader" id="logo_text_shader"]
 [ext_resource type="Resource" uid="uid://beiarkvgmkkj1" path="res://Resources/StageData/Stage1GrazeRush.tres" id="s1_graze_rush"]
 [ext_resource type="Script" uid="uid://8cpjmeybdx1k" path="res://score_system.gd" id="score_system"]
 [ext_resource type="PackedScene" uid="uid://c7xcqd7dn8yjc" path="res://GameScene/UI/score_ui.tscn" id="score_ui"]
 [ext_resource type="Script" uid="uid://betsud25wihtg" path="res://stage_bgm.gd" id="stage_bgm"]
 [ext_resource type="PackedScene" path="res://GameScene/Intro/stage_intro.tscn" id="stage_intro"]
 [ext_resource type="PackedScene" path="res://GameScene/UI/warning_display.tscn" id="warning_display"]
-[ext_resource type="Shader" path="res://Component/UI/logo_gradient_text.gdshader" id="logo_text_shader"]
-[ext_resource type="Script" path="res://Component/UI/crystal_lamps.gd" id="crystal_lamps"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jhy2k"]
 bg_color = Color(0.08, 0.05, 0.05, 0.72)
@@ -48,6 +48,13 @@ fill_to = Vector2(0, 1)
 [sub_resource type="StyleBoxTexture" id="StyleBoxFlat_5hoxb"]
 texture = SubResource("GradientTexture2D_ignite_fill")
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_logo_text"]
+shader = ExtResource("logo_text_shader")
+shader_parameter/top_color = Color(1, 0.88, 0.66, 1)
+shader_parameter/bottom_color = Color(1, 0.36, 0.16, 1)
+shader_parameter/top_y = 7.0
+shader_parameter/bottom_y = 16.0
+
 [sub_resource type="LabelSettings" id="LabelSettings_ri2fp"]
 font = ExtResource("30_mincho")
 font_size = 11
@@ -55,13 +62,6 @@ outline_size = 4
 outline_color = Color(0.08, 0.05, 0.05, 1)
 shadow_size = 3
 shadow_color = Color(0.85, 0.16, 0.07, 0.35)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_logo_text"]
-shader = ExtResource("logo_text_shader")
-shader_parameter/top_color = Color(1, 0.88, 0.66, 1)
-shader_parameter/bottom_color = Color(1, 0.36, 0.16, 1)
-shader_parameter/top_y = 7.0
-shader_parameter/bottom_y = 16.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_ignite_pct"]
 font = ExtResource("11_32fuh")
@@ -173,9 +173,9 @@ offset_right = 125.0
 offset_bottom = 23.0
 mouse_filter = 2
 script = ExtResource("3_n7bgm")
+max_icons = 5
 font = ExtResource("30_mincho")
 font_size = 14
-max_icons = 5
 
 [node name="CrystalLamps" type="Control" parent="UI/CanvasLayer" unique_id=624918178]
 layout_mode = 3

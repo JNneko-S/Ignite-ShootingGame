@@ -29,6 +29,8 @@ func _apply_damage(hitbox : Hitbox) -> void:
 		if hitbox is Bullet and not (hitbox is EnemyBullet) and hitbox.damage_source_type == Hitbox.DamageSourceType.Player:
 			RunConfig.shot_damage_used = true
 			RunConfig.stage_shot_damage_used = true
+		if character != null and character.has_method("remember_hit"):
+			character.remember_hit(hitbox) # 自機: 弾が消える前に、当たった弾の姿を覚える
 		recieved_damage.emit(_scaled_damage(hitbox))
 		_hit_spark(hitbox)
 		hitbox.damage_dealt.emit(self)

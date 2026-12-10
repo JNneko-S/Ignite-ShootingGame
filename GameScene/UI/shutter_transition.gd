@@ -59,12 +59,13 @@ func close(time : float = 0.5) -> void:
 
 ## シーンを切り替えて、その上でシャッターを開く
 ## force_loading: もう読み込んでいても、ロード画面を出す
-func change_scene_and_open(path : String, force_loading : bool = false) -> void:
+## read_tips: ロード画面を、Tips を読めるあいだ出しておく
+func change_scene_and_open(path : String, force_loading : bool = false, read_tips : bool = false) -> void:
 	if get_parent() != get_tree().root:
 		reparent(get_tree().root)
 	get_tree().paused = false
 	# まだゲームのリソースを読み込んでいなければ、閉じたシャッターの上にロード画面を出して、先に全部読み込む
-	await _Loading.run(get_tree(), force_loading)
+	await _Loading.run(get_tree(), force_loading, read_tips)
 	get_tree().change_scene_to_file(path)
 	await get_tree().process_frame
 	await get_tree().process_frame

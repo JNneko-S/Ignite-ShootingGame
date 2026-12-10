@@ -1,7 +1,7 @@
 extends Node
 ## 開発用(一時): 1面のボスから4面まで、ステージの切り替えを通しで流す(各面はボスの手前から始め、ボスはすぐ倒す)
 ##   godot --path . res://tools/transition_test.tscn -- <難易度>
-const BOSS_TIME := {1: 122.0, 2: 89.5, 3: 120.0, 4: 209.5}
+const BOSS_TIME := {1: 122.0, 2: 89.5, 3: 120.0, 4: 202.0}
 var keeper := false
 var _t := 0.0
 var _scene : Node

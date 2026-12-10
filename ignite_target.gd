@@ -66,7 +66,7 @@ func _break() -> void:
 		_sprite.texture = broken_textures[_variant]
 	Explosion.spawn(get_tree(), Explosion.EXPLOSIVE, global_position, explosion_scale)
 	if break_sound:
-		SoundManager.play(break_sound)
+		SoundManager.play(break_sound, SoundManager.vary())
 	var score_system := get_tree().get_first_node_in_group("score_system") as ScoreSystem
 	if score_system:
 		score_system.spawn_items(global_position, item_total, item_count, 1.5)

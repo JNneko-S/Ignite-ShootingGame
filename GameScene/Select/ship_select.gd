@@ -650,7 +650,7 @@ func _launch() -> void:
 		_ui_root.modulate.a = alpha
 		await get_tree().create_timer(0.04).timeout
 	await get_tree().create_timer(0.2).timeout
-	_shutter.change_scene_and_open(stage_scene)
+	_shutter.change_scene_and_open(stage_scene, true, true) # 出撃のたびに、ロード画面で Tips を読める
 
 # ---------------------------------------------------------------- 隠し機体のお披露目
 

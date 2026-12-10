@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://Component/Beam/beam_shooter.gd" id="beam"]
 [ext_resource type="Script" path="res://Component/Boss/States/boss_center_state.gd" id="st_center"]
 [ext_resource type="Script" path="res://Component/Boss/States/boss_missile_state.gd" id="st_missile"]
+[ext_resource type="Script" path="res://Component/Boss/amber_bottom_attack.gd" id="amber"]
 [ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3x_fan_p1.tres" id="fan1"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3x_fan_p2.tres" id="fan2"]
@@ -145,6 +146,12 @@ next_state = "AIgnite"
 [node name="ADive" parent="StateMachine"]
 next_state = "XFan"
 
+[node name="AfterburnerDive" parent="." node_paths=PackedStringArray("bottom_attack")]
+bottom_attack = NodePath("BottomAttack")
+
+[node name="BottomAttack" type="Node" parent="AfterburnerDive"]
+script = ExtResource("amber")
+
 [node name="SwanUsurper" parent="."]
 trigger_phase = 99
 
@@ -156,7 +163,7 @@ sweep_deg = 52.0
 clockwise = false
 width = 16.0
 warn_time = 0.8
-fire_time = 2.4
+fire_time = 3.8
 rest_time = 3.4
 start_delay = 3.0
 active_from_phase = 1
@@ -169,7 +176,7 @@ start_angle_deg = 58.0
 sweep_deg = 52.0
 width = 16.0
 warn_time = 0.8
-fire_time = 2.4
+fire_time = 3.8
 rest_time = 3.4
 start_delay = 3.0
 active_from_phase = 1

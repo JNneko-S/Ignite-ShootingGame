@@ -71,6 +71,11 @@ enum Feint {
 ## 一番下で撃っている時間(秒)
 @export var bottom_fire_time : float = 2.6
 
+@export_group("下から戻ってくる攻撃(炎の代わり)")
+## 設定すると、体当たりはそのまま画面の下の外まで抜けて見えなくなる。外で画面の真ん中へ移り、このノードの
+## run(この技, 高さ) の攻撃をしながら戻ってくる(前方攻撃と点火はしない)
+@export var bottom_attack : Node
+
 @export_group("フェイント")
 ## フェイントを入れる確率(0〜1)
 @export var feint_chance : float = 0.5
@@ -176,6 +181,8 @@ func _dive(feint : int) -> bool:
 	var bottom := Vector2(home.x, view.end.y - bottom_offset)
 	if is_instance_valid(tail_marker):
 		bottom.y = view.end.y + tail_overhang - (tail_marker.global_position.y - _enemy.global_position.y)
+	if bottom_attack:
+		bottom.y = view.end.y + _reach_above() + 8.0 # 見えなくなるところまで
 	# 身構える(少し上へ)
 	await _move(home + Vector2(0.0, -windup_distance), windup_time, Tween.TRANS_SINE, Tween.EASE_OUT)
 	if not _alive():
@@ -200,6 +207,16 @@ func _dive(feint : int) -> bool:
 		await _move(bottom, descend_time, descend_trans, descend_ease)
 	if not _alive():
 		return _abort()
+	if bottom_attack:
+		# 画面の外で、横の位置を真ん中へ移してから、攻撃しながら戻ってくる
+		_set_ram(false)
+		_set_pos(Vector2(view.get_center().x, _pos.y))
+		await bottom_attack.run(self, _pos.y)
+		if not _alive():
+			return _abort()
+		await _move(home, rise_time, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		_resume_shooters(shooters)
+		return true
 	await _fire_at_bottom()
 	if not _alive():
 		return _abort()
@@ -236,6 +253,16 @@ func _dive(feint : int) -> bool:
 	await fade.finished
 	_resume_shooters(shooters)
 	return true
+
+## 本体の絵が、中心から上へどこまで伸びているか(px)。これだけ下げれば、画面の外に隠れる
+func _reach_above() -> float:
+	var reach := 0.0
+	for node in _enemy.find_children("*", "Sprite2D", true, false):
+		var sprite := node as Sprite2D
+		if sprite.texture and sprite.is_visible_in_tree():
+			var rect : Rect2 = sprite.get_global_transform() * sprite.get_rect()
+			reach = maxf(reach, _enemy.global_position.y - rect.position.y)
+	return reach
 
 ## ANOTHER: 一番下で止まって、前方攻撃(段階ごとの弾幕)を撃つ。体当たりの当たりは、止まっているあいだは消す
 func _fire_at_bottom() -> void:

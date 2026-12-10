@@ -98,7 +98,7 @@ func play() -> void:
 				Explosion.burst(get_tree(), body.global_position, extra_count,
 					extra_radius * explosion_scale, extra_scale * explosion_scale, extra_interval)
 		if sound:
-			SoundManager.play(sound)
+			SoundManager.play(sound, SoundManager.vary()) # 雑魚が続けて倒れても、同じ音に聞こえないように
 		return
 	await _play_big(body)
 
@@ -194,8 +194,9 @@ func _play_big_body(body : Node2D) -> void:
 	# 大爆発: 中心に大きな爆発と衝撃波、周りに小さな爆発
 	Explosion.spawn(tree, Explosion.EXPLOSIVE, center, big_scale)
 	if big_sound:
-		SoundManager.play(big_sound)
+		SoundManager.play_important(big_sound)
 	if is_boss:
+		SoundManager.duck_bgm(-10.0, 0.9, 1.2)
 		HitStop.apply(tree, HitStop.BOSS_FINISH)
 		HitStop.flash(tree) # 画面が白く光る(ボスだけ)
 		_shake_screen(body, SHAKE_BIG) # 大爆発で、画面が大きく揺れる

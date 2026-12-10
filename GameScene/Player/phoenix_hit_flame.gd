@@ -66,7 +66,8 @@ func burst(at : Vector2, direction : Vector2) -> void:
 	# 火の粉
 	_emit(at, direction, hit_spread_deg * 1.5, hit_ember_amount, hit_lifetime * 1.5,
 		hit_speed_max * 0.6, hit_speed_max * 1.4, hit_scale * 0.3, 380.0, Vector2.ZERO)
-	SoundManager.play(hit_sound)
+	SoundManager.play_important(hit_sound)
+	SoundManager.duck_bgm(-6.0, 0.2, 0.5)
 
 ## やられたとき。at で爆発して、炎が四方へ散る
 func scatter(at : Vector2) -> void:
@@ -81,7 +82,8 @@ func scatter(at : Vector2) -> void:
 	# ゆっくり落ちていく火の粉(羽根が燃えながら落ちるように)
 	_emit(at, Vector2.UP, 180.0, death_ember_amount, death_lifetime * 1.8,
 		death_speed_min * 0.5, death_speed_max * 0.7, death_scale * 0.3, 260.0, Vector2(0.0, 150.0))
-	SoundManager.play(death_sound)
+	SoundManager.play_important(death_sound)
+	SoundManager.duck_bgm(-9.0, 0.5, 0.8)
 
 ## 粒をまとめて一度に出す。終わったら自分で消える
 func _emit(at : Vector2, direction : Vector2, spread_deg : float, amount : int, lifetime : float,

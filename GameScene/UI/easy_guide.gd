@@ -11,9 +11,9 @@ class_name EasyGuide
 
 ## 案内の文。[color=...] で色を付けられる
 const TIPS := {
-	"graze": "弾をギリギリで避ける([color=#7fe0ff]グレイズ[/color])と\n左上のゲージが回復！",
-	"level": "ゲージのレベルは[color=#ff8080]体力[/color]でもあり、\n[color=#ffc04d]イグナイト[/color]の使用回数でもある！",
-	"hit": "被弾すればレベルは[color=#ff8080]1下がる[/color]ぞ！",
+	"graze": "弾をギリギリで避ける([color=#7fe0ff]グレイズ[/color])と\n[color=#ffc04d]炎[/color]がたまる！",
+	"level": "炎は[color=#ff8080]体力[/color]でもあり、\n[color=#ffc04d]イグナイト[/color]の使用回数でもある！",
+	"hit": "被弾すれば炎が[color=#ff8080]1個減る[/color]ぞ！",
 	"ignite": "[color=#ffc04d]イグナイト[/color]は一定時間\n敵の弾を跳ね返すことができる！",
 }
 ## 一度出した案内(ゲームを起動しているあいだ覚えておく)

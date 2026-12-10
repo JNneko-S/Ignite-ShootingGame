@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://7sqho837pqpw" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Nucleo Stage/BG/Stage_BG_Layer2_strip6.png" id="nucleo2"]
 [ext_resource type="Resource" uid="uid://crm1kb55h6s1i" path="res://Resources/StageData/Stage4_Loop1.tres" id="stage"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
+[ext_resource type="Script" path="res://Component/Stage/stage_supply.gd" id="supply"]
 [ext_resource type="Script" uid="uid://drnphotqeaul" path="res://Component/Stage/background_tile_loop.gd" id="tile_loop"]
 
 [node name="Stage4" unique_id=1476515919 instance=ExtResource("base")]
@@ -114,11 +115,14 @@ dissolve_time = 4.5
 [node name="BreachSequence" type="Node" parent="." index="15" unique_id=34756892 node_paths=PackedStringArray("scroller")]
 script = ExtResource("breach")
 scroller = NodePath("../Scroller")
-next_arrive_time = 212.5
+next_arrive_time = 205.0
 
 [node name="EndingSequence" type="Node" parent="." index="16" unique_id=472167731]
 script = ExtResource("ending")
 union_music = ExtResource("18_kgi3d")
+
+[node name="StageSupply" type="Node" parent="."]
+script = ExtResource("supply")
 
 [node name="NucleoAmbience" type="Node2D" parent="." index="17" unique_id=1747991681]
 script = ExtResource("ambience")

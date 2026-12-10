@@ -772,6 +772,7 @@ func _on_hurtbox_recieved_damage(_damage: int) -> void:
 	var hit_position := global_position
 	var hit_direction := _hit_direction()
 	var was_alive := _is_alive
+	_show_hit_cause(hit_position)
 	damaged.emit()
 	# 一瞬止めて、自機を赤と白に光らせる(何に当たったか分かるように)。やられたときは長めに止めて、画面も光らせる
 	if _is_alive:
@@ -829,6 +830,22 @@ func _kurai_success() -> void:
 	start_invincibility(kurai_invincible_time)
 	FloatingText.spawn(get_tree(), global_position + Vector2(0, -26), "KURAI IGNITE!", Color(1.0, 0.6, 0.25), 12)
 	ignite_requested.emit(false) # ゲージを 1Lv 使って、イグナイトを出す
+
+const _HitCauseMarker := preload("res://GameScene/Effect/hit_cause_marker.gd")
+## 最後に当たった敵弾の姿(被弾が決まったら、強調して見せる)
+var _hit_shot : Dictionary = {}
+
+## Hurtbox が、当たった瞬間に呼ぶ(弾はこのあとすぐ消える。喰らいイグナイトの受付で被弾が遅れても、見せられるように覚える)
+func remember_hit(hitbox : Hitbox) -> void:
+	if is_invincible() or no_damage() or _kurai_pending:
+		return
+	_HitCauseMarker.discard(_hit_shot)
+	_hit_shot = _HitCauseMarker.snapshot(hitbox) if hitbox is EnemyBullet else {}
+
+## 被弾が決まった: 当たった弾を一瞬だけ強調する(レーザーや体当たりは、見れば分かるので出さない)
+func _show_hit_cause(hit_position : Vector2) -> void:
+	_HitCauseMarker.show_at(get_tree(), _hit_shot, hit_position)
+	_hit_shot = {}
 
 ## 被弾した瞬間に、自機を赤 → 白 → 元の色に光らせる(ヒットストップ中も、実際の時間で進む)
 func _flash_hit() -> void:

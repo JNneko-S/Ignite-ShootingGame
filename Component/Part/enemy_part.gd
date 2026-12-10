@@ -244,7 +244,7 @@ func pulse(color : Color) -> void:
 
 func _play_break_sound() -> void:
 	if break_sound:
-		SoundManager.play(break_sound)
+		SoundManager.play(break_sound, SoundManager.vary())
 		return
 	var body := _body()
 	var death := DeathExplosion.of(body) if body else null

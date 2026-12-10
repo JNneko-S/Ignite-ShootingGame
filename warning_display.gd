@@ -213,6 +213,7 @@ func show_warning(text : String = "") -> void:
 	_time = 0.0
 	_root.visible = true
 	_root.modulate.a = 1.0
+	SoundManager.duck_bgm(-7.0, maxf(duration - 0.8, 0.4), 0.8) # 警告の音を聞かせる
 	_band.scale = Vector2(1.0, 0.0)
 	_band.pivot_offset = _band.size / 2.0
 	_rings.modulate.a = 0.0

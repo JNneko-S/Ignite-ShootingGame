@@ -3,9 +3,12 @@ class_name IgniteUI
 ## UIノードにアタッチ。GameManager から bind() で IgniteGauge を受け取り、
 ## ProgressBar と Label を Tween で動かして表示する。
 ##
+## レベルは「炎のストック」(FlameStock)で見せる: 炎1個 = 被弾1回分 = イグナイト1回分。
+## バーは、次の炎が1個たまるまでの進み具合。(COMPASS:32 のソナーのゲージは「Lv」と数字のまま)
+##
 ## 表示する値は「レベル + そのレベル内の進捗」の1つの連続値(例: Lv2の40% = 2.4)。
 ## 減るときは、この値が Tween で滑らかに下がるので、
-## バーが「空 → 満タン」を繰り返しながら、ラベルが Lv3 → Lv2 → Lv1 と数え下がっていく。
+## バーが「空 → 満タン」を繰り返しながら、炎が 3個 → 2個 → 1個 と、1個ずつ弾けて消える。
 
 @onready var bar : ProgressBar = $CanvasLayer/ProgressBar
 @onready var label : Label = $CanvasLayer/Label
@@ -42,6 +45,8 @@ var _sonar_cells : SonarCells
 ## 「IGNITE Lv3」の「Lv」(白)と数字(レベルごとの色)。IGNITE だけがグラデーションの文字(新しい配置)
 var _lv_label : Label
 var _num_label : Label
+## 炎のストック(ソナーのゲージでは使わない)
+var _flames : FlameStock
 ## MAXイグナイト中に出す「HOLD Lv5」の印
 var _hold_label : Label
 var _hold_time : float = 0.0
@@ -117,7 +122,7 @@ func _process(delta : float) -> void:
 	if old_style:
 		wanted = 1.0 # 以前の配置はゲージが上にあるので、薄くするのは HudFader に任せる
 	_near_alpha = move_toward(_near_alpha, wanted, 4.0 * delta)
-	for item in [bar, label, percent_label, _hold_label, _lv_label, _num_label]:
+	for item in [bar, label, percent_label, _hold_label, _lv_label, _num_label, _flames]:
 		if item:
 			item.self_modulate.a = _near_alpha
 	if _sonar_cells:
@@ -169,7 +174,29 @@ func _place_level_labels(lv : int) -> void:
 	_num_label.position = Vector2(head + lv_w + 1.0, 0.0)
 	_num_label.size = Vector2(16.0, label.size.y)
 
-## MAXイグナイト中: 「HOLD Lv5」が IGNITE の文字の右で点滅する(出したレベルを保っている合図)
+## 「IGNITE」のうしろに、炎のストックを並べる(「Lv」と数字の代わり)
+func _make_flames() -> void:
+	_flames = FlameStock.new()
+	_flames.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_child(_flames)
+	for old in [_lv_label, _num_label]:
+		if old:
+			old.queue_free()
+	_lv_label = null
+	_num_label = null
+	label.text = head_text
+	_place_flames()
+
+func _place_flames() -> void:
+	var settings := label.label_settings
+	var font : Font = settings.font if settings and settings.font else ThemeDB.fallback_font
+	var font_size : int = settings.font_size if settings else 14
+	var head := font.get_string_size(head_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	_flames.size = _flames.wanted_size()
+	var y := 1.0 if old_style else label.size.y - _flames.size.y - 1.0
+	_flames.position = Vector2(head + 4.0, y)
+
+## MAXイグナイト中: 「HOLD ×5」が炎の右で点滅する(出したレベルを保っている合図)
 func _update_hold(delta : float) -> void:
 	if _hold_label == null:
 		return
@@ -179,7 +206,7 @@ func _update_hold(delta : float) -> void:
 		_hold_time = 0.0
 		if holding:
 			var lv : int = (_player as Player).max_ignite_level
-			_hold_label.text = "HOLD Lv%d" % lv
+			_hold_label.text = ("HOLD Lv%d" if sonar_style else "HOLD ×%d") % lv
 			_hold_label.label_settings.font_color = LEVEL_COLORS[clampi(lv, 0, LEVEL_COLORS.size() - 1)].lerp(Color(0.45, 1.0, 0.6) if sonar_style else HOLD_COLOR, 0.4 if not sonar_style else 0.75)
 	if not holding:
 		return
@@ -187,6 +214,8 @@ func _update_hold(delta : float) -> void:
 	var right := label.position.x + label.size.x * label.scale.x
 	if _num_label:
 		right = label.position.x + (_num_label.position.x + 14.0) * label.scale.x
+	elif _flames:
+		right = label.position.x + (_flames.position.x + _flames.size.x) * label.scale.x
 	_hold_label.position = Vector2(right + 6.0, label.position.y + label.size.y - 13.0)
 	var blink := 0.55 + 0.45 * absf(sin(_hold_time * 5.0))
 	_hold_label.modulate = Color(1.0 + 0.4 * blink, 1.0 + 0.3 * blink, 1.0, blink)
@@ -196,6 +225,8 @@ func bind(gauge : IgniteGauge) -> void:
 	_gauge = gauge
 	if sonar_style and _sonar_cells == null:
 		_apply_sonar_style()
+	if not sonar_style and _flames == null:
+		_make_flames()
 	gauge.progress_changed.connect(_on_progress_changed) # level_changed のあとに必ず出る
 	_target = _gauge_value()
 	_set_shown(_target, false)
@@ -242,10 +273,15 @@ func _set_shown(value : float, pop : bool) -> void:
 	bar.value = 1.0 if lv >= IgniteGauge.MAX_LEVEL else clampf(value - lv, 0.0, 1.0)
 	if percent_label:
 		percent_label.text = "MAX" if lv >= IgniteGauge.MAX_LEVEL else "%d%%" % int(floorf(bar.value * 100.0))
+	if _flames:
+		_flames.set_progress(bar.value if lv < IgniteGauge.MAX_LEVEL else 0.0)
 	if lv != _shown_level:
 		var first := _shown_level < 0
 		_shown_level = lv
-		if _lv_label:
+		if _flames:
+			label.text = head_text
+			_flames.set_stock(lv, pop and not first)
+		elif _lv_label:
 			label.text = head_text
 			_place_level_labels(lv)
 		else:
@@ -374,6 +410,110 @@ func set_boss_push(px : float) -> void:
 	for node in _push_bases:
 		if is_instance_valid(node):
 			(node as Control).position.y = _push_bases[node] + px
+
+# ---------------------------------------------------------------- 炎のストック
+
+## 炎のストック: 持っているレベルの数だけ炎が燃える。炎1個 = 被弾1回分 = イグナイト1回分。
+##   ・減った炎は、大きく弾けて、火の粉を散らして上へ消える
+##   ・増えた炎は、ぼっと大きく燃え上がって落ち着く
+##   ・次の炎の場所には、たまった分だけ、下から薄く火の色が満ちる
+##   ・炎が1個もないとき(次の被弾で撃墜)は、空の炎が赤く点滅する
+class FlameStock extends Control:
+	const STEP : float = 12.0
+	const WIDTH : float = 10.0
+	const HEIGHT : float = 14.0
+	const BURST_TIME : float = 0.55
+	const FLARE_TIME : float = 0.35
+	## 炎の形(横 -0.5〜0.5、縦 0 = 底 〜 1 = 先端)
+	const SHAPE : Array[Vector2] = [Vector2(0.06, 1.0), Vector2(0.24, 0.76), Vector2(0.42, 0.52), Vector2(0.5, 0.32),
+		Vector2(0.4, 0.12), Vector2(0.18, 0.0), Vector2(-0.18, 0.0), Vector2(-0.4, 0.12), Vector2(-0.5, 0.32),
+		Vector2(-0.4, 0.56), Vector2(-0.26, 0.68), Vector2(-0.2, 0.52), Vector2(-0.12, 0.76)]
+
+	var count : int = 0
+	var _progress : float = 0.0
+	var _t : float = 0.0
+	var _bursts : Array = [] # [何個目か, 経った秒数]
+	var _flares : Array = [] # [何個目か, 経った秒数]
+
+	func wanted_size() -> Vector2:
+		return Vector2(STEP * IgniteGauge.MAX_LEVEL, HEIGHT)
+
+	func set_progress(ratio : float) -> void:
+		_progress = clampf(ratio, 0.0, 1.0)
+
+	## 炎の数を変える。animate なら、増えた・減った炎に演出を付ける
+	func set_stock(value : int, animate : bool) -> void:
+		value = clampi(value, 0, IgniteGauge.MAX_LEVEL)
+		if animate:
+			for i in range(value, count):
+				_bursts.append([i, 0.0])
+			for i in range(count, value):
+				_flares.append([i, 0.0])
+		count = value
+		queue_redraw()
+
+	func _process(delta : float) -> void:
+		_t += delta
+		for list in [_bursts, _flares]:
+			for e in list:
+				e[1] += delta
+		_bursts = _bursts.filter(func(e : Array) -> bool: return e[1] < BURST_TIME)
+		_flares = _flares.filter(func(e : Array) -> bool: return e[1] < FLARE_TIME)
+		queue_redraw()
+
+	## i 個目の炎の、底の中心
+	func _base(i : int) -> Vector2:
+		return Vector2(STEP * i + STEP * 0.5, HEIGHT)
+
+	## 炎の形の点。sway は先端の横ゆれ(px)、cut より上は切り落とす
+	func _points(base : Vector2, width : float, height : float, sway : float, cut : float = 1.0) -> PackedVector2Array:
+		var points := PackedVector2Array()
+		for p in SHAPE:
+			var up := minf(p.y, cut)
+			points.append(base + Vector2(p.x * width + sway * up * up, -up * height))
+		return points
+
+	func _flame(base : Vector2, scale_to : float, sway : float, alpha : float, full : bool) -> void:
+		var w := WIDTH * scale_to
+		var h := HEIGHT * scale_to
+		var outline := _points(base, w, h, sway)
+		var edge := outline.duplicate()
+		edge.append(edge[0])
+		draw_polyline(edge, Color(0.1, 0.03, 0.02, alpha), 2.5)
+		draw_colored_polygon(outline, Color(1.0, 0.82, 0.3, alpha) if full else Color(1.0, 0.34, 0.08, alpha))
+		draw_colored_polygon(_points(base + Vector2(0, -0.5), w * 0.64, h * 0.64, sway * 0.7), Color(1.0, 0.7, 0.12, alpha))
+		draw_colored_polygon(_points(base + Vector2(0, -1.0), w * 0.34, h * 0.36, sway * 0.4), Color(1.0, 0.97, 0.75, alpha))
+
+	func _draw() -> void:
+		var full := count >= IgniteGauge.MAX_LEVEL
+		for i in IgniteGauge.MAX_LEVEL:
+			var base := _base(i)
+			var sway := sin(_t * 9.0 + i * 1.9) * 1.1
+			if i < count:
+				var grow := 1.0 + 0.06 * sin(_t * 13.0 + i * 2.7)
+				for e in _flares:
+					if e[0] == i:
+						grow += 0.8 * (1.0 - e[1] / FLARE_TIME)
+				_flame(base, grow, sway, 1.0, full)
+				continue
+			# 空の炎: 形だけを暗く出して、あと何個持てるかが分かるようにする
+			var empty := _points(base, WIDTH, HEIGHT, 0.0)
+			draw_colored_polygon(empty, Color(0.08, 0.04, 0.04, 0.65))
+			var line := Color(0.62, 0.42, 0.36, 0.85)
+			if count == 0:
+				line = line.lerp(Color(1.0, 0.18, 0.12, 1.0), 0.5 + 0.5 * sin(_t * 8.0))
+			if i == count and _progress > 0.08:
+				draw_colored_polygon(_points(base, WIDTH, HEIGHT, 0.0, _progress), Color(1.0, 0.45, 0.12, 0.55))
+			empty.append(empty[0])
+			draw_polyline(empty, line, 1.0)
+		for e in _bursts:
+			var k : float = e[1] / BURST_TIME
+			var base := _base(int(e[0])) + Vector2(0, -14.0 * k)
+			_flame(base, 1.0 + 1.2 * k, 0.0, 1.0 - k, false)
+			for j in 7:
+				var a := TAU * j / 7.0 + float(e[0])
+				var at := _base(int(e[0])) + Vector2(0, -HEIGHT * 0.5) + Vector2.from_angle(a) * (4.0 + 15.0 * k)
+				draw_circle(at, 1.6 * (1.0 - k), Color(1.0, 0.85, 0.45, 1.0 - k))
 
 # ---------------------------------------------------------------- COMPASS:32 のソナーのゲージ
 

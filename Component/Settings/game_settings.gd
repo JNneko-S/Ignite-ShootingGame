@@ -89,6 +89,16 @@ func _enter_tree() -> void:
 	# SoundManager が SFX バスを探す前にバスを作る(自動読み込みの順で、SoundManager より前に置く)
 	_ensure_bus(BGM_BUS)
 	_ensure_bus(SFX_BUS)
+	_ensure_limiter()
+
+## 爆発などが重なっても音が割れないように、出口(Master)にリミッターを置く
+func _ensure_limiter() -> void:
+	for i in AudioServer.get_bus_effect_count(0):
+		if AudioServer.get_bus_effect(0, i) is AudioEffectHardLimiter:
+			return
+	var limiter := AudioEffectHardLimiter.new()
+	limiter.ceiling_db = -1.0
+	AudioServer.add_bus_effect(0, limiter)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
