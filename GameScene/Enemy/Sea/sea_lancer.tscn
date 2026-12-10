@@ -1,34 +1,33 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cdflvqsjyqgks"]
 
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage3/m3_strike.tres" id="move"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MC_0.png" id="t0"]
+[ext_resource type="Resource" uid="uid://c1nhj6u4w7w67" path="res://Resources/MovePatterns/Stage3/m3_strike.tres" id="move"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_frost_lance.tres" id="p1"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_abyss_stream.tres" id="p2"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Texture2D" uid="uid://bhng2r7sj3gdb" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MC_0.png" id="t0"]
 
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(100, 80)
 
-[node name="SeaLancer" instance=ExtResource("base")]
+[node name="SeaLancer" unique_id=158471892 instance=ExtResource("base")]
 pattern = ExtResource("move")
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 texture_filter = 1
-rotation = 0.0
 scale = Vector2(1.7, 1.7)
 texture = ExtResource("t0")
 hframes = 1
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 shape = SubResource("body")
 
-[node name="HPComponent" parent="." index="3"]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 1500
 hp = 1500
 
-[node name="EnemyShooterComponent" parent="." index="4"]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("p2")])
 
-[node name="ScoreReward" parent="." index="8"]
+[node name="ScoreReward" parent="." index="8" unique_id=301000004]
 score_value = 800

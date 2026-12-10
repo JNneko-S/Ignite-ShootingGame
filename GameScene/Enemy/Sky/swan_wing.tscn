@@ -1,30 +1,30 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cait2m2jnb6e0"]
 
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Texture2D" uid="uid://dw561gp3yjm2y" path="res://Assets/Full Shmup Asset Pack/RFJet Style Boss/makebead-256x256.png" id="tex"]
+[ext_resource type="Resource" uid="uid://bk6u6v0qmlkah" path="res://Resources/ShotPatterns/Another/a3_wing_column.tres" id="p_column"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3_wing_column.tres" id="p_column"]
+[ext_resource type="Texture2D" uid="uid://dw561gp3yjm2y" path="res://Assets/Full Shmup Asset Pack/RFJet Style Boss/makebead-256x256.png" id="tex"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(106, 60)
 
-[node name="SwanWing" instance=ExtResource("base")]
+[node name="SwanWing" unique_id=50165611 instance=ExtResource("base")]
 pattern = null
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 texture_filter = 1
 scale = Vector2(0.58, 0.58)
 texture = ExtResource("tex")
 hframes = 1
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(-1, -12)
 shape = SubResource("body_shape")
 
-[node name="HPComponent" parent="." index="3"]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 2500
 hp = 2500
 
-[node name="EnemyShooterComponent" parent="." index="4"]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 position = Vector2(0, 30)
 patterns = Array[ExtResource("shot_script")]([ExtResource("p_column")])

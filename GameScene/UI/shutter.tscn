@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://crkmjiy5g884d"]
 
-[ext_resource type="Script" path="res://GameScene/UI/shutter_transition.gd" id="1_shutter"]
-[ext_resource type="Shader" path="res://GameScene/UI/shutter.gdshader" id="2_shader"]
-[ext_resource type="Shader" path="res://GameScene/UI/game_over_screen_fx.gdshader" id="3_fx"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Explosive/AS_1634288_ボン！爆発音_中_01.mp3" id="4_slam"]
+[ext_resource type="Script" uid="uid://xv6bwwp1l25s" path="res://GameScene/UI/shutter_transition.gd" id="1_shutter"]
+[ext_resource type="Shader" uid="uid://cy47br7cn2ble" path="res://GameScene/UI/shutter.gdshader" id="2_shader"]
+[ext_resource type="Shader" uid="uid://bd3nl5dntxnus" path="res://GameScene/UI/game_over_screen_fx.gdshader" id="3_fx"]
+[ext_resource type="AudioStream" uid="uid://2hl6mp6j6a20" path="res://Assets/Sounds/Explosive/AS_1634288_ボン！爆発音_中_01.mp3" id="4_slam"]
 
 [sub_resource type="ShaderMaterial" id="mat_top"]
 shader = ExtResource("2_shader")
@@ -35,34 +35,34 @@ shader_parameter/tear_chance = 0.04
 shader_parameter/desaturate = 0.15
 shader_parameter/vignette = 0.6
 
-[node name="Shutter" type="CanvasLayer" node_paths=PackedStringArray("open_sound")]
+[node name="Shutter" type="CanvasLayer" unique_id=135296649 node_paths=PackedStringArray("open_sound")]
 layer = 90
 script = ExtResource("1_shutter")
 open_sound = NodePath("OpenSound")
 
-[node name="ShutterTop" type="ColorRect" parent="."]
+[node name="ShutterTop" type="ColorRect" parent="." unique_id=373615454]
 material = SubResource("mat_top")
 offset_right = 336.0
 offset_bottom = 224.0
 mouse_filter = 2
 
-[node name="ShutterBottom" type="ColorRect" parent="."]
+[node name="ShutterBottom" type="ColorRect" parent="." unique_id=237863870]
 material = SubResource("mat_bottom")
 offset_top = 224.0
 offset_right = 336.0
 offset_bottom = 448.0
 mouse_filter = 2
 
-[node name="FxLayer" type="CanvasLayer" parent="."]
+[node name="FxLayer" type="CanvasLayer" parent="." unique_id=302568135]
 layer = 99
 
-[node name="ScreenFx" type="ColorRect" parent="FxLayer"]
+[node name="ScreenFx" type="ColorRect" parent="FxLayer" unique_id=241218085]
 material = SubResource("mat_fx")
 offset_right = 336.0
 offset_bottom = 448.0
 mouse_filter = 2
 
-[node name="OpenSound" type="AudioStreamPlayer" parent="."]
+[node name="OpenSound" type="AudioStreamPlayer" parent="." unique_id=2132095700]
 stream = ExtResource("4_slam")
 volume_db = -17.0
 pitch_scale = 1.4

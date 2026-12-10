@@ -1,27 +1,25 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d13gekopurpo2"]
 
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://Assets/enemy-small.png" id="tex"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Enemies/move_mine_pass.tres" id="move"]
+[ext_resource type="Script" uid="uid://dp85fp6w51s3i" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
+[ext_resource type="Resource" uid="uid://b4t0aqovkxv0o" path="res://Resources/MovePatterns/Enemies/move_mine_pass.tres" id="move"]
+[ext_resource type="Resource" uid="uid://ca8aofrgervjw" path="res://Resources/ShotPatterns/Enemies/shot_mine_drop.tres" id="pat0"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Enemies/shot_mine_drop.tres" id="pat0"]
-[ext_resource type="Script" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
+[ext_resource type="Texture2D" uid="uid://cnqym136allor" path="res://Assets/enemy-small.png" id="tex"]
 
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(14, 14)
 
-[node name="MineLayer" instance=ExtResource("base")]
+[node name="MineLayer" unique_id=719980947 instance=ExtResource("base")]
 scale = Vector2(2, 2)
 pattern = ExtResource("move")
 
 [node name="Sprite2D" parent="." index="0" unique_id=430556030]
-texture_filter = 1
 modulate = Color(0.7, 1, 0.7, 1)
+texture_filter = 1
 texture = ExtResource("tex")
 
-[node name="Hurtbox" parent="." index="2" unique_id=1184106570]
-
-[node name="CollisionShape2D" parent="Hurtbox" index="0" unique_id=38672095]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0, 0)
 shape = SubResource("hurt_shape")
 
@@ -32,5 +30,5 @@ hp = 40
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot_script")]([ExtResource("pat0")])
 
-[node name="MotionTilt" type="Node" parent="." unique_id=255555737]
+[node name="MotionTilt" type="Node" parent="." index="9" unique_id=255555737]
 script = ExtResource("motion_tilt")

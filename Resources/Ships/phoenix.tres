@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShipData" format=3 uid="uid://2udwwk4uk82w"]
+[gd_resource type="Resource" script_class="ShipData" format=3 uid="uid://duun1ru3318n"]
 
 [ext_resource type="Script" uid="uid://dbsvtggbtigus" path="res://Resources/Ships/ship_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bpl5n76x1lxyk" path="res://Assets/PHOENIX.png" id="2_tex"]

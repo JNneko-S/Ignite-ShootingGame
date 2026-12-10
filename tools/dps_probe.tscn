@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ddgf815okv14m"]
 
-[ext_resource type="Script" path="res://tools/dps_probe.gd" id="1"]
+[ext_resource type="Script" uid="uid://d0t8ry87xm3e0" path="res://tools/dps_probe.gd" id="1"]
 
-[node name="DpsProbe" type="Node"]
+[node name="DpsProbe" type="Node" unique_id=471586291]
 script = ExtResource("1")

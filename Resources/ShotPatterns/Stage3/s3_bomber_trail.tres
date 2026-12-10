@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://bdkbwpsi3jir"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://fbu28tejq1gv" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="2"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_q8iuh"]
 [ext_resource type="Resource" uid="uid://dslkq5kwf80tq" path="res://Resources/ShotPatterns/Stage3/s3_bomber_split.tres" id="3"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_bomber_trail_another.tres" id="another_ver"]
+[ext_resource type="Resource" uid="uid://b7x1elhed1j43" path="res://Resources/ShotPatterns/Stage3/s3_bomber_trail_another.tres" id="another_ver"]
 
 [resource]
 script = ExtResource("1")

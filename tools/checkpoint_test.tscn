@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://rok3abw0dj6q"]
 
-[ext_resource type="Script" path="res://tools/checkpoint_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://djut2b50n5k16" path="res://tools/checkpoint_test.gd" id="1"]
 
-[node name="CheckpointTest" type="Node"]
+[node name="CheckpointTest" type="Node" unique_id=1575331769]
 script = ExtResource("1")

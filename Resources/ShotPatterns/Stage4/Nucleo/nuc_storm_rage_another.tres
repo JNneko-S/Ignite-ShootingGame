@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://do3q6cgo1dcdg"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="PackedScene" uid="uid://b3lhsha3f7mse" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="split_bullet"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="bullet"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="split_bullet"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Nucleo/nuc_storm_braid_another.tres" id="with0"]
+[ext_resource type="Resource" uid="uid://dw3htf2hw7yto" path="res://Resources/ShotPatterns/Stage4/Nucleo/nuc_storm_braid_another.tres" id="with0"]
 
 [sub_resource type="Resource" id="m0"]
 script = ExtResource("step")
@@ -26,19 +25,18 @@ angular_velocity = 25.0
 
 [resource]
 script = ExtResource("shot")
-bullet_scene = ExtResource("bullet")
-soften_others = 4.0
+bullet_scene = ExtResource("split_bullet")
 with_patterns = Array[ExtResource("shot")]([ExtResource("with0")])
 start_delay = 0.3
 shot_count = 76
 interval = 0.045
 loop = false
 pause = 0.5
+soften_others = 4.0
 bullet_count = 9
 spread_angle = 170.0
 aim_at_player = false
 angle_wave_amplitude = 32.0
-angle_wave_shots = 20
 bullet_delay = 0.0275
 delay_order = 4
 whip_speed_step = 0.05

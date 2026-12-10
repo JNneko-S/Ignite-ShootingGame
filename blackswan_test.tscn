@@ -4,7 +4,8 @@
 [ext_resource type="Resource" uid="uid://b8ayl04g4j0br" path="res://Resources/StageData/BlackSwanTest.tres" id="stage"]
 
 [node name="ScrollTest" unique_id=1532387328 instance=ExtResource("base")]
-difficulty = 1
 
 [node name="StageRunner" parent="." index="2" unique_id=1973239994]
 stage = ExtResource("stage")
+
+[editable path="UI/ScoreUI"]

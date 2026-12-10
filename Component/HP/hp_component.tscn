@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" uid="uid://bf1681kg5hhgq" path="res://Component/HP/hp_component.gd" id="1_62y3i"]
 
-[node name="HPComponent" type="Node2D"]
+[node name="HPComponent" type="Node2D" unique_id=2078691736]
 script = ExtResource("1_62y3i")

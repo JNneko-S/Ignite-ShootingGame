@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://milhl04ev56r"]
 
-[ext_resource type="Script" path="res://power_up_item.gd" id="1_item"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/PowerUps/powerupG_combined_sprite.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://dou52c84sqydf" path="res://power_up_item.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://di3252q44orec" path="res://Assets/Full Shmup Asset Pack/PowerUps/powerupG_combined_sprite.png" id="2_tex"]
 
-[node name="PowerUpPower" type="Node2D"]
+[node name="PowerUpPower" type="Node2D" unique_id=1069757206]
 script = ExtResource("1_item")
 kind = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=506674401]
 modulate = Color(1, 0.75, 0.4, 1)
 texture_filter = 1
 scale = Vector2(2, 2)

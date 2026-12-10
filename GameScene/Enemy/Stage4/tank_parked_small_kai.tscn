@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b8scki5g7xj8a"]
 
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/tank_small_kai.tscn" id="base"]
 
-[node name="TankParkedSmallKai" instance=ExtResource("base")]
+[node name="TankParkedSmallKai" unique_id=1879567819 instance=ExtResource("base")]
 
-[node name="HPComponent" parent="."]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 160
 hp = 160
 
-[node name="GroundUnit" parent="."]
+[node name="GroundUnit" parent="." index="10" unique_id=1302102035]
 drive_speed = 0.0

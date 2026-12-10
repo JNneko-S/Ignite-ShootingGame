@@ -1,6 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://x3ak7x038kty"]
 
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="drop"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Exclusive/ex_e_zako_ring3d.tres" id="ex_ex_e_zako_ring3d"]
+[ext_resource type="Script" uid="uid://c5fpb0pimae7e" path="res://Component/Hurtbox/Hurtbox.gd" id="hurtbox_script"]
+[ext_resource type="Resource" uid="uid://c3jpwsnrvhaxg" path="res://Resources/MovePatterns/Enemies/move_gunship.tres" id="move"]
+[ext_resource type="Script" uid="uid://bucp0ao8udq4" path="res://Component/Part/enemy_part.gd" id="part_script"]
+[ext_resource type="Resource" uid="uid://cle0ifexptxw5" path="res://Resources/ShotPatterns/Enemies/shot_gunship_3way_l.tres" id="pat_l"]
+[ext_resource type="Resource" uid="uid://dm3o3wlnxd2dl" path="res://Resources/ShotPatterns/Enemies/shot_gunship_3way_r.tres" id="pat_r"]
+[ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 [ext_resource type="Texture2D" uid="uid://cyjrigcsy0xdq" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/Body.png" id="tex_body"]
 [ext_resource type="Texture2D" uid="uid://bfguvctc6drqj" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/LGun.png" id="tex_lgun"]
 [ext_resource type="Texture2D" uid="uid://bf1yclpq1xvlj" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/RGun.png" id="tex_rgun"]
@@ -8,15 +17,12 @@
 [ext_resource type="Texture2D" uid="uid://dc5g6308y7glo" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/Thruster2.png" id="tex_t2"]
 [ext_resource type="Texture2D" uid="uid://dptq4lnxbi43w" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/Thruster3.png" id="tex_t3"]
 [ext_resource type="Texture2D" uid="uid://4eub2tvsky6u" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/Thruster4.png" id="tex_t4"]
-[ext_resource type="Script" uid="uid://c5fpb0pimae7e" path="res://Component/Hurtbox/Hurtbox.gd" id="hurtbox_script"]
-[ext_resource type="Script" uid="uid://bucp0ao8udq4" path="res://Component/Part/enemy_part.gd" id="part_script"]
-[ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Enemies/shot_gunship_3way_l.tres" id="pat_l"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Enemies/shot_gunship_3way_r.tres" id="pat_r"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Enemies/move_gunship.tres" id="move"]
-[ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="drop"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Exclusive/ex_e_zako_ring3d.tres" id="ex_ex_e_zako_ring3d"]
+
+[sub_resource type="RectangleShape2D" id="core_shape"]
+size = Vector2(22, 88)
+
+[sub_resource type="RectangleShape2D" id="wing_shape"]
+size = Vector2(100, 26)
 
 [sub_resource type="SpriteFrames" id="thrust_frames"]
 animations = [{
@@ -33,16 +39,10 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("tex_t4")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 14.0
 }]
-
-[sub_resource type="RectangleShape2D" id="core_shape"]
-size = Vector2(22, 88)
-
-[sub_resource type="RectangleShape2D" id="wing_shape"]
-size = Vector2(100, 26)
 
 [sub_resource type="RectangleShape2D" id="pod_shape"]
 size = Vector2(28, 36)
@@ -57,11 +57,11 @@ texture = ExtResource("tex_body")
 offset = Vector2(3, 0)
 hframes = 1
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0" unique_id=38672095]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0, 2)
 shape = SubResource("core_shape")
 
-[node name="WingShape" type="CollisionShape2D" parent="Hurtbox" index="2" unique_id=1059321840]
+[node name="WingShape" type="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="2" unique_id=1059321840]
 position = Vector2(0, -30)
 shape = SubResource("wing_shape")
 
@@ -135,11 +135,7 @@ z_index = 2
 position = Vector2(0, 20)
 patterns = Array[ExtResource("shot_script")]([ExtResource("pat_r"), ExtResource("ex_ex_e_zako_ring3d")])
 
-[node name="ItemDrop" parent="." unique_id=301000003]
-item_scene = ExtResource("drop")
-chance = 0.5
-
-[node name="DeathExplosion" parent="." unique_id=301000002]
+[node name="DeathExplosion" parent="." index="9" unique_id=301000002]
 explosion_scale = 2.0
 big = true
 count = 6
@@ -148,6 +144,10 @@ burn_bullets = false
 drift = Vector2(0, 40)
 shake_scale = 0.5
 
-[node name="ScoreReward" parent="." unique_id=301000004]
+[node name="ItemDrop" parent="." index="10" unique_id=301000003]
+item_scene = ExtResource("drop")
+chance = 0.5
+
+[node name="ScoreReward" parent="." index="11" unique_id=301000004]
 score_value = 300
 ignite_kill_bonus = 2000

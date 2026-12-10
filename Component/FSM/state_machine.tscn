@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://bpcscoo7wifp6"]
+[gd_scene format=3 uid="uid://bpcscoo7wifp6"]
 
-[ext_resource type="Script" uid="uid://cloo6hvvho0ws" path="res://Scenes/Component/FSM/StateMachine.gd" id="1_p7tft"]
+[ext_resource type="Script" uid="uid://cloo6hvvho0ws" path="res://Component/FSM/StateMachine.gd" id="1_p7tft"]
 
-[node name="StateMachine" type="Node"]
+[node name="StateMachine" type="Node" unique_id=1867632420]
 script = ExtResource("1_p7tft")

@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://cfocshje7lbn2"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://fbu28tejq1gv" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="3"]
 
 [sub_resource type="Resource" id="step_0"]
 script = ExtResource("2")
@@ -24,6 +24,7 @@ speed_ease = 0
 script = ExtResource("1")
 bullet_scene = ExtResource("3")
 start_delay = 0.2
+shot_count = 2
 interval = 0.18
 pause = 0.0
 bullet_count = 4
@@ -37,4 +38,3 @@ delay_order = 4
 whip_speed_step = 0.06
 bullet_speed = 110.0
 motion = Array[ExtResource("2")]([SubResource("step_0"), SubResource("step_1"), SubResource("step_2")])
-shot_count = 2

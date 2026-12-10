@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dm8concvt0ty6"]
 
 [sub_resource type="Gradient" id="Gradient_xhptp"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)

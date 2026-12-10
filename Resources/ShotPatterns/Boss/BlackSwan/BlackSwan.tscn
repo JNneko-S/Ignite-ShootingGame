@@ -1,8 +1,5 @@
 [gd_scene format=3 uid="uid://di60y0bpnpn6b"]
 
-[ext_resource type="Script" path="res://Component/Boss/boss_scroll_boost.gd" id="scroll_boost"]
-[ext_resource type="Script" path="res://Component/Boss/shadow_flyby.gd" id="shadow_flyby"]
-[ext_resource type="Texture2D" uid="uid://dgpqd35yvg5js" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/pp_1.png" id="tex_escort"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="1_3v7c8"]
 [ext_resource type="Texture2D" uid="uid://7a60wnm5bufm" path="res://Assets/Full Shmup Asset Pack/RFJet Style Boss/Body_engine_strip6.png" id="2_m6wyt"]
 [ext_resource type="Texture2D" uid="uid://8c1q0ocqcen5" path="res://Assets/Full Shmup Asset Pack/RFJet Style Boss/Body_strip6.png" id="3_k084q"]
@@ -12,19 +9,44 @@
 [ext_resource type="Texture2D" uid="uid://c1kw0iqx47s28" path="res://Assets/Full Shmup Asset Pack/RFJet Style Boss/Wings_turrets.png" id="7_xjkgf"]
 [ext_resource type="Script" uid="uid://b7vmnigxshh4w" path="res://shot_preview.gd" id="8_b25eq"]
 [ext_resource type="Resource" uid="uid://dtpjbusws2fnp" path="res://Resources/ShotPatterns/Boss/BlackSwan/5wayShot.tres" id="9_40gf8"]
+[ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="40_kd0e3"]
 [ext_resource type="Script" uid="uid://8otilot8gaq8" path="res://Component/Boss/afterburner_dive.gd" id="afterburner_dive"]
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
 [ext_resource type="Script" uid="uid://dnmayr1mexgt2" path="res://Component/Hitbox/contact_hitbox.gd" id="contact_hitbox"]
+[ext_resource type="Script" uid="uid://bd4kppxhaiils" path="res://Component/Death/crash_fall.gd" id="crash_fall"]
 [ext_resource type="Script" uid="uid://daaea4ckwspdv" path="res://Component/Boss/fighter_mover.gd" id="fighter_mover"]
 [ext_resource type="Script" uid="uid://cloo6hvvho0ws" path="res://Component/FSM/StateMachine.gd" id="fsm"]
+[ext_resource type="Script" uid="uid://c5fpb0pimae7e" path="res://Component/Hurtbox/Hurtbox.gd" id="hurtbox_script"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_aimfan_e.tres" id="l2_k1_aimfan_e"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_aimfan_h.tres" id="l2_k1_aimfan_h"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_aimfan_n.tres" id="l2_k1_aimfan_n"]
+[ext_resource type="Resource" uid="uid://vdiwks41i4r8" path="res://Resources/ShotPatterns/Loop2/k1_q_rainbow_e.tres" id="l2_k1_q_rainbow_e"]
+[ext_resource type="Resource" uid="uid://cqtg2ficnieck" path="res://Resources/ShotPatterns/Loop2/k1_q_rainbow_h.tres" id="l2_k1_q_rainbow_h"]
+[ext_resource type="Resource" uid="uid://c2epqkeekhb47" path="res://Resources/ShotPatterns/Loop2/k1_q_rainbow_n.tres" id="l2_k1_q_rainbow_n"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_band_e.tres" id="l2_k2_band_e"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_band_h.tres" id="l2_k2_band_h"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_band_n.tres" id="l2_k2_band_n"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_q_snake_e.tres" id="l2_k2_q_snake_e"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_q_snake_h.tres" id="l2_k2_q_snake_h"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_q_snake_n.tres" id="l2_k2_q_snake_n"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k3_needle_e.tres" id="l2_k3_needle_e"]
+[ext_resource type="Resource" uid="uid://cps6b2ekmd4tc" path="res://Resources/ShotPatterns/Loop2/k3_needle_h.tres" id="l2_k3_needle_h"]
+[ext_resource type="Resource" uid="uid://g57qk4p826rv" path="res://Resources/ShotPatterns/Loop2/k3_needle_n.tres" id="l2_k3_needle_n"]
+[ext_resource type="Resource" uid="uid://drta5a4ektfj3" path="res://Resources/ShotPatterns/Loop2/k3_q_dragon_e.tres" id="l2_k3_q_dragon_e"]
+[ext_resource type="Resource" uid="uid://bgqybko2f2ymo" path="res://Resources/ShotPatterns/Loop2/k3_q_dragon_h.tres" id="l2_k3_q_dragon_h"]
+[ext_resource type="Resource" uid="uid://dxlqyen2gr876" path="res://Resources/ShotPatterns/Loop2/k3_q_dragon_n.tres" id="l2_k3_q_dragon_n"]
+[ext_resource type="Script" uid="uid://bucp0ao8udq4" path="res://Component/Part/enemy_part.gd" id="part_script"]
 [ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="phase_controller"]
 [ext_resource type="Resource" uid="uid://bhg3cto3r8et3" path="res://Resources/ShotPatterns/Boss/BlackSwan/AimedCrossFire.tres" id="p_aimed_cross"]
 [ext_resource type="Resource" uid="uid://c7y3eee2a2abp" path="res://Resources/ShotPatterns/Boss/BlackSwan/CrossFire.tres" id="p_cross"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Boss/BlackSwan/DummyL.tres" id="p_dummy_l"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Boss/BlackSwan/DummyR.tres" id="p_dummy_r"]
+[ext_resource type="Resource" uid="uid://c8i6fivtbu5uk" path="res://Resources/ShotPatterns/Boss/BlackSwan/DummyL.tres" id="p_dummy_l"]
+[ext_resource type="Resource" uid="uid://xa0ennfjfg1i" path="res://Resources/ShotPatterns/Boss/BlackSwan/DummyR.tres" id="p_dummy_r"]
 [ext_resource type="Resource" uid="uid://bddrp270ad5w5" path="res://Resources/ShotPatterns/Boss/BlackSwan/BullkanFirework1.tres" id="p_fw1"]
 [ext_resource type="Resource" uid="uid://bmo7rior0blr3" path="res://Resources/ShotPatterns/Boss/BlackSwan/BullkanFirework2.tres" id="p_fw2"]
 [ext_resource type="Resource" uid="uid://cnbgaw5th4h1l" path="res://Resources/ShotPatterns/Boss/BlackSwan/AimedShotgunReverse.tres" id="p_shotgun"]
+[ext_resource type="Script" uid="uid://ctq7cgyy3cow5" path="res://Component/Boss/swan_resupply.gd" id="resupply_script"]
+[ext_resource type="Script" uid="uid://cwytil47e16w" path="res://Component/Boss/boss_scroll_boost.gd" id="scroll_boost"]
+[ext_resource type="Script" uid="uid://1lu1gqvk8ekf" path="res://Component/Boss/shadow_flyby.gd" id="shadow_flyby"]
 [ext_resource type="Script" uid="uid://5e6refxj3qvq" path="res://shooter_phase.gd" id="shooter_phase"]
 [ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
@@ -32,33 +54,12 @@
 [ext_resource type="Script" uid="uid://dnpu43at3w1sf" path="res://Component/Boss/States/cross_fire_state.gd" id="st_cross"]
 [ext_resource type="Script" uid="uid://hlk5r7h3h1bl" path="res://Component/Boss/States/boss_dive_state.gd" id="st_dive"]
 [ext_resource type="Script" uid="uid://ds7744w0iej0f" path="res://Component/Boss/States/boss_shoot_state.gd" id="st_shoot"]
-[ext_resource type="Script" path="res://Component/Death/crash_fall.gd" id="crash_fall"]
-[ext_resource type="Script" path="res://Component/Part/enemy_part.gd" id="part_script"]
-[ext_resource type="Script" path="res://Component/Hurtbox/Hurtbox.gd" id="hurtbox_script"]
-[ext_resource type="Script" path="res://Component/Boss/swan_resupply.gd" id="resupply_script"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl29.png" id="supply_0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl30.png" id="supply_1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl31.png" id="supply_2"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl32.png" id="supply_3"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl33.png" id="supply_4"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_aimfan_e.tres" id="l2_k1_aimfan_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_aimfan_n.tres" id="l2_k1_aimfan_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_aimfan_h.tres" id="l2_k1_aimfan_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_q_rainbow_e.tres" id="l2_k1_q_rainbow_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_q_rainbow_n.tres" id="l2_k1_q_rainbow_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k1_q_rainbow_h.tres" id="l2_k1_q_rainbow_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_band_e.tres" id="l2_k2_band_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_band_n.tres" id="l2_k2_band_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_band_h.tres" id="l2_k2_band_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_q_snake_e.tres" id="l2_k2_q_snake_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_q_snake_n.tres" id="l2_k2_q_snake_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k2_q_snake_h.tres" id="l2_k2_q_snake_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k3_needle_e.tres" id="l2_k3_needle_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k3_needle_n.tres" id="l2_k3_needle_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k3_needle_h.tres" id="l2_k3_needle_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k3_q_dragon_e.tres" id="l2_k3_q_dragon_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k3_q_dragon_n.tres" id="l2_k3_q_dragon_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/k3_q_dragon_h.tres" id="l2_k3_q_dragon_h"]
+[ext_resource type="Texture2D" uid="uid://gil5tpe5nciw" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl29.png" id="supply_0"]
+[ext_resource type="Texture2D" uid="uid://cajj2k1yiu7fi" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl30.png" id="supply_1"]
+[ext_resource type="Texture2D" uid="uid://0x2rnygqd5tt" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl31.png" id="supply_2"]
+[ext_resource type="Texture2D" uid="uid://ds4gxl6tlw8ke" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl32.png" id="supply_3"]
+[ext_resource type="Texture2D" uid="uid://dyfqr1indh5n5" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl33.png" id="supply_4"]
+[ext_resource type="Texture2D" uid="uid://dgpqd35yvg5js" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/pp_1.png" id="tex_escort"]
 
 [sub_resource type="RectangleShape2D" id="ram_main"]
 size = Vector2(131, 76.02041)
@@ -72,36 +73,30 @@ size = Vector2(10.204077, 15.744896)
 [sub_resource type="RectangleShape2D" id="ram_nose"]
 size = Vector2(6.122448, 23.663261)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_6di3i"]
-size = Vector2(263, 154)
-
 [sub_resource type="CircleShape2D" id="wing_turret_shape"]
 radius = 13.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6di3i"]
+size = Vector2(263, 154)
 
 [sub_resource type="Resource" id="main_p1"]
 script = ExtResource("shooter_phase")
 sequence = Array[ExtResource("shot_script")]([ExtResource("9_40gf8")])
 loop2_replace = true
-loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_k1_aimfan_e"), ExtResource("l2_k1_aimfan_n"), ExtResource("l2_k1_aimfan_h"), ExtResource("l2_k1_q_rainbow_e"), ExtResource("l2_k1_q_rainbow_n"), ExtResource("l2_k1_q_rainbow_h")])
-
 
 [sub_resource type="Resource" id="main_p2"]
 script = ExtResource("shooter_phase")
 sequence = Array[ExtResource("shot_script")]([ExtResource("p_shotgun"), ExtResource("9_40gf8")])
 loop2_replace = true
-loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_k2_band_e"), ExtResource("l2_k2_band_n"), ExtResource("l2_k2_band_h"), ExtResource("l2_k2_q_snake_e"), ExtResource("l2_k2_q_snake_n"), ExtResource("l2_k2_q_snake_h")])
-
 
 [sub_resource type="Resource" id="main_p3"]
 script = ExtResource("shooter_phase")
 patterns = Array[ExtResource("shot_script")]([ExtResource("p_shotgun")])
 sequence = Array[ExtResource("shot_script")]([ExtResource("9_40gf8")])
 loop2_replace = true
-loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_k3_needle_e"), ExtResource("l2_k3_needle_n"), ExtResource("l2_k3_needle_h"), ExtResource("l2_k3_q_dragon_e"), ExtResource("l2_k3_q_dragon_n"), ExtResource("l2_k3_q_dragon_h")])
-
 
 [sub_resource type="Resource" id="swan_phase_1"]
 script = ExtResource("boss_phase")
@@ -204,7 +199,6 @@ hframes = 6
 [node name="Sprite2D6" type="Sprite2D" parent="." index="5" unique_id=818101113]
 z_index = 2
 scale = Vector2(1.4, 1.4)
-texture = null
 
 [node name="CannonL" parent="Sprite2D6" index="0" unique_id=601000001 instance=ExtResource("shooter_scene")]
 z_index = 2
@@ -216,58 +210,57 @@ z_index = 2
 position = Vector2(79.576, -8.966)
 autostart = false
 
-[node name="WingTurretLPart" type="Node2D" parent="Sprite2D6" node_paths=PackedStringArray("shooters")]
+[node name="WingTurretLPart" type="Node2D" parent="Sprite2D6" index="2" unique_id=1412878978 node_paths=PackedStringArray("shooters")]
 z_index = 2
 position = Vector2(-81, -16.5)
 script = ExtResource("part_script")
 max_hp = 2600
-destroyed_look = 1
 shooters = [NodePath("../CannonL")]
 break_score = 3000
+destroyed_look = 1
 
-[node name="Sprite2D" type="Sprite2D" parent="Sprite2D6/WingTurretLPart"]
+[node name="Sprite2D" type="Sprite2D" parent="Sprite2D6/WingTurretLPart" index="0" unique_id=492797262]
 texture = ExtResource("7_xjkgf")
 region_enabled = true
 region_rect = Rect2(100, 95, 18, 26)
 
-[node name="Hurtbox" type="Area2D" parent="Sprite2D6/WingTurretLPart"]
+[node name="Hurtbox" type="Area2D" parent="Sprite2D6/WingTurretLPart" index="1" unique_id=1237832490]
 collision_layer = 64
 collision_mask = 8
 script = ExtResource("hurtbox_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Sprite2D6/WingTurretLPart/Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sprite2D6/WingTurretLPart/Hurtbox" index="0" unique_id=261617810]
 shape = SubResource("wing_turret_shape")
 
-[node name="Timer" type="Timer" parent="Sprite2D6/WingTurretLPart/Hurtbox"]
+[node name="Timer" type="Timer" parent="Sprite2D6/WingTurretLPart/Hurtbox" index="1" unique_id=101282484]
 wait_time = 0.2
 one_shot = true
 
-[node name="WingTurretRPart" type="Node2D" parent="Sprite2D6" node_paths=PackedStringArray("shooters")]
+[node name="WingTurretRPart" type="Node2D" parent="Sprite2D6" index="3" unique_id=1528215308 node_paths=PackedStringArray("shooters")]
 z_index = 2
 position = Vector2(80, -15.5)
 script = ExtResource("part_script")
 max_hp = 2600
-destroyed_look = 1
 shooters = [NodePath("../CannonR")]
 break_score = 3000
+destroyed_look = 1
 
-[node name="Sprite2D" type="Sprite2D" parent="Sprite2D6/WingTurretRPart"]
+[node name="Sprite2D" type="Sprite2D" parent="Sprite2D6/WingTurretRPart" index="0" unique_id=1393552205]
 texture = ExtResource("7_xjkgf")
 region_enabled = true
 region_rect = Rect2(261, 96, 18, 26)
 
-[node name="Hurtbox" type="Area2D" parent="Sprite2D6/WingTurretRPart"]
+[node name="Hurtbox" type="Area2D" parent="Sprite2D6/WingTurretRPart" index="1" unique_id=134693463]
 collision_layer = 64
 collision_mask = 8
 script = ExtResource("hurtbox_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Sprite2D6/WingTurretRPart/Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sprite2D6/WingTurretRPart/Hurtbox" index="0" unique_id=1662877875]
 shape = SubResource("wing_turret_shape")
 
-[node name="Timer" type="Timer" parent="Sprite2D6/WingTurretRPart/Hurtbox"]
+[node name="Timer" type="Timer" parent="Sprite2D6/WingTurretRPart/Hurtbox" index="1" unique_id=821511062]
 wait_time = 0.2
 one_shot = true
-
 
 [node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0.5, -22)
@@ -364,21 +357,21 @@ autostart = false
 
 [node name="FighterMover" type="Node" parent="." index="22" unique_id=601000020 node_paths=PackedStringArray("dive")]
 script = ExtResource("fighter_mover")
-dive = NodePath("../AfterburnerDive")
 start_delay = 5.0
+dive = NodePath("../AfterburnerDive")
 
-[node name="BossScrollBoost" type="Node" parent="." unique_id=701000001]
+[node name="BossScrollBoost" type="Node" parent="." index="23" unique_id=701000001]
 script = ExtResource("scroll_boost")
 boost = 10.0
 
-[node name="ShadowFlyby" type="Node" parent="." unique_id=701000002]
+[node name="ShadowFlyby" type="Node" parent="." index="24" unique_id=701000002]
 script = ExtResource("shadow_flyby")
 texture = ExtResource("tex_escort")
 
-[node name="CrashFall" type="Node" parent="."]
+[node name="CrashFall" type="Node" parent="." index="25" unique_id=760391536]
 script = ExtResource("crash_fall")
 
-[node name="SwanResupply" type="Node" parent="."]
+[node name="SwanResupply" type="Node" parent="." index="26" unique_id=1835697605]
 script = ExtResource("resupply_script")
 frames = Array[Texture2D]([ExtResource("supply_0"), ExtResource("supply_1"), ExtResource("supply_2"), ExtResource("supply_3"), ExtResource("supply_4")])
 dock_offset = Vector2(0, -40)

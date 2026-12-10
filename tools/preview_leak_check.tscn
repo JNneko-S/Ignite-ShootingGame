@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://mnheenvx034g"]
 
-[ext_resource type="Script" path="res://tools/preview_leak_check.gd" id="1"]
+[ext_resource type="Script" uid="uid://cgxroheewsp3g" path="res://tools/preview_leak_check.gd" id="1"]
 
-[node name="PreviewLeakCheck" type="Node"]
+[node name="PreviewLeakCheck" type="Node" unique_id=1303470679]
 script = ExtResource("1")

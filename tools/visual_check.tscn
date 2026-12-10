@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://btgle22m6pqf7"]
 
-[ext_resource type="Script" path="res://tools/visual_check.gd" id="1"]
+[ext_resource type="Script" uid="uid://blan16s30duj7" path="res://tools/visual_check.gd" id="1"]
 
-[node name="VisualCheck" type="Node"]
+[node name="VisualCheck" type="Node" unique_id=667057486]
 script = ExtResource("1")

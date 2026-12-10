@@ -1,22 +1,20 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://b5v0e27ckgq87"]
 
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="bullet"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="split_bullet"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Nucleo/nuc_blizzard_vortex_L_another.tres" id="another"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="PackedScene" uid="uid://baab6uaxc0dr" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="split_bullet"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
 
 [resource]
 script = ExtResource("shot")
-bullet_scene = ExtResource("bullet")
+bullet_scene = ExtResource("split_bullet")
 another_version = ExtResource("another")
 black_version = ExtResource("another")
-yields = true
-start_delay = 0.5
 shot_count = 3
 interval = 0.7
 loop = false
 pause = 1.2
+yields = true
 aim_at_player = false
 base_angle = 55.0
 ring3d_count = 10

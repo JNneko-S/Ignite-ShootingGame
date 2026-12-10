@@ -1,257 +1,41 @@
-[gd_resource type="Resource" script_class="StageData" format=3]
+[gd_resource type="Resource" script_class="StageData" format=3 uid="uid://b5d12hp51e3t0"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Train/passing_train.tscn" id="3_vgtod"]
+[ext_resource type="PackedScene" uid="uid://b0fl5ynemdxwr" path="res://GameScene/Train/passing_train.tscn" id="3_vgtod"]
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="5_0rjlf"]
-[ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="clear_power"]
+[ext_resource type="PackedScene" uid="uid://bln346qkk3ice" path="res://GameScene/Item/power_up_option.tscn" id="clear_power"]
 [ext_resource type="Script" uid="uid://bmmsqs21nxnjs" path="res://train_event.gd" id="e0"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_small.tscn" id="e1"]
+[ext_resource type="PackedScene" uid="uid://b4qrei08ew2aw" path="res://GameScene/Enemy/Ground/tank_small.tscn" id="e1"]
 [ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="e2"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_squad.tscn" id="e3"]
+[ext_resource type="PackedScene" uid="uid://cawwmtmo2wkq2" path="res://GameScene/Enemy/Ground/tank_squad.tscn" id="e3"]
 [ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="e4"]
 [ext_resource type="Script" uid="uid://ccfmq4kd2eata" path="res://wait_kills_event.gd" id="e5"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="e6"]
 [ext_resource type="Script" uid="uid://c5e87maa7fwsm" path="res://camera_event.gd" id="e7"]
 [ext_resource type="Script" uid="uid://cvjxvvhodi6e5" path="res://scroll_speed_event.gd" id="e8"]
-[ext_resource type="PackedScene" path="res://GameScene/Train/train_rapid.tscn" id="e9"]
+[ext_resource type="PackedScene" uid="uid://cdtwfn1v4y4os" path="res://GameScene/Train/train_rapid.tscn" id="e9"]
 [ext_resource type="PackedScene" uid="uid://clbmtdcaxjoka" path="res://GameScene/Enemy/Zako/formation.tscn" id="e10"]
 [ext_resource type="PackedScene" uid="uid://bdgkopm2s363s" path="res://GameScene/Enemy/Zako/sniper.tscn" id="e11"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/gunship.tscn" id="e12"]
+[ext_resource type="PackedScene" uid="uid://x3ak7x038kty" path="res://GameScene/Enemy/Zako/gunship.tscn" id="e12"]
 [ext_resource type="PackedScene" uid="uid://dc0yogfaxm6ds" path="res://GameScene/Enemy/Zako/charger.tscn" id="e13"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_heavy.tscn" id="e14"]
+[ext_resource type="PackedScene" uid="uid://bta0lririnhg5" path="res://GameScene/Enemy/Ground/tank_heavy.tscn" id="e14"]
 [ext_resource type="PackedScene" uid="uid://bw7h5h6wbmv5y" path="res://GameScene/Enemy/Zako/firework.tscn" id="e16"]
 [ext_resource type="PackedScene" uid="uid://i131tu5hvwxs" path="res://GameScene/Enemy/Zako/armored.tscn" id="e17"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/mine_layer.tscn" id="e18"]
-[ext_resource type="PackedScene" path="res://GameScene/Train/train_express.tscn" id="e19"]
+[ext_resource type="PackedScene" uid="uid://d13gekopurpo2" path="res://GameScene/Enemy/Zako/mine_layer.tscn" id="e18"]
+[ext_resource type="PackedScene" uid="uid://dauyljihq118l" path="res://GameScene/Train/train_express.tscn" id="e19"]
 [ext_resource type="PackedScene" uid="uid://d2cow05163fxg" path="res://GameScene/Enemy/Zako/absorber.tscn" id="e20"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e21"]
 [ext_resource type="Resource" uid="uid://bggq55vfcl74b" path="res://Resources/ShotPatterns/Stage2/s2_bonus_rain.tres" id="e22"]
 [ext_resource type="Resource" uid="uid://chbp83cf2biqg" path="res://Resources/ShotPatterns/Stage2/s2_bonus_ring.tres" id="e23"]
 [ext_resource type="Resource" uid="uid://bcxqvmpehfv7w" path="res://Resources/ShotPatterns/Stage2/s2_bonus_spiral.tres" id="e24"]
 [ext_resource type="Script" uid="uid://cebo166p6gckc" path="res://stage_signal_event.gd" id="e25"]
-[ext_resource type="PackedScene" path="res://GameScene/Train/train_limited.tscn" id="e26"]
+[ext_resource type="PackedScene" uid="uid://cbur37swq878p" path="res://GameScene/Train/train_limited.tscn" id="e26"]
 [ext_resource type="Script" uid="uid://ceg02jlh6ynpy" path="res://stage_data.gd" id="e27"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/ignite_bait.tscn" id="e_ignite_bait"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/laser_drone.tscn" id="laser_drone"]
+[ext_resource type="PackedScene" uid="uid://c8ftr4trccogr" path="res://GameScene/Enemy/Zako/ignite_bait.tscn" id="e_ignite_bait"]
+[ext_resource type="PackedScene" uid="uid://361nr8hjrpn0" path="res://GameScene/Enemy/Zako/laser_drone.tscn" id="laser_drone"]
+[ext_resource type="Resource" uid="uid://ohvpcuuuud03" path="res://Resources/ShotPatterns/Revised/rv_h_feast.tres" id="rv_feast"]
+[ext_resource type="Resource" uid="uid://dvorcwn7qs45n" path="res://Resources/MovePatterns/Stage1/m1_wall_hold.tres" id="rv_wall"]
 [ext_resource type="Resource" uid="uid://t03sy2b52ev6" path="res://Resources/ShotPatterns/Stage2/s2_z_fighter.tres" id="z_fighter"]
 [ext_resource type="Resource" uid="uid://bsnvi5b3qu5ki" path="res://Resources/ShotPatterns/Stage2/s2_z_tank.tres" id="z_tank"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage1/m1_wall_hold.tres" id="rv_wall"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Revised/rv_h_feast.tres" id="rv_feast"]
-
-[sub_resource type="Resource" id="ax1"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 8
-interval = 0.35
-mirror_x = true
-camera_lane = 0
-time = 13.5
-
-[sub_resource type="Resource" id="ax2"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 5
-interval = 0.5
-camera_lane = 0
-time = 16.8
-
-[sub_resource type="Resource" id="ax3"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 6
-interval = 0.35
-camera_lane = 2
-time = 20.0
-
-[sub_resource type="Resource" id="ax4"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-count = 3
-interval = 0.6
-alternate_mirror = true
-camera_lane = 2
-time = 23.0
-hp_override = 180
-
-[sub_resource type="Resource" id="ax5"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 8
-interval = 0.35
-camera_lane = 0
-time = 24.0
-
-[sub_resource type="Resource" id="ax6"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 5
-interval = 0.5
-mirror_x = true
-camera_lane = 0
-time = 26.8
-
-[sub_resource type="Resource" id="ax7"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 8
-interval = 0.35
-camera_lane = 2
-time = 29.0
-
-[sub_resource type="Resource" id="ax8"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 5
-interval = 0.5
-camera_lane = 1
-time = 33.0
-
-[sub_resource type="Resource" id="ax9"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-count = 3
-interval = 0.6
-alternate_mirror = true
-camera_lane = 2
-time = 37.5
-hp_override = 180
-
-[sub_resource type="Resource" id="ax10"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 5
-interval = 0.5
-camera_lane = 0
-time = 48.0
-
-[sub_resource type="Resource" id="ax11"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 8
-interval = 0.35
-mirror_x = true
-camera_lane = 1
-time = 50.0
-
-[sub_resource type="Resource" id="ax12"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-count = 3
-interval = 0.6
-alternate_mirror = true
-camera_lane = 2
-time = 52.0
-hp_override = 180
-
-[sub_resource type="Resource" id="ax13"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 8
-interval = 0.35
-mirror_x = true
-camera_lane = 0
-time = 54.0
-
-[sub_resource type="Resource" id="ax14"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 5
-interval = 0.4
-mirror_x = true
-camera_lane = 2
-time = 55.0
-
-[sub_resource type="Resource" id="ax15"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 8
-interval = 0.35
-camera_lane = 1
-time = 57.0
-
-[sub_resource type="Resource" id="ax16"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 5
-interval = 0.5
-mirror_x = true
-camera_lane = 1
-time = 59.0
-
-[sub_resource type="Resource" id="ax17"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 8
-interval = 0.35
-camera_lane = 0
-time = 61.0
-
-[sub_resource type="Resource" id="ax18"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 5
-interval = 0.35
-time = 69.5
-
-[sub_resource type="Resource" id="ax19"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 8
-mirror_x = true
-time = 72.5
-
-[sub_resource type="Resource" id="ax20"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 5
-interval = 0.35
-mirror_x = true
-time = 75.5
-
-[sub_resource type="Resource" id="ax21"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("e23")])
-count = 9
-interval = 0.35
-mirror_x = true
-time = 78.0
-
-[sub_resource type="Resource" id="ax22"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 5
-interval = 0.35
-mirror_x = true
-time = 80.5
-
-[sub_resource type="Resource" id="ax23"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 8
-time = 81.5
-
-[sub_resource type="Resource" id="ax24"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("e23")])
-count = 9
-interval = 0.35
-time = 84.0
-
-[sub_resource type="Resource" id="ax25"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
-count = 5
-interval = 0.6
-offset = Vector2(-120, 0)
-offset_step = Vector2(60, 0)
-time = 82.5
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("e0")
@@ -534,12 +318,12 @@ time = 14.5
 [sub_resource type="Resource" id="s38"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e11")
+hp_override = 180
 count = 3
 interval = 0.6
 alternate_mirror = true
 camera_lane = 2
 time = 15.0
-hp_override = 180
 
 [sub_resource type="Resource" id="s39"]
 script = ExtResource("e2")
@@ -633,12 +417,12 @@ time = 21.5
 [sub_resource type="Resource" id="s49"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e16")
+hp_override = 180
 count = 2
 interval = 0.8
 alternate_mirror = true
 camera_lane = 0
 time = 25.0
-hp_override = 180
 
 [sub_resource type="Resource" id="m3"]
 script = ExtResource("e2")
@@ -687,12 +471,12 @@ time = 27.0
 [sub_resource type="Resource" id="s54"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e11")
+hp_override = 180
 count = 3
 interval = 0.6
 alternate_mirror = true
 camera_lane = 0
 time = 29.5
-hp_override = 180
 
 [sub_resource type="Resource" id="s55"]
 script = ExtResource("e0")
@@ -742,12 +526,12 @@ time = 33.5
 [sub_resource type="Resource" id="n6"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e11")
+hp_override = 180
 count = 3
 interval = 0.6
 alternate_mirror = true
 camera_lane = 2
 time = 34.0
-hp_override = 180
 
 [sub_resource type="Resource" id="s60"]
 script = ExtResource("e2")
@@ -915,12 +699,12 @@ time = 49.0
 [sub_resource type="Resource" id="s79"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e11")
+hp_override = 180
 count = 3
 interval = 0.6
 alternate_mirror = true
 camera_lane = 2
 time = 51.5
-hp_override = 180
 
 [sub_resource type="Resource" id="s80"]
 script = ExtResource("e2")
@@ -939,12 +723,12 @@ time = 54.5
 [sub_resource type="Resource" id="s82"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e16")
+hp_override = 180
 count = 2
 interval = 0.8
 alternate_mirror = true
 camera_lane = 2
 time = 55.5
-hp_override = 180
 
 [sub_resource type="Resource" id="s83"]
 script = ExtResource("e2")
@@ -1008,12 +792,12 @@ time = 63.5
 [sub_resource type="Resource" id="s91"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e11")
+hp_override = 180
 count = 3
 interval = 0.6
 alternate_mirror = true
 camera_lane = 1
 time = 64.0
-hp_override = 180
 
 [sub_resource type="Resource" id="s92"]
 script = ExtResource("e2")
@@ -1066,11 +850,11 @@ time = 66.5
 script = ExtResource("e2")
 enemy_scene = ExtResource("e16")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("e22")])
+hp_override = 180
 count = 2
 interval = 0.8
 alternate_mirror = true
 time = 68.5
-hp_override = 180
 
 [sub_resource type="Resource" id="b1"]
 script = ExtResource("e2")
@@ -1128,11 +912,11 @@ time = 77.0
 script = ExtResource("e2")
 enemy_scene = ExtResource("e16")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("e23")])
+hp_override = 180
 count = 2
 interval = 0.8
 alternate_mirror = true
 time = 76.5
-hp_override = 180
 
 [sub_resource type="Resource" id="b5"]
 script = ExtResource("e2")
@@ -1217,25 +1001,24 @@ time = 44.5
 [sub_resource type="Resource" id="ld_mb1"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("laser_drone")
+hp_override = 180
 count = 2
 interval = 0.4
 offset = Vector2(-110, 0)
 offset_step = Vector2(220, 0)
 hard_and_above_only = true
 time = 9.2
-hp_override = 180
 
 [sub_resource type="Resource" id="ld_mb2"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("laser_drone")
+hp_override = 180
 count = 2
 interval = 0.4
 offset = Vector2(-110, 0)
 offset_step = Vector2(220, 0)
 hard_and_above_only = true
 time = 43.7
-hp_override = 180
-
 
 [sub_resource type="Resource" id="rv_hard_0_0"]
 script = ExtResource("e2")
@@ -1243,11 +1026,11 @@ enemy_scene = ExtResource("e10")
 move_pattern = ExtResource("rv_wall")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_feast")])
 hp_override = 260
+power_drop_chance = 0.0
 count = 3
 interval = 0.12
 offset = Vector2(-150, 0)
 offset_step = Vector2(48, 12)
-power_drop_chance = 0.0
 hard_and_above_only = true
 time = 22.0
 
@@ -1255,14 +1038,14 @@ time = 22.0
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
 move_pattern = ExtResource("rv_wall")
-mirror_x = true
 shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_feast")])
 hp_override = 260
+power_drop_chance = 0.0
 count = 3
 interval = 0.12
 offset = Vector2(-150, 0)
 offset_step = Vector2(48, 12)
-power_drop_chance = 0.0
+mirror_x = true
 hard_and_above_only = true
 time = 23.2
 
@@ -1283,11 +1066,11 @@ enemy_scene = ExtResource("e10")
 move_pattern = ExtResource("rv_wall")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_feast")])
 hp_override = 260
+power_drop_chance = 0.0
 count = 3
 interval = 0.12
 offset = Vector2(-150, 0)
 offset_step = Vector2(48, 12)
-power_drop_chance = 0.0
 hard_and_above_only = true
 time = 80.0
 
@@ -1295,23 +1078,24 @@ time = 80.0
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
 move_pattern = ExtResource("rv_wall")
-mirror_x = true
 shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_feast")])
 hp_override = 260
+power_drop_chance = 0.0
 count = 3
 interval = 0.12
 offset = Vector2(-150, 0)
 offset_step = Vector2(48, 12)
-power_drop_chance = 0.0
+mirror_x = true
 hard_and_above_only = true
 time = 81.2
+
 [resource]
 script = ExtResource("e27")
 stage_name = "Stage 2 (Revised HARD)"
 events = Array[ExtResource("e4")]([SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7"), SubResource("n1"), SubResource("s8"), SubResource("s9"), SubResource("n2"), SubResource("s26"), SubResource("s27"), SubResource("s28"), SubResource("s29"), SubResource("s30"), SubResource("s31"), SubResource("s32"), SubResource("s33"), SubResource("s34"), SubResource("s35"), SubResource("s36"), SubResource("s37"), SubResource("m1"), SubResource("s38"), SubResource("s39"), SubResource("n3"), SubResource("s40"), SubResource("s41"), SubResource("s42"), SubResource("m2"), SubResource("s43"), SubResource("s44"), SubResource("s45"), SubResource("s46"), SubResource("s47"), SubResource("n4"), SubResource("s49"), SubResource("m3"), SubResource("s50"), SubResource("s51"), SubResource("s52"), SubResource("s53"), SubResource("n5"), SubResource("s54"), SubResource("s55"), SubResource("s56"), SubResource("s57"), SubResource("m4"), SubResource("s58"), SubResource("s59"), SubResource("n6"), SubResource("s60"), SubResource("s61"), SubResource("s62"), SubResource("s63"), SubResource("m5"), SubResource("s64"), SubResource("n7"), SubResource("s65"), SubResource("s66"), SubResource("s67"), SubResource("s68"), SubResource("s69"), SubResource("s70"), SubResource("s71"), SubResource("s72"), SubResource("s73"), SubResource("s74"), SubResource("s75"), SubResource("s76"), SubResource("s77"), SubResource("s78"), SubResource("m6"), SubResource("n8"), SubResource("s79"), SubResource("s80"), SubResource("s81"), SubResource("s82"), SubResource("s83"), SubResource("n10"), SubResource("s84"), SubResource("s85"), SubResource("s86"), SubResource("s87"), SubResource("m7"), SubResource("s88"), SubResource("s90"), SubResource("s91"), SubResource("s92"), SubResource("n9"), SubResource("s93"), SubResource("s94"), SubResource("s95"), SubResource("s96"), SubResource("s97"), SubResource("b1"), SubResource("s98"), SubResource("b2"), SubResource("b3"), SubResource("s99"), SubResource("b4"), SubResource("s100"), SubResource("b5"), SubResource("b6"), SubResource("b7"), SubResource("s101"), SubResource("s102"), SubResource("s103"), SubResource("s104"), SubResource("s105"), SubResource("s106"), SubResource("ignite_chance_1"), SubResource("ignite_chance_2"), SubResource("ld_mb1"), SubResource("ld_mb2")])
+hard_events = Array[ExtResource("e4")]([SubResource("rv_hard_0_0"), SubResource("rv_hard_0_1"), SubResource("rv_hard_1"), SubResource("rv_hard_2_0"), SubResource("rv_hard_2_1")])
 zako_hp_scale_below_another = 0.8
 boss_hp_scale_below_another = 0.8
 zako_power_drops = false
 train_clear_power_up = ExtResource("clear_power")
 train_clear_power_interval = 14.0
-hard_events = Array[ExtResource("e4")]([SubResource("rv_hard_0_0"), SubResource("rv_hard_0_1"), SubResource("rv_hard_1"), SubResource("rv_hard_2_0"), SubResource("rv_hard_2_1")])

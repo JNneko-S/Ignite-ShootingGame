@@ -1,99 +1,60 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://qi061u5ugncx"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Train/train_rapid.tscn" id="base"]
+[ext_resource type="Resource" uid="uid://djtbm2tqf5k2o" path="res://Resources/ShotPatterns/Another/a2_snake.tres" id="an_a2_snake"]
+[ext_resource type="PackedScene" uid="uid://cdtwfn1v4y4os" path="res://GameScene/Train/train_rapid.tscn" id="base"]
+[ext_resource type="Script" uid="uid://dgaikum57joy5" path="res://Component/Rail/support_blast.gd" id="blast"]
+[ext_resource type="Script" uid="uid://cdubx8duq2xjc" path="res://Component/Rail/flank_barrage.gd" id="flank"]
+[ext_resource type="Resource" uid="uid://dt2jory4r02ib" path="res://Resources/ShotPatterns/Stage2/s2_flank_3way5.tres" id="fl_3way"]
+[ext_resource type="Resource" uid="uid://cm1h25boi0skj" path="res://Resources/ShotPatterns/Stage2/s2_flank_firework.tres" id="fl_fire"]
+[ext_resource type="Resource" uid="uid://d22sp0qc86c2m" path="res://Resources/ShotPatterns/Stage2/s2_flank_line.tres" id="fl_line"]
+[ext_resource type="Script" uid="uid://d30xtl0mj8vh6" path="res://Component/Rail/train_rewards.gd" id="rewards"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Script" path="res://Component/Rail/train_rewards.gd" id="rewards"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Train/AS_680154_破壊のタックル：ディーゼル列車が通....mp3" id="tackle"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1_aim_3way.tres" id="p0"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Boss/Train/express_curve_2way.tres" id="p1"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1_boss_rage_spray.tres" id="p2"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1_aim_pair.tres" id="p3"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Ground/g_turret_burst.tres" id="p4"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1_aim_stream.tres" id="p5"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1_turret_curve.tres" id="p6"]
-[ext_resource type="Script" path="res://Component/Rail/support_blast.gd" id="blast"]
-[ext_resource type="Script" path="res://Component/Rail/flank_barrage.gd" id="flank"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2_flank_line.tres" id="fl_line"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2_flank_3way5.tres" id="fl_3way"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2_flank_firework.tres" id="fl_fire"]
+[ext_resource type="AudioStream" uid="uid://cmdv2kb36e8rf" path="res://Assets/Sounds/Train/AS_680154_破壊のタックル：ディーゼル列車が通....mp3" id="tackle"]
 
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2_snake.tres" id="an_a2_snake"]
-[node name="TrainRapidSupport" instance=ExtResource("base")]
+[node name="TrainRapidSupport" unique_id=1297350526 instance=ExtResource("base")]
 
-[node name="ScoreReward" parent="."]
+[node name="ScoreReward" parent="." index="8" unique_id=301000004]
 score_value = 0
 
-[node name="PartsDefeat" parent="."]
-part_hp_scale = 0.25
+[node name="Gun_m_top" parent="." index="10" unique_id=1760000015]
+another_patterns = Array[ExtResource("shot")]([])
 
-[node name="TrainBossMover" parent="."]
-hold_min = 4.0
-hold_max = 6.0
-rush_entry = true
+[node name="Gun_m_mid" parent="." index="11" unique_id=1760000024]
+another_patterns = Array[ExtResource("shot")]([])
+
+[node name="Gun_w3_l" parent="." index="12" unique_id=1760000033]
+another_patterns = Array[ExtResource("shot")]([ExtResource("an_a2_snake")])
+
+[node name="Gun_w3_r" parent="." index="13" unique_id=1760000042]
+another_patterns = Array[ExtResource("shot")]([ExtResource("an_a2_snake")])
+
+[node name="Gun_w3_c1" parent="." index="14" unique_id=1760000051]
+another_patterns = Array[ExtResource("shot")]([])
+
+[node name="Gun_w2_a" parent="." index="16" unique_id=1760000069]
+another_patterns = Array[ExtResource("shot")]([])
+
+[node name="Gun_w2_c" parent="." index="18" unique_id=1760000087]
+another_patterns = Array[ExtResource("shot")]([])
+
+[node name="TrainBossMover" parent="." index="21" unique_id=1760000098]
 stay_until_cleared = true
-snap_to_next = true
+rush_entry = true
 rush_sound = ExtResource("tackle")
 
-[node name="Gun_m_top" parent="."]
-pause_scale = 1.0
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
+[node name="PartsDefeat" parent="." index="22" unique_id=1760000099]
+part_hp_scale = 0.25
 
-[node name="Gun_m_mid" parent="."]
-pause_scale = 1.0
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
+[node name="UpgradeDrop" parent="." index="23" unique_id=1727863939]
+power_up_scene = null
 
-[node name="Gun_w3_l" parent="."]
-pause_scale = 1.0
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([ExtResource("an_a2_snake")])
-
-[node name="Gun_w3_r" parent="."]
-pause_scale = 1.0
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([ExtResource("an_a2_snake")])
-
-[node name="Gun_w3_c1" parent="."]
-pause_scale = 1.0
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
-
-[node name="Gun_w3_c2" parent="."]
-pause_scale = 1.0
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
-
-[node name="Gun_w2_a" parent="."]
-pause_scale = 1.0
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
-
-[node name="Gun_w2_b" parent="."]
-pause_scale = 1.0
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
-
-[node name="Gun_w2_c" parent="."]
-pause_scale = 1.0
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
-
-[node name="Gun_w2_d" parent="."]
-pause_scale = 1.0
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
-
-[node name="TrainRewards" type="Node" parent="."]
+[node name="TrainRewards" type="Node" parent="." index="26" unique_id=1486229467]
 script = ExtResource("rewards")
 ignite_fixed_levels = 3
 
-[node name="UpgradeDrop" parent="."]
-power_up_scene = null
-
-[node name="SupportBlast" type="Node" parent="." unique_id=1790000101]
+[node name="SupportBlast" type="Node" parent="." index="27" unique_id=1790000101]
 script = ExtResource("blast")
 
-[node name="FlankBarrage" type="Node" parent="." unique_id=1790000102]
+[node name="FlankBarrage" type="Node" parent="." index="28" unique_id=1790000102]
 script = ExtResource("flank")
 patterns = Array[ExtResource("shot")]([ExtResource("fl_line"), ExtResource("fl_3way"), ExtResource("fl_fire")])

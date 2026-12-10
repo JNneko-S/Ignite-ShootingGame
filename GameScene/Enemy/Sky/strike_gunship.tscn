@@ -1,17 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://mf5h0upboeea"]
 
+[ext_resource type="Texture2D" uid="uid://bgiqojwwr8hjk" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_0.png" id="anim_tex_0_0"]
+[ext_resource type="Texture2D" uid="uid://bm5i7f6fulwv0" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_1.png" id="anim_tex_0_1"]
+[ext_resource type="Texture2D" uid="uid://b57lidxkg7qlv" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_2.png" id="anim_tex_0_2"]
+[ext_resource type="Texture2D" uid="uid://dspvy7huu1jlo" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_3.png" id="anim_tex_0_3"]
+[ext_resource type="Texture2D" uid="uid://cjqkwndjx1ee1" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_4.png" id="anim_tex_0_4"]
+[ext_resource type="Texture2D" uid="uid://b8ohpe7s67418" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_5.png" id="anim_tex_0_5"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_0.png" id="tex"]
+[ext_resource type="Resource" uid="uid://c1nhj6u4w7w67" path="res://Resources/MovePatterns/Stage3/m3_strike.tres" id="move"]
+[ext_resource type="Resource" uid="uid://dixr5jh1ijnen" path="res://Resources/ShotPatterns/Stage3/s3_front_storm.tres" id="pat_storm"]
+[ext_resource type="Resource" uid="uid://dvq28rabcm4qy" path="res://Resources/ShotPatterns/Stage3/s3_front_stream.tres" id="pat_stream"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_front_storm.tres" id="pat_storm"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_front_stream.tres" id="pat_stream"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage3/m3_strike.tres" id="move"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_0.png" id="anim_tex_0_0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_1.png" id="anim_tex_0_1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_2.png" id="anim_tex_0_2"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_3.png" id="anim_tex_0_3"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_4.png" id="anim_tex_0_4"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MG_5.png" id="anim_tex_0_5"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(120, 90)
@@ -46,10 +45,10 @@ pattern = ExtResource("move")
 texture_filter = 1
 rotation = 3.1415927
 scale = Vector2(1.9, 1.9)
-texture = ExtResource("tex")
+texture = ExtResource("anim_tex_0_0")
 hframes = 1
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0" unique_id=38672095]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 shape = SubResource("body_shape")
 
 [node name="HPComponent" parent="." index="3" unique_id=2079593739]
@@ -59,6 +58,6 @@ hp = 1400
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot_script")]([ExtResource("pat_storm"), ExtResource("pat_stream")])
 
-[node name="IdleAnimation" type="AnimationPlayer" parent="." unique_id=1840000100]
+[node name="IdleAnimation" type="AnimationPlayer" parent="." index="9" unique_id=1840000100]
 libraries/ = SubResource("IdleAnimLib")
 autoplay = &"idle"

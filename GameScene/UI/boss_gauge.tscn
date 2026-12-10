@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ch0q0l1fkmxka"]
 
 [ext_resource type="Script" uid="uid://ccjsjd622wml3" path="res://boss_gauge.gd" id="script"]
 

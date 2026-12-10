@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://e5qjwmm3upoy"]
 
 [ext_resource type="PackedScene" uid="uid://dhhcw6jrongbp" path="res://GameScene/Item/ignite_item.tscn" id="base"]
 
-[node name="IgniteItemLv" instance=ExtResource("base")]
-raise_level = true
+[node name="IgniteItemLv" unique_id=1651977684 instance=ExtResource("base")]
 pickup_radius = 28.0
 assist_radius = 72.0
+raise_level = true
 lifetime = 16.0

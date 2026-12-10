@@ -2,7 +2,7 @@
 
 [ext_resource type="Resource" uid="uid://dayonnmmxg3iw" path="res://Resources/ShotPatterns/Stage4/Nucleo/nuc_side_flake_R_another.tres" id="another"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="split_bullet"]
+[ext_resource type="PackedScene" uid="uid://baab6uaxc0dr" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="split_bullet"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
 
 [sub_resource type="Resource" id="m0"]

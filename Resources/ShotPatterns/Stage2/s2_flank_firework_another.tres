@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://bpme2lmx7fnhu"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="2"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2_flank_firework_burst.tres" id="3"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2_flank_firework_another.tres" id="another_ver"]
+[ext_resource type="PackedScene" uid="uid://baab6uaxc0dr" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="2"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_7nrly"]
+[ext_resource type="Resource" uid="uid://ckffljhq7oyds" path="res://Resources/ShotPatterns/Stage2/s2_flank_firework_burst.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -11,8 +11,8 @@ bullet_scene = ExtResource("2")
 start_delay = 0.0
 shot_count = 4
 interval = 0.25
-pause = 0.0
 loop = false
+pause = 0.0
 aim_at_player = false
 bullet_speed = 170.0
 split_time = 1.1

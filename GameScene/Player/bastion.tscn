@@ -3,16 +3,12 @@
 [ext_resource type="PackedScene" uid="uid://ctusdf1x37n0w" path="res://player.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://m8i1sqt7k20d" path="res://GameScene/Player/bastion_player.gd" id="2_script"]
 [ext_resource type="AudioStream" uid="uid://djaxmmoqhfhx" path="res://Assets/Sounds/Shot/AS_1540495_高速移動～通過音・SF・アクション_2.mp3" id="3_3e6lj"]
+[ext_resource type="Texture2D" uid="uid://d1ehddf6m74tx" path="res://Assets/Full Shmup Asset Pack/Bullet Pack/Player Bullets/New_P1Bullet_Cian_lvl2_strip2.png" id="3_4w2gk"]
 [ext_resource type="Texture2D" uid="uid://cfybujajtplii" path="res://Assets/BASTION.png" id="3_tex"]
 [ext_resource type="AudioStream" uid="uid://3t37pyaiqk2q" path="res://Assets/Sounds/Shot/AS_740062_ショットガン：シングルショット.mp3" id="4_t5a3e"]
 
 [node name="Player" unique_id=257047965 instance=ExtResource("1_base")]
 script = ExtResource("2_script")
-max_ignite_power_scale = 1.0
-max_ignite_level_power_scales = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0])
-ignite_tap_power_scale = 1.48
-max_ignite_full_focus_power = false
-max_ignite_laser = false
 pellet_count = 10
 pellet_spread = 10.0
 pellet_speed = 500.0
@@ -29,9 +25,9 @@ orbit_speed = 150.0
 option_way_spread = 14.0
 option_angles = Array[float]([-45.0, 45.0, -70.0, 70.0])
 option_interval = 0.2
-option_damage = 15.0
 option_shot_power = 2.0
 max_option_shot_power = 0.34
+option_damage = 15.0
 missile_angle = 20.0
 missile_interval = 0.24
 missile_power = 1.43
@@ -39,6 +35,7 @@ missile_start_speed = 0.5
 missile_coast_time = 0.14
 missile_coast_speed = 50.0
 missile_accel = 3600.0
+missile_texture = ExtResource("3_4w2gk")
 missile_scale = Vector2(1, 1)
 missile_color = Color(1, 1, 1, 0.95)
 missile_sound = ExtResource("3_3e6lj")
@@ -47,6 +44,7 @@ ignite_pellet_dps = Array[float]([910.0, 910.0, 1165.0, 1575.0, 2480.0, 2600.0])
 ignite_option_scale = 2.46
 ignite_pellet_size = 1.4
 reflect_damage_scale = 1.5
+max_ignite_range_scale = 1.5
 after_ignite_graze_scale = 2.0
 after_ignite_tint = Color(0.6, 0.95, 1.4, 1)
 hit_clear_radius = 40.0
@@ -56,6 +54,11 @@ hit_invincible_time = 1.5
 burn_extends_ignite = false
 hit_item_recover_override = 1.0
 hit_item_min_level_override = 0
+max_ignite_power_scale = 1.0
+max_ignite_level_power_scales = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0])
+ignite_tap_power_scale = 1.48
+max_ignite_full_focus_power = false
+max_ignite_laser = false
 
 [node name="Sprite2D" parent="." index="2" unique_id=1093960595]
 self_modulate = Color(1.5084606, 1.5084606, 1.5084606, 1)

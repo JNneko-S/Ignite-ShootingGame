@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://dats2ornjqnpo"]
 
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="1_gm14f"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Green_Curve.tscn" id="1_o0fgd"]
+[ext_resource type="PackedScene" uid="uid://bby1b2rnsk6e0" path="res://GameScene/Bullet/E_Green_Curve.tscn" id="1_o0fgd"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="2_o0fgd"]
 
 [sub_resource type="Resource" id="Resource_w401m"]

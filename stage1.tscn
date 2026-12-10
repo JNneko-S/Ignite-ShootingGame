@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://cg5sl2wlb8027"]
 
 [ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://dro6tqpru25cy" path="res://GameScene/Enemy/BOSS_TANK.tscn" id="boss_tank"]
+[ext_resource type="Script" uid="uid://d22cluekqj0ou" path="res://Component/Boss/parked_boss_decoy.gd" id="parked_decoy"]
 [ext_resource type="Resource" uid="uid://c8fe0hk3o0kc5" path="res://Resources/StageData/Stage1TankRush.tres" id="stage"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
-[ext_resource type="Script" path="res://Component/Boss/parked_boss_decoy.gd" id="parked_decoy"]
-[ext_resource type="PackedScene" uid="uid://dro6tqpru25cy" path="res://GameScene/Enemy/BOSS_TANK.tscn" id="boss_tank"]
 
 [node name="ScrollTest" unique_id=2065326320 instance=ExtResource("base")]
 graze_per_levels = Array[float]([10.0, 12.0, 14.0])
@@ -23,13 +23,12 @@ stage = ExtResource("stage")
 lock_time = 0.5
 power_spread_deg = 5.0
 power_fast_interval_scale = 1.4
-ignite_hold_time = 0.8
 
 [node name="StageTransition" type="Node" parent="." index="14" unique_id=1780000001]
 script = ExtResource("stage_transition")
 next_stage = "res://stage2.tscn"
 
-[node name="ParkedBossDecoy" type="Node2D" parent="."]
+[node name="ParkedBossDecoy" type="Node2D" parent="." index="15" unique_id=1798501029]
 script = ExtResource("parked_decoy")
 boss_scene = ExtResource("boss_tank")
 use_anchor_y = true

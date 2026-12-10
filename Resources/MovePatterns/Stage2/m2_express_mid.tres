@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MovePattern" format=3]
+[gd_resource type="Resource" script_class="MovePattern" format=3 uid="uid://ca003g1ydgop0"]
 
 [ext_resource type="Script" uid="uid://dk7uu30dge1ll" path="res://Resources/MovePatterns/move_pattern.gd" id="1"]
 [ext_resource type="Script" uid="uid://e6xjmp17mmgm" path="res://Resources/MovePatterns/move_step.gd" id="2"]
@@ -10,7 +10,6 @@ duration = 4
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st1"]
 script = ExtResource("2")
@@ -19,7 +18,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st2"]
 script = ExtResource("2")
@@ -28,7 +26,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st3"]
 script = ExtResource("2")
@@ -37,7 +34,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st4"]
 script = ExtResource("2")
@@ -46,7 +42,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st5"]
 script = ExtResource("2")
@@ -55,7 +50,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st6"]
 script = ExtResource("2")
@@ -64,7 +58,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st7"]
 script = ExtResource("2")
@@ -73,7 +66,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st8"]
 script = ExtResource("2")
@@ -82,7 +74,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st9"]
 script = ExtResource("2")
@@ -91,7 +82,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st10"]
 script = ExtResource("2")
@@ -100,7 +90,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st11"]
 script = ExtResource("2")
@@ -109,7 +98,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st12"]
 script = ExtResource("2")
@@ -118,7 +106,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st13"]
 script = ExtResource("2")
@@ -127,7 +114,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st14"]
 script = ExtResource("2")
@@ -136,7 +122,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st15"]
 script = ExtResource("2")
@@ -145,7 +130,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st16"]
 script = ExtResource("2")
@@ -154,7 +138,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st17"]
 script = ExtResource("2")
@@ -163,7 +146,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st18"]
 script = ExtResource("2")
@@ -172,7 +154,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st19"]
 script = ExtResource("2")
@@ -181,7 +162,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st20"]
 script = ExtResource("2")
@@ -190,7 +170,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st21"]
 script = ExtResource("2")
@@ -199,7 +178,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st22"]
 script = ExtResource("2")
@@ -208,7 +186,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st23"]
 script = ExtResource("2")
@@ -217,7 +194,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st24"]
 script = ExtResource("2")
@@ -226,7 +202,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st25"]
 script = ExtResource("2")
@@ -235,7 +210,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st26"]
 script = ExtResource("2")
@@ -244,7 +218,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st27"]
 script = ExtResource("2")
@@ -253,7 +226,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st28"]
 script = ExtResource("2")
@@ -262,7 +234,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st29"]
 script = ExtResource("2")
@@ -271,7 +242,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st30"]
 script = ExtResource("2")
@@ -280,7 +250,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st31"]
 script = ExtResource("2")
@@ -289,7 +258,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st32"]
 script = ExtResource("2")
@@ -298,7 +266,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st33"]
 script = ExtResource("2")
@@ -307,7 +274,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st34"]
 script = ExtResource("2")
@@ -316,7 +282,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st35"]
 script = ExtResource("2")
@@ -325,7 +290,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st36"]
 script = ExtResource("2")
@@ -334,7 +298,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st37"]
 script = ExtResource("2")
@@ -343,7 +306,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st38"]
 script = ExtResource("2")
@@ -352,7 +314,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st39"]
 script = ExtResource("2")
@@ -361,7 +322,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st40"]
 script = ExtResource("2")
@@ -370,7 +330,6 @@ duration = 4.5
 wait_after = 2
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [sub_resource type="Resource" id="st41"]
 script = ExtResource("2")
@@ -379,7 +338,6 @@ duration = 4.5
 wait_after = 99999
 x_trans = 1
 y_trans = 1
-y_ease = 2
 
 [resource]
 script = ExtResource("1")

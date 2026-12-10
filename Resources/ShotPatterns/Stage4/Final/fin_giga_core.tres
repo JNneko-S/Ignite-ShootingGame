@@ -2,17 +2,16 @@
 
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_qars5"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Giga.tscn" id="e2"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="e3"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="e4"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e5"]
+[ext_resource type="PackedScene" uid="uid://b14rtjjjeeeja" path="res://GameScene/Bullet/E_Giga.tscn" id="e2"]
+[ext_resource type="PackedScene" uid="uid://fbu28tejq1gv" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="e3"]
+[ext_resource type="PackedScene" uid="uid://baqvcwtayt61a" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="e4"]
+[ext_resource type="PackedScene" uid="uid://b3lhsha3f7mse" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e5"]
 [ext_resource type="PackedScene" uid="uid://ci1bhbx0pfxqg" path="res://GameScene/Bullet/E_medium_flamy.tscn" id="e6"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Green_Curve.tscn" id="e7"]
+[ext_resource type="PackedScene" uid="uid://bby1b2rnsk6e0" path="res://GameScene/Bullet/E_Green_Curve.tscn" id="e7"]
 
 [sub_resource type="Resource" id="p6"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e5")
-marker_only = null
 shot_count = 2
 interval = 0.14
 bullet_count = 30
@@ -21,13 +20,11 @@ aim_at_player = false
 rotate_per_shot = 6.0
 bullet_speed = 36.0
 bullet_accel = 48.0
-break_hp = null
 
 [sub_resource type="Resource" id="p1"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e3")
 skip_auto_tuning = true
-marker_only = null
 start_delay = 0.2
 shot_count = 8
 interval = 0.09
@@ -38,14 +35,12 @@ aim_at_point = true
 aim_point = Vector2(0, 110.4)
 arrive_time = 1.05
 bullet_speed = 200.0
-break_hp = null
 split_time = 1.25
 split_vanish = true
 
 [sub_resource type="Resource" id="p2"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e4")
-marker_only = null
 start_delay = 2.15
 pause = 4.0
 muzzle_offsets = Array[Vector2]([Vector2(0, 110.4)])
@@ -58,12 +53,10 @@ ring3d_tilt = 0.0
 ring3d_depth_scale = 0.0
 bullet_speed = 46.0
 bullet_accel = 12.0
-break_hp = null
 
 [sub_resource type="Resource" id="p3"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e5")
-marker_only = null
 start_delay = 2.15
 pause = 4.0
 muzzle_offsets = Array[Vector2]([Vector2(0, 110.4)])
@@ -76,12 +69,10 @@ ring3d_tilt = 0.0
 ring3d_depth_scale = 0.0
 bullet_speed = 46.0
 bullet_accel = 12.0
-break_hp = null
 
 [sub_resource type="Resource" id="p4"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e6")
-marker_only = null
 start_delay = 2.15
 pause = 4.0
 muzzle_offsets = Array[Vector2]([Vector2(0, 110.4)])
@@ -93,12 +84,10 @@ ring3d_tilt = 0.0
 ring3d_depth_scale = 0.0
 bullet_speed = 46.0
 bullet_accel = 12.0
-break_hp = null
 
 [sub_resource type="Resource" id="p5"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e7")
-marker_only = null
 start_delay = 2.15
 pause = 4.0
 muzzle_offsets = Array[Vector2]([Vector2(0, 110.4)])
@@ -110,12 +99,10 @@ ring3d_tilt = 0.0
 ring3d_depth_scale = 0.0
 bullet_speed = 46.0
 bullet_accel = 12.0
-break_hp = null
 
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
-marker_only = null
 with_patterns = Array[ExtResource("e1")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5")])
 start_delay = 2.15
 pause = 4.0
@@ -125,7 +112,6 @@ bullet_speed = 46.0
 bullet_accel = 12.0
 counter_hp_ratio = 0.08
 bullet_scale = 3.0
-break_hp = null
 split_time = 2.6
 split_pattern = SubResource("p6")
 split_follow_direction = false

@@ -1,24 +1,24 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://cme0ls0v5jqw1"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_mine_curtain_black.tres" id="black_ver"]
+[ext_resource type="PackedScene" uid="uid://fbu28tejq1gv" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="b_stop"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_mine_curtain_black.tres" id="black_ver"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="b_stop"]
 
 [resource]
 script = ExtResource("shot")
 bullet_scene = ExtResource("b_stop")
-another_made = true
 black_version = ExtResource("black_ver")
+another_made = true
 start_delay = 0.4
 shot_count = 21
 interval = 0.5
 pause = 0.828
 bullet_count = 15
 aim_at_player = false
-random_seed = 11
-parallel_spacing = 32.0
 from_screen_top = true
+parallel_spacing = 32.0
 gap_size = 3
 gap_random = true
+random_seed = 11
 bullet_speed = 100.8

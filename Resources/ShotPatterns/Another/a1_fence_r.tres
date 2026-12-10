@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://dbprs1mul12ik"]
 
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a1_fence_r_black.tres" id="black_ver"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Lines_Yellow.tscn" id="b_lines"]
+[ext_resource type="PackedScene" uid="uid://dyk6qf78jcjd5" path="res://GameScene/Bullet/E_Lines_Yellow.tscn" id="b_lines"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
 

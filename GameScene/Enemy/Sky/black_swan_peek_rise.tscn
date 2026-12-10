@@ -1,8 +1,5 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ct58uu07clwwu"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/black_swan_peek.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://cu5ybl35v45ax" path="res://GameScene/Enemy/Sky/black_swan_peek.tscn" id="base"]
 
-[node name="BlackSwanPeekRise" instance=ExtResource("base")]
-
-[node name="SwanPeek" parent="."]
-enter_from = 1
+[node name="BlackSwanPeekRise" unique_id=1086006976 instance=ExtResource("base")]

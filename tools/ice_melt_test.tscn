@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bn8awhtnsdjnp"]
 
-[ext_resource type="Script" path="res://tools/ice_melt_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://d3y0ovg8p3hfg" path="res://tools/ice_melt_test.gd" id="1"]
 
-[node name="IceMeltTest" type="Node2D"]
+[node name="IceMeltTest" type="Node2D" unique_id=746490462]
 script = ExtResource("1")

@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bnmo2egu4uccn"]
 
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/tank_small_kai.tscn" id="base"]
 
-[node name="TankLaneRightKai" instance=ExtResource("base")]
+[node name="TankLaneRightKai" unique_id=4103159 instance=ExtResource("base")]
 
-[node name="GroundUnit" parent="."]
+[node name="GroundUnit" parent="." index="10" unique_id=1302102035]
 drive_speed = 70.0
 drive_angle_deg = -90.0
+cease_fire_below = 0.85
 avoid_obstacles = false
 keep_off_roof = false
-cease_fire_below = 0.85

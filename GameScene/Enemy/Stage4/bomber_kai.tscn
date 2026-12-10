@@ -1,29 +1,28 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dbm5kugjduepd"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/bomber.tscn" id="base"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/s3_bomber_trail_kai.tres" id="trail"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MSS_0.png" id="t0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MSS_1.png" id="t1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MSS_2.png" id="t2"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MSS_3.png" id="t3"]
+[ext_resource type="PackedScene" uid="uid://dfion23r8mmr7" path="res://GameScene/Enemy/Sky/bomber.tscn" id="base"]
 [ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Texture2D" uid="uid://c2ja1omx4x687" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MSS_0.png" id="t0"]
+[ext_resource type="Texture2D" uid="uid://b70gyv4xrfx4h" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MSS_1.png" id="t1"]
+[ext_resource type="Texture2D" uid="uid://dbrucobfwgfic" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MSS_2.png" id="t2"]
+[ext_resource type="Texture2D" uid="uid://7yg8necfgf08" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MSS_3.png" id="t3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/s3_bomber_trail_kai.tres" id="trail"]
 
-[node name="BomberKai" instance=ExtResource("base")]
+[node name="BomberKai" unique_id=294176608 instance=ExtResource("base")]
 
-[node name="HPComponent" parent="."]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("t0")
+flip_v = true
+
+[node name="KaiCycle" type="Node" parent="Sprite2D" index="0" unique_id=1137739538]
+script = ExtResource("cycle")
+textures = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2"), ExtResource("t3")])
+
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 600
 hp = 600
 
-[node name="EnemyShooterComponent" parent="."]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot")]([ExtResource("trail")])
-
-[node name="Sprite2D" parent="."]
-scale = Vector2(1.6, 1.6)
-flip_v = true
-texture = ExtResource("t0")
-
-[node name="KaiCycle" type="Node" parent="Sprite2D"]
-script = ExtResource("cycle")
-textures = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2"), ExtResource("t3")])
-fps = 10.0

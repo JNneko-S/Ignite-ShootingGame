@@ -1,16 +1,17 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://dsqmb7gsiqirr"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://d01m00dj4or66" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="3_6iu7t"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_z_aim3_another.tres" id="another_ver"]
 
 [resource]
 script = ExtResource("1")
 bullet_scene = ExtResource("2")
+another_version = ExtResource("another_ver")
 start_delay = 1.0
-loop = false
-shot_count = 1
 interval = 0.15
+loop = false
 pause = 1.0
 bullet_count = 3
 spread_angle = 24.0
@@ -19,4 +20,3 @@ bullet_delay = 0.03
 delay_order = 4
 whip_speed_step = 0.06
 bullet_speed = 150.0
-another_version = ExtResource("another_ver")

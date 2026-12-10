@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://2ibsa6rk5wpj"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_heavy.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://bta0lririnhg5" path="res://GameScene/Enemy/Ground/tank_heavy.tscn" id="base"]
+[ext_resource type="Texture2D" uid="uid://d1hdgcyviqrlg" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Small_Tank_Head.png" id="head"]
+[ext_resource type="Resource" uid="uid://cbiwmqg6icg6a" path="res://Resources/ShotPatterns/Stage4/g_heavy_fan_kai.tres" id="p1"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/g_heavy_fan_kai.tres" id="p1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Small_Tank_Strip2.png" id="strip"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Small_Tank_Head.png" id="head"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Small_Tank_rip.png" id="wreck"]
+[ext_resource type="Texture2D" uid="uid://dtmoxmed7vapf" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Small_Tank_Strip2.png" id="strip"]
+[ext_resource type="Texture2D" uid="uid://o7htlah5iclu" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Small_Tank_rip.png" id="wreck"]
 
 [sub_resource type="AtlasTexture" id="b0"]
 atlas = ExtResource("strip")
@@ -15,28 +15,28 @@ region = Rect2(0, 0, 22, 18)
 atlas = ExtResource("strip")
 region = Rect2(22, 0, 22, 18)
 
-[node name="TankHeavyKai" instance=ExtResource("base")]
+[node name="TankHeavyKai" unique_id=429808183 instance=ExtResource("base")]
 
-[node name="HPComponent" parent="."]
-max_hp = 650
-hp = 650
-
-[node name="EnemyShooterComponent" parent="."]
-patterns = Array[ExtResource("shot")]([ExtResource("p1")])
-
-[node name="Sprite2D" parent="."]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 rotation = 1.5707964
 scale = Vector2(3.2, 3.2)
 texture = SubResource("b0")
 
-[node name="Turret" parent="."]
-scale = Vector2(3.0, 3.0)
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
+max_hp = 650
+hp = 650
+
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
+patterns = Array[ExtResource("shot")]([ExtResource("p1")])
+
+[node name="Turret" parent="." index="9" unique_id=1361399321]
+scale = Vector2(3, 3)
 texture = ExtResource("head")
 
-[node name="GroundUnit" parent="."]
+[node name="GroundUnit" parent="." index="10" unique_id=507811516]
 body_forward_deg = -90.0
 drive_textures = Array[Texture2D]([SubResource("b0"), SubResource("b1")])
 wreck_texture = ExtResource("wreck")
 
-[node name="TurretAim" parent="."]
+[node name="TurretAim" parent="." index="11" unique_id=496555068]
 art_angle_deg = 0.0

@@ -1,48 +1,48 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dtebecd41fvmp"]
 
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Script" path="res://Component/Ground/ground_unit.gd" id="ground"]
-[ext_resource type="Script" path="res://Component/Sea/frozen_shell.gd" id="frozen"]
+[ext_resource type="Texture2D" uid="uid://dh6s8x3ysmx83" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/BG/Ice Cannon_strip11.png" id="cannon"]
+[ext_resource type="Script" uid="uid://g61i8e47f5d2" path="res://Component/Sea/frozen_shell.gd" id="frozen"]
+[ext_resource type="Script" uid="uid://c7cmwfxf3gsnf" path="res://Component/Ground/ground_unit.gd" id="ground"]
+[ext_resource type="Resource" uid="uid://c2sld1aekuxf2" path="res://Resources/ShotPatterns/Sea/Zako/sz_avalanche.tres" id="pat0"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_avalanche.tres" id="pat0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/BG/Ice Cannon_strip11.png" id="cannon"]
 
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(46, 40)
 
-[node name="FrozenTurret" instance=ExtResource("base")]
+[node name="FrozenTurret" unique_id=1267310616 instance=ExtResource("base")]
 scale = Vector2(1.5, 1.5)
 pattern = null
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 z_index = 0
 texture_filter = 1
 texture = ExtResource("cannon")
 hframes = 11
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0, 0)
 shape = SubResource("hurt_shape")
 
-[node name="HPComponent" parent="." index="3"]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 500
 hp = 500
 
-[node name="EnemyShooterComponent" parent="." index="4"]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 z_index = 0
 patterns = Array[ExtResource("shot_script")]([ExtResource("pat0")])
 
-[node name="DeathExplosion" parent="." index="6"]
+[node name="DeathExplosion" parent="." index="6" unique_id=301000002]
 explosion_scale = 1.4
 
-[node name="ScoreReward" parent="." index="8"]
+[node name="ScoreReward" parent="." index="8" unique_id=301000004]
 score_value = 600
 
-[node name="GroundUnit" type="Node" parent="." node_paths=PackedStringArray("body")]
+[node name="GroundUnit" type="Node" parent="." index="9" unique_id=733623588 node_paths=PackedStringArray("body")]
 script = ExtResource("ground")
+body = NodePath("../Sprite2D")
 body_radius = 28.0
 yield_to_others = false
-body = NodePath("../Sprite2D")
 
-[node name="FrozenShell" type="Node" parent="."]
+[node name="FrozenShell" type="Node" parent="." index="10" unique_id=1700389221]
 script = ExtResource("frozen")

@@ -1,27 +1,27 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bgk0k35nxysh4"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/charger.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hy_0.png" id="hy0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hy_1.png" id="hy1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hy_2.png" id="hy2"]
-[ext_resource type="Script" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Bee/bee_sting.tres" id="sting"]
+[ext_resource type="PackedScene" uid="uid://dc0yogfaxm6ds" path="res://GameScene/Enemy/Zako/charger.tscn" id="base"]
+[ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
+[ext_resource type="Texture2D" uid="uid://cmwg71xmlbe4k" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hy_0.png" id="hy0"]
+[ext_resource type="Texture2D" uid="uid://bagxvcsgsreo0" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hy_1.png" id="hy1"]
+[ext_resource type="Texture2D" uid="uid://t7r2t450ngoe" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hy_2.png" id="hy2"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Resource" uid="uid://ch3eaqqo1bry1" path="res://Resources/ShotPatterns/Stage4/Bee/bee_sting.tres" id="sting"]
 
-[node name="BeeWorker" instance=ExtResource("base")]
+[node name="BeeWorker" unique_id=691153337 instance=ExtResource("base")]
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 texture = ExtResource("hy0")
 
-[node name="TextureCycle" type="Node" parent="Sprite2D"]
+[node name="TextureCycle" type="Node" parent="Sprite2D" index="0" unique_id=872326653]
 script = ExtResource("cycle")
 textures = Array[Texture2D]([ExtResource("hy0"), ExtResource("hy1"), ExtResource("hy2")])
 fps = 20.0
 ping_pong = true
 
-[node name="HPComponent" parent="." index="3"]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 60
 hp = 60
 
-[node name="EnemyShooterComponent" parent="." index="4"]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot")]([ExtResource("sting")])

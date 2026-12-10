@@ -1,24 +1,24 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ercauma11wsw"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/formation.tscn" id="base"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/shot_formation_aim_kai.tres" id="p1"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Exclusive/ex_n_zako_twotone.tres" id="ex_ex_n_zako_twotone"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hb_0.png" id="t0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hb_1.png" id="t1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hb_2.png" id="t2"]
+[ext_resource type="PackedScene" uid="uid://clbmtdcaxjoka" path="res://GameScene/Enemy/Zako/formation.tscn" id="base"]
 [ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
+[ext_resource type="Resource" uid="uid://c45axhfobe2q8" path="res://Resources/ShotPatterns/Exclusive/ex_n_zako_twotone.tres" id="ex_ex_n_zako_twotone"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/shot_formation_aim_kai.tres" id="p1"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Texture2D" uid="uid://bjveb7q8ngn0l" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hb_0.png" id="t0"]
+[ext_resource type="Texture2D" uid="uid://d3yri2aup8ou1" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hb_1.png" id="t1"]
+[ext_resource type="Texture2D" uid="uid://bgjnw4u7k42ua" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hb_2.png" id="t2"]
 
-[node name="FormationKai" instance=ExtResource("base")]
+[node name="FormationKai" unique_id=1961616640 instance=ExtResource("base")]
 
-[node name="EnemyShooterComponent" parent="."]
-patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("ex_ex_n_zako_twotone")])
-
-[node name="Sprite2D" parent="."]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 scale = Vector2(1.9, 1.9)
 texture = ExtResource("t0")
 
-[node name="KaiCycle" type="Node" parent="Sprite2D"]
+[node name="KaiCycle" type="Node" parent="Sprite2D" index="0" unique_id=1600679913]
 script = ExtResource("cycle")
 textures = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2")])
 fps = 12.0
+
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
+patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("ex_ex_n_zako_twotone")])

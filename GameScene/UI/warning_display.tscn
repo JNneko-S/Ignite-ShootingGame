@@ -1,19 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ccouaqlmp1602"]
 
 [ext_resource type="Script" uid="uid://cb6bovy2xer6r" path="res://warning_display.gd" id="script"]
 
 [node name="WarningDisplay" type="CanvasLayer" unique_id=1547235001]
-script = ExtResource("script")
 layer = 21
+script = ExtResource("script")
 
 [node name="Root" type="Control" parent="." unique_id=1335877648]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-visible = false
 mouse_filter = 2
 
 [node name="Band" type="ColorRect" parent="Root" unique_id=1573546458]

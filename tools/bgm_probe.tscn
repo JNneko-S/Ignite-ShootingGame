@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bdw38cjbw4qw2"]
 
-[ext_resource type="Script" path="res://tools/bgm_probe.gd" id="1"]
+[ext_resource type="Script" uid="uid://shjlbh4llhxj" path="res://tools/bgm_probe.gd" id="1"]
 
-[node name="BgmProbe" type="Node"]
+[node name="BgmProbe" type="Node" unique_id=1605428514]
 script = ExtResource("1")

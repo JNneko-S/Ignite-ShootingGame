@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dfm26na5646qf"]
 
 [ext_resource type="PackedScene" uid="uid://blyujc8uns8o2" path="res://GameScene/Bullet/enemy_bullet.tscn" id="1_base"]
-[ext_resource type="Script" path="res://GameScene/Bullet/blue_energy.gd" id="2_energy"]
+[ext_resource type="Script" uid="uid://4r0ufkq42d7m" path="res://GameScene/Bullet/blue_energy.gd" id="2_energy"]
 
-[node name="enemy_bullet" instance=ExtResource("1_base")]
+[node name="enemy_bullet" unique_id=1230919500 instance=ExtResource("1_base")]
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=1376631923]
 visible = false
 
-[node name="BlueEnergy" type="Node2D" parent="."]
+[node name="BlueEnergy" type="Node2D" parent="." index="2" unique_id=1668454678]
 z_index = 1
 script = ExtResource("2_energy")

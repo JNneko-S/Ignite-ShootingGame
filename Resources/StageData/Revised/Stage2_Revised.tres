@@ -1,331 +1,45 @@
-[gd_resource type="Resource" script_class="StageData" format=3]
+[gd_resource type="Resource" script_class="StageData" format=3 uid="uid://be335r2glar6t"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Train/passing_train.tscn" id="3_vgtod"]
+[ext_resource type="PackedScene" uid="uid://b0fl5ynemdxwr" path="res://GameScene/Train/passing_train.tscn" id="3_vgtod"]
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="5_0rjlf"]
-[ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="clear_power"]
+[ext_resource type="PackedScene" uid="uid://bln346qkk3ice" path="res://GameScene/Item/power_up_option.tscn" id="clear_power"]
 [ext_resource type="Script" uid="uid://bmmsqs21nxnjs" path="res://train_event.gd" id="e0"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_small.tscn" id="e1"]
+[ext_resource type="PackedScene" uid="uid://b4qrei08ew2aw" path="res://GameScene/Enemy/Ground/tank_small.tscn" id="e1"]
 [ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="e2"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_squad.tscn" id="e3"]
+[ext_resource type="PackedScene" uid="uid://cawwmtmo2wkq2" path="res://GameScene/Enemy/Ground/tank_squad.tscn" id="e3"]
 [ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="e4"]
 [ext_resource type="Script" uid="uid://ccfmq4kd2eata" path="res://wait_kills_event.gd" id="e5"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="e6"]
 [ext_resource type="Script" uid="uid://c5e87maa7fwsm" path="res://camera_event.gd" id="e7"]
 [ext_resource type="Script" uid="uid://cvjxvvhodi6e5" path="res://scroll_speed_event.gd" id="e8"]
-[ext_resource type="PackedScene" path="res://GameScene/Train/train_rapid.tscn" id="e9"]
+[ext_resource type="PackedScene" uid="uid://cdtwfn1v4y4os" path="res://GameScene/Train/train_rapid.tscn" id="e9"]
 [ext_resource type="PackedScene" uid="uid://clbmtdcaxjoka" path="res://GameScene/Enemy/Zako/formation.tscn" id="e10"]
 [ext_resource type="PackedScene" uid="uid://bdgkopm2s363s" path="res://GameScene/Enemy/Zako/sniper.tscn" id="e11"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/gunship.tscn" id="e12"]
+[ext_resource type="PackedScene" uid="uid://x3ak7x038kty" path="res://GameScene/Enemy/Zako/gunship.tscn" id="e12"]
 [ext_resource type="PackedScene" uid="uid://dc0yogfaxm6ds" path="res://GameScene/Enemy/Zako/charger.tscn" id="e13"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_heavy.tscn" id="e14"]
+[ext_resource type="PackedScene" uid="uid://bta0lririnhg5" path="res://GameScene/Enemy/Ground/tank_heavy.tscn" id="e14"]
 [ext_resource type="PackedScene" uid="uid://bw7h5h6wbmv5y" path="res://GameScene/Enemy/Zako/firework.tscn" id="e16"]
 [ext_resource type="PackedScene" uid="uid://i131tu5hvwxs" path="res://GameScene/Enemy/Zako/armored.tscn" id="e17"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/mine_layer.tscn" id="e18"]
-[ext_resource type="PackedScene" path="res://GameScene/Train/train_express.tscn" id="e19"]
+[ext_resource type="PackedScene" uid="uid://d13gekopurpo2" path="res://GameScene/Enemy/Zako/mine_layer.tscn" id="e18"]
+[ext_resource type="PackedScene" uid="uid://dauyljihq118l" path="res://GameScene/Train/train_express.tscn" id="e19"]
 [ext_resource type="PackedScene" uid="uid://d2cow05163fxg" path="res://GameScene/Enemy/Zako/absorber.tscn" id="e20"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e21"]
 [ext_resource type="Resource" uid="uid://bggq55vfcl74b" path="res://Resources/ShotPatterns/Stage2/s2_bonus_rain.tres" id="e22"]
 [ext_resource type="Resource" uid="uid://chbp83cf2biqg" path="res://Resources/ShotPatterns/Stage2/s2_bonus_ring.tres" id="e23"]
 [ext_resource type="Resource" uid="uid://bcxqvmpehfv7w" path="res://Resources/ShotPatterns/Stage2/s2_bonus_spiral.tres" id="e24"]
 [ext_resource type="Script" uid="uid://cebo166p6gckc" path="res://stage_signal_event.gd" id="e25"]
-[ext_resource type="PackedScene" path="res://GameScene/Train/train_limited.tscn" id="e26"]
+[ext_resource type="PackedScene" uid="uid://cbur37swq878p" path="res://GameScene/Train/train_limited.tscn" id="e26"]
 [ext_resource type="Script" uid="uid://ceg02jlh6ynpy" path="res://stage_data.gd" id="e27"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/ignite_bait.tscn" id="e_ignite_bait"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/laser_drone.tscn" id="laser_drone"]
+[ext_resource type="PackedScene" uid="uid://c8ftr4trccogr" path="res://GameScene/Enemy/Zako/ignite_bait.tscn" id="e_ignite_bait"]
+[ext_resource type="PackedScene" uid="uid://361nr8hjrpn0" path="res://GameScene/Enemy/Zako/laser_drone.tscn" id="laser_drone"]
+[ext_resource type="PackedScene" uid="uid://bccsq2vwkq04o" path="res://GameScene/Enemy/Zako/forbidden.tscn" id="rv_forbidden"]
+[ext_resource type="Resource" uid="uid://bd3s428rtgra2" path="res://Resources/ShotPatterns/Revised/rv_sniper_whip.tres" id="rv_p_rv_sniper_whip"]
+[ext_resource type="Resource" uid="uid://k2tm6mtcyvcr" path="res://Resources/MovePatterns/Revised/rv_arc_side.tres" id="rv_rv_arc_side"]
+[ext_resource type="Resource" uid="uid://dkgaognimgnwh" path="res://Resources/MovePatterns/Revised/rv_forbidden_drift.tres" id="rv_rv_forbidden_drift"]
+[ext_resource type="Resource" uid="uid://dx7jo04gedeyv" path="res://Resources/MovePatterns/Revised/rv_slant.tres" id="rv_rv_slant"]
+[ext_resource type="Resource" uid="uid://dhwtr4r4hfnh3" path="res://Resources/MovePatterns/Revised/rv_snake.tres" id="rv_rv_snake"]
 [ext_resource type="Resource" uid="uid://t03sy2b52ev6" path="res://Resources/ShotPatterns/Stage2/s2_z_fighter.tres" id="z_fighter"]
 [ext_resource type="Resource" uid="uid://bsnvi5b3qu5ki" path="res://Resources/ShotPatterns/Stage2/s2_z_tank.tres" id="z_tank"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Revised/rv_snake.tres" id="rv_rv_snake"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Revised/rv_drop_hold.tres" id="rv_rv_drop_hold"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Revised/rv_arc_side.tres" id="rv_rv_arc_side"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Revised/rv_dive_return.tres" id="rv_rv_dive_return"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Revised/rv_slant.tres" id="rv_rv_slant"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Revised/rv_forbidden_drift.tres" id="rv_rv_forbidden_drift"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Revised/rv_n_chon.tres" id="rv_n_chon"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Revised/rv_n_crescent.tres" id="rv_n_crescent"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/forbidden.tscn" id="rv_forbidden"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Revised/rv_sniper_whip.tres" id="rv_p_rv_sniper_whip"]
-
-[sub_resource type="Resource" id="ax1"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 12
-interval = 0.26
-mirror_x = true
-camera_lane = 0
-time = 13.5
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_snake")
-
-[sub_resource type="Resource" id="ax2"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 8
-interval = 0.5
-camera_lane = 0
-time = 16.8
-hp_override = 1
-count_by_difficulty = Array[int]([7, 8])
-
-[sub_resource type="Resource" id="ax3"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 9
-interval = 0.26
-camera_lane = 2
-time = 20.0
-hp_override = 45
-count_by_difficulty = Array[int]([8, 9])
-move_pattern = ExtResource("rv_rv_snake")
-mirror_x = true
-
-[sub_resource type="Resource" id="ax4"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-count = 5
-interval = 0.6
-alternate_mirror = true
-camera_lane = 2
-time = 23.0
-hp_override = 90
-shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
-count_by_difficulty = Array[int]([4, 5])
-
-[sub_resource type="Resource" id="ax5"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 12
-interval = 0.26
-camera_lane = 0
-time = 24.0
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_snake")
-mirror_x = true
-
-[sub_resource type="Resource" id="ax6"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 8
-interval = 0.5
-mirror_x = true
-camera_lane = 0
-time = 26.8
-hp_override = 1
-count_by_difficulty = Array[int]([7, 8])
-
-[sub_resource type="Resource" id="ax7"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 12
-interval = 0.26
-camera_lane = 2
-time = 29.0
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_arc_side")
-mirror_x = true
-
-[sub_resource type="Resource" id="ax8"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 8
-interval = 0.5
-camera_lane = 1
-time = 33.0
-hp_override = 1
-count_by_difficulty = Array[int]([7, 8])
-
-[sub_resource type="Resource" id="ax9"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-count = 5
-interval = 0.6
-alternate_mirror = true
-camera_lane = 2
-time = 37.5
-hp_override = 90
-shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
-count_by_difficulty = Array[int]([4, 5])
-
-[sub_resource type="Resource" id="ax10"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 8
-interval = 0.5
-camera_lane = 0
-time = 48.0
-hp_override = 1
-count_by_difficulty = Array[int]([7, 8])
-
-[sub_resource type="Resource" id="ax11"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 12
-interval = 0.26
-mirror_x = true
-camera_lane = 1
-time = 50.0
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_snake")
-
-[sub_resource type="Resource" id="ax12"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-count = 5
-interval = 0.6
-alternate_mirror = true
-camera_lane = 2
-time = 52.0
-hp_override = 90
-shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
-count_by_difficulty = Array[int]([4, 5])
-
-[sub_resource type="Resource" id="ax13"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 12
-interval = 0.26
-mirror_x = true
-camera_lane = 0
-time = 54.0
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_snake")
-
-[sub_resource type="Resource" id="ax14"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 8
-interval = 0.4
-mirror_x = true
-camera_lane = 2
-time = 55.0
-hp_override = 1
-count_by_difficulty = Array[int]([7, 8])
-
-[sub_resource type="Resource" id="ax15"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 12
-interval = 0.26
-camera_lane = 1
-time = 57.0
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_snake")
-
-[sub_resource type="Resource" id="ax16"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 8
-interval = 0.5
-mirror_x = true
-camera_lane = 1
-time = 59.0
-hp_override = 1
-count_by_difficulty = Array[int]([7, 8])
-
-[sub_resource type="Resource" id="ax17"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-count = 12
-interval = 0.26
-camera_lane = 0
-time = 61.0
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_snake")
-
-[sub_resource type="Resource" id="ax18"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 8
-interval = 0.35
-time = 69.5
-hp_override = 1
-count_by_difficulty = Array[int]([7, 8])
-
-[sub_resource type="Resource" id="ax19"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 12
-time = 72.5
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_snake")
-interval = 0.26
-
-[sub_resource type="Resource" id="ax20"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 8
-interval = 0.35
-mirror_x = true
-time = 75.5
-hp_override = 1
-count_by_difficulty = Array[int]([7, 8])
-
-[sub_resource type="Resource" id="ax21"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("e23")])
-count = 13
-interval = 0.26
-time = 78.0
-hp_override = 45
-count_by_difficulty = Array[int]([12, 13])
-move_pattern = ExtResource("rv_rv_arc_side")
-
-[sub_resource type="Resource" id="ax22"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-count = 8
-interval = 0.35
-mirror_x = true
-time = 80.5
-hp_override = 1
-count_by_difficulty = Array[int]([7, 8])
-
-[sub_resource type="Resource" id="ax23"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 12
-time = 81.5
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_slant")
-interval = 0.26
-
-[sub_resource type="Resource" id="ax24"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("e23")])
-count = 13
-interval = 0.26
-time = 84.0
-hp_override = 45
-count_by_difficulty = Array[int]([12, 13])
-move_pattern = ExtResource("rv_rv_snake")
-mirror_x = true
-
-[sub_resource type="Resource" id="ax25"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
-count = 6
-interval = 0.6
-offset = Vector2(-120, 0)
-offset_step = Vector2(48, 0)
-time = 82.5
-hp_override = 18
-count_by_difficulty = Array[int]([5, 6])
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("e0")
@@ -359,63 +73,63 @@ time = 4.5
 [sub_resource type="Resource" id="s7"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
+hp_override = 18
 count = 4
 interval = 1.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(40, 0)
-time = 2.5
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 2.5
 
 [sub_resource type="Resource" id="n1"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 5
 interval = 0.8
 offset = Vector2(-90, 0)
 offset_step = Vector2(45, 0)
 camera_lane = 1
-time = 3.0
-hp_override = 18
 count_by_difficulty = Array[int]([4, 5])
+time = 3.0
 
 [sub_resource type="Resource" id="s8"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
+hp_override = 18
 count = 4
 interval = 1.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(40, 0)
 camera_lane = 0
-time = 4.0
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 4.0
 
 [sub_resource type="Resource" id="s9"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e3")
+hp_override = 18
 count = 4
 interval = 0.0
 offset = Vector2(-50, 0)
 offset_step = Vector2(33.333, -26.667)
 camera_lane = 2
-time = 5.0
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 5.0
 
 [sub_resource type="Resource" id="n2"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e3")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 4
 interval = 0.0
 offset = Vector2(-50, 0)
 offset_step = Vector2(33.333, -26.667)
 camera_lane = 0
-time = 5.5
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 5.5
 
 [sub_resource type="Resource" id="s10"]
 script = ExtResource("e0")
@@ -478,63 +192,63 @@ time = 8.5
 [sub_resource type="Resource" id="s22"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
+hp_override = 18
 count = 4
 interval = 1.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(40, 0)
 camera_lane = 1
-time = 1.0
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 1.0
 
 [sub_resource type="Resource" id="s23"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e3")
+hp_override = 18
 count = 4
 interval = 0.0
 offset = Vector2(-50, 0)
 offset_step = Vector2(33.333, -26.667)
 camera_lane = 0
-time = 3.5
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 3.5
 
 [sub_resource type="Resource" id="s24"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
+hp_override = 18
 count = 4
 interval = 1.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(40, 0)
 camera_lane = 2
-time = 6.0
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 6.0
 
 [sub_resource type="Resource" id="s25"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e3")
+hp_override = 18
 count = 4
 interval = 0.0
 offset = Vector2(-50, 0)
 offset_step = Vector2(33.333, -26.667)
 camera_lane = 1
-time = 8.0
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 8.0
 
 [sub_resource type="Resource" id="n11"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 4
 interval = 1.0
 offset = Vector2(-90, 0)
 offset_step = Vector2(40, 0)
 camera_lane = 0
-time = 4.5
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 4.5
 
 [sub_resource type="Resource" id="s26"]
 script = ExtResource("e5")
@@ -590,13 +304,13 @@ time = 12.0
 [sub_resource type="Resource" id="s34"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_snake")
+hp_override = 45
 count = 12
 interval = 0.26
 camera_lane = 0
-time = 12.5
-hp_override = 45
 count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_snake")
+time = 12.5
 
 [sub_resource type="Resource" id="s35"]
 script = ExtResource("e0")
@@ -610,59 +324,59 @@ time = 13.0
 [sub_resource type="Resource" id="s37"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e3")
+hp_override = 18
 count = 4
 interval = 0.0
 offset = Vector2(-50, 0)
 offset_step = Vector2(33.333, -26.667)
 camera_lane = 1
-time = 14.0
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 14.0
 
 [sub_resource type="Resource" id="m1"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 5
 interval = 0.8
 offset = Vector2(-90, 0)
 offset_step = Vector2(45, 0)
 camera_lane = 0
-time = 14.5
-hp_override = 18
 count_by_difficulty = Array[int]([4, 5])
+time = 14.5
 
 [sub_resource type="Resource" id="s38"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e11")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
+hp_override = 90
 count = 5
 interval = 0.6
 alternate_mirror = true
 camera_lane = 2
-time = 15.0
-hp_override = 90
-shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
 count_by_difficulty = Array[int]([4, 5])
+time = 15.0
 
 [sub_resource type="Resource" id="s39"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e12")
 camera_lane = 1
-time = 16.5
 mini_boss = true
+time = 16.5
 
 [sub_resource type="Resource" id="n3"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 5
 interval = 0.8
 offset = Vector2(-90, 0)
 offset_step = Vector2(45, 0)
 camera_lane = 2
-time = 16.0
-hp_override = 18
 count_by_difficulty = Array[int]([4, 5])
+time = 16.0
 
 [sub_resource type="Resource" id="s40"]
 script = ExtResource("e0")
@@ -677,47 +391,47 @@ time = 17.5
 [sub_resource type="Resource" id="s42"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
+hp_override = 18
 count = 4
 interval = 1.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(40, 0)
 camera_lane = 0
-time = 18.0
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 18.0
 
 [sub_resource type="Resource" id="m2"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_arc_side")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
+hp_override = 45
 count = 9
 interval = 0.26
 camera_lane = 2
-time = 18.5
-hp_override = 45
 count_by_difficulty = Array[int]([8, 9])
-move_pattern = ExtResource("rv_rv_arc_side")
+time = 18.5
 
 [sub_resource type="Resource" id="s43"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e13")
+hp_override = 1
 count = 8
 interval = 0.5
 camera_lane = 0
-time = 19.0
-hp_override = 1
 count_by_difficulty = Array[int]([7, 8])
+time = 19.0
 
 [sub_resource type="Resource" id="s44"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_slant")
+hp_override = 45
 count = 12
 interval = 0.26
 camera_lane = 2
-time = 20.5
-hp_override = 45
 count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_slant")
+time = 20.5
 
 [sub_resource type="Resource" id="s45"]
 script = ExtResource("e0")
@@ -733,40 +447,40 @@ time = 21.0
 script = ExtResource("e2")
 enemy_scene = ExtResource("e14")
 camera_lane = 2
-time = 22.0
 mini_boss = true
+time = 22.0
 
 [sub_resource type="Resource" id="n4"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e13")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
+hp_override = 1
 count = 8
 interval = 0.5
 camera_lane = 1
-time = 21.5
-hp_override = 1
 count_by_difficulty = Array[int]([7, 8])
+time = 21.5
 
 [sub_resource type="Resource" id="s49"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e16")
+hp_override = 60
 count = 3
 interval = 0.8
 alternate_mirror = true
 camera_lane = 0
-time = 25.0
-hp_override = 60
 count_by_difficulty = Array[int]([3, 3])
+time = 25.0
 
 [sub_resource type="Resource" id="m3"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e13")
+hp_override = 1
 count = 8
 interval = 0.4
 camera_lane = 0
-time = 24.5
-hp_override = 1
 count_by_difficulty = Array[int]([7, 8])
+time = 24.5
 
 [sub_resource type="Resource" id="s50"]
 script = ExtResource("e0")
@@ -781,45 +495,45 @@ time = 26.0
 [sub_resource type="Resource" id="s52"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e3")
+hp_override = 18
 count = 4
 interval = 0.0
 offset = Vector2(-50, 0)
 offset_step = Vector2(33.333, -26.667)
 camera_lane = 2
-time = 26.5
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 26.5
 
 [sub_resource type="Resource" id="s53"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e17")
 camera_lane = 1
-time = 28.0
 mini_boss = true
+time = 28.0
 
 [sub_resource type="Resource" id="n5"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_snake")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
+hp_override = 45
 count = 12
 interval = 0.26
 camera_lane = 2
-time = 27.0
-hp_override = 45
 count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_snake")
+time = 27.0
 
 [sub_resource type="Resource" id="s54"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e11")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
+hp_override = 90
 count = 5
 interval = 0.6
 alternate_mirror = true
 camera_lane = 0
-time = 29.5
-hp_override = 90
-shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
 count_by_difficulty = Array[int]([4, 5])
+time = 29.5
 
 [sub_resource type="Resource" id="s55"]
 script = ExtResource("e0")
@@ -834,67 +548,67 @@ time = 30.5
 [sub_resource type="Resource" id="s57"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
+hp_override = 18
 count = 4
 interval = 1.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(40, 0)
 camera_lane = 1
-time = 31.0
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 31.0
 
 [sub_resource type="Resource" id="m4"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 5
 interval = 0.8
 offset = Vector2(-90, 0)
 offset_step = Vector2(45, 0)
 camera_lane = 2
-time = 30.5
-hp_override = 18
 count_by_difficulty = Array[int]([4, 5])
+time = 30.5
 
 [sub_resource type="Resource" id="s58"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_snake")
+hp_override = 45
 count = 13
 interval = 0.26
 camera_lane = 1
-time = 32.5
-hp_override = 45
 count_by_difficulty = Array[int]([12, 13])
-move_pattern = ExtResource("rv_rv_snake")
+time = 32.5
 
 [sub_resource type="Resource" id="s59"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e12")
 camera_lane = 2
-time = 33.5
 mini_boss = true
+time = 33.5
 
 [sub_resource type="Resource" id="n6"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e11")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
+hp_override = 90
 count = 5
 interval = 0.6
 alternate_mirror = true
 camera_lane = 2
-time = 34.0
-hp_override = 90
-shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
 count_by_difficulty = Array[int]([4, 5])
+time = 34.0
 
 [sub_resource type="Resource" id="s60"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e18")
+hp_override = 12
 count = 3
 interval = 1.0
 camera_lane = 0
-time = 35.0
-hp_override = 12
 count_by_difficulty = Array[int]([3, 3])
+time = 35.0
 
 [sub_resource type="Resource" id="s61"]
 script = ExtResource("e0")
@@ -910,55 +624,55 @@ time = 36.0
 script = ExtResource("e2")
 enemy_scene = ExtResource("e14")
 camera_lane = 1
-time = 36.5
 mini_boss = true
+time = 36.5
 
 [sub_resource type="Resource" id="m5"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_slant")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
+hp_override = 45
 count = 9
 interval = 0.26
-camera_lane = 0
-time = 35.5
-hp_override = 45
-count_by_difficulty = Array[int]([8, 9])
-move_pattern = ExtResource("rv_rv_slant")
 mirror_x = true
+camera_lane = 0
+count_by_difficulty = Array[int]([8, 9])
+time = 35.5
 
 [sub_resource type="Resource" id="s64"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e13")
+hp_override = 1
 count = 8
 interval = 0.5
 camera_lane = 2
-time = 38.0
-hp_override = 1
 count_by_difficulty = Array[int]([7, 8])
+time = 38.0
 
 [sub_resource type="Resource" id="n7"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e3")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 4
 interval = 0.0
 offset = Vector2(-50, 0)
 offset_step = Vector2(33.333, -26.667)
 camera_lane = 1
-time = 37.0
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 37.0
 
 [sub_resource type="Resource" id="s65"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_snake")
+hp_override = 45
 count = 12
 interval = 0.26
 camera_lane = 0
-time = 39.0
-hp_override = 45
 count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_snake")
+time = 39.0
 
 [sub_resource type="Resource" id="s66"]
 script = ExtResource("e6")
@@ -1005,25 +719,25 @@ time = 46.5
 [sub_resource type="Resource" id="s73"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_snake")
+hp_override = 45
 count = 12
 interval = 0.26
-camera_lane = 1
-time = 47.5
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_snake")
 mirror_x = true
+camera_lane = 1
+count_by_difficulty = Array[int]([10, 12])
+time = 47.5
 
 [sub_resource type="Resource" id="s74"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_arc_side")
+hp_override = 45
 count = 12
 interval = 0.26
 camera_lane = 0
-time = 48.5
-hp_override = 45
 count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_arc_side")
+time = 48.5
 
 [sub_resource type="Resource" id="s75"]
 script = ExtResource("e0")
@@ -1044,92 +758,92 @@ time = 49.5
 script = ExtResource("e2")
 enemy_scene = ExtResource("e12")
 camera_lane = 1
-time = 50.5
 mini_boss = true
+time = 50.5
 
 [sub_resource type="Resource" id="m6"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 5
 interval = 0.8
 offset = Vector2(-90, 0)
 offset_step = Vector2(45, 0)
 camera_lane = 0
-time = 51.0
-hp_override = 18
 count_by_difficulty = Array[int]([4, 5])
+time = 51.0
 
 [sub_resource type="Resource" id="n8"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 5
 interval = 0.8
 offset = Vector2(-90, 0)
 offset_step = Vector2(45, 0)
 camera_lane = 2
-time = 49.0
-hp_override = 18
 count_by_difficulty = Array[int]([4, 5])
+time = 49.0
 
 [sub_resource type="Resource" id="s79"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e11")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
+hp_override = 90
 count = 5
 interval = 0.6
 alternate_mirror = true
 camera_lane = 2
-time = 51.5
-hp_override = 90
-shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
 count_by_difficulty = Array[int]([4, 5])
+time = 51.5
 
 [sub_resource type="Resource" id="s80"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e13")
+hp_override = 1
 count = 8
 interval = 0.5
 camera_lane = 0
-time = 52.5
-hp_override = 1
 count_by_difficulty = Array[int]([7, 8])
+time = 52.5
 
 [sub_resource type="Resource" id="s81"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e17")
 camera_lane = 1
-time = 54.5
 mini_boss = true
+time = 54.5
 
 [sub_resource type="Resource" id="s82"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e16")
+hp_override = 60
 count = 3
 interval = 0.8
 alternate_mirror = true
 camera_lane = 2
-time = 55.5
-hp_override = 60
 count_by_difficulty = Array[int]([3, 3])
+time = 55.5
 
 [sub_resource type="Resource" id="s83"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e20")
 camera_lane = 0
-time = 56.5
 mini_boss = true
+time = 56.5
 
 [sub_resource type="Resource" id="n10"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e13")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
+hp_override = 1
 count = 8
 interval = 0.5
 camera_lane = 1
-time = 56.0
-hp_override = 1
 count_by_difficulty = Array[int]([7, 8])
+time = 56.0
 
 [sub_resource type="Resource" id="s84"]
 script = ExtResource("e0")
@@ -1148,96 +862,96 @@ time = 57.5
 [sub_resource type="Resource" id="s87"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e18")
+hp_override = 12
 count = 3
 interval = 1.0
 camera_lane = 1
-time = 59.5
-hp_override = 12
 count_by_difficulty = Array[int]([3, 3])
+time = 59.5
 
 [sub_resource type="Resource" id="m7"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e13")
+hp_override = 1
 count = 8
 interval = 0.4
 camera_lane = 2
-time = 58.0
-hp_override = 1
 count_by_difficulty = Array[int]([7, 8])
+time = 58.0
 
 [sub_resource type="Resource" id="s88"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_arc_side")
+hp_override = 45
 count = 13
 interval = 0.26
-camera_lane = 2
-time = 60.5
-hp_override = 45
-count_by_difficulty = Array[int]([12, 13])
-move_pattern = ExtResource("rv_rv_arc_side")
 mirror_x = true
+camera_lane = 2
+count_by_difficulty = Array[int]([12, 13])
+time = 60.5
 
 [sub_resource type="Resource" id="s90"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e12")
 camera_lane = 1
-time = 63.5
 mini_boss = true
+time = 63.5
 
 [sub_resource type="Resource" id="s91"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e11")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
+hp_override = 90
 count = 5
 interval = 0.6
 alternate_mirror = true
 camera_lane = 1
-time = 64.0
-hp_override = 90
-shot_patterns = Array[ExtResource("e21")]([ExtResource("rv_p_rv_sniper_whip")])
 count_by_difficulty = Array[int]([4, 5])
+time = 64.0
 
 [sub_resource type="Resource" id="s92"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e3")
+hp_override = 18
 count = 4
 interval = 0.0
 offset = Vector2(-50, 0)
 offset_step = Vector2(33.333, -26.667)
 camera_lane = 1
-time = 53.5
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 53.5
 
 [sub_resource type="Resource" id="n9"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_slant")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
+hp_override = 45
 count = 12
 interval = 0.26
 camera_lane = 2
-time = 53.0
-hp_override = 45
 count_by_difficulty = Array[int]([10, 12])
-move_pattern = ExtResource("rv_rv_slant")
+time = 53.0
 
 [sub_resource type="Resource" id="s93"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e14")
 camera_lane = 0
-time = 58.5
 mini_boss = true
+time = 58.5
 
 [sub_resource type="Resource" id="s94"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
+hp_override = 18
 count = 4
 interval = 1.2
 offset = Vector2(-60, 0)
 offset_step = Vector2(40, 0)
 camera_lane = 2
-time = 62.5
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 62.5
 
 [sub_resource type="Resource" id="s95"]
 script = ExtResource("e6")
@@ -1254,121 +968,121 @@ time = 66.5
 script = ExtResource("e2")
 enemy_scene = ExtResource("e16")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("e22")])
+hp_override = 60
 count = 3
 interval = 0.8
 alternate_mirror = true
-time = 68.5
-hp_override = 60
 count_by_difficulty = Array[int]([3, 3])
+time = 68.5
 
 [sub_resource type="Resource" id="b1"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 6
 interval = 0.6
 offset = Vector2(-120, 0)
 offset_step = Vector2(48, 0)
-time = 70.0
-hp_override = 18
 count_by_difficulty = Array[int]([5, 6])
+time = 70.0
 
 [sub_resource type="Resource" id="s98"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
+move_pattern = ExtResource("rv_rv_slant")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("e23")])
+hp_override = 45
 count = 13
 interval = 0.26
-time = 71.5
-hp_override = 45
-count_by_difficulty = Array[int]([12, 13])
-move_pattern = ExtResource("rv_rv_slant")
 mirror_x = true
+count_by_difficulty = Array[int]([12, 13])
+time = 71.5
 
 [sub_resource type="Resource" id="b2"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e3")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 4
 interval = 0.0
 offset = Vector2(-50, 0)
 offset_step = Vector2(33.333, -26.667)
-time = 73.0
-hp_override = 18
 count_by_difficulty = Array[int]([3, 4])
+time = 73.0
 
 [sub_resource type="Resource" id="b3"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 12
-mirror_x = true
-time = 74.5
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
 move_pattern = ExtResource("rv_rv_snake")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
+hp_override = 45
+count = 12
 interval = 0.26
+mirror_x = true
+count_by_difficulty = Array[int]([10, 12])
+time = 74.5
 
 [sub_resource type="Resource" id="s99"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e12")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("e24")])
-time = 74.5
 mini_boss = true
+time = 74.5
 
 [sub_resource type="Resource" id="b4"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("z_tank")])
+hp_override = 18
 count = 6
 interval = 0.6
 offset = Vector2(-120, 0)
 offset_step = Vector2(48, 0)
-time = 77.0
-hp_override = 18
 count_by_difficulty = Array[int]([5, 6])
+time = 77.0
 
 [sub_resource type="Resource" id="s100"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e16")
 shot_patterns = Array[ExtResource("e21")]([ExtResource("e23")])
+hp_override = 60
 count = 3
 interval = 0.8
 alternate_mirror = true
-time = 76.5
-hp_override = 60
 count_by_difficulty = Array[int]([3, 3])
+time = 76.5
 
 [sub_resource type="Resource" id="b5"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
-count = 12
-time = 79.0
-hp_override = 45
-count_by_difficulty = Array[int]([10, 12])
 move_pattern = ExtResource("rv_rv_snake")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("z_fighter")])
+hp_override = 45
+count = 12
 interval = 0.26
 mirror_x = true
+count_by_difficulty = Array[int]([10, 12])
+time = 79.0
 
 [sub_resource type="Resource" id="b6"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e13")
+hp_override = 1
 count = 8
 interval = 0.35
-time = 83.0
-hp_override = 1
 count_by_difficulty = Array[int]([7, 8])
+time = 83.0
 
 [sub_resource type="Resource" id="b7"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e13")
+hp_override = 1
 count = 8
 interval = 0.35
 mirror_x = true
-time = 85.5
-hp_override = 1
 count_by_difficulty = Array[int]([7, 8])
+time = 85.5
 
 [sub_resource type="Resource" id="s101"]
 script = ExtResource("e6")
@@ -1431,35 +1145,34 @@ time = 44.5
 [sub_resource type="Resource" id="ld_mb1"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("laser_drone")
+hp_override = 96
 count = 3
 interval = 0.4
 offset = Vector2(-110, 0)
 offset_step = Vector2(110, 0)
+count_by_difficulty = Array[int]([3, 3])
 hard_and_above_only = true
 time = 9.2
-hp_override = 96
-count_by_difficulty = Array[int]([3, 3])
 
 [sub_resource type="Resource" id="ld_mb2"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("laser_drone")
+hp_override = 96
 count = 3
 interval = 0.4
 offset = Vector2(-110, 0)
 offset_step = Vector2(110, 0)
+count_by_difficulty = Array[int]([3, 3])
 hard_and_above_only = true
 time = 43.7
-hp_override = 96
-count_by_difficulty = Array[int]([3, 3])
-
 
 [sub_resource type="Resource" id="rv_forbidden_0"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("rv_forbidden")
 move_pattern = ExtResource("rv_rv_forbidden_drift")
 power_drop_chance = 0.0
-offset = Vector2(0, 0)
 time = 27.0
+
 [resource]
 script = ExtResource("e27")
 stage_name = "Stage 2 (Revised)"

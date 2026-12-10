@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cjhf4m8ema2xd"]
 
-[ext_resource type="Script" path="res://tools/orochi_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://mu7poklke0wh" path="res://tools/orochi_test.gd" id="1"]
 
-[node name="OrochiTest" type="Node2D"]
+[node name="OrochiTest" type="Node2D" unique_id=1595788359]
 script = ExtResource("1")

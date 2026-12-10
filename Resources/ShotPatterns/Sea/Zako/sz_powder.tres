@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://csimlq3cq745y"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="2"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://baab6uaxc0dr" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="2"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_woukg"]
 
 [resource]
 script = ExtResource("1")
@@ -12,7 +13,6 @@ interval = 0.35
 pause = 2.6
 bullet_count = 3
 spread_angle = 60.0
-aim_at_player = true
 random_shot_angle = 8.0
 random_speed_ratio = 0.35
 bullet_delay = 0.05

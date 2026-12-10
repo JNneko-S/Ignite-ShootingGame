@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cawwmtmo2wkq2"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_small.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://b4qrei08ew2aw" path="res://GameScene/Enemy/Ground/tank_small.tscn" id="base"]
 
 [node name="TankSquad" unique_id=1012010970 instance=ExtResource("base")]
 
-[node name="GroundUnit" parent="." unique_id=1302102035]
+[node name="GroundUnit" parent="." index="10" unique_id=1302102035]
 drive_speed = 55.0
 drive_time = 1.6
 fire_only_when_stopped = true

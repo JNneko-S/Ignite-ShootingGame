@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://slnjvytpwbkt"]
 
-[ext_resource type="Script" path="res://tools/duration_check.gd" id="1"]
+[ext_resource type="Script" uid="uid://cn1qk30vwc0ev" path="res://tools/duration_check.gd" id="1"]
 
-[node name="DurationCheck" type="Node"]
+[node name="DurationCheck" type="Node" unique_id=671326684]
 script = ExtResource("1")

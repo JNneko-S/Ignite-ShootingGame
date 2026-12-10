@@ -1,19 +1,18 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://bi1ex8i5cyxyd"]
 
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_a1x56"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e2"]
+[ext_resource type="PackedScene" uid="uid://b3lhsha3f7mse" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e2"]
 
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
+max_difficulty = 0
+skip_auto_tuning = true
 start_delay = 0.8
 shot_count = 2
 interval = 0.3
 pause = 1.8
 bullet_count = 5
 spread_angle = 60.0
-aim_at_player = true
 bullet_speed = 95.0
-min_difficulty = 0
-max_difficulty = 0
-skip_auto_tuning = true

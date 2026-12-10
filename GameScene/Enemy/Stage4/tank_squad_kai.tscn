@@ -1,30 +1,30 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dv1irik2dshtu"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_squad.tscn" id="base"]
+[ext_resource type="Texture2D" uid="uid://b4suand6t2vff" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rdb_0.png" id="b0"]
+[ext_resource type="Texture2D" uid="uid://dbo73cc7rqb5q" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rdb_1.png" id="b1"]
+[ext_resource type="PackedScene" uid="uid://cawwmtmo2wkq2" path="res://GameScene/Enemy/Ground/tank_squad.tscn" id="base"]
+[ext_resource type="Texture2D" uid="uid://d3gsqd1w5tpu5" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rd_head.png" id="head"]
+[ext_resource type="Resource" uid="uid://cxkj2rmc4ewa3" path="res://Resources/ShotPatterns/Stage4/g_tank_aim_kai.tres" id="p1"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/g_tank_aim_kai.tres" id="p1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rdb_0.png" id="b0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rdb_1.png" id="b1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rd_head.png" id="head"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rd_rip.png" id="wreck"]
+[ext_resource type="Texture2D" uid="uid://cnhwbeakrp0je" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rd_rip.png" id="wreck"]
 
-[node name="TankSquadKai" instance=ExtResource("base")]
+[node name="TankSquadKai" unique_id=1697305411 instance=ExtResource("base")]
 
-[node name="HPComponent" parent="."]
-max_hp = 100
-hp = 100
-
-[node name="EnemyShooterComponent" parent="."]
-patterns = Array[ExtResource("shot")]([ExtResource("p1")])
-
-[node name="Sprite2D" parent="."]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("b0")
 
-[node name="Turret" parent="."]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
+max_hp = 100
+hp = 100
+
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
+patterns = Array[ExtResource("shot")]([ExtResource("p1")])
+
+[node name="Turret" parent="." index="9" unique_id=1959167398]
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("head")
 
-[node name="GroundUnit" parent="."]
+[node name="GroundUnit" parent="." index="10" unique_id=1302102035]
 drive_textures = Array[Texture2D]([ExtResource("b0"), ExtResource("b1")])
 wreck_texture = ExtResource("wreck")

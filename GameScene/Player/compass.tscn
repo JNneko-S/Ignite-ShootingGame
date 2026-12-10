@@ -1,19 +1,56 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b8nsep7cvlaym"]
 
 [ext_resource type="PackedScene" uid="uid://ctusdf1x37n0w" path="res://player.tscn" id="1_base"]
-[ext_resource type="Script" path="res://GameScene/Player/compass_player.gd" id="2_script"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/New Player Ship/New_Ship_strip5.png" id="3_tex"]
-[ext_resource type="ShaderMaterial" path="res://GameScene/Player/compass_sonar_skin.tres" id="4_skin"]
+[ext_resource type="Script" uid="uid://ii8mp3gd05nd" path="res://GameScene/Player/compass_player.gd" id="2_script"]
+[ext_resource type="AudioStream" uid="uid://c4qoom8lexfrd" path="res://Assets/Sounds/Shot/AS_862365_衝撃が強そうな銃声音.mp3" id="3_4rg6v"]
+[ext_resource type="Texture2D" uid="uid://da23minbjnmqo" path="res://Assets/Full Shmup Asset Pack/New Player Ship/New_Ship_strip5.png" id="3_tex"]
+[ext_resource type="AudioStream" uid="uid://b3iik636jwpbf" path="res://Assets/Sounds/Ignite/AS_158975_ポーン（ソナー音、電子音）.mp3" id="4_d3ogr"]
+[ext_resource type="Material" path="res://GameScene/Player/compass_sonar_skin.tres" id="4_skin"]
 
 [node name="Player" unique_id=257047966 instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+vulcan_interval = 0.05
+vulcan_damage = 14.0
+vulcan_speed = 1150.0
+vulcan_muzzle = Vector2(0, -16)
+vulcan_jitter = 1.2
+vulcan_scale = Vector2(0.5, 0.75)
+vulcan_color = Color(0.8, 1, 1, 0.85)
+wave_charge_time = 1.2
+wave_min_charge = 0.25
+wave_fan_deg = 70.0
+wave_counts = Vector2i(5, 9)
+wave_damages = Vector2(30, 75)
+wave_speed = 720.0
+wave_life = 0.5
+wave_scale = Vector2(2.6, 0.8)
+wave_color = Color(0.6, 1.4, 1.8, 0.95)
+wave_sound = ExtResource("3_4rg6v")
+sonar_sound = ExtResource("4_d3ogr")
+sonar_volume_db = -4.0
+sonar_notes = Array[int]([0, -10, -10, -8, -7, -5, -3])
+option_positions = Array[Vector2]([Vector2(-22, 10), Vector2(22, 10), Vector2(-40, 20), Vector2(40, 20)])
+inner_angles = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+outer_angles = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+option_interval = 0.1
+option_damage = 7.0
+option_speed = 900.0
+option_turn_speed = 720.0
+missile_interval = 0.3
+missile_damage = 16.0
+missile_speed = 520.0
+missile_turn_rate = 170.0
+missile_color = Color(1, 0.75, 0.4, 1)
+reflect_damage_scale = 1.5
+barrier_guard_time = 1.0
+barrier_clear_radius = 60.0
 ignite_damage_scale = 1.2
+ignite_durations_override = Array[float]([2.5, 3.0, 3.5, 4.0, 4.5])
+max_ignite_time_scale = 0.4
 max_ignite_power_scale = 1.0
 max_ignite_level_power_scales = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0])
 max_ignite_full_focus_power = false
 max_ignite_laser = false
-max_ignite_time_scale = 0.4
-ignite_durations_override = Array[float]([2.5, 3.0, 3.5, 4.0, 4.5])
 
 [node name="Sprite2D" parent="." index="2" unique_id=1093960595]
 material = ExtResource("4_skin")

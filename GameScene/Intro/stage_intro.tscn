@@ -1,25 +1,28 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b1vr4oh4g3djp"]
 
-[ext_resource type="Script" uid="uid://bieibi1kvr8kt" path="res://stage_intro.gd" id="script"]
-[ext_resource type="Shader" path="res://Shaders/scrolling_clouds.gdshader" id="1_txx3p"]
+[ext_resource type="Shader" uid="uid://b5c5hy1ysrpr8" path="res://Shaders/scrolling_clouds.gdshader" id="1_txx3p"]
 [ext_resource type="PackedScene" path="res://GameScene/Intro/warp_gate.tscn" id="2_w0olu"]
-[ext_resource type="Texture2D" path="res://Assets/Designer.png" id="3_xiwod"]
+[ext_resource type="Texture2D" uid="uid://cglub6pmmh52k" path="res://Assets/Designer.png" id="3_xiwod"]
+[ext_resource type="Script" uid="uid://bieibi1kvr8kt" path="res://stage_intro.gd" id="script"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2evgm"]
 resource_local_to_scene = true
 shader = ExtResource("1_txx3p")
-shader_parameter/sky_color = null
-shader_parameter/cloud_color = null
-shader_parameter/shadow_color = null
-shader_parameter/scroll = null
+shader_parameter/sky_color = Color(0.17, 0.21, 0.23, 1)
+shader_parameter/cloud_color = Color(0.94, 0.95, 0.97, 1)
+shader_parameter/shadow_color = Color(0.42, 0.46, 0.5, 1)
+shader_parameter/scroll = 0.0
 shader_parameter/coverage = 0.55
 shader_parameter/sky_alpha = 1.0
-shader_parameter/opacity = null
-shader_parameter/cloud_scale = null
+shader_parameter/opacity = 1.0
+shader_parameter/cloud_scale = 1.8
 shader_parameter/aspect = 0.7500000255448487
-shader_parameter/pixel_size = null
+shader_parameter/pixel_size = 2.0
 shader_parameter/rect_size = Vector2(448, 597.3333)
-shader_parameter/color_steps = null
+shader_parameter/drift = 0.0
+shader_parameter/side_bias = 0.0
+shader_parameter/side_width = 0.3
+shader_parameter/color_steps = 6.0
 
 [sub_resource type="Gradient" id="Gradient_ymnre"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -226,8 +229,8 @@ color_ramp = SubResource("GradientTexture1D_e65v1")
 blend_mode = 1
 
 [sub_resource type="Gradient" id="Gradient_7ol0j"]
-offsets = PackedFloat32Array(0, 1, 0.7)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1)
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_c3ulr"]
 gradient = SubResource("Gradient_7ol0j")
@@ -237,8 +240,8 @@ fill_from = Vector2(0.5, 0)
 fill_to = Vector2(0.5, 1)
 
 [sub_resource type="Gradient" id="Gradient_7jp3a"]
-offsets = PackedFloat32Array(0, 1, 0.15, 0.7)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8)
+offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_rxl37"]
 gradient = SubResource("Gradient_7jp3a")
@@ -261,7 +264,7 @@ color_ramp = SubResource("GradientTexture1D_rxl37")
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_aftpt"]
 blend_mode = 1
 
-[sub_resource type="Image" id="Image_x5jks"]
+[sub_resource type="Image" id="Image_w0olu"]
 data = {
 "data": PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 85, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 170, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 127, 255, 255, 255, 212, 255, 255, 255, 127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 42, 255, 255, 255, 85, 255, 255, 255, 127, 255, 255, 255, 170, 255, 255, 255, 212, 255, 255, 255, 255, 255, 255, 255, 212, 255, 255, 255, 170, 255, 255, 255, 127, 255, 255, 255, 85, 255, 255, 255, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 127, 255, 255, 255, 212, 255, 255, 255, 127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 170, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 85, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
 "format": "RGBA8",
@@ -271,7 +274,7 @@ data = {
 }
 
 [sub_resource type="ImageTexture" id="ImageTexture_nlch2"]
-image = SubResource("Image_x5jks")
+image = SubResource("Image_w0olu")
 
 [sub_resource type="Curve" id="Curve_sxp21"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(0.5, 0.4), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -300,8 +303,8 @@ color = Color(0.7, 0.95, 1, 1)
 blend_mode = 1
 
 [sub_resource type="Gradient" id="Gradient_02hu5"]
-offsets = PackedFloat32Array(0, 1, 0.6)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1)
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_w1alf"]
 gradient = SubResource("Gradient_02hu5")
@@ -338,8 +341,8 @@ color_ramp = SubResource("GradientTexture1D_asyhi")
 blend_mode = 1
 
 [sub_resource type="Gradient" id="Gradient_g13oi"]
-offsets = PackedFloat32Array(0, 1, 0.35)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0.8)
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_asnn6"]
 gradient = SubResource("Gradient_g13oi")
@@ -350,8 +353,8 @@ fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
 [sub_resource type="Gradient" id="Gradient_3vu6f"]
-offsets = PackedFloat32Array(0, 1, 0.15, 0.7)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8)
+offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_xw02w"]
 gradient = SubResource("Gradient_3vu6f")
@@ -374,7 +377,7 @@ color_ramp = SubResource("GradientTexture1D_xw02w")
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_deies"]
 blend_mode = 1
 
-[sub_resource type="Image" id="Image_u3lfb"]
+[sub_resource type="Image" id="Image_xiwod"]
 data = {
 "data": PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 153, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 127, 255, 255, 255, 204, 255, 255, 255, 127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 51, 255, 255, 255, 102, 255, 255, 255, 153, 255, 255, 255, 204, 255, 255, 255, 255, 255, 255, 255, 204, 255, 255, 255, 153, 255, 255, 255, 102, 255, 255, 255, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 127, 255, 255, 255, 204, 255, 255, 255, 127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 153, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
 "format": "RGBA8",
@@ -384,7 +387,7 @@ data = {
 }
 
 [sub_resource type="ImageTexture" id="ImageTexture_wtqqk"]
-image = SubResource("Image_u3lfb")
+image = SubResource("Image_xiwod")
 
 [sub_resource type="Curve" id="Curve_5xnbg"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(0.5, 0.4), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cjuvlf0mnnfcw"]
 
-[ext_resource type="Script" path="res://tools/score_panel_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://dcjxwipvn1jx3" path="res://tools/score_panel_test.gd" id="1"]
 
-[node name="ScorePanelTest" type="Node"]
+[node name="ScorePanelTest" type="Node" unique_id=372695830]
 script = ExtResource("1")

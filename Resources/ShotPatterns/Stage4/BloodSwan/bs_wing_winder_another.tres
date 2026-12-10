@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_pjetb"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Lines_Yellow.tscn" id="e2"]
+[ext_resource type="PackedScene" uid="uid://dyk6qf78jcjd5" path="res://GameScene/Bullet/E_Lines_Yellow.tscn" id="e2"]
 
 [resource]
 script = ExtResource("e1")

@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://enclj1ggh8l"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="2"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_flake_branch.tres" id="4"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://b3lhsha3f7mse" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="2"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_7bcg6"]
+[ext_resource type="Resource" uid="uid://uptxk1mcebm5" path="res://Resources/ShotPatterns/Sea/Zako/sz_flake_branch.tres" id="4"]
 
 [resource]
 script = ExtResource("1")
@@ -20,5 +21,4 @@ delay_order = 4
 whip_speed_step = 0.02
 bullet_speed = 105.0
 split_time = 0.75
-split_follow_direction = true
 split_pattern = ExtResource("4")

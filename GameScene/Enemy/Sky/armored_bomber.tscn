@@ -1,17 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c3s67q67oeimf"]
 
-[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl29.png" id="tex"]
+[ext_resource type="Texture2D" uid="uid://gil5tpe5nciw" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl29.png" id="anim_tex_0_0"]
+[ext_resource type="Texture2D" uid="uid://cajj2k1yiu7fi" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl30.png" id="anim_tex_0_1"]
+[ext_resource type="Texture2D" uid="uid://0x2rnygqd5tt" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl31.png" id="anim_tex_0_2"]
+[ext_resource type="Texture2D" uid="uid://ds4gxl6tlw8ke" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl32.png" id="anim_tex_0_3"]
+[ext_resource type="Texture2D" uid="uid://dyfqr1indh5n5" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl33.png" id="anim_tex_0_4"]
 [ext_resource type="Script" uid="uid://ckd28nwxpyekf" path="res://Component/Hurtbox/armor_hurtbox.gd" id="armor"]
-[ext_resource type="Script" path="res://Component/Death/chain_blast.gd" id="chain"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Script" uid="uid://cxnv1lkmcg6pm" path="res://Component/Death/chain_blast.gd" id="chain"]
+[ext_resource type="Resource" uid="uid://7iap5ckfbp1d" path="res://Resources/MovePatterns/Stage3/m3_armored_down.tres" id="move"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_armored_fan.tres" id="pat"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage3/m3_armored_down.tres" id="move"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl29.png" id="anim_tex_0_0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl30.png" id="anim_tex_0_1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl31.png" id="anim_tex_0_2"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl32.png" id="anim_tex_0_3"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl33.png" id="anim_tex_0_4"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(84, 64)
@@ -45,7 +44,7 @@ pattern = ExtResource("move")
 [node name="Sprite2D" parent="." index="0" unique_id=430556030]
 texture_filter = 1
 scale = Vector2(1.15, 1.15)
-texture = ExtResource("tex")
+texture = ExtResource("anim_tex_0_0")
 hframes = 1
 
 [node name="Hurtbox" parent="." index="2" unique_id=1184106570]
@@ -64,9 +63,9 @@ hp = 500
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot_script")]([ExtResource("pat")])
 
-[node name="ChainBlast" type="Node" parent="." unique_id=1810000003]
+[node name="ChainBlast" type="Node" parent="." index="9" unique_id=1810000003]
 script = ExtResource("chain")
 
-[node name="IdleAnimation" type="AnimationPlayer" parent="." unique_id=1810000100]
+[node name="IdleAnimation" type="AnimationPlayer" parent="." index="10" unique_id=1810000100]
 libraries/ = SubResource("IdleAnimLib")
 autoplay = &"idle"

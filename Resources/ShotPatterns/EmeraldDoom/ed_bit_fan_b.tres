@@ -1,15 +1,14 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://ci2oc1efnb0s6"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="bullet"]
+[ext_resource type="PackedScene" uid="uid://d01m00dj4or66" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="bullet"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
 
 [sub_resource type="Resource" id="brake"]
 script = ExtResource("step")
 duration = 0.33
 target_speed = 87.5
 speed_trans = 3
-speed_ease = 1
 
 [sub_resource type="Resource" id="crack"]
 script = ExtResource("step")
@@ -27,11 +26,10 @@ interval = 0.592
 loop = false
 bullet_count = 3
 spread_angle = 34.0
-aim_at_player = true
 line_count = 4
-bullet_delay = 0.03
-whip_speed_step = 0.07
 line_speed_ratio = 0.0
+bullet_delay = 0.03
 delay_order = 3
+whip_speed_step = 0.07
 bullet_speed = 518.4
 motion = Array[ExtResource("step")]([SubResource("brake"), SubResource("crack")])

@@ -1,102 +1,56 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ch4o2t76v6mgm"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Train/train_express_support.tscn" id="base"]
+[ext_resource type="Resource" uid="uid://va4q8ou6aydx" path="res://Resources/ShotPatterns/Stage2/s2_aim_3way_x6.tres" id="aim6"]
+[ext_resource type="PackedScene" uid="uid://c1584mkb2bset" path="res://GameScene/Train/train_express_support.tscn" id="base"]
+[ext_resource type="Resource" uid="uid://g5cyldh024h5" path="res://Resources/ShotPatterns/Stage2/s2_feint_fan.tres" id="feint"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2_feint_fan.tres" id="feint"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2_aim_3way_x6.tres" id="aim6"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1_aim_stream.tres" id="stream"]
+[ext_resource type="Resource" uid="uid://dv5u3772i726d" path="res://Resources/ShotPatterns/Stage1/s1_aim_stream.tres" id="stream"]
 
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2_snake.tres" id="an_a2_snake"]
-[node name="TrainExpressSupportP3" instance=ExtResource("base")]
+[node name="TrainExpressSupportP3" unique_id=1448575459 instance=ExtResource("base")]
 
-[node name="Gun_m_top" parent="."]
-pause_scale = 1.0
+[node name="Gun_m_top" parent="." index="10" unique_id=1760000018]
 patterns = Array[ExtResource("shot")]([ExtResource("aim6")])
 easy_patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_m_mid" parent="."]
-pause_scale = 1.0
+[node name="Gun_m_mid" parent="." index="11" unique_id=1760000027]
 patterns = Array[ExtResource("shot")]([ExtResource("stream")])
 easy_patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_w3_l" parent="."]
-pause_scale = 1.0
+[node name="Gun_w3_l" parent="." index="12" unique_id=1760000036]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([ExtResource("an_a2_snake")])
 
-[node name="Gun_w3_r" parent="."]
-pause_scale = 1.0
+[node name="Gun_w3_r" parent="." index="13" unique_id=1760000045]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([ExtResource("an_a2_snake")])
 
-[node name="Gun_w3_c1" parent="."]
-pause_scale = 1.0
+[node name="Gun_w3_c1" parent="." index="14" unique_id=1760000054]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_w3_c2" parent="."]
-pause_scale = 1.0
+[node name="Gun_w3_c2" parent="." index="15" unique_id=1760000063]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_w2_a" parent="."]
-pause_scale = 1.0
+[node name="Gun_w2_a" parent="." index="16" unique_id=1760000072]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_w2_b" parent="."]
-pause_scale = 1.0
+[node name="Gun_w2_b" parent="." index="17" unique_id=1760000081]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_w2_c" parent="."]
-pause_scale = 1.0
+[node name="Gun_w2_c" parent="." index="18" unique_id=1760000090]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_w2_d" parent="."]
-pause_scale = 1.0
+[node name="Gun_w2_d" parent="." index="19" unique_id=1760000099]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_w1_l" parent="."]
-pause_scale = 1.0
+[node name="Gun_w1_l" parent="." index="20" unique_id=1760000108]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_w1_r" parent="."]
-pause_scale = 1.0
+[node name="Gun_w1_r" parent="." index="21" unique_id=1760000117]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_w1_p1" parent="."]
-pause_scale = 1.0
+[node name="Gun_w1_p1" parent="." index="22" unique_id=1760000126]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_w1_p2" parent="."]
-pause_scale = 1.0
+[node name="Gun_w1_p2" parent="." index="23" unique_id=1760000135]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])
 
-[node name="Gun_w1_p3" parent="."]
-pause_scale = 1.0
+[node name="Gun_w1_p3" parent="." index="24" unique_id=1760000144]
 patterns = Array[ExtResource("shot")]([ExtResource("feint")])
-another_replace = true
-another_patterns = Array[ExtResource("shot")]([])

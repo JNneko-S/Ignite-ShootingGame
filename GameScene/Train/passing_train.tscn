@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b0fl5ynemdxwr"]
 
-[ext_resource type="Script" path="res://Component/Rail/train.gd" id="train"]
-[ext_resource type="PackedScene" path="res://GameScene/Train/car_loco.tscn" id="loco"]
-[ext_resource type="PackedScene" path="res://GameScene/Train/car_wagon.tscn" id="wagon"]
+[ext_resource type="PackedScene" uid="uid://bk5sctpxxce2y" path="res://GameScene/Train/car_loco.tscn" id="loco"]
+[ext_resource type="Script" uid="uid://c7lsscei0j4h" path="res://Component/Rail/train.gd" id="train"]
+[ext_resource type="PackedScene" uid="uid://x45dwj0a2j76" path="res://GameScene/Train/car_wagon.tscn" id="wagon"]
 
 [node name="PassingTrain" type="Node2D" unique_id=1740000001]
 script = ExtResource("train")

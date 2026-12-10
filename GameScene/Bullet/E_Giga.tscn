@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b14rtjjjeeeja"]
 
 [ext_resource type="PackedScene" uid="uid://blyujc8uns8o2" path="res://GameScene/Bullet/enemy_bullet.tscn" id="1_base"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Bullet Pack/Bullet Pack/Massive_Red_Orange_Yellow.png" id="2_tex"]
-[ext_resource type="Script" path="res://GameScene/Bullet/giga_aura.gd" id="3_aura"]
+[ext_resource type="Texture2D" uid="uid://d1jg88xxdyg7m" path="res://Assets/Full Shmup Asset Pack/Bullet Pack/Bullet Pack/Massive_Red_Orange_Yellow.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://dcsp6dbynhr7e" path="res://GameScene/Bullet/giga_aura.gd" id="3_aura"]
 
 [sub_resource type="Animation" id="Animation_anim"]
 resource_name = "Anim"
@@ -42,16 +42,16 @@ _data = {
 &"RESET": SubResource("Animation_reset")
 }
 
-[node name="enemy_bullet" instance=ExtResource("1_base")]
+[node name="enemy_bullet" unique_id=641622513 instance=ExtResource("1_base")]
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=1376631923]
 texture = ExtResource("2_tex")
 hframes = 6
 
-[node name="GigaAura" type="Node2D" parent="."]
+[node name="GigaAura" type="Node2D" parent="." index="2" unique_id=1731002583]
 z_index = 1
 script = ExtResource("3_aura")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="3" unique_id=1978852923]
 libraries/ = SubResource("AnimationLibrary_lib")
 autoplay = &"Anim"

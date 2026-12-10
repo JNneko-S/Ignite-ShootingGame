@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://cu0dd3562gjq6"]
 
+[ext_resource type="Resource" uid="uid://bhvx5vhmu3for" path="res://Resources/ShotPatterns/Another/a3_link_sweep_black.tres" id="black_ver"]
+[ext_resource type="PackedScene" uid="uid://d01m00dj4or66" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="b_aim"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3_link_sweep_black.tres" id="black_ver"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="b_aim"]
 
 [resource]
 script = ExtResource("shot")
 bullet_scene = ExtResource("b_aim")
-another_made = true
 black_version = ExtResource("black_ver")
+another_made = true
 start_delay = 0.4
 shot_count = 10
 interval = 0.05
@@ -20,5 +20,4 @@ aim_at_player = false
 angle_wave_amplitude = 70.0
 angle_wave_shots = 8
 line_count = 2
-line_speed_ratio = 0.15
 bullet_speed = 180.0

@@ -1,107 +1,88 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://7fionxyyfud"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/blackswan_kai.tscn" id="base"]
-[ext_resource type="Script" path="res://shooter_phase.gd" id="shooter_phase"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Script" path="res://boss_phase.gd" id="boss_phase"]
-[ext_resource type="Script" path="res://stage_event.gd" id="event_script"]
-[ext_resource type="Script" path="res://spawn_event.gd" id="spawn_script"]
+[ext_resource type="PackedScene" uid="uid://b13helhc5a70s" path="res://GameScene/Enemy/Sky/blackswan_kai.tscn" id="base"]
+[ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
+[ext_resource type="Script" uid="uid://di7lbfhwv7dj6" path="res://Component/Boss/boss_rampage.gd" id="boss_rampage"]
+[ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="event_script"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/blood_swan_wing.tscn" id="e_wing"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage4/m4_wing_hold.tres" id="m_wing"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/bs_blood_lance.tres" id="bs_lance"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/bs_crimson_fan.tres" id="bs_fan"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/bs_blood_turncoat.tres" id="bs_turncoat"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/bs_blood_rain.tres" id="bs_rain"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/bs2_fan_e.tres" id="l2_bs2_fan_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/bs2_fan_n.tres" id="l2_bs2_fan_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/bs2_fan_h.tres" id="l2_bs2_fan_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/bs2_aim_e.tres" id="l2_bs2_aim_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/bs2_aim_n.tres" id="l2_bs2_aim_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/bs2_aim_h.tres" id="l2_bs2_aim_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/bs2_spiral_e.tres" id="l2_bs2_spiral_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/bs2_spiral_n.tres" id="l2_bs2_spiral_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/bs2_spiral_h.tres" id="l2_bs2_spiral_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_e.tres" id="l2_bsx_veins_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_n.tres" id="l2_bsx_veins_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_h.tres" id="l2_bsx_veins_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_e.tres" id="l2_bsx_thorns_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_n.tres" id="l2_bsx_thorns_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_h.tres" id="l2_bsx_thorns_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_l2_e.tres" id="l2_bsx_veins_l2_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_l2_n.tres" id="l2_bsx_veins_l2_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_l2_h.tres" id="l2_bsx_veins_l2_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_l2_e.tres" id="l2_bsx_thorns_l2_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_l2_n.tres" id="l2_bsx_thorns_l2_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_l2_h.tres" id="l2_bsx_thorns_l2_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_e.tres" id="l2_bsx_bloodlet_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_n.tres" id="l2_bsx_bloodlet_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_h.tres" id="l2_bsx_bloodlet_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_l2_e.tres" id="l2_bsx_bloodlet_l2_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_l2_n.tres" id="l2_bsx_bloodlet_l2_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_l2_h.tres" id="l2_bsx_bloodlet_l2_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_e.tres" id="l2_bsx_rampage_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_n.tres" id="l2_bsx_rampage_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_h.tres" id="l2_bsx_rampage_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_l2_e.tres" id="l2_bsx_rampage_l2_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_l2_n.tres" id="l2_bsx_rampage_l2_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_l2_h.tres" id="l2_bsx_rampage_l2_h"]
-[ext_resource type="Script" path="res://Component/Boss/boss_rampage.gd" id="boss_rampage"]
+[ext_resource type="Resource" uid="uid://dlq1ipp3pnp0e" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_a.tres" id="l2_bsx_bloodlet_a"]
+[ext_resource type="Resource" uid="uid://b6rkodgld2to2" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_e.tres" id="l2_bsx_bloodlet_e"]
+[ext_resource type="Resource" uid="uid://cn00ghs33uqdy" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_h.tres" id="l2_bsx_bloodlet_h"]
+[ext_resource type="Resource" uid="uid://tajxkgo232kt" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_l2_e.tres" id="l2_bsx_bloodlet_l2_e"]
+[ext_resource type="Resource" uid="uid://j78di5108bi5" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_l2_h.tres" id="l2_bsx_bloodlet_l2_h"]
+[ext_resource type="Resource" uid="uid://djc7mnfhl23o0" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_l2_n.tres" id="l2_bsx_bloodlet_l2_n"]
+[ext_resource type="Resource" uid="uid://crgmfsbcutagq" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_n.tres" id="l2_bsx_bloodlet_n"]
+[ext_resource type="Resource" uid="uid://dwjw3axjqqitb" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_crossfire_a.tres" id="l2_bsx_crossfire_a"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_crossfire_e.tres" id="l2_bsx_crossfire_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_crossfire_n.tres" id="l2_bsx_crossfire_n"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_crossfire_h.tres" id="l2_bsx_crossfire_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_crossfire_a.tres" id="l2_bsx_crossfire_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_a.tres" id="l2_bsx_veins_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_e.tres" id="l2_bsx_shotgun_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_n.tres" id="l2_bsx_shotgun_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_h.tres" id="l2_bsx_shotgun_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_a.tres" id="l2_bsx_shotgun_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_a.tres" id="l2_bsx_thorns_a"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_crossfire_l2_e.tres" id="l2_bsx_crossfire_l2_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_crossfire_l2_n.tres" id="l2_bsx_crossfire_l2_n"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_crossfire_l2_h.tres" id="l2_bsx_crossfire_l2_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_l2_e.tres" id="l2_bsx_shotgun_l2_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_l2_n.tres" id="l2_bsx_shotgun_l2_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_l2_h.tres" id="l2_bsx_shotgun_l2_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_e.tres" id="l2_bsx_firework_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_n.tres" id="l2_bsx_firework_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_h.tres" id="l2_bsx_firework_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_a.tres" id="l2_bsx_firework_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_a.tres" id="l2_bsx_bloodlet_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_l2_e.tres" id="l2_bsx_firework_l2_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_l2_n.tres" id="l2_bsx_firework_l2_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_l2_h.tres" id="l2_bsx_firework_l2_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_a.tres" id="l2_bsx_rampage_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_e.tres" id="l2_bsx_windmill_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_n.tres" id="l2_bsx_windmill_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_h.tres" id="l2_bsx_windmill_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_a.tres" id="l2_bsx_windmill_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_l2_e.tres" id="l2_bsx_windmill_l2_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_l2_n.tres" id="l2_bsx_windmill_l2_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_l2_h.tres" id="l2_bsx_windmill_l2_h"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_crossfire_l2_n.tres" id="l2_bsx_crossfire_l2_n"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_crossfire_n.tres" id="l2_bsx_crossfire_n"]
+[ext_resource type="Resource" uid="uid://ox04x6lpo2c3" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_a.tres" id="l2_bsx_firework_a"]
+[ext_resource type="Resource" uid="uid://bij6qhit3plb7" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_e.tres" id="l2_bsx_firework_e"]
+[ext_resource type="Resource" uid="uid://crhc1dp7aaa8n" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_h.tres" id="l2_bsx_firework_h"]
+[ext_resource type="Resource" uid="uid://bjyh3it0x503o" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_l2_e.tres" id="l2_bsx_firework_l2_e"]
+[ext_resource type="Resource" uid="uid://d2sjaiutrgg4p" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_l2_h.tres" id="l2_bsx_firework_l2_h"]
+[ext_resource type="Resource" uid="uid://dbciyfanuye7" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_l2_n.tres" id="l2_bsx_firework_l2_n"]
+[ext_resource type="Resource" uid="uid://bbhvby8e27j06" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_firework_n.tres" id="l2_bsx_firework_n"]
+[ext_resource type="Resource" uid="uid://dsj5uaykpec1x" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_a.tres" id="l2_bsx_rampage_a"]
+[ext_resource type="Resource" uid="uid://b0jpjeml1yal" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_e.tres" id="l2_bsx_rampage_e"]
+[ext_resource type="Resource" uid="uid://cl4k5hlbgtbbc" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_h.tres" id="l2_bsx_rampage_h"]
+[ext_resource type="Resource" uid="uid://c8p78m518k10j" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_l2_e.tres" id="l2_bsx_rampage_l2_e"]
+[ext_resource type="Resource" uid="uid://siprl1hp0tf4" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_l2_h.tres" id="l2_bsx_rampage_l2_h"]
+[ext_resource type="Resource" uid="uid://corm1mx66bkoo" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_l2_n.tres" id="l2_bsx_rampage_l2_n"]
+[ext_resource type="Resource" uid="uid://4s8vbetevpuv" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_rampage_n.tres" id="l2_bsx_rampage_n"]
+[ext_resource type="Resource" uid="uid://7f80f20lox1p" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_a.tres" id="l2_bsx_shotgun_a"]
+[ext_resource type="Resource" uid="uid://baw0efim1lbdq" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_e.tres" id="l2_bsx_shotgun_e"]
+[ext_resource type="Resource" uid="uid://dfhq0vaggap06" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_h.tres" id="l2_bsx_shotgun_h"]
+[ext_resource type="Resource" uid="uid://2upsc3o2w6mt" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_l2_e.tres" id="l2_bsx_shotgun_l2_e"]
+[ext_resource type="Resource" uid="uid://bwdd6fkm6i8tf" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_l2_h.tres" id="l2_bsx_shotgun_l2_h"]
+[ext_resource type="Resource" uid="uid://bvwawumg3o8x6" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_l2_n.tres" id="l2_bsx_shotgun_l2_n"]
+[ext_resource type="Resource" uid="uid://81x6wo26ak2c" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_shotgun_n.tres" id="l2_bsx_shotgun_n"]
+[ext_resource type="Resource" uid="uid://b887jkj6rnk6p" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_a.tres" id="l2_bsx_thorns_a"]
+[ext_resource type="Resource" uid="uid://c5gdi1uocai8i" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_e.tres" id="l2_bsx_thorns_e"]
+[ext_resource type="Resource" uid="uid://dywklkq32v7fy" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_h.tres" id="l2_bsx_thorns_h"]
+[ext_resource type="Resource" uid="uid://yykwjehmq0ad" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_l2_e.tres" id="l2_bsx_thorns_l2_e"]
+[ext_resource type="Resource" uid="uid://dc2tbdnemp05c" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_l2_h.tres" id="l2_bsx_thorns_l2_h"]
+[ext_resource type="Resource" uid="uid://d0r3cupk2776q" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_l2_n.tres" id="l2_bsx_thorns_l2_n"]
+[ext_resource type="Resource" uid="uid://dqhweipjbaakh" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_thorns_n.tres" id="l2_bsx_thorns_n"]
+[ext_resource type="Resource" uid="uid://dsbppskkymcsk" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_a.tres" id="l2_bsx_veins_a"]
+[ext_resource type="Resource" uid="uid://deim0pyq2rftn" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_e.tres" id="l2_bsx_veins_e"]
+[ext_resource type="Resource" uid="uid://btrha05fac7ia" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_h.tres" id="l2_bsx_veins_h"]
+[ext_resource type="Resource" uid="uid://chhcsgrxteff6" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_l2_e.tres" id="l2_bsx_veins_l2_e"]
+[ext_resource type="Resource" uid="uid://cyts8vsfmdf08" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_l2_h.tres" id="l2_bsx_veins_l2_h"]
+[ext_resource type="Resource" uid="uid://da2dihl0y6glr" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_l2_n.tres" id="l2_bsx_veins_l2_n"]
+[ext_resource type="Resource" uid="uid://crq5xf7i6bfu3" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_veins_n.tres" id="l2_bsx_veins_n"]
+[ext_resource type="Resource" uid="uid://0kfvjtsbpnrn" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_a.tres" id="l2_bsx_windmill_a"]
+[ext_resource type="Resource" uid="uid://d3hehgw7dep1t" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_e.tres" id="l2_bsx_windmill_e"]
+[ext_resource type="Resource" uid="uid://d1ef1ue6ro47l" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_h.tres" id="l2_bsx_windmill_h"]
+[ext_resource type="Resource" uid="uid://dmehxewrg0vwb" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_l2_e.tres" id="l2_bsx_windmill_l2_e"]
+[ext_resource type="Resource" uid="uid://pbtqyst8i6kc" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_l2_h.tres" id="l2_bsx_windmill_l2_h"]
+[ext_resource type="Resource" uid="uid://dlcgoue3gih2v" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_l2_n.tres" id="l2_bsx_windmill_l2_n"]
+[ext_resource type="Resource" uid="uid://c4jnc50uqomvb" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_windmill_n.tres" id="l2_bsx_windmill_n"]
+[ext_resource type="Resource" uid="uid://cipopbkguhjkc" path="res://Resources/MovePatterns/Stage4/m4_wing_hold.tres" id="m_wing"]
+[ext_resource type="Script" uid="uid://5e6refxj3qvq" path="res://shooter_phase.gd" id="shooter_phase"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+[ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="spawn_script"]
 
 [sub_resource type="Resource" id="bs_main_p1"]
 script = ExtResource("shooter_phase")
 sequence = Array[ExtResource("shot_script")]([ExtResource("l2_bsx_crossfire_e"), ExtResource("l2_bsx_crossfire_n"), ExtResource("l2_bsx_crossfire_h"), ExtResource("l2_bsx_crossfire_a"), ExtResource("l2_bsx_veins_e"), ExtResource("l2_bsx_veins_n"), ExtResource("l2_bsx_veins_h"), ExtResource("l2_bsx_veins_a"), ExtResource("l2_bsx_shotgun_e"), ExtResource("l2_bsx_shotgun_n"), ExtResource("l2_bsx_shotgun_h"), ExtResource("l2_bsx_shotgun_a"), ExtResource("l2_bsx_thorns_e"), ExtResource("l2_bsx_thorns_n"), ExtResource("l2_bsx_thorns_h"), ExtResource("l2_bsx_thorns_a")])
 loop2_replace = true
-loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_bsx_crossfire_l2_e"), ExtResource("l2_bsx_crossfire_l2_n"), ExtResource("l2_bsx_crossfire_l2_h"), ExtResource("l2_bsx_veins_l2_e"), ExtResource("l2_bsx_veins_l2_n"), ExtResource("l2_bsx_veins_l2_h"), ExtResource("l2_bsx_shotgun_l2_e"), ExtResource("l2_bsx_shotgun_l2_n"), ExtResource("l2_bsx_shotgun_l2_h"), ExtResource("l2_bsx_thorns_l2_e"), ExtResource("l2_bsx_thorns_l2_n"), ExtResource("l2_bsx_thorns_l2_h")])
-
 
 [sub_resource type="Resource" id="bs_main_p2"]
 script = ExtResource("shooter_phase")
 sequence = Array[ExtResource("shot_script")]([ExtResource("l2_bsx_firework_e"), ExtResource("l2_bsx_firework_n"), ExtResource("l2_bsx_firework_h"), ExtResource("l2_bsx_firework_a"), ExtResource("l2_bsx_bloodlet_e"), ExtResource("l2_bsx_bloodlet_n"), ExtResource("l2_bsx_bloodlet_h"), ExtResource("l2_bsx_bloodlet_a"), ExtResource("l2_bsx_crossfire_e"), ExtResource("l2_bsx_crossfire_n"), ExtResource("l2_bsx_crossfire_h"), ExtResource("l2_bsx_crossfire_a"), ExtResource("l2_bsx_veins_e"), ExtResource("l2_bsx_veins_n"), ExtResource("l2_bsx_veins_h"), ExtResource("l2_bsx_veins_a"), ExtResource("l2_bsx_shotgun_e"), ExtResource("l2_bsx_shotgun_n"), ExtResource("l2_bsx_shotgun_h"), ExtResource("l2_bsx_shotgun_a")])
 loop2_replace = true
-loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_bsx_firework_l2_e"), ExtResource("l2_bsx_firework_l2_n"), ExtResource("l2_bsx_firework_l2_h"), ExtResource("l2_bsx_bloodlet_l2_e"), ExtResource("l2_bsx_bloodlet_l2_n"), ExtResource("l2_bsx_bloodlet_l2_h"), ExtResource("l2_bsx_crossfire_l2_e"), ExtResource("l2_bsx_crossfire_l2_n"), ExtResource("l2_bsx_crossfire_l2_h"), ExtResource("l2_bsx_veins_l2_e"), ExtResource("l2_bsx_veins_l2_n"), ExtResource("l2_bsx_veins_l2_h"), ExtResource("l2_bsx_shotgun_l2_e"), ExtResource("l2_bsx_shotgun_l2_n"), ExtResource("l2_bsx_shotgun_l2_h")])
-
 
 [sub_resource type="Resource" id="bs_main_p3"]
 script = ExtResource("shooter_phase")
 sequence = Array[ExtResource("shot_script")]([ExtResource("l2_bsx_rampage_e"), ExtResource("l2_bsx_rampage_n"), ExtResource("l2_bsx_rampage_h"), ExtResource("l2_bsx_rampage_a"), ExtResource("l2_bsx_windmill_e"), ExtResource("l2_bsx_windmill_n"), ExtResource("l2_bsx_windmill_h"), ExtResource("l2_bsx_windmill_a"), ExtResource("l2_bsx_bloodlet_e"), ExtResource("l2_bsx_bloodlet_n"), ExtResource("l2_bsx_bloodlet_h"), ExtResource("l2_bsx_bloodlet_a"), ExtResource("l2_bsx_crossfire_e"), ExtResource("l2_bsx_crossfire_n"), ExtResource("l2_bsx_crossfire_h"), ExtResource("l2_bsx_crossfire_a"), ExtResource("l2_bsx_thorns_e"), ExtResource("l2_bsx_thorns_n"), ExtResource("l2_bsx_thorns_h"), ExtResource("l2_bsx_thorns_a"), ExtResource("l2_bsx_firework_e"), ExtResource("l2_bsx_firework_n"), ExtResource("l2_bsx_firework_h"), ExtResource("l2_bsx_firework_a")])
 loop2_replace = true
-loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_bsx_rampage_l2_e"), ExtResource("l2_bsx_rampage_l2_n"), ExtResource("l2_bsx_rampage_l2_h"), ExtResource("l2_bsx_windmill_l2_e"), ExtResource("l2_bsx_windmill_l2_n"), ExtResource("l2_bsx_windmill_l2_h"), ExtResource("l2_bsx_bloodlet_l2_e"), ExtResource("l2_bsx_bloodlet_l2_n"), ExtResource("l2_bsx_bloodlet_l2_h"), ExtResource("l2_bsx_crossfire_l2_e"), ExtResource("l2_bsx_crossfire_l2_n"), ExtResource("l2_bsx_crossfire_l2_h"), ExtResource("l2_bsx_thorns_l2_e"), ExtResource("l2_bsx_thorns_l2_n"), ExtResource("l2_bsx_thorns_l2_h"), ExtResource("l2_bsx_firework_l2_e"), ExtResource("l2_bsx_firework_l2_n"), ExtResource("l2_bsx_firework_l2_h")])
-
 
 [sub_resource type="Resource" id="bs_wings"]
 script = ExtResource("spawn_script")
@@ -111,7 +92,6 @@ count = 2
 interval = 0.0
 offset = Vector2(-168, 0)
 offset_step = Vector2(336, 0)
-time = 0.0
 
 [sub_resource type="Resource" id="bs_phase_1"]
 script = ExtResource("boss_phase")
@@ -126,61 +106,56 @@ script = ExtResource("boss_phase")
 hp_ratio = 0.33
 boss_modulate = Color(1, 0.4, 0.4, 1)
 
-[node name="BloodSwan" groups=["blood_swan"] instance=ExtResource("base")]
+[node name="BloodSwan" unique_id=1404538211 groups=["blood_swan"] instance=ExtResource("base")]
 modulate = Color(1, 0.55, 0.55, 1)
 another_hp_scale = 0.6
 
-[node name="HPComponent" parent="."]
+[node name="HPComponent" parent="." index="8" unique_id=2079593739]
 max_hp = 26000
 hp = 26000
 
-[node name="EnemyShooterComponent" parent="."]
+[node name="EnemyShooterComponent" parent="." index="9" unique_id=140393654]
 phases = Array[ExtResource("shooter_phase")]([SubResource("bs_main_p1"), SubResource("bs_main_p2"), SubResource("bs_main_p3")])
 
-[node name="Bullkan" parent="."]
-phases = Array[ExtResource("shooter_phase")]([])
-patterns = Array[ExtResource("shot_script")]([])
-
-[node name="Bullkan2" parent="."]
-phases = Array[ExtResource("shooter_phase")]([])
-patterns = Array[ExtResource("shot_script")]([])
-
-[node name="DummyL" parent="."]
-phases = Array[ExtResource("shooter_phase")]([])
-patterns = Array[ExtResource("shot_script")]([])
-
-[node name="DummyR" parent="."]
-phases = Array[ExtResource("shooter_phase")]([])
-patterns = Array[ExtResource("shot_script")]([])
-
-[node name="BossPhaseController" parent="."]
-phases = Array[ExtResource("boss_phase")]([SubResource("bs_phase_1"), SubResource("bs_phase_2"), SubResource("bs_phase_3")])
-
-[node name="Intro" parent="StateMachine"]
-another_next_state = "Barrage"
-
-[node name="Barrage" parent="StateMachine"]
-next_state = "Barrage2"
-duration = 7.0
-wait_clear_before_phase = 0
-
-[node name="Barrage2" parent="StateMachine"]
-next_state = "Dive"
-duration = 7.0
-wait_clear_before_phase = 0
-
-[node name="Dive" parent="StateMachine"]
-wait_clear_before_phase = 0
-
-[node name="AfterburnerDive" parent="."]
+[node name="AfterburnerDive" parent="." index="15" unique_id=401000003]
 bottom_patterns = Array[ExtResource("shot_script")]([])
 
-[node name="SwanUsurper" parent="."]
+[node name="BossPhaseController" parent="." index="16" unique_id=601000003]
+phases = Array[ExtResource("boss_phase")]([SubResource("bs_phase_1"), SubResource("bs_phase_2"), SubResource("bs_phase_3")])
+
+[node name="Intro" parent="StateMachine" parent_id_path=PackedInt32Array(601000004) index="0" unique_id=601000005]
+another_next_state = "Barrage"
+
+[node name="Barrage" parent="StateMachine" parent_id_path=PackedInt32Array(601000004) index="1" unique_id=601000006]
+duration = 7.0
+next_state = "Barrage2"
+wait_clear_before_phase = 0
+
+[node name="Barrage2" parent="StateMachine" parent_id_path=PackedInt32Array(601000004) index="3" unique_id=601000008]
+duration = 7.0
+wait_clear_before_phase = 0
+
+[node name="Dive" parent="StateMachine" parent_id_path=PackedInt32Array(601000004) index="4" unique_id=601000009]
+wait_clear_before_phase = 0
+
+[node name="Bullkan" parent="." index="18" unique_id=1976277710]
+phases = Array[ExtResource("shot_script")]([])
+
+[node name="Bullkan2" parent="." index="19" unique_id=1168832720]
+phases = Array[ExtResource("shot_script")]([])
+
+[node name="DummyR" parent="." index="20" unique_id=1124395882]
+patterns = Array[ExtResource("shot_script")]([])
+
+[node name="DummyL" parent="." index="21" unique_id=194345662]
+patterns = Array[ExtResource("shot_script")]([])
+
+[node name="SwanUsurper" parent="." index="30" unique_id=1840000401]
 trigger_phase = 99
 
-[node name="CounterSpell" parent="."]
+[node name="CounterSpell" parent="." index="31" unique_id=745783009]
 trigger_hp_ratio = -1.0
 
-[node name="BossRampage" type="Node" parent="."]
+[node name="BossRampage" type="Node" parent="." index="32" unique_id=1383524076]
 script = ExtResource("boss_rampage")
 subtitle = "暴走 -鮮血の暴走-"

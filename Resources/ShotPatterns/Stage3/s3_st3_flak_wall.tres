@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://bw7a6kx35dcla"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Lines_Yellow.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://dyk6qf78jcjd5" path="res://GameScene/Bullet/E_Lines_Yellow.tscn" id="2"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="3_75ctb"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_flak_wall_another.tres" id="another_ver"]
+[ext_resource type="Resource" uid="uid://b6h1d2o4qpqab" path="res://Resources/ShotPatterns/Stage3/s3_flak_wall_another.tres" id="another_ver"]
 [ext_resource type="Resource" uid="uid://dbggx63gkr70i" path="res://Resources/ShotPatterns/Stage3/s3_ez_slow3e.tres" id="st3_e"]
 [ext_resource type="Resource" uid="uid://csh3dnk5i0jg" path="res://Resources/ShotPatterns/Stage3/s3_ez_slow3_double.tres" id="st3_n"]
 

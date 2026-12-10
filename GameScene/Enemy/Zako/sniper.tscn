@@ -2,11 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://8xmykrwc7p64" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/CI_0.png" id="3_kysf3"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Resource" uid="uid://hpw3r0e566ir" path="res://Resources/MovePatterns/Enemies/move_sniper.tres" id="move"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Enemies/shot_sniper.tres" id="pat0"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 [ext_resource type="PackedScene" path="res://GameScene/Item/power_up_lock.tscn" id="drop"]
-[ext_resource type="Script" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
+[ext_resource type="Script" uid="uid://dp85fp6w51s3i" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
+[ext_resource type="Resource" uid="uid://hpw3r0e566ir" path="res://Resources/MovePatterns/Enemies/move_sniper.tres" id="move"]
+[ext_resource type="Resource" uid="uid://dn6rfclxy4jo3" path="res://Resources/ShotPatterns/Enemies/shot_sniper.tres" id="pat0"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(14, 22)
@@ -31,9 +31,9 @@ hp = 300
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot_script")]([ExtResource("pat0")])
 
-[node name="ItemDrop" parent="." unique_id=301000003]
+[node name="ItemDrop" parent="." index="7" unique_id=301000003]
 item_scene = ExtResource("drop")
 chance = 0.5
 
-[node name="MotionTilt" type="Node" parent="." unique_id=423946139]
+[node name="MotionTilt" type="Node" parent="." index="9" unique_id=423946139]
 script = ExtResource("motion_tilt")

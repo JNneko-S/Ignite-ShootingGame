@@ -1,13 +1,14 @@
 [gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://dl3t6wf2j2m8q"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="1_3nmoc"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="2"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://b3lhsha3f7mse" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="1_3nmoc"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1_boss_washer_another.tres" id="another_ver"]
 
 [resource]
 script = ExtResource("1")
 bullet_scene = ExtResource("1_3nmoc")
+another_version = ExtResource("another_ver")
 start_delay = 1.0
 pause = 0.0
 bullet_count = 4
@@ -16,4 +17,3 @@ aim_at_player = false
 rotate_per_shot = 9.0
 reverse_every_shots = 30
 bullet_speed = 95.0
-another_version = ExtResource("another_ver")

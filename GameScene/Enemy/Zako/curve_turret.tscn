@@ -30,6 +30,6 @@ hp = 500
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot_script")]([ExtResource("pat0")])
 
-[node name="ScoreReward" parent="." unique_id=301000004]
+[node name="ScoreReward" parent="." index="8" unique_id=301000004]
 score_value = 400
 ignite_kill_bonus = 1000

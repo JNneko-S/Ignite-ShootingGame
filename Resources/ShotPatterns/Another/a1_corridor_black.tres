@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://cjoixhcvey4ku"]
 
+[ext_resource type="PackedScene" uid="uid://fbu28tejq1gv" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="b_stop"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="b_stop"]
 
 [resource]
 script = ExtResource("shot")
@@ -10,11 +10,10 @@ bullet_scene = ExtResource("b_stop")
 another_made = true
 start_delay = 0.3
 shot_count = 46
-interval = 0.1
 pause = 0.6
 bullet_count = 9
 aim_at_player = false
-parallel_spacing = 48.0
 from_screen_top = true
+parallel_spacing = 48.0
 gap_size = 2
 bullet_speed = 108.0

@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://o7pupkcpwx5b"]
 
-[ext_resource type="Script" path="res://tools/debug_jump_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://blosxrj7u55bj" path="res://tools/debug_jump_test.gd" id="1"]
 
-[node name="DebugJumpTest" type="Node"]
+[node name="DebugJumpTest" type="Node" unique_id=2106291086]
 script = ExtResource("1")

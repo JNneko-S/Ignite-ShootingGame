@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bbf2gojgvpe26"]
 
 [ext_resource type="PackedScene" uid="uid://blyujc8uns8o2" path="res://GameScene/Bullet/enemy_bullet.tscn" id="1_c40wq"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Bullet Pack/Bullet Pack/Massive_purple_yellow.png" id="2_u8pso"]
+[ext_resource type="Texture2D" uid="uid://b0bi2txf1bbhu" path="res://Assets/Full Shmup Asset Pack/Bullet Pack/Bullet Pack/Massive_purple_yellow.png" id="2_u8pso"]
 
 [sub_resource type="Animation" id="Animation_vt465"]
 resource_name = "Anim"

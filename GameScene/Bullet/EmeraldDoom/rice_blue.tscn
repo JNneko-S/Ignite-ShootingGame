@@ -1,18 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c4faw6yiy81jv"]
 
 [ext_resource type="PackedScene" uid="uid://blyujc8uns8o2" path="res://GameScene/Bullet/enemy_bullet.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://Assets/EmeraldDoom/bullets/rice_blue.png" id="tex"]
+[ext_resource type="Texture2D" uid="uid://7pgevubxluwv" path="res://Assets/EmeraldDoom/bullets/rice_blue.png" id="tex"]
 
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 3.8
 
-[node name="enemy_bullet" instance=ExtResource("base")]
+[node name="enemy_bullet" unique_id=1765044035 instance=ExtResource("base")]
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=1376631923]
 texture_filter = 2
 scale = Vector2(0.95, 0.95)
 texture = ExtResource("tex")
 hframes = 1
 
-[node name="CollisionShape2D" parent="." index="1"]
+[node name="CollisionShape2D" parent="." index="1" unique_id=1399399970]
 shape = SubResource("shape")

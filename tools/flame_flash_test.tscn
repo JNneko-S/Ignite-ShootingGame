@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://2bpyr20kegvi"]
 
-[ext_resource type="Script" path="res://tools/flame_flash_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://kcni5a83r4m3" path="res://tools/flame_flash_test.gd" id="1"]
 
-[node name="FlameFlashTest" type="Node2D"]
+[node name="FlameFlashTest" type="Node2D" unique_id=173904366]
 script = ExtResource("1")

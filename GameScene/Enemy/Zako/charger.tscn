@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://dc0yogfaxm6ds"]
 
 [ext_resource type="Texture2D" uid="uid://cisr8ec5ayxtw" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/rv_1.png" id="3_76jf6"]
+[ext_resource type="Script" uid="uid://be6tbb07si1kk" path="res://Component/Motion/after_image.gd" id="after_image"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
 [ext_resource type="Script" uid="uid://xchyfr3avu0m" path="res://Component/Hitbox/Hitbox.gd" id="hitbox_script"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Enemies/move_charger.tres" id="move"]
-[ext_resource type="Script" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
-[ext_resource type="Script" path="res://Component/Motion/after_image.gd" id="after_image"]
-[ext_resource type="Script" path="res://Component/Enemy/ram_marker.gd" id="ram_marker"]
+[ext_resource type="Script" uid="uid://dp85fp6w51s3i" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
+[ext_resource type="Resource" uid="uid://dh4nxvu4pgbba" path="res://Resources/MovePatterns/Enemies/move_charger.tres" id="move"]
+[ext_resource type="Script" uid="uid://b3b1ovlvakpjg" path="res://Component/Enemy/ram_marker.gd" id="ram_marker"]
 
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(22, 22)
@@ -38,13 +38,13 @@ damage = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BodyHitbox" index="0" unique_id=1426227794]
 shape = SubResource("body_shape")
 
-[node name="MotionTilt" type="Node" parent="." unique_id=1863673106]
+[node name="MotionTilt" type="Node" parent="." index="10" unique_id=1863673106]
 script = ExtResource("motion_tilt")
 face_mode = 2
 bank_per_turn = 30.0
 
-[node name="AfterImage" type="Node" parent="." unique_id=1863673107]
+[node name="AfterImage" type="Node" parent="." index="11" unique_id=1863673107]
 script = ExtResource("after_image")
 
-[node name="RamMarker" type="Node2D" parent="." unique_id=1863673199]
+[node name="RamMarker" type="Node2D" parent="." index="12" unique_id=1863673199]
 script = ExtResource("ram_marker")

@@ -1,28 +1,29 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bymuna8u784te"]
 
-[ext_resource type="Script" path="res://Component/Sea/view_follow.gd" id="view_follow"]
-[ext_resource type="Script" path="res://Component/Beam/beam_shooter.gd" id="beam"]
+[ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="22_ewex3"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Script" path="res://Component/Motion/frame_cycle.gd" id="cycle"]
+[ext_resource type="Script" uid="uid://bjsae0bbuluo3" path="res://Component/Beam/beam_shooter.gd" id="beam"]
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
+[ext_resource type="Script" uid="uid://d12jxv2av8d7p" path="res://Component/Motion/frame_cycle.gd" id="cycle"]
+[ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="drop"]
+[ext_resource type="Resource" uid="uid://c3t13p0gpu2li" path="res://Resources/MovePatterns/Sea/m_sea_midboss.tres" id="move"]
 [ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="phase_controller"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/sea_fan.tres" id="p_fan"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/sea_rain.tres" id="p_rain"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/sea_ring.tres" id="p_ring"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/sea_side.tres" id="p_side"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/sea_spiral.tres" id="p_spiral"]
 [ext_resource type="Script" uid="uid://5e6refxj3qvq" path="res://shooter_phase.gd" id="shooter_phase"]
 [ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="drop"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Sea/m_sea_midboss.tres" id="move"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/sea_fan.tres" id="p_fan"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/sea_ring.tres" id="p_ring"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/sea_spiral.tres" id="p_spiral"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/sea_rain.tres" id="p_rain"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/sea_side.tres" id="p_side"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_Base_Strip3.png" id="t_base"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_Armor_Strip3.png" id="t_armor"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_CannonStack_L.png" id="t_cl"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_CannonStack_R.png" id="t_cr"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_Thrusters_or_Cannons.png" id="t_ports"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_lilCannon_L-0.png" id="t_ll"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_lilCannon_R-0.png" id="t_lr"]
+[ext_resource type="Texture2D" uid="uid://bs3mqv8qlptdc" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_Armor_Strip3.png" id="t_armor"]
+[ext_resource type="Texture2D" uid="uid://2pildtfkojq" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_Base_Strip3.png" id="t_base"]
+[ext_resource type="Texture2D" uid="uid://bvtx5o6d1n56a" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_CannonStack_L.png" id="t_cl"]
+[ext_resource type="Texture2D" uid="uid://dbkmf3xxsin6k" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_CannonStack_R.png" id="t_cr"]
+[ext_resource type="Texture2D" uid="uid://dbv4hvnyitu07" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_lilCannon_L-0.png" id="t_ll"]
+[ext_resource type="Texture2D" uid="uid://xbeaeoegrmt6" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_lilCannon_R-0.png" id="t_lr"]
+[ext_resource type="Texture2D" uid="uid://is0qm1xhjtcs" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Space Stage 1/Boss/Midboss_Thrusters_or_Cannons.png" id="t_ports"]
+[ext_resource type="Script" uid="uid://c43cr5sbxcfpm" path="res://Component/Sea/view_follow.gd" id="view_follow"]
 
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(110, 150)
@@ -50,11 +51,11 @@ script = ExtResource("boss_phase")
 hp_ratio = 0.5
 boss_modulate = Color(1, 0.85, 0.8, 1)
 
-[node name="SeaMidboss" instance=ExtResource("base")]
+[node name="SeaMidboss" unique_id=1666979912 instance=ExtResource("base")]
 pattern = ExtResource("move")
 another_hp_scale = 0.8
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 z_index = 1
 texture_filter = 1
 rotation = 3.1415927
@@ -62,89 +63,88 @@ scale = Vector2(1.8, 1.8)
 texture = ExtResource("t_base")
 hframes = 3
 
-[node name="FrameCycle" type="Node" parent="Sprite2D"]
+[node name="FrameCycle" type="Node" parent="Sprite2D" index="0" unique_id=1488773737]
 script = ExtResource("cycle")
 fps = 5.0
 
-[node name="Armor" type="Sprite2D" parent="Sprite2D"]
+[node name="Armor" type="Sprite2D" parent="Sprite2D" index="1" unique_id=2109179055]
 texture_filter = 1
 texture = ExtResource("t_armor")
 hframes = 3
 frame = 1
 
-[node name="ArmorR" type="Sprite2D" parent="Sprite2D"]
+[node name="ArmorR" type="Sprite2D" parent="Sprite2D" index="2" unique_id=1908511460]
 texture_filter = 1
 texture = ExtResource("t_armor")
-hframes = 3
-frame = 1
 flip_h = true
+hframes = 3
+frame = 1
 
-[node name="CannonStackL" type="Sprite2D" parent="Sprite2D"]
+[node name="CannonStackL" type="Sprite2D" parent="Sprite2D" index="3" unique_id=1905377515]
 texture_filter = 1
 texture = ExtResource("t_cl")
 
-[node name="CannonStackR" type="Sprite2D" parent="Sprite2D"]
+[node name="CannonStackR" type="Sprite2D" parent="Sprite2D" index="4" unique_id=1734821726]
 texture_filter = 1
 texture = ExtResource("t_cr")
 
-[node name="Ports" type="Sprite2D" parent="Sprite2D"]
+[node name="Ports" type="Sprite2D" parent="Sprite2D" index="5" unique_id=246189349]
 texture_filter = 1
 texture = ExtResource("t_ports")
 
-[node name="LilCannonL" type="Sprite2D" parent="Sprite2D"]
+[node name="LilCannonL" type="Sprite2D" parent="Sprite2D" index="6" unique_id=1942336436]
 texture_filter = 1
 texture = ExtResource("t_ll")
 
-[node name="LilCannonR" type="Sprite2D" parent="Sprite2D"]
+[node name="LilCannonR" type="Sprite2D" parent="Sprite2D" index="7" unique_id=289416696]
 texture_filter = 1
 texture = ExtResource("t_lr")
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0, 0)
 shape = SubResource("hurt_shape")
 
-[node name="HPComponent" parent="." index="3"]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 6000
 hp = 6000
 
-[node name="EnemyShooterComponent" parent="." index="4"]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 z_index = 3
 position = Vector2(0, 50)
 phases = Array[ExtResource("shooter_phase")]([SubResource("main_p1"), SubResource("main_p2")])
 
-[node name="DeathExplosion" parent="." index="6"]
+[node name="DeathExplosion" parent="." index="6" unique_id=301000002]
 area = Rect2(-90, -80, 180, 160)
 
-[node name="ItemDrop" parent="." index="7"]
+[node name="ItemDrop" parent="." index="7" unique_id=301000003]
 item_scene = ExtResource("drop")
 
-[node name="ScoreReward" parent="." index="8"]
+[node name="ScoreReward" parent="." index="8" unique_id=301000004]
 score_value = 1000
 ignite_kill_bonus = 5000
 
-[node name="SideShooterL" parent="." index="11" instance=ExtResource("shooter_scene")]
+[node name="SideShooterL" parent="." index="9" unique_id=819080147 instance=ExtResource("shooter_scene")]
 z_index = 3
 position = Vector2(-40, 5)
 phases = Array[ExtResource("shooter_phase")]([SubResource("side_off"), SubResource("side_on")])
 
-[node name="SideShooterR" parent="." index="12" instance=ExtResource("shooter_scene")]
+[node name="SideShooterR" parent="." index="10" unique_id=1711513887 instance=ExtResource("shooter_scene")]
 z_index = 3
 position = Vector2(40, 5)
 phases = Array[ExtResource("shooter_phase")]([SubResource("side_off"), SubResource("side_on")])
 
-[node name="BossPhaseController" type="Node" parent="." index="13"]
+[node name="BossPhaseController" type="Node" parent="." index="11" unique_id=94288906]
 script = ExtResource("phase_controller")
 phases = Array[ExtResource("boss_phase")]([SubResource("phase_1"), SubResource("phase_2")])
 
-[node name="ViewFollow" type="Node" parent="."]
+[node name="ViewFollow" type="Node" parent="." index="12" unique_id=509212672]
 script = ExtResource("view_follow")
 
-[node name="BeamL" type="Node2D" parent="."]
+[node name="BeamL" type="Node2D" parent="." index="13" unique_id=374752301]
 position = Vector2(-46, 30)
 script = ExtResource("beam")
 start_angle_deg = -16.0
 sweep_deg = 11.0
-clockwise = true
 length = 700.0
 width = 14.0
 warn_time = 1.3
@@ -155,7 +155,7 @@ active_from_phase = 1
 color = Color(0.35, 0.8, 1, 1)
 aim_at_player = true
 
-[node name="BeamR" type="Node2D" parent="."]
+[node name="BeamR" type="Node2D" parent="." index="14" unique_id=1686300689]
 position = Vector2(46, 30)
 script = ExtResource("beam")
 start_angle_deg = 16.0

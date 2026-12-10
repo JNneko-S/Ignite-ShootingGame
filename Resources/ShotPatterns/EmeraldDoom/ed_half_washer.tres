@@ -1,15 +1,14 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://cgsl0nosuxxod"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="bullet"]
+[ext_resource type="PackedScene" uid="uid://b3lhsha3f7mse" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="bullet"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
 
 [sub_resource type="Resource" id="brake"]
 script = ExtResource("step")
 duration = 0.34
 target_speed = 80.1
 speed_trans = 3
-speed_ease = 1
 
 [sub_resource type="Resource" id="crack"]
 script = ExtResource("step")
@@ -29,7 +28,7 @@ bullet_count = 5
 spread_angle = 144.0
 aim_at_player = false
 base_angle = -108.0
-rotate_per_shot = 7.830
+rotate_per_shot = 7.83
 line_count = 4
 line_speed_ratio = 0.0
 bullet_delay = 0.03

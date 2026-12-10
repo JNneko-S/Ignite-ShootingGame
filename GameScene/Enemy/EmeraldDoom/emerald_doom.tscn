@@ -1,47 +1,43 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cdtru5jmw3ugq"]
 
+[ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="29_fhteg"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://Assets/EmeraldDoom/emerald_doom_sheet.png" id="body_tex"]
-[ext_resource type="Script" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
-[ext_resource type="Script" path="res://shooter_phase.gd" id="shooter_phase"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Script" path="res://boss_phase.gd" id="boss_phase"]
-[ext_resource type="Script" path="res://boss_phase_controller.gd" id="controller"]
-[ext_resource type="Script" path="res://Component/Boss/entrance_blast.gd" id="entrance"]
-[ext_resource type="Script" path="res://Component/Boss/figure_eight_mover.gd" id="eight"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Explosive/AS_1373492_爆発／攻撃／破壊／爆破／ドカーン.mp3" id="snd"]
-
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_half_washer.tres" id="half_washer"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_half_washer_rev.tres" id="half_washer_rev"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_pair.tres" id="pair"]
+[ext_resource type="Script" uid="uid://df5mj8vanqykn" path="res://Component/Boss/doom_bit.gd" id="bit"]
+[ext_resource type="Script" uid="uid://c2diumdenxv8e" path="res://Component/Boss/doom_bits.gd" id="bits"]
+[ext_resource type="Texture2D" uid="uid://bohvotlbtrj5l" path="res://Assets/EmeraldDoom/emerald_doom_sheet.png" id="body_tex"]
+[ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_cage_core.tres" id="cage_core"]
+[ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="controller"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_cross_core.tres" id="cross_core"]
+[ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_doom.tres" id="doom"]
+[ext_resource type="Script" uid="uid://br7r2q8ednv3j" path="res://Component/Boss/figure_eight_mover.gd" id="eight"]
+[ext_resource type="Script" uid="uid://bcedow6ffc4e5" path="res://Component/Boss/entrance_blast.gd" id="entrance"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_half_fast.tres" id="half_fast"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_half_fast_rev.tres" id="half_fast_rev"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_scatter.tres" id="scatter"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_cross_core.tres" id="cross_core"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_cage_core.tres" id="cage_core"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_sudare.tres" id="sudare"]
-[ext_resource type="Script" path="res://Component/Boss/doom_bit.gd" id="bit"]
-[ext_resource type="Script" path="res://Component/Boss/doom_bits.gd" id="bits"]
-[ext_resource type="PackedScene" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
-
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_needle.tres" id="turn_needle"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_cross.tres" id="turn_cross"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_cage.tres" id="turn_cage"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_sudare.tres" id="turn_sudare"]
-
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_math_rose.tres" id="math_rose"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_math_polygon.tres" id="math_polygon"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_math_golden.tres" id="math_golden"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_lissajous.tres" id="turn_lissajous"]
-
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_hibachi_cross.tres" id="hibachi_cross"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_half_washer.tres" id="half_washer"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_half_washer_rev.tres" id="half_washer_rev"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_hibachi_bloom.tres" id="hibachi_bloom"]
-
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_hibachi_cross.tres" id="hibachi_cross"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_math_golden.tres" id="math_golden"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_math_polygon.tres" id="math_polygon"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_math_rose.tres" id="math_rose"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_pair.tres" id="pair"]
+[ext_resource type="Script" uid="uid://tbt0h1kykxae" path="res://Component/Boss/doom_rail_bits.gd" id="rail"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_rail_bottom.tres" id="rail_bottom"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_rail_core.tres" id="rail_core"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_rail_top.tres" id="rail_top"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_rail_bottom.tres" id="rail_bottom"]
-[ext_resource type="Script" path="res://Component/Boss/doom_rail_bits.gd" id="rail"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_scatter.tres" id="scatter"]
+[ext_resource type="Script" uid="uid://5e6refxj3qvq" path="res://shooter_phase.gd" id="shooter_phase"]
+[ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="AudioStream" uid="uid://67syoxefkh77" path="res://Assets/Sounds/Explosive/AS_1373492_爆発／攻撃／破壊／爆破／ドカーン.mp3" id="snd"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_sudare.tres" id="sudare"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_cage.tres" id="turn_cage"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_cross.tres" id="turn_cross"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_lissajous.tres" id="turn_lissajous"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_needle.tres" id="turn_needle"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/EmeraldDoom/ed_turn_sudare.tres" id="turn_sudare"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(92, 104)
@@ -70,88 +66,88 @@ script = ExtResource("boss_phase")
 hp_ratio = 0.33
 boss_modulate = Color(1, 0.74, 0.7, 1)
 
-[node name="EmeraldDoom" instance=ExtResource("base")]
+[node name="EmeraldDoom" unique_id=886376636 instance=ExtResource("base")]
 pattern = null
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 scale = Vector2(1.15, 1.15)
 texture = ExtResource("body_tex")
 hframes = 8
 vframes = 4
 
-[node name="TextureCycle" type="Node" parent="Sprite2D" index="0"]
+[node name="TextureCycle" type="Node" parent="Sprite2D" index="0" unique_id=1809665851]
 script = ExtResource("cycle")
 fps = 14.0
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0, 0)
 shape = SubResource("body_shape")
 
-[node name="HPComponent" parent="." index="3"]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 40000
 hp = 40000
 
-[node name="EnemyShooterComponent" parent="." index="4"]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 position = Vector2(0, -4)
 phases = Array[ExtResource("shooter_phase")]([SubResource("shot_p1"), SubResource("shot_p2"), SubResource("shot_p3")])
 
-[node name="DeathExplosion" parent="." index="6"]
+[node name="DeathExplosion" parent="." index="6" unique_id=301000002]
 big = true
 area = Rect2(-75, -90, 150, 180)
 
-[node name="BossPhaseController" type="Node" parent="."]
+[node name="BossPhaseController" type="Node" parent="." index="9" unique_id=1875493525]
 script = ExtResource("controller")
 phases = Array[ExtResource("boss_phase")]([SubResource("phase_1"), SubResource("phase_2"), SubResource("phase_3")])
 
-[node name="EntranceBlast" type="Node" parent="." node_paths=PackedStringArray("sound")]
+[node name="EntranceBlast" type="Node" parent="." index="10" unique_id=1319858874 node_paths=PackedStringArray("sound")]
 script = ExtResource("entrance")
-sound = NodePath("EntranceSound")
 main_scale = 3.5
 chain_count = 10
 shake_strength = 7.0
+sound = NodePath("EntranceSound")
 hold_fire_time = 3.0
 
-[node name="EntranceSound" type="AudioStreamPlayer" parent="EntranceBlast"]
+[node name="EntranceSound" type="AudioStreamPlayer" parent="EntranceBlast" index="0" unique_id=2257349]
 stream = ExtResource("snd")
 volume_db = -10.0
 
-[node name="FigureEightMover" type="Node" parent="."]
+[node name="FigureEightMover" type="Node" parent="." index="11" unique_id=1823021519]
 script = ExtResource("eight")
 
-[node name="Bit1" type="Node2D" parent="."]
+[node name="Bit1" type="Node2D" parent="." index="12" unique_id=823099068]
 z_index = 3
 script = ExtResource("bit")
 
-[node name="Shooter" parent="Bit1" instance=ExtResource("shooter_scene")]
+[node name="Shooter" parent="Bit1" index="0" unique_id=1020907139 instance=ExtResource("shooter_scene")]
 autostart = false
 
-[node name="Bit2" type="Node2D" parent="."]
+[node name="Bit2" type="Node2D" parent="." index="13" unique_id=113453401]
 z_index = 3
 script = ExtResource("bit")
 
-[node name="Shooter" parent="Bit2" instance=ExtResource("shooter_scene")]
+[node name="Shooter" parent="Bit2" index="0" unique_id=1069847839 instance=ExtResource("shooter_scene")]
 autostart = false
 
-[node name="Bit3" type="Node2D" parent="."]
+[node name="Bit3" type="Node2D" parent="." index="14" unique_id=943924995]
 z_index = 3
 script = ExtResource("bit")
 
-[node name="Shooter" parent="Bit3" instance=ExtResource("shooter_scene")]
+[node name="Shooter" parent="Bit3" index="0" unique_id=862632307 instance=ExtResource("shooter_scene")]
 autostart = false
 
-[node name="Bit4" type="Node2D" parent="."]
+[node name="Bit4" type="Node2D" parent="." index="15" unique_id=160411610]
 z_index = 3
 script = ExtResource("bit")
 
-[node name="Shooter" parent="Bit4" instance=ExtResource("shooter_scene")]
+[node name="Shooter" parent="Bit4" index="0" unique_id=1331673661 instance=ExtResource("shooter_scene")]
 autostart = false
 
-[node name="DoomBits" type="Node" parent="." node_paths=PackedStringArray("main_shooter", "bits")]
+[node name="DoomBits" type="Node" parent="." index="16" unique_id=1864851164 node_paths=PackedStringArray("main_shooter", "bits")]
 script = ExtResource("bits")
 main_shooter = NodePath("../EnemyShooterComponent")
 bits = [NodePath("../Bit1"), NodePath("../Bit2"), NodePath("../Bit3"), NodePath("../Bit4")]
 
-[node name="DoomRailBits" type="Node" parent="." node_paths=PackedStringArray("main_shooter")]
+[node name="DoomRailBits" type="Node" parent="." index="17" unique_id=1281034775 node_paths=PackedStringArray("main_shooter")]
 script = ExtResource("rail")
 main_shooter = NodePath("../EnemyShooterComponent")
 core_pattern = ExtResource("rail_core")

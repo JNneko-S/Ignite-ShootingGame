@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="5_g0u0b"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="7_h04iv"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/EmeraldDoom/emerald_doom_v2.tscn" id="boss_scene"]
+[ext_resource type="PackedScene" uid="uid://cun0b40nnccgx" path="res://GameScene/Enemy/EmeraldDoom/emerald_doom_v2.tscn" id="boss_scene"]
 [ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="event"]
 [ext_resource type="Resource" uid="uid://qco7c082lbc8" path="res://Resources/MovePatterns/EmeraldDoom/m_emerald_doom.tres" id="move"]
 [ext_resource type="Script" uid="uid://cvjxvvhodi6e5" path="res://scroll_speed_event.gd" id="scroll"]

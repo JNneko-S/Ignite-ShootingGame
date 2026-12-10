@@ -1,7 +1,8 @@
 [gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://dkcf8ej7iuxpf"]
 
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_utv8r"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e2"]
+[ext_resource type="PackedScene" uid="uid://b3lhsha3f7mse" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e2"]
 
 [resource]
 script = ExtResource("e1")
@@ -11,13 +12,10 @@ max_difficulty = 1
 replaces_others = true
 skip_auto_tuning = true
 start_delay = 1.2
-shot_count = 1
 pause = 2.2
 bullet_count = 5
-spread_angle = 0.0
 aim_once_per_burst = true
 bullet_delay = 0.08
-delay_order = 0
 whip_speed_step = 0.08
 whip_turn_deg = 4.0
 bullet_speed = 100.0

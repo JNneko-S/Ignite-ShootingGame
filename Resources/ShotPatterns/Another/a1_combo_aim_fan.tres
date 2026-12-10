@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://2r0h03t68rmh"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="1_tfqk8"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_vlaef"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="3_5nm8b"]
+[ext_resource type="PackedScene" uid="uid://d01m00dj4or66" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="1_tfqk8"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_vlaef"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="3_5nm8b"]
 
 [resource]
 script = ExtResource("3_5nm8b")

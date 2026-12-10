@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bi83itwhnk1ir"]
 
-[ext_resource type="Script" path="res://tools/bastion_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://bbgug072ya7fh" path="res://tools/bastion_test.gd" id="1"]
 
-[node name="BastionTest" type="Node"]
+[node name="BastionTest" type="Node" unique_id=2057907175]
 script = ExtResource("1")

@@ -1,20 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bbuwae38w1k1d"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/swan_wing.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://cait2m2jnb6e0" path="res://GameScene/Enemy/Sky/swan_wing.tscn" id="base"]
+[ext_resource type="Script" uid="uid://cu4x4brcdh1vt" path="res://Component/Boss/leader_link.gd" id="leader_link"]
+[ext_resource type="Resource" uid="uid://da0r4revtjf4g" path="res://Resources/ShotPatterns/Stage4/BloodSwan/bs_wing_winder.tres" id="p_winder"]
+[ext_resource type="Resource" uid="uid://bysbfrd2fm7uh" path="res://Resources/ShotPatterns/Stage4/BloodSwan/bs_wing_winder_another.tres" id="p_winder_another"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/bs_wing_winder.tres" id="p_winder"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/BloodSwan/bs_wing_winder_another.tres" id="p_winder_another"]
-[ext_resource type="Script" path="res://Component/Boss/leader_link.gd" id="leader_link"]
 
-[node name="BloodSwanWing" instance=ExtResource("base")]
+[node name="BloodSwanWing" unique_id=1076252163 instance=ExtResource("base")]
 modulate = Color(0.55, 0.5, 0.62, 1)
 
-[node name="HPComponent" parent="." index="3"]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 2200
 hp = 2200
 
-[node name="EnemyShooterComponent" parent="." index="4"]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot_script")]([ExtResource("p_winder"), ExtResource("p_winder_another")])
 
-[node name="LeaderLink" type="Node" parent="."]
+[node name="LeaderLink" type="Node" parent="." index="9" unique_id=528351649]
 script = ExtResource("leader_link")

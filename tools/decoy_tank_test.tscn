@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://nsxe4stab35j"]
 
-[ext_resource type="Script" path="res://tools/decoy_tank_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://bk3eoqgrfs6ky" path="res://tools/decoy_tank_test.gd" id="1"]
 
-[node name="DecoyTankTest" type="Node"]
+[node name="DecoyTankTest" type="Node" unique_id=2067590395]
 script = ExtResource("1")

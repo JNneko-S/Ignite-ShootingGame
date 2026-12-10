@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://eho245ancfh0"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://d01m00dj4or66" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="4_4227m"]
 [ext_resource type="Resource" uid="uid://ysic5aislhr8" path="res://Resources/ShotPatterns/Stage3/s3_swans_5way_another.tres" id="another_ver"]
 [ext_resource type="Resource" uid="uid://cup77h1ka73vu" path="res://Resources/ShotPatterns/Stage3/s3_swans_5way_black.tres" id="black_ver"]

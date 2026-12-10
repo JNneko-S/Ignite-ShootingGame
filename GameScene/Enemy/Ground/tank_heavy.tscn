@@ -1,17 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bta0lririnhg5"]
 
-[ext_resource type="Script" path="res://Component/Ground/track_marks.gd" id="track_marks"]
-
+[ext_resource type="Script" uid="uid://dn854gamshogv" path="res://Component/Ground/turret_aim.gd" id="aim"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Script" path="res://Component/Ground/ground_unit.gd" id="ground"]
-[ext_resource type="Script" path="res://Component/Ground/turret_aim.gd" id="aim"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Ground/g_heavy_fan.tres" id="pat0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Tank2_1.png" id="body0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Tank2_2.png" id="body1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Tank2_3.png" id="body2"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tank2_head.png" id="head"]
+[ext_resource type="Texture2D" uid="uid://bq6lbades3xpg" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Tank2_1.png" id="body0"]
+[ext_resource type="Texture2D" uid="uid://dxr2queuuwvgo" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Tank2_2.png" id="body1"]
+[ext_resource type="Texture2D" uid="uid://bq5833rb1uruo" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Tank2_3.png" id="body2"]
 [ext_resource type="PackedScene" path="res://GameScene/Item/power_up_lock.tscn" id="drop"]
+[ext_resource type="Script" uid="uid://c7cmwfxf3gsnf" path="res://Component/Ground/ground_unit.gd" id="ground"]
+[ext_resource type="Texture2D" uid="uid://ct8n2rrp0p8q0" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tank2_head.png" id="head"]
+[ext_resource type="Resource" uid="uid://bk6f2mde487xw" path="res://Resources/ShotPatterns/Ground/g_heavy_fan.tres" id="pat0"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+[ext_resource type="Script" uid="uid://drxvnh6kyflcw" path="res://Component/Ground/track_marks.gd" id="track_marks"]
 
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(52, 60)
@@ -26,7 +25,7 @@ texture_filter = 1
 texture = ExtResource("body0")
 hframes = 1
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0" unique_id=38672095]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0, 0)
 shape = SubResource("hurt_shape")
 
@@ -45,34 +44,33 @@ duration = 0.7
 burn_bullets = false
 shake_scale = 0.5
 
-[node name="ItemDrop" parent="." unique_id=301000003]
+[node name="ItemDrop" parent="." index="7" unique_id=301000003]
 item_scene = ExtResource("drop")
 
 [node name="ScoreReward" parent="." index="8" unique_id=301000004]
 score_value = 1500
 
-[node name="Turret" type="Sprite2D" parent="." unique_id=1361399321]
+[node name="Turret" type="Sprite2D" parent="." index="9" unique_id=1361399321]
 texture_filter = 1
 texture = ExtResource("head")
 
-[node name="GroundUnit" type="Node" parent="." unique_id=507811516 node_paths=PackedStringArray("body")]
+[node name="GroundUnit" type="Node" parent="." index="10" unique_id=507811516 node_paths=PackedStringArray("body")]
 script = ExtResource("ground")
-body = NodePath("../Sprite2D")
 drive_speed = 20.0
+body = NodePath("../Sprite2D")
 drive_textures = Array[Texture2D]([ExtResource("body0"), ExtResource("body1"), ExtResource("body2")])
 drive_anim_fps = 6.0
 body_radius = 30.0
 yield_to_others = false
 
-[node name="TurretAim" type="Node" parent="." unique_id=496555068 node_paths=PackedStringArray("turret", "muzzle")]
+[node name="TurretAim" type="Node" parent="." index="11" unique_id=496555068 node_paths=PackedStringArray("turret", "muzzle")]
 script = ExtResource("aim")
 turret = NodePath("../Turret")
-muzzle = NodePath("../EnemyShooterComponent")
 art_angle_deg = 90.0
 turn_speed = 45.0
+muzzle = NodePath("../EnemyShooterComponent")
 barrel_length = 30.0
 
-[node name="TrackMarks" type="Node" parent="."]
+[node name="TrackMarks" type="Node" parent="." index="12" unique_id=572993651]
 script = ExtResource("track_marks")
 tread_offsets = PackedFloat32Array(-16, 16)
-tread_width = 9.0

@@ -1,98 +1,92 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d0gxvehvlbfxe"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/New Massive Ship Boss/Boss_Strip8.png" id="body_tex"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/New Massive Ship Boss/Boss_Destroyed.png" id="wreck_tex"]
-[ext_resource type="Script" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
-[ext_resource type="Script" path="res://Component/Boss/phase_texture.gd" id="phase_texture"]
-[ext_resource type="Script" path="res://Component/Boss/guard_finale.gd" id="guard_finale"]
-[ext_resource type="Script" path="res://Component/Part/enemy_part.gd" id="part"]
-[ext_resource type="Script" path="res://Component/Hurtbox/Hurtbox.gd" id="hurtbox_script"]
-[ext_resource type="PackedScene" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
-[ext_resource type="Script" path="res://shooter_phase.gd" id="shooter_phase"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Script" path="res://boss_phase.gd" id="boss_phase"]
-[ext_resource type="Script" path="res://boss_phase_controller.gd" id="phase_controller"]
-[ext_resource type="Script" path="res://Component/Boss/entrance_blast.gd" id="entrance_blast"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Explosive/AS_1373492_爆発／攻撃／破壊／爆破／ドカーン.mp3" id="snd_entrance"]
-[ext_resource type="Script" path="res://stage_event.gd" id="event_script"]
-[ext_resource type="Script" path="res://spawn_event.gd" id="spawn_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/s4_final_lance.tres" id="f_lance"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/s4_final_bloom.tres" id="f_bloom"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/s4_final_storm.tres" id="f_storm"]
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Texture2D" uid="uid://xi2hkm5aebav" path="res://Assets/Full Shmup Asset Pack/New Massive Ship Boss/Boss_Strip8.png" id="body_tex"]
+[ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
+[ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
+[ext_resource type="Script" uid="uid://bcedow6ffc4e5" path="res://Component/Boss/entrance_blast.gd" id="entrance_blast"]
+[ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="event_script"]
+[ext_resource type="PackedScene" uid="uid://dbm5kugjduepd" path="res://GameScene/Enemy/Stage4/bomber_kai.tscn" id="e_bomber"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/formation_kai.tscn" id="e_formation"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/bomber_kai.tscn" id="e_bomber"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/gunship_kai.tscn" id="e_gunship"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/swan_wing.tscn" id="e_swan_wing"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage4/m4_scramble_strike.tres" id="m_strike"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage4/m4_scramble_hold.tres" id="m_hold"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage4/m4_bomber_down.tres" id="m_bomber_down"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Stage4/m4_bomber_side.tres" id="m_bomber_side"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_cross_spiral.tres" id="g_cross_spiral"]
+[ext_resource type="PackedScene" uid="uid://cait2m2jnb6e0" path="res://GameScene/Enemy/Sky/swan_wing.tscn" id="e_swan_wing"]
+[ext_resource type="Resource" uid="uid://brklltdg3kjxl" path="res://Resources/ShotPatterns/Stage4/s4_final_bloom.tres" id="f_bloom"]
+[ext_resource type="Resource" uid="uid://dcrkulvvj5lov" path="res://Resources/ShotPatterns/Stage4/s4_final_lance.tres" id="f_lance"]
+[ext_resource type="Resource" uid="uid://dd2k2kyhfip60" path="res://Resources/ShotPatterns/Stage4/s4_final_storm.tres" id="f_storm"]
+[ext_resource type="Script" uid="uid://su0gw1mjyawu" path="res://Component/Boss/guard_finale.gd" id="guard_finale"]
+[ext_resource type="Resource" uid="uid://cgctmapg6r5gh" path="res://Resources/ShotPatterns/Stage4/Guard/g_cross_spiral.tres" id="g_cross_spiral"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_gatling_sweep.tres" id="g_gatling_sweep"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_shell_burst.tres" id="g_shell_burst"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_scissor.tres" id="g_scissor"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_star_burst.tres" id="g_star_burst"]
+[ext_resource type="Resource" uid="uid://btrhf20edgl5q" path="res://Resources/ShotPatterns/Stage4/Guard/g_iron_serpent.tres" id="g_iron_serpent"]
+[ext_resource type="Resource" uid="uid://kxodb23yd1nq" path="res://Resources/ShotPatterns/Stage4/Guard/g_scissor.tres" id="g_scissor"]
+[ext_resource type="Resource" uid="uid://d1v0ffkei1qmu" path="res://Resources/ShotPatterns/Stage4/Guard/g_shell_burst.tres" id="g_shell_burst"]
+[ext_resource type="Resource" uid="uid://d3w3w1y17nitb" path="res://Resources/ShotPatterns/Stage4/Guard/g_stack_flak.tres" id="g_stack_flak"]
+[ext_resource type="Resource" uid="uid://ecki748ds3lr" path="res://Resources/ShotPatterns/Stage4/Guard/g_stack_fountain.tres" id="g_stack_fountain"]
+[ext_resource type="Resource" uid="uid://dg4cific80u7f" path="res://Resources/ShotPatterns/Stage4/Guard/g_stack_mine.tres" id="g_stack_mine"]
+[ext_resource type="Resource" uid="uid://bmgkxok7nhivx" path="res://Resources/ShotPatterns/Stage4/Guard/g_star_burst.tres" id="g_star_burst"]
+[ext_resource type="Resource" uid="uid://blb26btv3pewm" path="res://Resources/ShotPatterns/Stage4/Guard/g_washer_mod.tres" id="g_washer_mod"]
+[ext_resource type="Resource" uid="uid://dprjpmtn8rtf6" path="res://Resources/ShotPatterns/Stage4/Guard/g_wing_arc.tres" id="g_wing_arc"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_wing_needle.tres" id="g_wing_needle"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_wing_arc.tres" id="g_wing_arc"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_wing_rain.tres" id="g_wing_rain"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_stack_flak.tres" id="g_stack_flak"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_stack_fountain.tres" id="g_stack_fountain"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_stack_mine.tres" id="g_stack_mine"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g1_spread_e.tres" id="l2_g1_spread_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g1_spread_n.tres" id="l2_g1_spread_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g1_spread_h.tres" id="l2_g1_spread_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g1_q_lattice_e.tres" id="l2_g1_q_lattice_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g1_q_lattice_n.tres" id="l2_g1_q_lattice_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g1_q_lattice_h.tres" id="l2_g1_q_lattice_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g2_aim_e.tres" id="l2_g2_aim_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g2_aim_n.tres" id="l2_g2_aim_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g2_aim_h.tres" id="l2_g2_aim_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g2_q_fireworks_e.tres" id="l2_g2_q_fireworks_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g2_q_fireworks_n.tres" id="l2_g2_q_fireworks_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g2_q_fireworks_h.tres" id="l2_g2_q_fireworks_h"]
+[ext_resource type="Script" uid="uid://c5fpb0pimae7e" path="res://Component/Hurtbox/Hurtbox.gd" id="hurtbox_script"]
+[ext_resource type="Resource" uid="uid://bhhqdacjuo817" path="res://Resources/ShotPatterns/Loop2/g1_q_lattice_e.tres" id="l2_g1_q_lattice_e"]
+[ext_resource type="Resource" uid="uid://dpe13ktrucmak" path="res://Resources/ShotPatterns/Loop2/g1_q_lattice_h.tres" id="l2_g1_q_lattice_h"]
+[ext_resource type="Resource" uid="uid://b7m10vawhc15u" path="res://Resources/ShotPatterns/Loop2/g1_q_lattice_n.tres" id="l2_g1_q_lattice_n"]
+[ext_resource type="Resource" uid="uid://ctnx4p8g00kdn" path="res://Resources/ShotPatterns/Loop2/g1_spread_e.tres" id="l2_g1_spread_e"]
+[ext_resource type="Resource" uid="uid://rpdfgm5yrcc2" path="res://Resources/ShotPatterns/Loop2/g1_spread_h.tres" id="l2_g1_spread_h"]
+[ext_resource type="Resource" uid="uid://bl6hr0vmkntwq" path="res://Resources/ShotPatterns/Loop2/g1_spread_n.tres" id="l2_g1_spread_n"]
+[ext_resource type="Resource" uid="uid://bpi0hrx1mi3w3" path="res://Resources/ShotPatterns/Loop2/g2_aim_e.tres" id="l2_g2_aim_e"]
+[ext_resource type="Resource" uid="uid://cfqppyxv6v4i" path="res://Resources/ShotPatterns/Loop2/g2_aim_h.tres" id="l2_g2_aim_h"]
+[ext_resource type="Resource" uid="uid://f8n5ly2e8ygi" path="res://Resources/ShotPatterns/Loop2/g2_aim_n.tres" id="l2_g2_aim_n"]
+[ext_resource type="Resource" uid="uid://dv26x6pshproh" path="res://Resources/ShotPatterns/Loop2/g2_q_fireworks_e.tres" id="l2_g2_q_fireworks_e"]
+[ext_resource type="Resource" uid="uid://dxg46uh4be5yf" path="res://Resources/ShotPatterns/Loop2/g2_q_fireworks_h.tres" id="l2_g2_q_fireworks_h"]
+[ext_resource type="Resource" uid="uid://bvg3v5kfanhxi" path="res://Resources/ShotPatterns/Loop2/g2_q_fireworks_n.tres" id="l2_g2_q_fireworks_n"]
+[ext_resource type="Resource" uid="uid://cpdrhjnj48pvi" path="res://Resources/ShotPatterns/Loop2/g3_q_arch_e.tres" id="l2_g3_q_arch_e"]
+[ext_resource type="Resource" uid="uid://co8wd5o3fp2bq" path="res://Resources/ShotPatterns/Loop2/g3_q_arch_h.tres" id="l2_g3_q_arch_h"]
+[ext_resource type="Resource" uid="uid://c7oqrro1xc4av" path="res://Resources/ShotPatterns/Loop2/g3_q_arch_n.tres" id="l2_g3_q_arch_n"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g3_ring_e.tres" id="l2_g3_ring_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g3_ring_n.tres" id="l2_g3_ring_n"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g3_ring_h.tres" id="l2_g3_ring_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g3_q_arch_e.tres" id="l2_g3_q_arch_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g3_q_arch_n.tres" id="l2_g3_q_arch_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g3_q_arch_h.tres" id="l2_g3_q_arch_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_iron_serpent.tres" id="g_iron_serpent"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Guard/g_washer_mod.tres" id="g_washer_mod"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/g3_ring_n.tres" id="l2_g3_ring_n"]
+[ext_resource type="Resource" uid="uid://dmfinvkyfy5yb" path="res://Resources/MovePatterns/Stage4/m4_bomber_down.tres" id="m_bomber_down"]
+[ext_resource type="Resource" uid="uid://bilndlbhn0r38" path="res://Resources/MovePatterns/Stage4/m4_bomber_side.tres" id="m_bomber_side"]
+[ext_resource type="Resource" uid="uid://c370y33jm6o1u" path="res://Resources/MovePatterns/Stage4/m4_scramble_hold.tres" id="m_hold"]
+[ext_resource type="Resource" uid="uid://d2uxhbhb3l4ow" path="res://Resources/MovePatterns/Stage4/m4_scramble_strike.tres" id="m_strike"]
+[ext_resource type="Script" uid="uid://bucp0ao8udq4" path="res://Component/Part/enemy_part.gd" id="part"]
+[ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="phase_controller"]
+[ext_resource type="Script" uid="uid://dueg0cdto55k8" path="res://Component/Boss/phase_texture.gd" id="phase_texture"]
+[ext_resource type="Script" uid="uid://5e6refxj3qvq" path="res://shooter_phase.gd" id="shooter_phase"]
+[ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+[ext_resource type="AudioStream" uid="uid://67syoxefkh77" path="res://Assets/Sounds/Explosive/AS_1373492_爆発／攻撃／破壊／爆破／ドカーン.mp3" id="snd_entrance"]
+[ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="spawn_script"]
+[ext_resource type="Texture2D" uid="uid://qwmqr0mpb7to" path="res://Assets/Full Shmup Asset Pack/New Massive Ship Boss/Boss_Destroyed.png" id="wreck_tex"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(250, 120)
-
-[sub_resource type="RectangleShape2D" id="wing_shape"]
-size = Vector2(46, 40)
-
-[sub_resource type="RectangleShape2D" id="stack_shape"]
-size = Vector2(30, 48)
 
 [sub_resource type="Resource" id="main_p1"]
 script = ExtResource("shooter_phase")
 sequence = Array[ExtResource("shot_script")]([ExtResource("g_iron_serpent"), ExtResource("g_cross_spiral"), ExtResource("f_lance"), ExtResource("g_gatling_sweep"), ExtResource("f_bloom"), ExtResource("f_lance")])
 loop2_replace = true
-loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("g_iron_serpent"), ExtResource("l2_g1_spread_e"), ExtResource("l2_g1_spread_n"), ExtResource("l2_g1_spread_h"), ExtResource("l2_g1_q_lattice_e"), ExtResource("l2_g1_q_lattice_n"), ExtResource("l2_g1_q_lattice_h")])
-
 
 [sub_resource type="Resource" id="main_p2"]
 script = ExtResource("shooter_phase")
 sequence = Array[ExtResource("shot_script")]([ExtResource("g_washer_mod"), ExtResource("g_scissor"), ExtResource("g_shell_burst"), ExtResource("f_bloom"), ExtResource("g_star_burst"), ExtResource("f_lance")])
 loop2_replace = true
-loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("g_washer_mod"), ExtResource("l2_g2_aim_e"), ExtResource("l2_g2_aim_n"), ExtResource("l2_g2_aim_h"), ExtResource("l2_g2_q_fireworks_e"), ExtResource("l2_g2_q_fireworks_n"), ExtResource("l2_g2_q_fireworks_h")])
-
 
 [sub_resource type="Resource" id="main_p3"]
 script = ExtResource("shooter_phase")
 patterns = Array[ExtResource("shot_script")]([ExtResource("f_storm")])
 sequence = Array[ExtResource("shot_script")]([ExtResource("g_washer_mod"), ExtResource("g_iron_serpent"), ExtResource("g_star_burst"), ExtResource("f_lance"), ExtResource("g_shell_burst"), ExtResource("f_bloom"), ExtResource("f_lance")])
 loop2_replace = true
-loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("g_washer_mod"), ExtResource("g_iron_serpent"), ExtResource("l2_g3_ring_e"), ExtResource("l2_g3_ring_n"), ExtResource("l2_g3_ring_h"), ExtResource("l2_g3_q_arch_e"), ExtResource("l2_g3_q_arch_n"), ExtResource("l2_g3_q_arch_h")])
 
+[sub_resource type="RectangleShape2D" id="wing_shape"]
+size = Vector2(46, 40)
+
+[sub_resource type="RectangleShape2D" id="stack_shape"]
+size = Vector2(30, 48)
 
 [sub_resource type="Resource" id="wing_p1"]
 script = ExtResource("shooter_phase")
@@ -154,6 +148,11 @@ offset = Vector2(-160, 0)
 offset_step = Vector2(320, 0)
 time = 20.0
 
+[sub_resource type="Resource" id="boss_phase_1"]
+script = ExtResource("boss_phase")
+summons = Array[ExtResource("event_script")]([SubResource("sum1_formation_l"), SubResource("sum1_formation_r"), SubResource("sum1_bombers")])
+summon_between_attacks = true
+
 [sub_resource type="Resource" id="sum2_gunships"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_gunship")
@@ -163,7 +162,6 @@ interval = 0.4
 offset = Vector2(-140, 0)
 offset_step = Vector2(280, 0)
 emerge = 3
-emerge_time = 1.2
 time = 15.0
 
 [sub_resource type="Resource" id="sum2_bombers"]
@@ -174,6 +172,12 @@ count = 3
 interval = 0.35
 offset_step = Vector2(0, 75)
 time = 24.0
+
+[sub_resource type="Resource" id="boss_phase_2"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.66
+summons = Array[ExtResource("event_script")]([SubResource("sum2_gunships"), SubResource("sum2_bombers")])
+summon_between_attacks = true
 
 [sub_resource type="Resource" id="sum3_wings"]
 script = ExtResource("spawn_script")
@@ -198,71 +202,53 @@ emerge = 3
 emerge_time = 0.85
 time = 20.0
 
-[sub_resource type="Resource" id="boss_phase_1"]
-script = ExtResource("boss_phase")
-summons = Array[ExtResource("event_script")]([SubResource("sum1_formation_l"), SubResource("sum1_formation_r"), SubResource("sum1_bombers")])
-summon_between_attacks = true
-attacks_per_summon = 2
-
-
-[sub_resource type="Resource" id="boss_phase_2"]
-script = ExtResource("boss_phase")
-hp_ratio = 0.66
-summons = Array[ExtResource("event_script")]([SubResource("sum2_gunships"), SubResource("sum2_bombers")])
-summon_between_attacks = true
-attacks_per_summon = 2
-
-
 [sub_resource type="Resource" id="boss_phase_3"]
 script = ExtResource("boss_phase")
 hp_ratio = 0.33
 boss_modulate = Color(1, 0.6, 0.55, 1)
 summons = Array[ExtResource("event_script")]([SubResource("sum3_wings"), SubResource("sum3_formation")])
 summon_between_attacks = true
-attacks_per_summon = 2
 
-
-[node name="FinalWeapon" instance=ExtResource("base")]
+[node name="FinalWeapon" unique_id=1882272428 instance=ExtResource("base")]
 another_hp_scale = 0.85
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 visible = false
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0, -10)
 shape = SubResource("body_shape")
 
-[node name="HPComponent" parent="." index="3"]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 25000
 hp = 25000
 
-[node name="EnemyShooterComponent" parent="." index="4"]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 position = Vector2(0, 104)
-pause_scale = 0.7
 phases = Array[ExtResource("shooter_phase")]([SubResource("main_p1"), SubResource("main_p2"), SubResource("main_p3")])
+pause_scale = 0.7
 
-[node name="DeathExplosion" parent="." index="6"]
+[node name="DeathExplosion" parent="." index="6" unique_id=301000002]
 area = Rect2(-170, -100, 340, 200)
 
-[node name="VisualRoot" type="Node2D" parent="."]
+[node name="VisualRoot" type="Node2D" parent="." index="9" unique_id=563016606]
 z_index = 1
 
-[node name="Body" type="Sprite2D" parent="VisualRoot"]
+[node name="Body" type="Sprite2D" parent="VisualRoot" index="0" unique_id=1066411657]
 texture_filter = 1
 texture = ExtResource("body_tex")
 flip_h = true
 flip_v = true
 hframes = 8
 
-[node name="TextureCycle" type="Node" parent="VisualRoot/Body"]
+[node name="TextureCycle" type="Node" parent="VisualRoot/Body" index="0" unique_id=1014015276]
 script = ExtResource("cycle")
-fps = 10.0
 
-[node name="PhaseTexture" type="Node" parent="VisualRoot/Body"]
+[node name="PhaseTexture" type="Node" parent="VisualRoot/Body" index="1" unique_id=1280868282]
 script = ExtResource("phase_texture")
 texture = ExtResource("wreck_tex")
 
-[node name="WingPartL" type="Node2D" parent="VisualRoot" node_paths=PackedStringArray("shooters")]
+[node name="WingPartL" type="Node2D" parent="VisualRoot" index="1" unique_id=2010602048 node_paths=PackedStringArray("shooters")]
 position = Vector2(-106, 30)
 script = ExtResource("part")
 max_hp = 2500
@@ -271,19 +257,19 @@ shooters = [NodePath("../../WingShooterL")]
 break_score = 8000
 break_items = 10
 
-[node name="Hurtbox" type="Area2D" parent="VisualRoot/WingPartL"]
+[node name="Hurtbox" type="Area2D" parent="VisualRoot/WingPartL" index="0" unique_id=2138385664]
 collision_layer = 64
 collision_mask = 8
 script = ExtResource("hurtbox_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="VisualRoot/WingPartL/Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VisualRoot/WingPartL/Hurtbox" index="0" unique_id=1411301509]
 shape = SubResource("wing_shape")
 
-[node name="Timer" type="Timer" parent="VisualRoot/WingPartL/Hurtbox"]
+[node name="Timer" type="Timer" parent="VisualRoot/WingPartL/Hurtbox" index="1" unique_id=926714054]
 wait_time = 0.2
 one_shot = true
 
-[node name="WingPartR" type="Node2D" parent="VisualRoot" node_paths=PackedStringArray("shooters")]
+[node name="WingPartR" type="Node2D" parent="VisualRoot" index="2" unique_id=2085971719 node_paths=PackedStringArray("shooters")]
 position = Vector2(106, 30)
 script = ExtResource("part")
 max_hp = 2500
@@ -292,19 +278,19 @@ shooters = [NodePath("../../WingShooterR")]
 break_score = 8000
 break_items = 10
 
-[node name="Hurtbox" type="Area2D" parent="VisualRoot/WingPartR"]
+[node name="Hurtbox" type="Area2D" parent="VisualRoot/WingPartR" index="0" unique_id=1866345960]
 collision_layer = 64
 collision_mask = 8
 script = ExtResource("hurtbox_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="VisualRoot/WingPartR/Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VisualRoot/WingPartR/Hurtbox" index="0" unique_id=1368626993]
 shape = SubResource("wing_shape")
 
-[node name="Timer" type="Timer" parent="VisualRoot/WingPartR/Hurtbox"]
+[node name="Timer" type="Timer" parent="VisualRoot/WingPartR/Hurtbox" index="1" unique_id=1660964140]
 wait_time = 0.2
 one_shot = true
 
-[node name="StackPartL" type="Node2D" parent="VisualRoot" node_paths=PackedStringArray("shooters")]
+[node name="StackPartL" type="Node2D" parent="VisualRoot" index="3" unique_id=989332752 node_paths=PackedStringArray("shooters")]
 position = Vector2(-40, 36)
 script = ExtResource("part")
 max_hp = 2000
@@ -314,19 +300,19 @@ breakable_from_phase = 1
 break_score = 6000
 break_items = 8
 
-[node name="Hurtbox" type="Area2D" parent="VisualRoot/StackPartL"]
+[node name="Hurtbox" type="Area2D" parent="VisualRoot/StackPartL" index="0" unique_id=1938840171]
 collision_layer = 64
 collision_mask = 8
 script = ExtResource("hurtbox_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="VisualRoot/StackPartL/Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VisualRoot/StackPartL/Hurtbox" index="0" unique_id=368879188]
 shape = SubResource("stack_shape")
 
-[node name="Timer" type="Timer" parent="VisualRoot/StackPartL/Hurtbox"]
+[node name="Timer" type="Timer" parent="VisualRoot/StackPartL/Hurtbox" index="1" unique_id=1252339179]
 wait_time = 0.2
 one_shot = true
 
-[node name="StackPartR" type="Node2D" parent="VisualRoot" node_paths=PackedStringArray("shooters")]
+[node name="StackPartR" type="Node2D" parent="VisualRoot" index="4" unique_id=1320070231 node_paths=PackedStringArray("shooters")]
 position = Vector2(40, 36)
 script = ExtResource("part")
 max_hp = 2000
@@ -336,45 +322,45 @@ breakable_from_phase = 1
 break_score = 6000
 break_items = 8
 
-[node name="Hurtbox" type="Area2D" parent="VisualRoot/StackPartR"]
+[node name="Hurtbox" type="Area2D" parent="VisualRoot/StackPartR" index="0" unique_id=1806962927]
 collision_layer = 64
 collision_mask = 8
 script = ExtResource("hurtbox_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="VisualRoot/StackPartR/Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VisualRoot/StackPartR/Hurtbox" index="0" unique_id=1178740022]
 shape = SubResource("stack_shape")
 
-[node name="Timer" type="Timer" parent="VisualRoot/StackPartR/Hurtbox"]
+[node name="Timer" type="Timer" parent="VisualRoot/StackPartR/Hurtbox" index="1" unique_id=723316068]
 wait_time = 0.2
 one_shot = true
 
-[node name="WingShooterL" parent="." instance=ExtResource("shooter_scene")]
+[node name="WingShooterL" parent="." index="10" unique_id=804174390 instance=ExtResource("shooter_scene")]
 position = Vector2(-106, 46)
 phases = Array[ExtResource("shooter_phase")]([SubResource("wing_p1"), SubResource("wing_p2"), SubResource("wing_p3")])
 
-[node name="WingShooterR" parent="." instance=ExtResource("shooter_scene")]
+[node name="WingShooterR" parent="." index="11" unique_id=1414094927 instance=ExtResource("shooter_scene")]
 position = Vector2(106, 46)
 phases = Array[ExtResource("shooter_phase")]([SubResource("wing_p1"), SubResource("wing_p2"), SubResource("wing_p3")])
 
-[node name="StackShooterL" parent="." instance=ExtResource("shooter_scene")]
+[node name="StackShooterL" parent="." index="12" unique_id=360081963 instance=ExtResource("shooter_scene")]
 position = Vector2(-40, 60)
 phases = Array[ExtResource("shooter_phase")]([SubResource("stack_p1"), SubResource("stack_p2"), SubResource("stack_p3")])
 
-[node name="StackShooterR" parent="." instance=ExtResource("shooter_scene")]
+[node name="StackShooterR" parent="." index="13" unique_id=433276249 instance=ExtResource("shooter_scene")]
 position = Vector2(40, 60)
 phases = Array[ExtResource("shooter_phase")]([SubResource("stack_p1"), SubResource("stack_p2"), SubResource("stack_p3")])
 
-[node name="BossPhaseController" type="Node" parent="."]
+[node name="BossPhaseController" type="Node" parent="." index="14" unique_id=786806614]
 script = ExtResource("phase_controller")
 phases = Array[ExtResource("boss_phase")]([SubResource("boss_phase_1"), SubResource("boss_phase_2"), SubResource("boss_phase_3")])
 
-[node name="EntranceBlast" type="Node" parent="." node_paths=PackedStringArray("sound")]
+[node name="EntranceBlast" type="Node" parent="." index="15" unique_id=381204950 node_paths=PackedStringArray("sound")]
 script = ExtResource("entrance_blast")
 sound = NodePath("EntranceSound")
 
-[node name="EntranceSound" type="AudioStreamPlayer" parent="EntranceBlast"]
+[node name="EntranceSound" type="AudioStreamPlayer" parent="EntranceBlast" index="0" unique_id=18059801]
 stream = ExtResource("snd_entrance")
 volume_db = -8.0
 
-[node name="GuardFinale" type="Node" parent="."]
+[node name="GuardFinale" type="Node" parent="." index="16" unique_id=2019823708]
 script = ExtResource("guard_finale")

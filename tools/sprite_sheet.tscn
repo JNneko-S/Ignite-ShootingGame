@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b83kla1ia0bvi"]
 
-[ext_resource type="Script" path="res://tools/sprite_sheet.gd" id="1"]
+[ext_resource type="Script" uid="uid://chghf1og8k4f" path="res://tools/sprite_sheet.gd" id="1"]
 
-[node name="SpriteSheet" type="Node2D"]
+[node name="SpriteSheet" type="Node2D" unique_id=627732844]
 script = ExtResource("1")

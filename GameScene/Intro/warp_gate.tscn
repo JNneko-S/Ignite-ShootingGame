@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cchobcl0wjl3f"]
 
+[ext_resource type="Shader" uid="uid://dl8pcjr6qgmfp" path="res://Shaders/warp_gate.gdshader" id="1_qg0wr"]
 [ext_resource type="Script" uid="uid://cjaxo01whges0" path="res://warp_gate.gd" id="script"]
-[ext_resource type="Shader" path="res://Shaders/warp_gate.gdshader" id="1_qg0wr"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mjjc3"]
 resource_local_to_scene = true
@@ -10,17 +10,17 @@ shader_parameter/open = 0.0
 shader_parameter/squash = 0.55
 shader_parameter/ring_color = Color(0.55, 0.9, 1, 1)
 shader_parameter/core_color = Color(0.35, 0.2, 0.9, 1)
-shader_parameter/deep_color = null
-shader_parameter/spin = null
-shader_parameter/pixel_size = null
+shader_parameter/deep_color = Color(0.03, 0.02, 0.12, 1)
+shader_parameter/spin = 5.0
+shader_parameter/pixel_size = 2.0
 shader_parameter/rect_size = Vector2(312, 312)
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_t3die"]
 blend_mode = 1
 
 [sub_resource type="Gradient" id="Gradient_qsqml"]
-offsets = PackedFloat32Array(0, 1, 0.35)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0.8)
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_hqv0h"]
 gradient = SubResource("Gradient_qsqml")
@@ -31,8 +31,8 @@ fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
 [sub_resource type="Gradient" id="Gradient_1hnkn"]
-offsets = PackedFloat32Array(0, 1, 0.15, 0.7)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8)
+offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_4tcx7"]
 gradient = SubResource("Gradient_1hnkn")
@@ -58,8 +58,8 @@ color_ramp = SubResource("GradientTexture1D_4tcx7")
 blend_mode = 1
 
 [sub_resource type="Gradient" id="Gradient_tip6y"]
-offsets = PackedFloat32Array(0, 1, 0.35)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0.8)
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_ekpam"]
 gradient = SubResource("Gradient_tip6y")
@@ -70,8 +70,8 @@ fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
 [sub_resource type="Gradient" id="Gradient_mxdg6"]
-offsets = PackedFloat32Array(0, 1, 0.15, 0.7)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8)
+offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_l44ll"]
 gradient = SubResource("Gradient_mxdg6")

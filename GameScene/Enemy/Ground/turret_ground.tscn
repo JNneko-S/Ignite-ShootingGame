@@ -1,15 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ceihdvylgg85o"]
 
+[ext_resource type="Script" uid="uid://dn854gamshogv" path="res://Component/Ground/turret_aim.gd" id="aim"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Script" path="res://Component/Ground/ground_unit.gd" id="ground"]
-[ext_resource type="Script" path="res://Component/Ground/turret_aim.gd" id="aim"]
+[ext_resource type="Texture2D" uid="uid://dhgob87mrk4im" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Turret_base_0.png" id="body0"]
+[ext_resource type="Script" uid="uid://c7cmwfxf3gsnf" path="res://Component/Ground/ground_unit.gd" id="ground"]
+[ext_resource type="Texture2D" uid="uid://818ewd2ls1on" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Turret_head.png" id="head"]
+[ext_resource type="Resource" uid="uid://bkfqb5cafflme" path="res://Resources/ShotPatterns/Ground/g_turret_burst.tres" id="pat0"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Ground/g_turret_burst.tres" id="pat0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Turret_base_0.png" id="body0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Turret_head.png" id="head"]
 
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
-size = Vector2(20, 20)
 
 [node name="TurretGround" unique_id=1777652994 instance=ExtResource("base")]
 scale = Vector2(1.6, 1.6)
@@ -21,7 +20,7 @@ texture_filter = 1
 texture = ExtResource("body0")
 hframes = 1
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0" unique_id=38672095]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0, 0)
 shape = SubResource("hurt_shape")
 
@@ -39,19 +38,19 @@ explosion_scale = 1.3
 [node name="ScoreReward" parent="." index="8" unique_id=301000004]
 score_value = 300
 
-[node name="Turret" type="Sprite2D" parent="." unique_id=1099975904]
+[node name="Turret" type="Sprite2D" parent="." index="9" unique_id=1099975904]
 texture_filter = 1
 texture = ExtResource("head")
 
-[node name="GroundUnit" type="Node" parent="." unique_id=1070302523 node_paths=PackedStringArray("body")]
+[node name="GroundUnit" type="Node" parent="." index="10" unique_id=1070302523 node_paths=PackedStringArray("body")]
 script = ExtResource("ground")
+body = NodePath("../Sprite2D")
 body_radius = 18.0
 yield_to_others = false
-body = NodePath("../Sprite2D")
 
-[node name="TurretAim" type="Node" parent="." unique_id=1190580830 node_paths=PackedStringArray("turret", "muzzle")]
+[node name="TurretAim" type="Node" parent="." index="11" unique_id=1190580830 node_paths=PackedStringArray("turret", "muzzle")]
 script = ExtResource("aim")
 turret = NodePath("../Turret")
-muzzle = NodePath("../EnemyShooterComponent")
 turn_speed = 90.0
+muzzle = NodePath("../EnemyShooterComponent")
 barrel_length = 14.0

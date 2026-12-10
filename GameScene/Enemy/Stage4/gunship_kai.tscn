@@ -1,33 +1,33 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d3dj4fbr1ubkm"]
 
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/gunship.tscn" id="base"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/shot_gunship_3way_l_kai.tres" id="p1"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/shot_gunship_3way_r_kai.tres" id="p2"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Exclusive/ex_e_zako_ring3d.tres" id="ex_ex_e_zako_ring3d"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MT3.png" id="t0"]
+[ext_resource type="Resource" uid="uid://yifej0sarogb" path="res://Resources/ShotPatterns/Stage4/shot_gunship_3way_l_kai.tres" id="p1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/shot_gunship_3way_r_kai.tres" id="p2"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Texture2D" uid="uid://b1caafbuvcfrl" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MT3.png" id="t0"]
 
-[node name="GunshipKai" instance=ExtResource("base")]
+[node name="GunshipKai" unique_id=2049078121 instance=ExtResource("base")]
 
-[node name="HPComponent" parent="."]
-max_hp = 1800
-hp = 1800
-
-[node name="EnemyShooterComponent" parent="GunLeft"]
-patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("ex_ex_e_zako_ring3d")])
-
-[node name="EnemyShooterComponent" parent="GunRight"]
-patterns = Array[ExtResource("shot")]([ExtResource("p2"), ExtResource("ex_ex_e_zako_ring3d")])
-
-[node name="Sprite2D" parent="."]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 scale = Vector2(2.4, 2.4)
 texture = ExtResource("t0")
 
-[node name="Thruster" parent="."]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
+max_hp = 1800
+hp = 1800
+
+[node name="Thruster" parent="." index="5" unique_id=1312790644]
 visible = false
 
-[node name="Sprite2D" parent="GunLeft"]
+[node name="Sprite2D" parent="GunLeft" parent_id_path=PackedInt32Array(1880214772) index="0" unique_id=1630047185]
 visible = false
 
-[node name="Sprite2D" parent="GunRight"]
+[node name="EnemyShooterComponent" parent="GunLeft" parent_id_path=PackedInt32Array(1880214772) index="2" unique_id=1925740631]
+patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("ex_ex_e_zako_ring3d")])
+
+[node name="Sprite2D" parent="GunRight" parent_id_path=PackedInt32Array(1407394566) index="0" unique_id=1188925706]
 visible = false
+
+[node name="EnemyShooterComponent" parent="GunRight" parent_id_path=PackedInt32Array(1407394566) index="2" unique_id=1361843090]
+patterns = Array[ExtResource("shot")]([ExtResource("p2"), ExtResource("ex_ex_e_zako_ring3d")])

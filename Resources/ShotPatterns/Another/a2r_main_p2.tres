@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://oli56ik74mrs"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="1_r0vce"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_3jc4j"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="3_mdjc1"]
+[ext_resource type="PackedScene" uid="uid://b3lhsha3f7mse" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="1_r0vce"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_3jc4j"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="3_mdjc1"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_main_ring_part.tres" id="4_au7kq"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_main_aim_part.tres" id="5_5npxe"]
+[ext_resource type="Resource" uid="uid://dm201kxm88sol" path="res://Resources/ShotPatterns/Another/a2r_main_aim_part.tres" id="5_5npxe"]
 
 [resource]
 script = ExtResource("3_mdjc1")

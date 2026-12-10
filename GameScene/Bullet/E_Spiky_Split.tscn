@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dx1himca26pdf"]
 
 [ext_resource type="PackedScene" uid="uid://blyujc8uns8o2" path="res://GameScene/Bullet/enemy_bullet.tscn" id="1_base"]
 [ext_resource type="Texture2D" uid="uid://ckj7fbsg700yl" path="res://Assets/Full Shmup Asset Pack/Bullet Pack/Bullet Pack/Bullet_Spiky_Bulky_strip7.png" id="2_tex"]
@@ -41,13 +41,13 @@ _data = {
 &"RESET": SubResource("Animation_reset")
 }
 
-[node name="enemy_bullet" instance=ExtResource("1_base")]
+[node name="enemy_bullet" unique_id=1222642309 instance=ExtResource("1_base")]
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=1376631923]
+scale = Vector2(2.5, 2.5)
 texture = ExtResource("2_tex")
 hframes = 7
-scale = Vector2(2.5, 2.5)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="2"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="2" unique_id=1470759669]
 libraries/ = SubResource("AnimationLibrary_lib")
 autoplay = &"Anim"

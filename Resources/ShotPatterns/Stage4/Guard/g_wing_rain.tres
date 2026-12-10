@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://bdfh3ejad225l"]
 
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_ydlma"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Bermuda.tscn" id="e2"]
+[ext_resource type="PackedScene" uid="uid://c7s461oab2s80" path="res://GameScene/Bullet/E_Bermuda.tscn" id="e2"]
 
 [resource]
 script = ExtResource("e1")
@@ -10,9 +11,8 @@ start_delay = 1.0
 shot_count = 12
 interval = 0.13
 pause = 1.2
-bullet_count = 1
+yields = true
 aim_at_player = false
 random_angle = 7.0
 random_seed = 13
 bullet_speed = 165.0
-yields = true

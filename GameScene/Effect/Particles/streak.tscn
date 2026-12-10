@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cuacrnetdimut"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_4dqum"]
 blend_mode = 1
 
 [sub_resource type="Gradient" id="Gradient_4cvil"]
-offsets = PackedFloat32Array(0, 1, 0.6)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1)
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_ios7k"]
 gradient = SubResource("Gradient_4cvil")

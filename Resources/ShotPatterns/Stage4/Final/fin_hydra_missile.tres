@@ -1,13 +1,14 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://bvv2jgvv2h7v4"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Final/fin_hydra.tres" id="hydra"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Final/fin_hydra_rev.tres" id="hydra_rev"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="1_m0h2i"]
+[ext_resource type="Resource" uid="uid://dbx4ic3025xui" path="res://Resources/ShotPatterns/Stage4/Final/fin_hydra.tres" id="hydra"]
+[ext_resource type="Resource" uid="uid://b6mul213b8ku0" path="res://Resources/ShotPatterns/Stage4/Final/fin_hydra_rev.tres" id="hydra_rev"]
 
 [resource]
 script = ExtResource("1")
-marker_only = true
 skip_auto_tuning = true
+marker_only = true
 with_patterns = Array[ExtResource("1")]([ExtResource("hydra"), ExtResource("hydra_rev")])
 start_delay = 0.3
 pause = 5.5

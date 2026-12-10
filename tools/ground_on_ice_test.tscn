@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ddlpo67omo64p"]
 
-[ext_resource type="Script" path="res://tools/ground_on_ice_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://dy6yxgno1cto4" path="res://tools/ground_on_ice_test.gd" id="1"]
 
-[node name="GroundOnIceTest" type="Node"]
+[node name="GroundOnIceTest" type="Node" unique_id=544416333]
 script = ExtResource("1")

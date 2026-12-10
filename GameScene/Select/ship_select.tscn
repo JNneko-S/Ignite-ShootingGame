@@ -6,21 +6,20 @@
 [ext_resource type="Script" uid="uid://bhfq8fhyle633" path="res://GameScene/Select/tech_panel.gd" id="6_panel"]
 [ext_resource type="Script" uid="uid://ci2bvdxf7l7c1" path="res://GameScene/Select/selector_ring.gd" id="7_ring"]
 [ext_resource type="Resource" uid="uid://duv3lueav186n" path="res://Resources/Ships/bastion.tres" id="8_bastion"]
+[ext_resource type="Resource" uid="uid://cu76s2ph8em6y" path="res://Resources/Ships/compass.tres" id="8_compass"]
 [ext_resource type="Resource" path="res://Resources/Ships/phoenix.tres" id="8_phoenix"]
 [ext_resource type="Resource" uid="uid://bec6dx0n5uyvi" path="res://Resources/Ships/vespa.tres" id="8_vespa"]
-[ext_resource type="Resource" path="res://Resources/Ships/compass.tres" id="8_compass"]
-[ext_resource type="FontFile" uid="uid://dy711ao2u2w0u" path="res://Assets/Fonts/micronian.ttf" id="9_font"]
-[ext_resource type="FontFile" uid="uid://c6l5nx7okgnhu" path="res://Assets/Fonts/ShitataruMinchoShogo-EB.otf" id="21_mincho"]
-[ext_resource type="Texture2D" uid="uid://d00nq6kgqrfh0" path="res://Assets/1106_20261120122130.png" id="22_paper"]
 [ext_resource type="AudioStream" uid="uid://81et5uvnfcpp" path="res://Assets/Sounds/Rockon/AS_119891_コックピットなどの細かい電子音_10.mp3" id="10_beep"]
 [ext_resource type="PackedScene" path="res://GameScene/UI/shutter.tscn" id="13_shutter_scene"]
 [ext_resource type="AudioStream" uid="uid://drqvi48px8sp1" path="res://Assets/Sounds/Explosive/AS_1474525_爆発01-1（短）.mp3" id="14_spark"]
 [ext_resource type="AudioStream" uid="uid://bhh1h78p6hl0b" path="res://Assets/Sounds/Music/AS_1026032_SF系、メニュー画面向けエレクトロニカ.mp3" id="15_music"]
 [ext_resource type="Script" uid="uid://cwoy01a6k3y8" path="res://GameScene/Select/ship_preview_fire.gd" id="16_fire"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Warn/AS_1672827__アラーム＿警告＿音.mp3" id="17_an_alarm"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/UI/AS_868154_しっくりくるゲーム操作音02_選択.mp3" id="18_ui_select"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/UI/AS_1213023_ゲームスタート（SFシューティング）10.mp3" id="19_ui_decide"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/Another/AS_1743126_ビッグビート色が強いブレイクビーツ.mp3" id="20_an_music"]
+[ext_resource type="AudioStream" uid="uid://igj6xlxfmqfl" path="res://Assets/Sounds/Warn/AS_1672827__アラーム＿警告＿音.mp3" id="17_an_alarm"]
+[ext_resource type="AudioStream" uid="uid://bogedhf8wfhaw" path="res://Assets/Sounds/UI/AS_868154_しっくりくるゲーム操作音02_選択.mp3" id="18_ui_select"]
+[ext_resource type="AudioStream" uid="uid://dit7bq3jw5b3m" path="res://Assets/Sounds/UI/AS_1213023_ゲームスタート（SFシューティング）10.mp3" id="19_ui_decide"]
+[ext_resource type="AudioStream" uid="uid://u2j1svbuhh8e" path="res://Assets/Sounds/Music/Another/AS_1743126_ビッグビート色が強いブレイクビーツ.mp3" id="20_an_music"]
+[ext_resource type="FontFile" uid="uid://c6l5nx7okgnhu" path="res://Assets/Fonts/ShitataruMinchoShogo-EB.otf" id="21_mincho"]
+[ext_resource type="Texture2D" uid="uid://d00nq6kgqrfh0" path="res://Assets/1106_20261120122130.png" id="22_paper"]
 
 [sub_resource type="LabelSettings" id="ls_name"]
 font = ExtResource("21_mincho")
@@ -74,6 +73,7 @@ anchors_preset = 0
 mouse_filter = 2
 
 [node name="Paper" type="TextureRect" parent="UI/Root" unique_id=1730200001]
+layout_mode = 0
 offset_right = 336.0
 offset_bottom = 448.0
 mouse_filter = 2
@@ -81,6 +81,7 @@ texture = ExtResource("22_paper")
 expand_mode = 1
 
 [node name="Wash" type="ColorRect" parent="UI/Root" unique_id=1730200002]
+layout_mode = 0
 offset_right = 336.0
 offset_bottom = 448.0
 mouse_filter = 2
@@ -192,10 +193,10 @@ offset_bottom = 448.0
 mouse_filter = 2
 script = ExtResource("6_panel")
 shape = 2
-cut = 30.0
 fill_color = Color(1, 0.99, 0.97, 0.94)
 line_color = Color(0.8, 0.14, 0.06, 1)
 line_width = 1.5
+cut = 30.0
 
 [node name="DescTitle" type="Label" parent="UI/Root/DescPanel" unique_id=573636955]
 layout_mode = 0

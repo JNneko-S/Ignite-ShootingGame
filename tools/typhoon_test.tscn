@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bt62i3ary5mom"]
 
-[ext_resource type="Script" path="res://tools/typhoon_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://buq35tjes8j2y" path="res://tools/typhoon_test.gd" id="1"]
 
-[node name="TyphoonTest" type="Node2D"]
+[node name="TyphoonTest" type="Node2D" unique_id=1845499969]
 script = ExtResource("1")

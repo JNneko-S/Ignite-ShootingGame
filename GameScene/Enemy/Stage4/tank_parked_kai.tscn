@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://doppqcjbe1lg3"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/tank_heavy_kai.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://2ibsa6rk5wpj" path="res://GameScene/Enemy/Stage4/tank_heavy_kai.tscn" id="base"]
 
-[node name="TankParkedKai" instance=ExtResource("base")]
+[node name="TankParkedKai" unique_id=1907225896 instance=ExtResource("base")]
 
-[node name="GroundUnit" parent="."]
+[node name="GroundUnit" parent="." index="10" unique_id=507811516]
 drive_speed = 0.0

@@ -1,15 +1,14 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://dp60hapb82ui7"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="bullet"]
+[ext_resource type="PackedScene" uid="uid://baqvcwtayt61a" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="bullet"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
 
 [sub_resource type="Resource" id="brake"]
 script = ExtResource("step")
 duration = 0.34
 target_speed = 75.8
 speed_trans = 3
-speed_ease = 1
 
 [sub_resource type="Resource" id="crack"]
 script = ExtResource("step")
@@ -29,7 +28,7 @@ bullet_count = 4
 spread_angle = 135.0
 aim_at_player = false
 base_angle = 100.0
-rotate_per_shot = -6.960
+rotate_per_shot = -6.96
 muzzle_offsets = Array[Vector2]([Vector2(58, -22)])
 line_count = 3
 line_speed_ratio = 0.0

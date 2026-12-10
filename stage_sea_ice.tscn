@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://swltn5qbai51" path="res://Component/UI/offscreen_arrows.gd" id="offscreen_arrows"]
 [ext_resource type="Script" uid="uid://no2xsxf75hov" path="res://Component/Sea/sea_ice_ground.gd" id="sea_ground"]
 [ext_resource type="Texture2D" uid="uid://cph1ljbpdgefn" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/BG/Stage_Base_strip3.png" id="sea_tex"]
-[ext_resource type="Resource" path="res://Resources/StageData/StageSeaIce.tres" id="stage"]
+[ext_resource type="Resource" uid="uid://bukvja7ai5mgq" path="res://Resources/StageData/StageSeaIce.tres" id="stage"]
 [ext_resource type="Script" uid="uid://bfilhsngcrmm2" path="res://Component/Camera/stage_camera.gd" id="stage_camera"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
 [ext_resource type="Script" uid="uid://dtuy8gw4o8117" path="res://Component/Sea/typhoon.gd" id="typhoon"]

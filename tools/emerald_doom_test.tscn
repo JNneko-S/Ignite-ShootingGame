@@ -1,17 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://diggdiqmepv0x"]
 
 [ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
-[ext_resource type="Resource" path="res://Resources/StageData/EmeraldDoomTest.tres" id="stage"]
-[ext_resource type="Script" path="res://tools/emerald_doom_test.gd" id="helper"]
+[ext_resource type="Script" uid="uid://b5ut2jij2qv63" path="res://tools/emerald_doom_test.gd" id="helper"]
+[ext_resource type="Resource" uid="uid://b0lxy3sywnnb" path="res://Resources/StageData/EmeraldDoomTest.tres" id="stage"]
 
-[node name="EmeraldDoomTest" instance=ExtResource("base")]
+[node name="EmeraldDoomTest" unique_id=1760846621 instance=ExtResource("base")]
 difficulty = 2
 
-[node name="StageRunner" parent="." index="2"]
+[node name="StageRunner" parent="." index="2" unique_id=1973239994]
 stage = ExtResource("stage")
 
-[node name="TestHelper" type="Node" parent="."]
+[node name="AudioStreamPlayer" parent="." index="11" unique_id=1308156288]
+stage_music = null
+
+[node name="TestHelper" type="Node" parent="." index="14" unique_id=861277683]
 script = ExtResource("helper")
 
-[node name="AudioStreamPlayer" parent="."]
-stage_music = null
+[editable path="UI/ScoreUI"]

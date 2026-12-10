@@ -1,23 +1,23 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cwmuudlvwkf7n"]
 
-[ext_resource type="Script" path="res://score_item.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://es8hixdcty7n" path="res://score_item.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://b4lrh2nuah34s" path="res://Assets/Full Shmup Asset Pack/Score/scoreC_sprite.png" id="2_sprite"]
 [ext_resource type="AudioStream" uid="uid://c4xsafusixpej" path="res://Assets/Sounds/Score/AS_897229_ポチン（報酬獲得・クーポン・エントリー）.mp3" id="3_sound"]
 
-[node name="ScoreItem" type="Node2D" node_paths=PackedStringArray("pickup_sound")]
+[node name="ScoreItem" type="Node2D" unique_id=1287778572 node_paths=PackedStringArray("pickup_sound")]
 script = ExtResource("1_script")
 kind = 2
 pickup_sound = NodePath("PickupSound")
 fall_speed = 90.0
 pickup_radius = 22.0
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=3011076]
 texture_filter = 1
 scale = Vector2(2.6, 2.6)
 texture = ExtResource("2_sprite")
 hframes = 4
 
-[node name="PickupSound" type="AudioStreamPlayer" parent="."]
+[node name="PickupSound" type="AudioStreamPlayer" parent="." unique_id=97930257]
 stream = ExtResource("3_sound")
 volume_db = -8.0
 pitch_scale = 0.7

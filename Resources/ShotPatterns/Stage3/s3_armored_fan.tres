@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://vtd6pr1uqix4"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://baqvcwtayt61a" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="2"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="3_8f5ka"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_armored_fan_another.tres" id="another_ver"]
 
 [resource]
 script = ExtResource("1")
 bullet_scene = ExtResource("2")
+another_version = ExtResource("another_ver")
 start_delay = 0.8
 pause = 1.1
 bullet_count = 7
@@ -18,4 +20,3 @@ bullet_delay = 0.035
 delay_order = 4
 whip_speed_step = 0.06
 bullet_speed = 95.0
-another_version = ExtResource("another_ver")

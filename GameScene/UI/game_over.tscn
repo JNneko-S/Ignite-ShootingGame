@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bryvtnv44qgfk"]
 
-[ext_resource type="Script" path="res://GameScene/UI/game_over.gd" id="1_script"]
-[ext_resource type="Script" path="res://GameScene/UI/ink_layer.gd" id="2_ink"]
+[ext_resource type="Script" uid="uid://df4jst7mtb2fv" path="res://GameScene/UI/game_over.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dv7v8m0mjb8c4" path="res://GameScene/UI/ink_layer.gd" id="2_ink"]
 [ext_resource type="Texture2D" uid="uid://d00nq6kgqrfh0" path="res://Assets/1106_20261120122130.png" id="3_paper"]
 [ext_resource type="Texture2D" uid="uid://3q23ry7o3wbp" path="res://Assets/1106_20261120122200.png" id="4_ring"]
 [ext_resource type="Texture2D" uid="uid://b7ucwdnclxd3t" path="res://Assets/1106_20261120122203.png" id="4_ring2"]
 [ext_resource type="FontFile" uid="uid://c6l5nx7okgnhu" path="res://Assets/Fonts/ShitataruMinchoShogo-EB.otf" id="5_font"]
-[ext_resource type="Shader" path="res://Component/UI/logo_gradient_text.gdshader" id="5_logo_shader"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Explosive/AS_1634288_ボン！爆発音_中_01.mp3" id="6_slam"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Rockon/AS_119891_コックピットなどの細かい電子音_10.mp3" id="7_beep"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/UI/AS_1213023_ゲームスタート（SFシューティング）10.mp3" id="8_ui_decide"]
+[ext_resource type="Shader" uid="uid://ba4su8b7onbuf" path="res://Component/UI/logo_gradient_text.gdshader" id="5_logo_shader"]
+[ext_resource type="AudioStream" uid="uid://2hl6mp6j6a20" path="res://Assets/Sounds/Explosive/AS_1634288_ボン！爆発音_中_01.mp3" id="6_slam"]
+[ext_resource type="AudioStream" uid="uid://81et5uvnfcpp" path="res://Assets/Sounds/Rockon/AS_119891_コックピットなどの細かい電子音_10.mp3" id="7_beep"]
+[ext_resource type="AudioStream" uid="uid://dit7bq3jw5b3m" path="res://Assets/Sounds/UI/AS_1213023_ゲームスタート（SFシューティング）10.mp3" id="8_ui_decide"]
 
 [sub_resource type="ShaderMaterial" id="mat_title"]
 shader = ExtResource("5_logo_shader")
@@ -45,7 +45,7 @@ font_color = Color(0.25, 0.2, 0.2, 1)
 outline_size = 5
 outline_color = Color(1, 0.99, 0.97, 1)
 
-[node name="GameOver" type="CanvasLayer" node_paths=PackedStringArray("slam_sound", "board_sound", "confirm_sound")]
+[node name="GameOver" type="CanvasLayer" unique_id=1593656465 node_paths=PackedStringArray("slam_sound", "board_sound", "confirm_sound")]
 process_mode = 3
 layer = 100
 visible = false
@@ -54,21 +54,21 @@ slam_sound = NodePath("SlamSound")
 board_sound = NodePath("BoardSound")
 confirm_sound = NodePath("ConfirmSound")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=973085005]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 336.0
 offset_bottom = 448.0
 mouse_filter = 2
 
-[node name="Wash" type="ColorRect" parent="Root"]
+[node name="Wash" type="ColorRect" parent="Root" unique_id=603465874]
 layout_mode = 0
 offset_right = 336.0
 offset_bottom = 448.0
 mouse_filter = 2
 color = Color(0.99, 0.98, 0.96, 0)
 
-[node name="Paper" type="TextureRect" parent="Root"]
+[node name="Paper" type="TextureRect" parent="Root" unique_id=1103715931]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 0
 offset_right = 336.0
@@ -77,7 +77,7 @@ mouse_filter = 2
 texture = ExtResource("3_paper")
 expand_mode = 1
 
-[node name="Ring" type="TextureRect" parent="Root"]
+[node name="Ring" type="TextureRect" parent="Root" unique_id=1653534108]
 layout_mode = 0
 offset_top = -52.0
 offset_right = 336.0
@@ -87,7 +87,7 @@ mouse_filter = 2
 texture = ExtResource("4_ring")
 expand_mode = 1
 
-[node name="Ring2" type="TextureRect" parent="Root"]
+[node name="Ring2" type="TextureRect" parent="Root" unique_id=1875367088]
 layout_mode = 0
 offset_top = -52.0
 offset_right = 336.0
@@ -97,14 +97,14 @@ mouse_filter = 2
 texture = ExtResource("4_ring2")
 expand_mode = 1
 
-[node name="Ink" type="Control" parent="Root"]
-layout_mode = 0
+[node name="Ink" type="Control" parent="Root" unique_id=963519804]
+anchors_preset = 0
 offset_right = 336.0
 offset_bottom = 448.0
 mouse_filter = 2
 script = ExtResource("2_ink")
 
-[node name="TitleLabel" type="Label" parent="Root"]
+[node name="TitleLabel" type="Label" parent="Root" unique_id=1083690334]
 material = SubResource("mat_title")
 layout_mode = 0
 offset_top = 148.0
@@ -115,7 +115,7 @@ label_settings = SubResource("ls_title")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Line" type="ColorRect" parent="Root"]
+[node name="Line" type="ColorRect" parent="Root" unique_id=1879090703]
 layout_mode = 0
 offset_left = 58.0
 offset_top = 200.0
@@ -124,7 +124,7 @@ offset_bottom = 201.0
 mouse_filter = 2
 color = Color(0.8, 0.14, 0.06, 1)
 
-[node name="ScoreLabel" type="Label" parent="Root"]
+[node name="ScoreLabel" type="Label" parent="Root" unique_id=1577500735]
 layout_mode = 0
 offset_top = 214.0
 offset_right = 336.0
@@ -133,7 +133,7 @@ text = "SCORE 000000000"
 label_settings = SubResource("ls_score")
 horizontal_alignment = 1
 
-[node name="PromptLabel" type="Label" parent="Root"]
+[node name="PromptLabel" type="Label" parent="Root" unique_id=536432240]
 layout_mode = 0
 offset_top = 276.0
 offset_right = 336.0
@@ -142,7 +142,7 @@ text = "SHOT [SPACE] : CONTINUE"
 label_settings = SubResource("ls_prompt")
 horizontal_alignment = 1
 
-[node name="TitlePrompt" type="Label" parent="Root"]
+[node name="TitlePrompt" type="Label" parent="Root" unique_id=1764853055]
 layout_mode = 0
 offset_top = 296.0
 offset_right = 336.0
@@ -151,16 +151,16 @@ text = "PAUSE [ESC] : TITLE"
 label_settings = SubResource("ls_title_prompt")
 horizontal_alignment = 1
 
-[node name="SlamSound" type="AudioStreamPlayer" parent="."]
+[node name="SlamSound" type="AudioStreamPlayer" parent="." unique_id=2071229104]
 stream = ExtResource("6_slam")
 volume_db = -6.0
 pitch_scale = 0.5
 
-[node name="ConfirmSound" type="AudioStreamPlayer" parent="."]
+[node name="ConfirmSound" type="AudioStreamPlayer" parent="." unique_id=164591779]
 stream = ExtResource("8_ui_decide")
 volume_db = -6.0
 
-[node name="BoardSound" type="AudioStreamPlayer" parent="."]
+[node name="BoardSound" type="AudioStreamPlayer" parent="." unique_id=1388435055]
 stream = ExtResource("7_beep")
 volume_db = -8.0
 pitch_scale = 0.8

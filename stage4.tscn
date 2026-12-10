@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cdvvc86bg801e"]
 
-[ext_resource type="Resource" uid="uid://blkm2cc1bvajc" path="res://Resources/StageData/Stage4.tres" id="2_ai6t2"]
+[ext_resource type="Resource" uid="uid://dh3g4hwpbndul" path="res://Resources/StageData/Stage4.tres" id="2_ai6t2"]
 [ext_resource type="AudioStream" uid="uid://db16gftfe8xra" path="res://Assets/Sounds/Music/AS_1609786_ゲーム／ループ・疾走感あるバトルBGM.mp3" id="10_32ul0"]
 [ext_resource type="AudioStream" uid="uid://b7nyt2vw5sw71" path="res://Assets/Sounds/Music/AS_1059216_◣WARNING！攻撃的で激しいロック◥.mp3" id="10_x3par"]
 [ext_resource type="AudioStream" uid="uid://jqn2t3wdhuij" path="res://Assets/Sounds/Music/RTPN - Sustain.mp3" id="13_kgi3d"]
@@ -16,10 +16,10 @@
 [ext_resource type="Texture2D" uid="uid://b65b114vgc73o" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Nucleo Stage/BG/Stage_BG_Layer0.png" id="nucleo0"]
 [ext_resource type="Texture2D" uid="uid://bbqojbj7m1nh6" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Nucleo Stage/BG/Stage_BG_Layer1.png" id="nucleo1"]
 [ext_resource type="Texture2D" uid="uid://7sqho837pqpw" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Nucleo Stage/BG/Stage_BG_Layer2_strip6.png" id="nucleo2"]
-[ext_resource type="Resource" uid="uid://crm1kb55h6s1i" path="res://Resources/StageData/Stage4_Loop1.tres" id="stage"]
+[ext_resource type="Script" uid="uid://c0yaxwfj0lqxi" path="res://Component/Stage/stage_rush.gd" id="rush"]
+[ext_resource type="Resource" uid="uid://buefv33sahfib" path="res://Resources/StageData/Stage4_Loop1.tres" id="stage"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
-[ext_resource type="Script" path="res://Component/Stage/stage_supply.gd" id="supply"]
-[ext_resource type="Script" path="res://Component/Stage/stage_rush.gd" id="rush"]
+[ext_resource type="Script" uid="uid://br82f5ekyqqpf" path="res://Component/Stage/stage_supply.gd" id="supply"]
 [ext_resource type="Script" uid="uid://drnphotqeaul" path="res://Component/Stage/background_tile_loop.gd" id="tile_loop"]
 
 [node name="Stage4" unique_id=1476515919 instance=ExtResource("base")]
@@ -122,13 +122,13 @@ next_arrive_time = 205.0
 script = ExtResource("ending")
 union_music = ExtResource("18_kgi3d")
 
-[node name="StageRush" type="Node" parent="."]
-script = ExtResource("rush")
-
-[node name="StageSupply" type="Node" parent="."]
-script = ExtResource("supply")
-
 [node name="NucleoAmbience" type="Node2D" parent="." index="17" unique_id=1747991681]
 script = ExtResource("ambience")
+
+[node name="StageRush" type="Node" parent="." index="18" unique_id=773820272]
+script = ExtResource("rush")
+
+[node name="StageSupply" type="Node" parent="." index="19" unique_id=1817214948]
+script = ExtResource("supply")
 
 [editable path="UI/ScoreUI"]

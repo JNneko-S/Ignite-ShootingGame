@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="2_sioga"]
 [ext_resource type="Resource" uid="uid://c8sjnjinuktgt" path="res://Resources/ShotPatterns/Boss/BlackSwan/CrossFire_another.tres" id="another_ver"]
 [ext_resource type="Resource" uid="uid://jm4nlh5keweh" path="res://Resources/ShotPatterns/Boss/BlackSwan/CrossFire_black.tres" id="black_ver"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="b_cross"]
+[ext_resource type="PackedScene" uid="uid://b3lhsha3f7mse" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="b_cross"]
 
 [resource]
 script = ExtResource("2_sioga")

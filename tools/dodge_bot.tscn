@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://6r0ykpift4uf"]
 
-[ext_resource type="Script" path="res://tools/dodge_bot.gd" id="1"]
+[ext_resource type="Script" uid="uid://c3vd14c7xhitq" path="res://tools/dodge_bot.gd" id="1"]
 
-[node name="DodgeBot" type="Node"]
+[node name="DodgeBot" type="Node" unique_id=223831465]
 script = ExtResource("1")

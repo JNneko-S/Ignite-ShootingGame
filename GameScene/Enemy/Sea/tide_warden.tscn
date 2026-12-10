@@ -1,58 +1,56 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://warb3fpmxrmk"]
 
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Script" path="res://Component/Motion/frame_cycle.gd" id="cycle"]
-[ext_resource type="Script" path="res://Component/Sea/water_boat.gd" id="boat"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Barco_Pequeño_Strip3.png" id="t_boat"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Barco_Pequeño_Turret.png" id="t_turret"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_surge.tres" id="p_surge"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_backwash.tres" id="p_backwash"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_whitecap.tres" id="p_whitecap"]
+[ext_resource type="Script" uid="uid://k40vlt6nyri4" path="res://Component/Sea/water_boat.gd" id="boat"]
+[ext_resource type="Script" uid="uid://d12jxv2av8d7p" path="res://Component/Motion/frame_cycle.gd" id="cycle"]
 [ext_resource type="PackedScene" path="res://GameScene/Item/ignite_item_lv.tscn" id="drop"]
+[ext_resource type="Resource" uid="uid://6frcs27y58aq" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_backwash.tres" id="p_backwash"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_surge.tres" id="p_surge"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_tide_whitecap.tres" id="p_whitecap"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Texture2D" uid="uid://bn0avew8fb2gp" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Barco_Pequeño_Strip3.png" id="t_boat"]
+[ext_resource type="Texture2D" uid="uid://7ewowin1py6u" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Barco_Pequeño_Turret.png" id="t_turret"]
 
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(100, 46)
 
-[node name="TideWarden" instance=ExtResource("base")]
+[node name="TideWarden" unique_id=1338000513 instance=ExtResource("base")]
 pattern = null
 another_hp_scale = 0.9
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 texture_filter = 1
-rotation = 0.0
 scale = Vector2(2.4, 2.4)
 texture = ExtResource("t_boat")
 hframes = 3
 
-[node name="FrameCycle" type="Node" parent="Sprite2D"]
+[node name="FrameCycle" type="Node" parent="Sprite2D" index="0" unique_id=503849546]
 script = ExtResource("cycle")
-fps = 6.0
 
-[node name="Turret" type="Sprite2D" parent="Sprite2D"]
+[node name="Turret" type="Sprite2D" parent="Sprite2D" index="1" unique_id=1292499340]
 texture_filter = 1
 texture = ExtResource("t_turret")
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 shape = SubResource("body")
 
-[node name="HPComponent" parent="." index="3"]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 4200
 hp = 4200
 
-[node name="EnemyShooterComponent" parent="." index="4"]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 sequence = Array[ExtResource("shot")]([ExtResource("p_surge"), ExtResource("p_backwash"), ExtResource("p_whitecap")])
 
-[node name="DeathExplosion" parent="." index="6"]
-big = true
+[node name="DeathExplosion" parent="." index="6" unique_id=301000002]
 explosion_scale = 1.6
+big = true
 area = Rect2(-55, -25, 110, 50)
 
-[node name="ItemDrop" parent="." index="7"]
+[node name="ItemDrop" parent="." index="7" unique_id=301000003]
 item_scene = ExtResource("drop")
 
-[node name="ScoreReward" parent="." index="8"]
+[node name="ScoreReward" parent="." index="8" unique_id=301000004]
 score_value = 3000
 
-[node name="WaterBoat" type="Node" parent="."]
+[node name="WaterBoat" type="Node" parent="." index="9" unique_id=1511788660]
 script = ExtResource("boat")

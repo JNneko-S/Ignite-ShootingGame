@@ -1,9 +1,8 @@
 [gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://30563gjhr76s"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://d01m00dj4or66" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_8c03f"]
-
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swans_aimed_winder_easy.tres" id="easy_ver"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swans_aimed_winder_normal.tres" id="normal_ver"]
 
@@ -19,7 +18,6 @@ warning_time = 0.8
 bullet_count = 3
 spread_angle = 30.0
 angle_wave_amplitude = 10.0
-angle_wave_shots = 20
 angle_wave_step = 4.0
 aim_once_per_burst = true
 bullet_speed = 520.0

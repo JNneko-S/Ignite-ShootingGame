@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
 [ext_resource type="Script" uid="uid://dp85fp6w51s3i" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Hazard/hz_drone_boomerang.tres" id="pat"]
+[ext_resource type="Resource" uid="uid://brf7q0kuqhw6j" path="res://Resources/ShotPatterns/Hazard/hz_drone_boomerang.tres" id="pat"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 [ext_resource type="Texture2D" uid="uid://dew6k24cvdnss" path="res://Assets/Full Shmup Asset Pack/Enm_Model0/0Orange.png" id="tex"]
 

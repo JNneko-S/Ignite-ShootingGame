@@ -1,30 +1,29 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://re2mvg4q7d34"]
 
-[ext_resource type="Script" path="res://Component/Sea/view_follow.gd" id="view_follow"]
+[ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="15_p1ctx"]
+[ext_resource type="Script" uid="uid://155x2dv2gcp0" path="res://Component/Sea/lepido_abyss.gd" id="abyss"]
+[ext_resource type="Script" uid="uid://c4pgpbqqk67b4" path="res://Component/Sea/lepido_attacks.gd" id="attacks"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Script" path="res://Component/Motion/frame_cycle.gd" id="cycle"]
+[ext_resource type="Script" uid="uid://blplt0p71nfdr" path="res://Component/Sea/lepido_bob.gd" id="bob"]
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
+[ext_resource type="Script" uid="uid://buu53ih2d88f3" path="res://Component/Boss/counter_spell.gd" id="counter_spell"]
+[ext_resource type="Script" uid="uid://d12jxv2av8d7p" path="res://Component/Motion/frame_cycle.gd" id="cycle"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_counter_giant.tres" id="c_giant"]
+[ext_resource type="Script" uid="uid://q164ir1ei6aw" path="res://Component/Sea/lepido_dock.gd" id="dock"]
+[ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="drop"]
+[ext_resource type="Script" uid="uid://cp1b548gg5uyq" path="res://Component/Sea/lepido_echo.gd" id="echo"]
 [ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="phase_controller"]
 [ext_resource type="Script" uid="uid://5e6refxj3qvq" path="res://shooter_phase.gd" id="shooter_phase"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Script" path="res://Component/Boss/counter_spell.gd" id="counter_spell"]
-[ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="drop"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Sea/m_lepido.tres" id="move"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/lep_counter_giant.tres" id="c_giant"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_strip4_loopit in ping pong mode.png" id="t_body"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_WatterEffect_strip4.png" id="t_water"]
-[ext_resource type="Script" path="res://Component/Sea/lepido_bob.gd" id="bob"]
-[ext_resource type="Shader" path="res://Component/Sea/water_rim.gdshader" id="water_rim"]
-[ext_resource type="Script" path="res://Component/Sea/lepido_dock.gd" id="dock"]
-[ext_resource type="Script" path="res://Component/Sea/lepido_wake.gd" id="wake"]
-[ext_resource type="Script" path="res://Component/Sea/lepido_storm.gd" id="storm"]
-[ext_resource type="Script" path="res://Component/Sea/lepido_attacks.gd" id="attacks"]
-[ext_resource type="Script" path="res://Component/Sea/lepido_echo.gd" id="echo"]
-[ext_resource type="Script" path="res://Component/Sea/lepido_turret.gd" id="turret"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_MainTurret_strip4.png" id="t_main"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_Turret0.png" id="t_turret0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_Turret_strip7.png" id="t_hatch"]
-[ext_resource type="Script" path="res://Component/Sea/lepido_abyss.gd" id="abyss"]
+[ext_resource type="Script" uid="uid://ckl8vse5ud6th" path="res://Component/Sea/lepido_storm.gd" id="storm"]
+[ext_resource type="Script" uid="uid://bvtqm8w2gc70r" path="res://Component/Sea/lepido_turret.gd" id="turret"]
+[ext_resource type="Texture2D" uid="uid://cb1f38qi0vnc2" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_strip4_loopit in ping pong mode.png" id="t_body"]
+[ext_resource type="Texture2D" uid="uid://bou4v3u7qk67a" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_Turret_strip7.png" id="t_hatch"]
+[ext_resource type="Texture2D" uid="uid://dflmy04d3pxu" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_MainTurret_strip4.png" id="t_main"]
+[ext_resource type="Texture2D" uid="uid://6uy1o6jx6sfj" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_Turret0.png" id="t_turret0"]
+[ext_resource type="Texture2D" uid="uid://c6dtsaltcrsmc" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Boss/SubMarine_WatterEffect_strip4.png" id="t_water"]
+[ext_resource type="Script" uid="uid://dh42dh4vxg4bn" path="res://Component/Sea/lepido_wake.gd" id="wake"]
+[ext_resource type="Shader" uid="uid://8itnmsbubcv4" path="res://Component/Sea/water_rim.gdshader" id="water_rim"]
 
 [sub_resource type="ShaderMaterial" id="water_mat"]
 shader = ExtResource("water_rim")
@@ -48,34 +47,34 @@ script = ExtResource("boss_phase")
 hp_ratio = 0.33
 boss_modulate = Color(1, 0.8, 0.76, 1)
 
-[node name="Lepido" instance=ExtResource("base")]
+[node name="Lepido" unique_id=1875664983 instance=ExtResource("base")]
 pattern = null
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
 z_index = -1
 texture_filter = 1
 scale = Vector2(1.15, 1.15)
 texture = ExtResource("t_body")
 hframes = 4
 
-[node name="FrameCycle" type="Node" parent="Sprite2D"]
+[node name="FrameCycle" type="Node" parent="Sprite2D" index="0" unique_id=1336459784]
 script = ExtResource("cycle")
 fps = 4.0
 pingpong = true
 
-[node name="Water" type="Sprite2D" parent="Sprite2D"]
+[node name="Water" type="Sprite2D" parent="Sprite2D" index="1" unique_id=1751805794]
 z_index = 1
 texture_filter = 1
 material = SubResource("water_mat")
 texture = ExtResource("t_water")
 hframes = 4
 
-[node name="WaterCycle" type="Node" parent="Sprite2D/Water"]
+[node name="WaterCycle" type="Node" parent="Sprite2D/Water" index="0" unique_id=443614365]
 script = ExtResource("cycle")
 fps = 4.0
 pingpong = true
 
-[node name="MainTurret" type="Sprite2D" parent="Sprite2D"]
+[node name="MainTurret" type="Sprite2D" parent="Sprite2D" index="2" unique_id=553689682]
 texture_filter = 1
 position = Vector2(-0.5, -19.5)
 texture = ExtResource("t_main")
@@ -83,16 +82,16 @@ hframes = 4
 script = ExtResource("turret")
 muzzle_length = 21.0
 
-[node name="SubTurret" type="Sprite2D" parent="Sprite2D"]
+[node name="SubTurret" type="Sprite2D" parent="Sprite2D" index="3" unique_id=1752768093]
 texture_filter = 1
-position = Vector2(-0.5, 41.0)
+position = Vector2(-0.5, 41)
 texture = ExtResource("t_turret0")
 script = ExtResource("turret")
 aim_limit_deg = 60.0
 turn_speed = 4.0
 muzzle_length = 10.0
 
-[node name="HatchFront" type="Sprite2D" parent="Sprite2D"]
+[node name="HatchFront" type="Sprite2D" parent="Sprite2D" index="4" unique_id=2073632277]
 texture_filter = 1
 position = Vector2(-0.5, 69.5)
 texture = ExtResource("t_hatch")
@@ -100,7 +99,7 @@ hframes = 7
 script = ExtResource("turret")
 kind = 1
 
-[node name="HatchRear" type="Sprite2D" parent="Sprite2D"]
+[node name="HatchRear" type="Sprite2D" parent="Sprite2D" index="5" unique_id=1577893468]
 texture_filter = 1
 position = Vector2(-0.5, 85.5)
 texture = ExtResource("t_hatch")
@@ -108,60 +107,60 @@ hframes = 7
 script = ExtResource("turret")
 kind = 1
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0, 0)
 shape = SubResource("hurt_shape")
 
-[node name="HPComponent" parent="." index="3"]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 36000
 hp = 36000
 
-[node name="EnemyShooterComponent" parent="." index="4"]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 z_index = 3
 position = Vector2(0, 2)
 phases = Array[ExtResource("shooter_phase")]([SubResource("silent"), SubResource("silent"), SubResource("silent")])
 
-[node name="DeathExplosion" parent="." index="6"]
-finale = 1
+[node name="DeathExplosion" parent="." index="6" unique_id=301000002]
 area = Rect2(-70, -170, 140, 340)
+finale = 1
 
-[node name="ItemDrop" parent="." index="7"]
+[node name="ItemDrop" parent="." index="7" unique_id=301000003]
 item_scene = ExtResource("drop")
 
-[node name="ScoreReward" parent="." index="8"]
+[node name="ScoreReward" parent="." index="8" unique_id=301000004]
 score_value = 30000
 ignite_kill_bonus = 20000
 
-[node name="BossPhaseController" type="Node" parent="." index="11"]
+[node name="BossPhaseController" type="Node" parent="." index="9" unique_id=1499731166]
 script = ExtResource("phase_controller")
 phases = Array[ExtResource("boss_phase")]([SubResource("phase_1"), SubResource("phase_2"), SubResource("phase_3")])
 
-[node name="CounterSpell" type="Node" parent="."]
+[node name="CounterSpell" type="Node" parent="." index="10" unique_id=727070423]
 script = ExtResource("counter_spell")
 spell_name = "深海のエコー"
 trigger_hp_ratio = 0.5
 duration = 34.0
 patterns = Array[ExtResource("shot_script")]([ExtResource("c_giant")])
 
-[node name="LepidoBob" type="Node" parent="."]
+[node name="LepidoBob" type="Node" parent="." index="11" unique_id=1748176836]
 script = ExtResource("bob")
 
-[node name="LepidoDock" type="Node" parent="."]
+[node name="LepidoDock" type="Node" parent="." index="12" unique_id=786641319]
 script = ExtResource("dock")
 
-[node name="LepidoWake" type="Node2D" parent="."]
+[node name="LepidoWake" type="Node2D" parent="." index="13" unique_id=884297110]
 script = ExtResource("wake")
 
-[node name="LepidoStorm" type="Node" parent="."]
+[node name="LepidoStorm" type="Node" parent="." index="14" unique_id=1545876049]
 script = ExtResource("storm")
 on_phase = -1
 off_phase = -1
 
-[node name="LepidoAttacks" type="Node" parent="."]
+[node name="LepidoAttacks" type="Node" parent="." index="15" unique_id=1673874778]
 script = ExtResource("attacks")
 
-[node name="LepidoEcho" type="Node" parent="."]
+[node name="LepidoEcho" type="Node" parent="." index="16" unique_id=743878741]
 script = ExtResource("echo")
 
-[node name="LepidoAbyss" type="Node" parent="."]
+[node name="LepidoAbyss" type="Node" parent="." index="17" unique_id=968792792]
 script = ExtResource("abyss")

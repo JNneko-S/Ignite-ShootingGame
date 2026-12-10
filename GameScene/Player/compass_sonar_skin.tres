@@ -1,6 +1,16 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bojgeo0gloe1d"]
 
-[ext_resource type="Shader" path="res://GameScene/Player/compass_sonar_skin.gdshader" id="1_shader"]
+[ext_resource type="Shader" uid="uid://dvycmkpml3y55" path="res://GameScene/Player/compass_sonar_skin.gdshader" id="1_shader"]
 
 [resource]
 shader = ExtResource("1_shader")
+shader_parameter/sonar_color = Color(0.25, 1, 0.45, 1)
+shader_parameter/tint = 0.6
+shader_parameter/noise_amount = 0.35
+shader_parameter/noise_cells = Vector2(160, 32)
+shader_parameter/scan_lines = 48.0
+shader_parameter/scan_speed = 6.0
+shader_parameter/sweep_period = 1.6
+shader_parameter/glitch = 0.6
+shader_parameter/glitch_shift = 0.012
+shader_parameter/reveal = 0.0

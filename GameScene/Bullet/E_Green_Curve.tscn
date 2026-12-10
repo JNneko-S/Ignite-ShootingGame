@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bby1b2rnsk6e0"]
 
 [ext_resource type="PackedScene" uid="uid://blyujc8uns8o2" path="res://GameScene/Bullet/enemy_bullet.tscn" id="1_base"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Bullet Pack/Bullet Pack/Big_Yellow_Cian.png" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://buqvixef6rpt3" path="res://Assets/Full Shmup Asset Pack/Bullet Pack/Bullet Pack/Big_Yellow_Cian.png" id="2_tex"]
 
 [sub_resource type="Animation" id="Animation_anim"]
 resource_name = "Anim"
@@ -41,13 +41,13 @@ _data = {
 &"RESET": SubResource("Animation_reset")
 }
 
-[node name="enemy_bullet" instance=ExtResource("1_base")]
+[node name="enemy_bullet" unique_id=1132575591 instance=ExtResource("1_base")]
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=1376631923]
+scale = Vector2(1.6, 1.6)
 texture = ExtResource("2_tex")
 hframes = 6
-scale = Vector2(1.6, 1.6)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="2"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="2" unique_id=21367027]
 libraries/ = SubResource("AnimationLibrary_lib")
 autoplay = &"Anim"

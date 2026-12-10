@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://yba5dr54n27q"]
 
-[ext_resource type="Script" path="res://tools/beam_look_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://bvl07n8wx38pi" path="res://tools/beam_look_test.gd" id="1"]
 
-[node name="T" type="Node2D"]
+[node name="T" type="Node2D" unique_id=1705976858]
 script = ExtResource("1")

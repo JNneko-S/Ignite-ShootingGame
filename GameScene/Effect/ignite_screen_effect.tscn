@@ -1,7 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://dtyintee68f31"]
 
-[ext_resource type="Script" path="res://ignite_screen_effect.gd" id="1_fx"]
-[ext_resource type="Shader" path="res://GameScene/Effect/ignite_edge_glow.gdshader" id="2_glow"]
+[ext_resource type="Script" uid="uid://ca2qinoln5kvq" path="res://ignite_screen_effect.gd" id="1_fx"]
+[ext_resource type="Shader" uid="uid://1e6vd8oon0lm" path="res://GameScene/Effect/ignite_edge_glow.gdshader" id="2_glow"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
 shader = ExtResource("2_glow")
@@ -10,15 +10,15 @@ shader_parameter/intensity = 0.0
 shader_parameter/thickness = 0.12
 shader_parameter/sharpness = 1.8
 
-[node name="IgniteScreenEffect" type="Node2D"]
+[node name="IgniteScreenEffect" type="Node2D" unique_id=1429415543]
 script = ExtResource("1_fx")
 
-[node name="Wave" type="Sprite2D" parent="."]
+[node name="Wave" type="Sprite2D" parent="." unique_id=1381462773]
 
-[node name="Layer" type="CanvasLayer" parent="."]
+[node name="Layer" type="CanvasLayer" parent="." unique_id=953347654]
 layer = 50
 
-[node name="EdgeGlow" type="ColorRect" parent="Layer"]
+[node name="EdgeGlow" type="ColorRect" parent="Layer" unique_id=301718576]
 material = SubResource("ShaderMaterial_glow")
 anchors_preset = 15
 anchor_right = 1.0

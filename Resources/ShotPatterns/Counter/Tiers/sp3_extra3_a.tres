@@ -1,11 +1,15 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://buxehhgs415m"]
 
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_3nobq"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="e2"]
+[ext_resource type="PackedScene" uid="uid://d01m00dj4or66" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="e2"]
 
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
+another_only = true
+skip_auto_tuning = true
+another_made = true
 start_delay = 1.2
 shot_count = 120
 interval = 0.065
@@ -16,8 +20,5 @@ aim_at_player = false
 base_angle = 16.0
 angle_wave_amplitude = 24.0
 angle_wave_shots = 46
+muzzle_offsets = Array[Vector2]([Vector2(130, 10)])
 bullet_speed = 185.0
-skip_auto_tuning = true
-another_only = true
-another_made = true
-muzzle_offsets = Array[Vector2]([Vector2(130.0, 10.0)])

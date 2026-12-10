@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://din3u46n2t45x"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://d01m00dj4or66" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_e4crn"]
 
 [resource]
 script = ExtResource("1")
@@ -18,6 +19,5 @@ ring3d_radius = 12.0
 ring3d_grow = 14.0
 ring3d_max_radius = 30.0
 ring3d_spin = 320.0
-ring3d_tilt = 65.0
 ring3d_tumble = 90.0
 bullet_speed = 115.0

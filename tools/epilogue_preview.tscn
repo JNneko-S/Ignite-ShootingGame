@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bj6ove2s30cer"]
 
-[ext_resource type="Script" path="res://tools/epilogue_preview.gd" id="1"]
+[ext_resource type="Script" uid="uid://do53ycffebcfc" path="res://tools/epilogue_preview.gd" id="1"]
 
-[node name="EpiloguePreview" type="Node"]
+[node name="EpiloguePreview" type="Node" unique_id=94057132]
 script = ExtResource("1")

@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d2qq6hcrp8tj5"]
 
-[ext_resource type="Script" path="res://power_up_item.gd" id="1_item"]
+[ext_resource type="Script" uid="uid://dou52c84sqydf" path="res://power_up_item.gd" id="1_item"]
 
-[node name="PowerUp_OPTION_PAIR" type="Node2D"]
+[node name="PowerUp_OPTION_PAIR" type="Node2D" unique_id=496506217]
 script = ExtResource("1_item")
 kind = 5
 magnet_radius = 2000.0

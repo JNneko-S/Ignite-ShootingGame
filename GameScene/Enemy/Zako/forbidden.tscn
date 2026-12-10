@@ -1,43 +1,39 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bccsq2vwkq04o"]
 
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Texture2D" uid="uid://f2v08gamay" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Bl_2.png" id="tex"]
+[ext_resource type="Resource" uid="uid://bqed4fsxfok8n" path="res://Resources/ShotPatterns/Revised/rv_forbidden_burst.tres" id="burst"]
+[ext_resource type="Script" uid="uid://cdqdn5lg4ml0b" path="res://Component/Enemy/forbidden_mark.gd" id="mark"]
+[ext_resource type="Script" uid="uid://dp85fp6w51s3i" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
 [ext_resource type="Resource" uid="uid://s6p6adi4os6n" path="res://Resources/MovePatterns/Enemies/move_formation_sweep.tres" id="move"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 [ext_resource type="Script" uid="uid://rnwyyrejbuia" path="res://Component/Revenge/revenge_shooter.gd" id="revenge"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Revised/rv_forbidden_burst.tres" id="burst"]
-[ext_resource type="Script" path="res://Component/Enemy/forbidden_mark.gd" id="mark"]
-[ext_resource type="Script" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
+[ext_resource type="Texture2D" uid="uid://f2v08gamay" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Bl_2.png" id="tex"]
 
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(26, 20)
 
-[node name="Forbidden" instance=ExtResource("base")]
+[node name="Forbidden" unique_id=465128751 instance=ExtResource("base")]
 scale = Vector2(1.5, 1.5)
 pattern = ExtResource("move")
 
-[node name="Sprite2D" parent="." index="0"]
-modulate = Color(0.75, 1.0, 1.0, 1)
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
+modulate = Color(0.75, 1, 1, 1)
 texture_filter = 1
 texture = ExtResource("tex")
 hframes = 1
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 shape = SubResource("hurt_shape")
 
-[node name="HPComponent" parent="."]
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 30
 hp = 30
 
-[node name="EnemyShooterComponent" parent="." index="4"]
-patterns = Array[ExtResource("shot_script")]([])
-
-[node name="RevengeShooter" type="Node2D" parent="."]
+[node name="RevengeShooter" type="Node2D" parent="." index="9" unique_id=1900186112]
 script = ExtResource("revenge")
 pattern = ExtResource("burst")
 
-[node name="ForbiddenMark" type="Node2D" parent="."]
+[node name="ForbiddenMark" type="Node2D" parent="." index="10" unique_id=2139498424]
 script = ExtResource("mark")
 
-[node name="MotionTilt" type="Node" parent="."]
+[node name="MotionTilt" type="Node" parent="." index="11" unique_id=853508889]
 script = ExtResource("motion_tilt")

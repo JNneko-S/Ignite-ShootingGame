@@ -1,19 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cu5ybl35v45ax"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/blackswan_kai.tscn" id="base"]
-[ext_resource type="Script" path="res://Component/Boss/swan_peek.gd" id="peek"]
+[ext_resource type="PackedScene" uid="uid://b13helhc5a70s" path="res://GameScene/Enemy/Sky/blackswan_kai.tscn" id="base"]
+[ext_resource type="Script" uid="uid://bot88o4uqmdpj" path="res://Component/Boss/swan_peek.gd" id="peek"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swan_peek_shot.tres" id="shot"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swan_peek_shot_alt.tres" id="shot_alt"]
 [ext_resource type="AudioStream" uid="uid://cq6dud8jkv8ec" path="res://Assets/Sounds/Explosive/AS_833264_フィルターが掛かったような爆破音.mp3" id="snd_ignite"]
 
-[node name="BlackSwanPeek" instance=ExtResource("base")]
+[node name="BlackSwanPeek" unique_id=920208672 instance=ExtResource("base")]
 pattern = null
 
-[node name="HPComponent" parent="."]
+[node name="HPComponent" parent="." index="8" unique_id=2079593739]
 max_hp = 400
 hp = 400
 
-[node name="SwanPeek" type="Node" parent="." node_paths=PackedStringArray("cannon_left", "cannon_right", "engines", "sound")]
+[node name="Node2D" parent="." index="14" unique_id=1666471861]
+preview_time = 3.8714987777778136
+
+[node name="SwanPeek" type="Node" parent="." index="32" unique_id=460694734 node_paths=PackedStringArray("cannon_left", "cannon_right", "engines", "sound")]
 script = ExtResource("peek")
 shot = ExtResource("shot")
 shot_alt = ExtResource("shot_alt")
@@ -22,6 +25,6 @@ cannon_right = NodePath("../Sprite2D6/CannonR")
 engines = [NodePath("../Sprite2D4/EngineL"), NodePath("../Sprite2D4/EngineR")]
 sound = NodePath("IgniteSound")
 
-[node name="IgniteSound" type="AudioStreamPlayer" parent="SwanPeek"]
+[node name="IgniteSound" type="AudioStreamPlayer" parent="SwanPeek" index="0" unique_id=1616749421]
 stream = ExtResource("snd_ignite")
 volume_db = -12.0

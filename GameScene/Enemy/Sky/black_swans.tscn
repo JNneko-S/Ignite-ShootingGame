@@ -5,38 +5,35 @@
 [ext_resource type="Script" uid="uid://dp85fp6w51s3i" path="res://Component/Motion/motion_tilt.gd" id="bank_motion_tilt"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
 [ext_resource type="Script" uid="uid://dnmayr1mexgt2" path="res://Component/Hitbox/contact_hitbox.gd" id="contact_hitbox"]
+[ext_resource type="Script" uid="uid://bd4kppxhaiils" path="res://Component/Death/crash_fall.gd" id="crash_fall"]
 [ext_resource type="Script" uid="uid://daaea4ckwspdv" path="res://Component/Boss/fighter_mover.gd" id="fighter_mover"]
 [ext_resource type="Script" uid="uid://cloo6hvvho0ws" path="res://Component/FSM/StateMachine.gd" id="fsm"]
+[ext_resource type="Script" uid="uid://c5fpb0pimae7e" path="res://Component/Hurtbox/Hurtbox.gd" id="hurtbox_script"]
+[ext_resource type="Resource" uid="uid://j6s7gbrxngyv" path="res://Resources/ShotPatterns/Loop2/sw_ring_e.tres" id="l2_sw_ring_e"]
+[ext_resource type="Resource" uid="uid://dyr6xo6tdd3r0" path="res://Resources/ShotPatterns/Loop2/sw_ring_h.tres" id="l2_sw_ring_h"]
+[ext_resource type="Resource" uid="uid://bi2r2uu22umaf" path="res://Resources/ShotPatterns/Loop2/sw_ring_n.tres" id="l2_sw_ring_n"]
+[ext_resource type="Resource" uid="uid://mqp8us8r68hf" path="res://Resources/ShotPatterns/Loop2/sw_wave_e.tres" id="l2_sw_wave_e"]
+[ext_resource type="Resource" uid="uid://c4ndugcb227hs" path="res://Resources/ShotPatterns/Loop2/sw_wave_h.tres" id="l2_sw_wave_h"]
+[ext_resource type="Resource" uid="uid://diwi8a3s0j2yi" path="res://Resources/ShotPatterns/Loop2/sw_wave_n.tres" id="l2_sw_wave_n"]
 [ext_resource type="Resource" uid="uid://jjb13q8cqh76" path="res://Resources/MovePatterns/Stage3/m3_swans_enter.tres" id="move"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swans_5way.tres" id="p_5way"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swans_cross.tres" id="p_cross"]
+[ext_resource type="Script" uid="uid://bucp0ao8udq4" path="res://Component/Part/enemy_part.gd" id="part_script"]
+[ext_resource type="Resource" uid="uid://eho245ancfh0" path="res://Resources/ShotPatterns/Stage3/s3_swans_5way.tres" id="p_5way"]
+[ext_resource type="Resource" uid="uid://30563gjhr76s" path="res://Resources/ShotPatterns/Stage3/s3_swans_aimed_winder.tres" id="p_aimed_winder"]
+[ext_resource type="Resource" uid="uid://cni5d1mw43ym8" path="res://Resources/ShotPatterns/Stage3/s3_swans_cross.tres" id="p_cross"]
+[ext_resource type="Script" uid="uid://ctq7cgyy3cow5" path="res://Component/Boss/swan_resupply.gd" id="resupply_script"]
+[ext_resource type="Script" uid="uid://cwytil47e16w" path="res://Component/Boss/boss_scroll_boost.gd" id="scroll_boost"]
 [ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 [ext_resource type="AudioStream" uid="uid://cq6dud8jkv8ec" path="res://Assets/Sounds/Explosive/AS_833264_フィルターが掛かったような爆破音.mp3" id="snd_ignite"]
 [ext_resource type="Script" uid="uid://dnpu43at3w1sf" path="res://Component/Boss/States/cross_fire_state.gd" id="st_cross"]
 [ext_resource type="Script" uid="uid://hlk5r7h3h1bl" path="res://Component/Boss/States/boss_dive_state.gd" id="st_dive"]
 [ext_resource type="Script" uid="uid://ds7744w0iej0f" path="res://Component/Boss/States/boss_shoot_state.gd" id="st_shoot"]
-[ext_resource type="Script" path="res://Component/Death/crash_fall.gd" id="crash_fall"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/sw_wave_e.tres" id="l2_sw_wave_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/sw_wave_n.tres" id="l2_sw_wave_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/sw_wave_h.tres" id="l2_sw_wave_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/sw_ring_e.tres" id="l2_sw_ring_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/sw_ring_n.tres" id="l2_sw_ring_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/sw_ring_h.tres" id="l2_sw_ring_h"]
-[ext_resource type="Script" path="res://Component/Part/enemy_part.gd" id="part_script"]
-[ext_resource type="Script" path="res://Component/Hurtbox/Hurtbox.gd" id="hurtbox_script"]
-[ext_resource type="Script" path="res://Component/Boss/swan_resupply.gd" id="resupply_script"]
-[ext_resource type="Script" path="res://Component/Boss/boss_scroll_boost.gd" id="scroll_boost"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/RFJet Style Boss/Wings_turrets.png" id="turret_tex"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage3/s3_swans_aimed_winder.tres" id="p_aimed_winder"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl29.png" id="supply_0"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl30.png" id="supply_1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl31.png" id="supply_2"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl32.png" id="supply_3"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl33.png" id="supply_4"]
-
-[sub_resource type="CircleShape2D" id="turret_shape"]
-radius = 11.0
+[ext_resource type="Texture2D" uid="uid://gil5tpe5nciw" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl29.png" id="supply_0"]
+[ext_resource type="Texture2D" uid="uid://cajj2k1yiu7fi" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl30.png" id="supply_1"]
+[ext_resource type="Texture2D" uid="uid://0x2rnygqd5tt" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl31.png" id="supply_2"]
+[ext_resource type="Texture2D" uid="uid://ds4gxl6tlw8ke" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl32.png" id="supply_3"]
+[ext_resource type="Texture2D" uid="uid://dyfqr1indh5n5" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Kl33.png" id="supply_4"]
+[ext_resource type="Texture2D" uid="uid://c1kw0iqx47s28" path="res://Assets/Full Shmup Asset Pack/RFJet Style Boss/Wings_turrets.png" id="turret_tex"]
 
 [sub_resource type="RectangleShape2D" id="ram_shape"]
 size = Vector2(110, 78)
@@ -44,9 +41,12 @@ size = Vector2(110, 78)
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(106, 60)
 
+[sub_resource type="CircleShape2D" id="turret_shape"]
+radius = 11.0
+
 [node name="BlackSwans" unique_id=1820000001 groups=["black_swans"] instance=ExtResource("base")]
-another_hp_scale = 0.5
 pattern = ExtResource("move")
+another_hp_scale = 0.5
 
 [node name="Sprite2D" parent="." index="0" unique_id=430556030]
 texture_filter = 1
@@ -87,9 +87,7 @@ hp = 5000
 patterns = Array[ExtResource("shot_script")]([ExtResource("p_5way")])
 autostart = false
 loop2_replace = true
-loop2_patterns = Array[ExtResource("shot_script")]([])
 loop2_sequence = Array[ExtResource("shot_script")]([ExtResource("l2_sw_wave_e"), ExtResource("l2_sw_wave_n"), ExtResource("l2_sw_wave_h"), ExtResource("l2_sw_ring_e"), ExtResource("l2_sw_ring_n"), ExtResource("l2_sw_ring_h")])
-
 
 [node name="CannonL" parent="." index="9" unique_id=1820000007 instance=ExtResource("shooter_scene")]
 position = Vector2(-22, 26)
@@ -118,7 +116,6 @@ script = ExtResource("fsm")
 initial_state = NodePath("Intro")
 
 [node name="Intro" type="Node" parent="StateMachine" index="0" unique_id=1820000012]
-another_next_state = "CrossFire"
 script = ExtResource("st_shoot")
 duration = 2.8
 next_state = "Barrage"
@@ -147,12 +144,16 @@ next_state = "Dive"
 wait_clear_before_phase = 0
 
 [node name="Dive" type="Node" parent="StateMachine" index="3" unique_id=1820000015 node_paths=PackedStringArray("dive")]
-another_next_state = "ARest"
 script = ExtResource("st_dive")
 dive = NodePath("../../AfterburnerDive")
 exclusive_group = &"black_swans"
 next_state = "Barrage"
 wait_clear_before_phase = 0
+
+[node name="ARest" type="Node" parent="StateMachine" index="4" unique_id=1955178721]
+script = ExtResource("st_shoot")
+duration = 1.6
+next_state = "CrossFire"
 
 [node name="FighterMover" type="Node" parent="." index="13" unique_id=1820000016 node_paths=PackedStringArray("dive")]
 script = ExtResource("fighter_mover")
@@ -171,71 +172,66 @@ bank_sharpness = 12.0
 perspective_per_width = 2.2
 all_sprites = true
 
-[node name="ARest" type="Node" parent="StateMachine"]
-script = ExtResource("st_shoot")
-duration = 1.6
-next_state = "CrossFire"
-
-[node name="CrashFall" type="Node" parent="."]
+[node name="CrashFall" type="Node" parent="." index="15" unique_id=1102122789]
 script = ExtResource("crash_fall")
 
-[node name="TurretLPart" type="Node2D" parent="." node_paths=PackedStringArray("shooters")]
+[node name="TurretLPart" type="Node2D" parent="." index="16" unique_id=2137503261 node_paths=PackedStringArray("shooters")]
 z_index = 3
 position = Vector2(-22, 22)
 script = ExtResource("part_script")
 max_hp = 700
-destroyed_look = 1
 shooters = [NodePath("../CannonL")]
 break_score = 1000
+destroyed_look = 1
 
-[node name="Sprite2D" type="Sprite2D" parent="TurretLPart"]
+[node name="Sprite2D" type="Sprite2D" parent="TurretLPart" index="0" unique_id=1454093016]
 texture_filter = 1
 scale = Vector2(0.9, 0.9)
 texture = ExtResource("turret_tex")
 region_enabled = true
 region_rect = Rect2(100, 95, 18, 26)
 
-[node name="Hurtbox" type="Area2D" parent="TurretLPart"]
+[node name="Hurtbox" type="Area2D" parent="TurretLPart" index="1" unique_id=1705716839]
 collision_layer = 64
 collision_mask = 8
 script = ExtResource("hurtbox_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="TurretLPart/Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TurretLPart/Hurtbox" index="0" unique_id=267990671]
 shape = SubResource("turret_shape")
 
-[node name="Timer" type="Timer" parent="TurretLPart/Hurtbox"]
+[node name="Timer" type="Timer" parent="TurretLPart/Hurtbox" index="1" unique_id=1767909847]
 wait_time = 0.2
 one_shot = true
 
-[node name="TurretRPart" type="Node2D" parent="." node_paths=PackedStringArray("shooters")]
+[node name="TurretRPart" type="Node2D" parent="." index="17" unique_id=1534089035 node_paths=PackedStringArray("shooters")]
 z_index = 3
 position = Vector2(22, 22)
 script = ExtResource("part_script")
 max_hp = 700
-destroyed_look = 1
 shooters = [NodePath("../CannonR")]
 break_score = 1000
+destroyed_look = 1
 
-[node name="Sprite2D" type="Sprite2D" parent="TurretRPart"]
+[node name="Sprite2D" type="Sprite2D" parent="TurretRPart" index="0" unique_id=1272270292]
 texture_filter = 1
 scale = Vector2(0.9, 0.9)
 texture = ExtResource("turret_tex")
 region_enabled = true
 region_rect = Rect2(261, 96, 18, 26)
 
-[node name="Hurtbox" type="Area2D" parent="TurretRPart"]
+[node name="Hurtbox" type="Area2D" parent="TurretRPart" index="1" unique_id=695852835]
 collision_layer = 64
 collision_mask = 8
 script = ExtResource("hurtbox_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="TurretRPart/Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TurretRPart/Hurtbox" index="0" unique_id=1072075382]
 shape = SubResource("turret_shape")
 
-[node name="Timer" type="Timer" parent="TurretRPart/Hurtbox"]
+[node name="Timer" type="Timer" parent="TurretRPart/Hurtbox" index="1" unique_id=1898509492]
 wait_time = 0.2
 one_shot = true
 
-[node name="SwanResupply" type="Node" parent="."]
+[node name="SwanResupply" type="Node" parent="." index="18" unique_id=1082061251]
 script = ExtResource("resupply_script")
 trigger_phase = -1
 trigger_hp_ratio = 0.4
@@ -243,6 +239,6 @@ frames = Array[Texture2D]([ExtResource("supply_0"), ExtResource("supply_1"), Ext
 plane_scale = 1.1
 dock_offset = Vector2(0, -52)
 
-[node name="BossScrollBoost" type="Node" parent="."]
+[node name="BossScrollBoost" type="Node" parent="." index="19" unique_id=1989975834]
 script = ExtResource("scroll_boost")
 boost = 10.0

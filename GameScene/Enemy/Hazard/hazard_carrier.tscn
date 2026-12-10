@@ -1,16 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://jp6wogoojt61"]
 
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Script" uid="uid://bx21kk23qk8gj" path="res://Component/Difficulty/boost_drop.gd" id="boost_drop"]
+[ext_resource type="Resource" uid="uid://cc0do4nssoean" path="res://Resources/MovePatterns/Hazard/m_hazard_carrier.tres" id="move"]
+[ext_resource type="Resource" uid="uid://u0o4xns6sb8v" path="res://Resources/ShotPatterns/Hazard/hz_boomerang_back.tres" id="pat_back"]
+[ext_resource type="Resource" uid="uid://bhs473g1d6dj8" path="res://Resources/ShotPatterns/Hazard/hz_boomerang_ring.tres" id="pat_ring"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Model 1_1.png" id="tex1"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Model 1_2.png" id="tex2"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Model 1_3.png" id="tex3"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Model 1_4.png" id="tex4"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Model 1_5.png" id="tex5"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Hazard/hz_boomerang_ring.tres" id="pat_ring"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Hazard/hz_boomerang_back.tres" id="pat_back"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Hazard/m_hazard_carrier.tres" id="move"]
-[ext_resource type="Script" path="res://Component/Difficulty/boost_drop.gd" id="boost_drop"]
+[ext_resource type="Texture2D" uid="uid://bosig8ya3ocgb" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Model 1_1.png" id="tex1"]
+[ext_resource type="Texture2D" uid="uid://c3ml2bna77f38" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Model 1_2.png" id="tex2"]
+[ext_resource type="Texture2D" uid="uid://bol3eb1mhsam6" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Model 1_3.png" id="tex3"]
+[ext_resource type="Texture2D" uid="uid://lgrw3ycxk10w" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Model 1_4.png" id="tex4"]
+[ext_resource type="Texture2D" uid="uid://fbwtpjw4norg" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Model 1_5.png" id="tex5"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(96, 56)
@@ -47,7 +47,7 @@ scale = Vector2(1.3, 1.3)
 texture = ExtResource("tex1")
 hframes = 1
 
-[node name="CollisionShape2D" parent="Hurtbox" index="0" unique_id=38672095]
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
 position = Vector2(0, 0)
 shape = SubResource("body_shape")
 
@@ -58,9 +58,9 @@ hp = 900
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot_script")]([ExtResource("pat_ring"), ExtResource("pat_back")])
 
-[node name="BoostDrop" type="Node" parent="." unique_id=1850000102]
+[node name="BoostDrop" type="Node" parent="." index="9" unique_id=1850000102]
 script = ExtResource("boost_drop")
 
-[node name="IdleAnimation" type="AnimationPlayer" parent="." unique_id=1850000103]
+[node name="IdleAnimation" type="AnimationPlayer" parent="." index="10" unique_id=1850000103]
 libraries/ = SubResource("IdleAnimLib")
 autoplay = &"idle"

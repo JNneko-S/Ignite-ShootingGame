@@ -1,15 +1,13 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://c8unliod5h2a2"]
 
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_medium_flamy.tscn" id="bullet"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_medium_flamy.tscn" id="split_bullet"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/Nucleo/nuc_hell_gate_another.tres" id="another"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="PackedScene" uid="uid://ci1bhbx0pfxqg" path="res://GameScene/Bullet/E_medium_flamy.tscn" id="split_bullet"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
 
 [resource]
 script = ExtResource("shot")
-bullet_scene = ExtResource("bullet")
-soften_others = 4.0
+bullet_scene = ExtResource("split_bullet")
 another_version = ExtResource("another")
 black_version = ExtResource("another")
 start_delay = 0.4
@@ -17,6 +15,7 @@ shot_count = 16
 interval = 0.24
 loop = false
 pause = 0.8
+soften_others = 4.0
 bullet_count = 30
 spread_angle = 160.0
 aim_at_player = false

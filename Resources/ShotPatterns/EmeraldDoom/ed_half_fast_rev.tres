@@ -1,15 +1,14 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://2bsnf287fyh8"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="bullet"]
+[ext_resource type="PackedScene" uid="uid://baqvcwtayt61a" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="bullet"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
 
 [sub_resource type="Resource" id="brake"]
 script = ExtResource("step")
-duration = 0.30
+duration = 0.3
 target_speed = 94.8
 speed_trans = 3
-speed_ease = 1
 
 [sub_resource type="Resource" id="crack"]
 script = ExtResource("step")
@@ -23,13 +22,12 @@ script = ExtResource("shot")
 bullet_scene = ExtResource("bullet")
 start_delay = 0.1
 shot_count = 30
-interval = 0.100
 pause = 0.35
 bullet_count = 5
 spread_angle = 144.0
 aim_at_player = false
 base_angle = 108.0
-rotate_per_shot = -9.570
+rotate_per_shot = -9.57
 line_count = 4
 line_speed_ratio = 0.0
 bullet_delay = 0.025

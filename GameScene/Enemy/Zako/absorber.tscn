@@ -3,12 +3,12 @@
 [ext_resource type="Texture2D" uid="uid://bo4e1wjgaikxn" path="res://Assets/Full Shmup Asset Pack/Enm_Model0/0Bermuda.png" id="3_qcdtq"]
 [ext_resource type="Script" uid="uid://clolchwvs4dh6" path="res://Component/Absorb/absorb_field.gd" id="absorb_script"]
 [ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Enemies/shot_absorber_counter.tres" id="counter"]
-[ext_resource type="Resource" uid="uid://1awt2yu5u4mx" path="res://Resources/MovePatterns/Enemies/move_absorber.tres" id="move"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Enemies/shot_absorber_bait.tres" id="pat0"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+[ext_resource type="Resource" uid="uid://bwjoi14qxu3nr" path="res://Resources/ShotPatterns/Enemies/shot_absorber_counter.tres" id="counter"]
 [ext_resource type="PackedScene" path="res://GameScene/Item/power_up_lock.tscn" id="drop"]
-[ext_resource type="Script" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
+[ext_resource type="Script" uid="uid://dp85fp6w51s3i" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
+[ext_resource type="Resource" uid="uid://1awt2yu5u4mx" path="res://Resources/MovePatterns/Enemies/move_absorber.tres" id="move"]
+[ext_resource type="Resource" uid="uid://d78x5ke3xjgp" path="res://Resources/ShotPatterns/Enemies/shot_absorber_bait.tres" id="pat0"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_8ukym"]
 
@@ -44,8 +44,8 @@ script = ExtResource("absorb_script")
 counter_pattern = ExtResource("counter")
 shooter = NodePath("../EnemyShooterComponent")
 
-[node name="ItemDrop" parent="." unique_id=301000003]
+[node name="ItemDrop" parent="." index="8" unique_id=301000003]
 item_scene = ExtResource("drop")
 
-[node name="MotionTilt" type="Node" parent="." unique_id=203694312]
+[node name="MotionTilt" type="Node" parent="." index="10" unique_id=203694312]
 script = ExtResource("motion_tilt")

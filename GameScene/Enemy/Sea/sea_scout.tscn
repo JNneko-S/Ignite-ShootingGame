@@ -1,21 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dj276v3nnxkni"]
 
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/formation.tscn" id="base"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
-[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/CI_1.png" id="t0"]
+[ext_resource type="PackedScene" uid="uid://clbmtdcaxjoka" path="res://GameScene/Enemy/Zako/formation.tscn" id="base"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_icicle.tres" id="p1"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Sea/Zako/sz_powder.tres" id="p2"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Texture2D" uid="uid://b31qwf0boouii" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/CI_1.png" id="t0"]
 
-[node name="SeaScout" instance=ExtResource("base")]
+[node name="SeaScout" unique_id=376179096 instance=ExtResource("base")]
 
-[node name="HPComponent" parent="."]
+[node name="Sprite2D" parent="." index="0" unique_id=430556030]
+scale = Vector2(2, 2)
+texture = ExtResource("t0")
+
+[node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 160
 hp = 160
 
-[node name="EnemyShooterComponent" parent="."]
+[node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("p2")])
-
-[node name="Sprite2D" parent="."]
-rotation = 0.0
-scale = Vector2(2.0, 2.0)
-texture = ExtResource("t0")

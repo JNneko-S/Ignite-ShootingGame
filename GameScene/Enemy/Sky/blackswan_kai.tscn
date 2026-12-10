@@ -1,68 +1,58 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b13helhc5a70s"]
 
-[ext_resource type="PackedScene" uid="uid://di60y0bpnpn6b" path="res://Resources/ShotPatterns/Boss/BlackSwan/BlackSwan.tscn" id="base"]
-[ext_resource type="Script" path="res://Component/Boss/boss_shadow_rush.gd" id="shadow_rush"]
-[ext_resource type="Script" path="res://Component/Motion/attack_animation.gd" id="attack_anim"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Explosive/AS_833267_フィルターが掛かったような爆破音.mp3" id="snd_pass"]
-[ext_resource type="AudioStream" path="res://Assets/Sounds/Explosive/AS_1373492_爆発／攻撃／破壊／爆破／ドカーン.mp3" id="snd_arrive"]
-
-[ext_resource type="Script" path="res://Component/Boss/States/cross_fire_state.gd" id="an3_st_cross"]
-[ext_resource type="Script" path="res://Component/Boss/States/boss_center_state.gd" id="an3_st_center"]
-[ext_resource type="Script" path="res://Component/Boss/States/boss_dive_state.gd" id="an3_st_dive"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="an3_shot"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Boss/BlackSwan/CrossFire.tres" id="an3_cross"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Boss/BlackSwan/AimedCrossFire.tres" id="an3_aimed"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/swan_wing.tscn" id="an3_wing"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3_windmill.tres" id="an3_a3_windmill"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3_windmill_reverse.tres" id="an3_a3_windmill_reverse"]
+[ext_resource type="Resource" uid="uid://bk83he0wdbuwa" path="res://Resources/ShotPatterns/Another/a3_bloom_dome.tres" id="an3_a3_bloom_dome"]
+[ext_resource type="Resource" uid="uid://w8k6auao68v2" path="res://Resources/ShotPatterns/Another/a3_bloom_wave.tres" id="an3_a3_bloom_wave"]
+[ext_resource type="Resource" uid="uid://dbphpl3uku56i" path="res://Resources/ShotPatterns/Another/a3_bloom_wings.tres" id="an3_a3_bloom_wings"]
+[ext_resource type="Resource" uid="uid://cy705kkxx7j26" path="res://Resources/ShotPatterns/Another/a3_ignite_crush.tres" id="an3_a3_ignite_crush"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3_link_sweep.tres" id="an3_a3_link_sweep"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3_bloom_wings.tres" id="an3_a3_bloom_wings"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3_bloom_wave.tres" id="an3_a3_bloom_wave"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3_bloom_dome.tres" id="an3_a3_bloom_dome"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a3_ignite_crush.tres" id="an3_a3_ignite_crush"]
-[ext_resource type="Script" path="res://Component/Boss/swan_usurper.gd" id="swan_usurper"]
-[ext_resource type="Script" path="res://Component/Boss/counter_spell.gd" id="counter_spell"]
-[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_pattern_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/sp3_sand_wind_L.tres" id="spell_sp3_sand_wind_L"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/sp3_sand_wind_R.tres" id="spell_sp3_sand_wind_R"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/sp3_light_fan.tres" id="spell_sp3_light_fan"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/sp3_storm_giant.tres" id="spell_sp3_storm_giant"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/sp3_sand_swirl.tres" id="spell_sp3_sand_swirl"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/sp3_sand_gust_L.tres" id="spell_sp3_sand_gust_L"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/sp3_sand_gust_R.tres" id="spell_sp3_sand_gust_R"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/sp3_debris.tres" id="spell_sp3_debris"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_L_e.tres" id="ct_sp3_sp3_sand_wind_L_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_R_e.tres" id="ct_sp3_sp3_sand_wind_R_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_swirl_e.tres" id="ct_sp3_sp3_sand_swirl_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_L_e.tres" id="ct_sp3_sp3_sand_gust_L_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_R_e.tres" id="ct_sp3_sp3_sand_gust_R_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_debris_e.tres" id="ct_sp3_sp3_debris_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_light_fan_e.tres" id="ct_sp3_sp3_light_fan_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_storm_giant_e.tres" id="ct_sp3_sp3_storm_giant_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_L_n.tres" id="ct_sp3_sp3_sand_wind_L_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_R_n.tres" id="ct_sp3_sp3_sand_wind_R_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_swirl_n.tres" id="ct_sp3_sp3_sand_swirl_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_L_n.tres" id="ct_sp3_sp3_sand_gust_L_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_R_n.tres" id="ct_sp3_sp3_sand_gust_R_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_debris_n.tres" id="ct_sp3_sp3_debris_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_light_fan_n.tres" id="ct_sp3_sp3_light_fan_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_storm_giant_n.tres" id="ct_sp3_sp3_storm_giant_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_L_h.tres" id="ct_sp3_sp3_sand_wind_L_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_R_h.tres" id="ct_sp3_sp3_sand_wind_R_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_swirl_h.tres" id="ct_sp3_sp3_sand_swirl_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_L_h.tres" id="ct_sp3_sp3_sand_gust_L_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_R_h.tres" id="ct_sp3_sp3_sand_gust_R_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_debris_h.tres" id="ct_sp3_sp3_debris_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_light_fan_h.tres" id="ct_sp3_sp3_light_fan_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_storm_giant_h.tres" id="ct_sp3_sp3_storm_giant_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_extra1_h.tres" id="ct_sp3_extra1_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_L_a.tres" id="ct_sp3_sp3_sand_wind_L_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_R_a.tres" id="ct_sp3_sp3_sand_wind_R_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_swirl_a.tres" id="ct_sp3_sp3_sand_swirl_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_storm_giant_a.tres" id="ct_sp3_sp3_storm_giant_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_extra1_a.tres" id="ct_sp3_extra1_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_extra2_a.tres" id="ct_sp3_extra2_a"]
+[ext_resource type="Resource" uid="uid://c1ecnhlaeyqkc" path="res://Resources/ShotPatterns/Another/a3_windmill.tres" id="an3_a3_windmill"]
+[ext_resource type="Resource" uid="uid://bhg3cto3r8et3" path="res://Resources/ShotPatterns/Boss/BlackSwan/AimedCrossFire.tres" id="an3_aimed"]
+[ext_resource type="Resource" uid="uid://c7y3eee2a2abp" path="res://Resources/ShotPatterns/Boss/BlackSwan/CrossFire.tres" id="an3_cross"]
+[ext_resource type="Script" uid="uid://h8lpld73fdg3" path="res://Component/Boss/States/boss_center_state.gd" id="an3_st_center"]
+[ext_resource type="Script" uid="uid://dnpu43at3w1sf" path="res://Component/Boss/States/cross_fire_state.gd" id="an3_st_cross"]
+[ext_resource type="Script" uid="uid://hlk5r7h3h1bl" path="res://Component/Boss/States/boss_dive_state.gd" id="an3_st_dive"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/swan_wing.tscn" id="an3_wing"]
+[ext_resource type="Script" uid="uid://dllt22cmmu5l2" path="res://Component/Motion/attack_animation.gd" id="attack_anim"]
+[ext_resource type="PackedScene" uid="uid://di60y0bpnpn6b" path="res://Resources/ShotPatterns/Boss/BlackSwan/BlackSwan.tscn" id="base"]
+[ext_resource type="Script" uid="uid://buu53ih2d88f3" path="res://Component/Boss/counter_spell.gd" id="counter_spell"]
+[ext_resource type="Resource" uid="uid://bsd417m5cbhh6" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_extra1_a.tres" id="ct_sp3_extra1_a"]
+[ext_resource type="Resource" uid="uid://du8qhi6pc1tiy" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_extra1_h.tres" id="ct_sp3_extra1_h"]
+[ext_resource type="Resource" uid="uid://cetx0y8niaghy" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_extra2_a.tres" id="ct_sp3_extra2_a"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_extra3_a.tres" id="ct_sp3_extra3_a"]
+[ext_resource type="Resource" uid="uid://cfra8mb50shc0" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_debris_e.tres" id="ct_sp3_sp3_debris_e"]
+[ext_resource type="Resource" uid="uid://d4nmeqtkao6du" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_debris_h.tres" id="ct_sp3_sp3_debris_h"]
+[ext_resource type="Resource" uid="uid://b545bg1x17sp6" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_debris_n.tres" id="ct_sp3_sp3_debris_n"]
+[ext_resource type="Resource" uid="uid://cijdpnkma3hch" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_light_fan_e.tres" id="ct_sp3_sp3_light_fan_e"]
+[ext_resource type="Resource" uid="uid://blbiywbxj06t1" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_light_fan_h.tres" id="ct_sp3_sp3_light_fan_h"]
+[ext_resource type="Resource" uid="uid://dwpghkh406rga" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_light_fan_n.tres" id="ct_sp3_sp3_light_fan_n"]
+[ext_resource type="Resource" uid="uid://682yp0n1hqkh" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_L_e.tres" id="ct_sp3_sp3_sand_gust_L_e"]
+[ext_resource type="Resource" uid="uid://bkrbkk6db64yx" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_L_h.tres" id="ct_sp3_sp3_sand_gust_L_h"]
+[ext_resource type="Resource" uid="uid://dv6wiyml2nuy8" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_L_n.tres" id="ct_sp3_sp3_sand_gust_L_n"]
+[ext_resource type="Resource" uid="uid://bem6xefv4a4p2" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_R_e.tres" id="ct_sp3_sp3_sand_gust_R_e"]
+[ext_resource type="Resource" uid="uid://ln3p5mnfm25t" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_R_h.tres" id="ct_sp3_sp3_sand_gust_R_h"]
+[ext_resource type="Resource" uid="uid://dmgfpgx1txfjd" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_gust_R_n.tres" id="ct_sp3_sp3_sand_gust_R_n"]
+[ext_resource type="Resource" uid="uid://cswap048vqn0f" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_swirl_a.tres" id="ct_sp3_sp3_sand_swirl_a"]
+[ext_resource type="Resource" uid="uid://dkatipgnj0qmf" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_swirl_e.tres" id="ct_sp3_sp3_sand_swirl_e"]
+[ext_resource type="Resource" uid="uid://dguonepb7bcjx" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_swirl_h.tres" id="ct_sp3_sp3_sand_swirl_h"]
+[ext_resource type="Resource" uid="uid://b5u2m0tl1ipn7" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_swirl_n.tres" id="ct_sp3_sp3_sand_swirl_n"]
+[ext_resource type="Resource" uid="uid://braqv4fcljl3d" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_L_a.tres" id="ct_sp3_sp3_sand_wind_L_a"]
+[ext_resource type="Resource" uid="uid://b6xwgcffi2gny" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_L_e.tres" id="ct_sp3_sp3_sand_wind_L_e"]
+[ext_resource type="Resource" uid="uid://ckuf5cy37ghcl" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_L_h.tres" id="ct_sp3_sp3_sand_wind_L_h"]
+[ext_resource type="Resource" uid="uid://w8dwpt0rckms" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_L_n.tres" id="ct_sp3_sp3_sand_wind_L_n"]
+[ext_resource type="Resource" uid="uid://nmohby28ntwc" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_R_a.tres" id="ct_sp3_sp3_sand_wind_R_a"]
+[ext_resource type="Resource" uid="uid://ca1tfhloas4m8" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_R_e.tres" id="ct_sp3_sp3_sand_wind_R_e"]
+[ext_resource type="Resource" uid="uid://csgukaf7w6w6" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_R_h.tres" id="ct_sp3_sp3_sand_wind_R_h"]
+[ext_resource type="Resource" uid="uid://c33k54ljxw12h" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_sand_wind_R_n.tres" id="ct_sp3_sp3_sand_wind_R_n"]
+[ext_resource type="Resource" uid="uid://dwm78sgu7h82n" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_storm_giant_a.tres" id="ct_sp3_sp3_storm_giant_a"]
+[ext_resource type="Resource" uid="uid://jv037t7v1o72" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_storm_giant_e.tres" id="ct_sp3_sp3_storm_giant_e"]
+[ext_resource type="Resource" uid="uid://dy6c1k7rqnnnj" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_storm_giant_h.tres" id="ct_sp3_sp3_storm_giant_h"]
+[ext_resource type="Resource" uid="uid://b0s3fdxphdxyw" path="res://Resources/ShotPatterns/Counter/Tiers/sp3_sp3_storm_giant_n.tres" id="ct_sp3_sp3_storm_giant_n"]
+[ext_resource type="Script" uid="uid://tm2u0lnu1ojh" path="res://Component/Boss/boss_shadow_rush.gd" id="shadow_rush"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_pattern_script"]
+[ext_resource type="AudioStream" uid="uid://67syoxefkh77" path="res://Assets/Sounds/Explosive/AS_1373492_爆発／攻撃／破壊／爆破／ドカーン.mp3" id="snd_arrive"]
+[ext_resource type="AudioStream" uid="uid://b485yg32cvsc5" path="res://Assets/Sounds/Explosive/AS_833267_フィルターが掛かったような爆破音.mp3" id="snd_pass"]
+[ext_resource type="Script" uid="uid://cy06pc1he006w" path="res://Component/Boss/swan_usurper.gd" id="swan_usurper"]
+
 [sub_resource type="Animation" id="IdleAnim"]
 resource_name = "idle"
 length = 0.6
@@ -100,86 +90,85 @@ _data = {
 
 [node name="BlackSwanKai" unique_id=724143726 instance=ExtResource("base")]
 
-[node name="HPComponent" parent="." unique_id=2079593739]
+[node name="HPComponent" parent="." index="8" unique_id=2079593739]
 max_hp = 40000
 hp = 40000
 
-[node name="CrossFire" parent="StateMachine" unique_id=601000007]
+[node name="DeathExplosion" parent="." index="11" unique_id=301000002]
+finale = 3
+
+[node name="AfterburnerDive" parent="." index="15" unique_id=401000003 node_paths=PackedStringArray("bottom_shooter")]
+bottom_shooter = NodePath("../EnemyShooterComponent")
+bottom_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("an3_a3_bloom_wings"), ExtResource("an3_a3_bloom_wave"), ExtResource("an3_a3_bloom_dome")])
+bottom_fire_time = 3.2
+
+[node name="Intro" parent="StateMachine" parent_id_path=PackedInt32Array(601000004) index="0" unique_id=601000005]
+duration = 5.0
+another_next_state = "AWinder"
+
+[node name="CrossFire" parent="StateMachine" parent_id_path=PackedInt32Array(601000004) index="2" unique_id=601000007]
 shift_steps = Array[float]([6.0, 6.0, 6.0])
 shift_max = Array[float]([30.0, 30.0, 30.0])
 feint_from_phase = 2
 
-[node name="Intro" parent="StateMachine" unique_id=601000005]
-another_next_state = "AWinder"
-duration = 5.0
-
-[node name="ShadowFlyby" parent="." unique_id=701000002]
-texture = null
-
-[node name="BossShadowRush" type="Node" parent="." unique_id=1830000010]
-script = ExtResource("shadow_rush")
-pass_sound = ExtResource("snd_pass")
-arrive_sound = ExtResource("snd_arrive")
-
-[node name="IdleAnimation" type="AnimationPlayer" parent="." unique_id=1830000100]
-libraries/ = SubResource("IdleAnimLib")
-autoplay = &"idle"
-
-[node name="AttackAnimation" type="Node" parent="." unique_id=1830000101 node_paths=PackedStringArray("sprites")]
-script = ExtResource("attack_anim")
-sprites = [NodePath("../Sprite2D2"), NodePath("../Sprite2D5")]
-
-[node name="AfterburnerDive" parent="." node_paths=PackedStringArray("bottom_shooter")]
-bottom_shooter = NodePath("../EnemyShooterComponent")
-bottom_patterns = Array[ExtResource("an3_shot")]([ExtResource("an3_a3_bloom_wings"), ExtResource("an3_a3_bloom_wave"), ExtResource("an3_a3_bloom_dome")])
-bottom_fire_time = 3.2
-
-[node name="AWinder" type="Node" parent="StateMachine" node_paths=PackedStringArray("shooters")]
+[node name="AWinder" type="Node" parent="StateMachine" parent_id_path=PackedInt32Array(601000004) index="5" unique_id=1818396374 node_paths=PackedStringArray("shooters")]
 script = ExtResource("an3_st_cross")
 shooters = [NodePath("../../Sprite2D6/CannonL"), NodePath("../../Sprite2D6/CannonR")]
 cross_fire = ExtResource("an3_cross")
 aimed_cross_fire = ExtResource("an3_aimed")
+random_volleys = 2
 shift_steps = Array[float]([6.0, 6.0, 6.0])
 shift_max = Array[float]([30.0, 30.0, 30.0])
 feint_from_phase = 2
-random_volleys = 2
 next_state = "ACenter"
 
-[node name="ACenter" type="Node" parent="StateMachine" node_paths=PackedStringArray("shooter")]
+[node name="ACenter" type="Node" parent="StateMachine" parent_id_path=PackedInt32Array(601000004) index="6" unique_id=1905858290 node_paths=PackedStringArray("shooter")]
 script = ExtResource("an3_st_center")
 shooter = NodePath("../../EnemyShooterComponent")
-patterns = Array[ExtResource("an3_shot")]([ExtResource("an3_a3_windmill"), ExtResource("an3_a3_link_sweep")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("an3_a3_windmill"), ExtResource("an3_a3_link_sweep")])
 fire_time = 9.0
 wing_scene = ExtResource("an3_wing")
-wing_from_phase = 2
 next_state = "AIgnite"
 
-[node name="AIgnite" type="Node" parent="StateMachine" unique_id=1830000201 node_paths=PackedStringArray("shooter")]
+[node name="AIgnite" type="Node" parent="StateMachine" parent_id_path=PackedInt32Array(601000004) index="7" unique_id=1830000201 node_paths=PackedStringArray("shooter")]
 script = ExtResource("an3_st_center")
 shooter = NodePath("../../EnemyShooterComponent")
-patterns = Array[ExtResource("an3_shot")]([ExtResource("an3_a3_ignite_crush")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("an3_a3_ignite_crush")])
 target_ratio = Vector2(0.5, 0.25)
 fire_time = 1.2
 after_time = 1.6
 next_state = "ADive"
 
-[node name="ADive" type="Node" parent="StateMachine" node_paths=PackedStringArray("dive")]
+[node name="ADive" type="Node" parent="StateMachine" parent_id_path=PackedInt32Array(601000004) index="8" unique_id=1317105308 node_paths=PackedStringArray("dive")]
 script = ExtResource("an3_st_dive")
 dive = NodePath("../../AfterburnerDive")
 next_state = "AWinder"
 
-[node name="SwanUsurper" type="Node" parent="." unique_id=1840000401]
+[node name="ShadowFlyby" parent="." index="24" unique_id=701000002]
+texture = null
+
+[node name="BossShadowRush" type="Node" parent="." index="27" unique_id=1830000010]
+script = ExtResource("shadow_rush")
+pass_sound = ExtResource("snd_pass")
+arrive_sound = ExtResource("snd_arrive")
+
+[node name="IdleAnimation" type="AnimationPlayer" parent="." index="28" unique_id=1830000100]
+libraries/ = SubResource("IdleAnimLib")
+autoplay = &"idle"
+
+[node name="AttackAnimation" type="Node" parent="." index="29" unique_id=1830000101 node_paths=PackedStringArray("sprites")]
+script = ExtResource("attack_anim")
+sprites = [NodePath("../Sprite2D2"), NodePath("../Sprite2D5")]
+
+[node name="SwanUsurper" type="Node" parent="." index="30" unique_id=1840000401]
 script = ExtResource("swan_usurper")
 
-[node name="CounterSpell" type="Node" parent="." node_paths=PackedStringArray("freeze_nodes")]
+[node name="CounterSpell" type="Node" parent="." index="31" unique_id=745783009 node_paths=PackedStringArray("freeze_nodes")]
 script = ExtResource("counter_spell")
 spell_name = "大砂嵐 -サンドストーム-"
-loop2_normal_with_lasers = true
 trigger_hp_ratio = 0.5
-start_delay = 0.6
 duration = 16.0
-freeze_nodes = [NodePath("../StateMachine"), NodePath("../FighterMover"), NodePath("../AfterburnerDive"), NodePath("../BossShadowRush")]
+start_delay = 0.6
 patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("ct_sp3_sp3_sand_wind_L_e"), ExtResource("ct_sp3_sp3_sand_wind_R_e"), ExtResource("ct_sp3_sp3_sand_swirl_e"), ExtResource("ct_sp3_sp3_sand_gust_L_e"), ExtResource("ct_sp3_sp3_sand_gust_R_e"), ExtResource("ct_sp3_sp3_debris_e"), ExtResource("ct_sp3_sp3_light_fan_e"), ExtResource("ct_sp3_sp3_storm_giant_e"), ExtResource("ct_sp3_sp3_sand_wind_L_n"), ExtResource("ct_sp3_sp3_sand_wind_R_n"), ExtResource("ct_sp3_sp3_sand_swirl_n"), ExtResource("ct_sp3_sp3_sand_gust_L_n"), ExtResource("ct_sp3_sp3_sand_gust_R_n"), ExtResource("ct_sp3_sp3_debris_n"), ExtResource("ct_sp3_sp3_light_fan_n"), ExtResource("ct_sp3_sp3_storm_giant_n"), ExtResource("ct_sp3_sp3_sand_wind_L_h"), ExtResource("ct_sp3_sp3_sand_wind_R_h"), ExtResource("ct_sp3_sp3_sand_swirl_h"), ExtResource("ct_sp3_sp3_sand_gust_L_h"), ExtResource("ct_sp3_sp3_sand_gust_R_h"), ExtResource("ct_sp3_sp3_debris_h"), ExtResource("ct_sp3_sp3_light_fan_h"), ExtResource("ct_sp3_sp3_storm_giant_h"), ExtResource("ct_sp3_extra1_h"), ExtResource("ct_sp3_sp3_sand_wind_L_a"), ExtResource("ct_sp3_sp3_sand_wind_R_a"), ExtResource("ct_sp3_sp3_sand_swirl_a"), ExtResource("ct_sp3_sp3_storm_giant_a"), ExtResource("ct_sp3_extra1_a"), ExtResource("ct_sp3_extra2_a"), ExtResource("ct_sp3_extra3_a")])
-
-[node name="DeathExplosion" parent="." unique_id=301000002]
-finale = 3
+freeze_nodes = [NodePath("../StateMachine"), NodePath("../FighterMover"), NodePath("../AfterburnerDive"), NodePath("../BossShadowRush")]
+loop2_normal_with_lasers = true

@@ -1,20 +1,20 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://dqtnxk6twvaa1"]
 
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2_m7kqh"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="e2"]
+[ext_resource type="PackedScene" uid="uid://d01m00dj4or66" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="e2"]
 
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
+min_difficulty = 1
+max_difficulty = 1
+skip_auto_tuning = true
 start_delay = 0.3
 shot_count = 10
 interval = 0.12
 pause = 0.85
 bullet_count = 6
 spread_angle = 40.0
-aim_at_player = true
 aim_once_per_burst = true
 bullet_speed = 207.2
-min_difficulty = 1
-max_difficulty = 1
-skip_auto_tuning = true
