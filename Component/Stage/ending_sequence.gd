@@ -9,7 +9,7 @@ class_name EndingSequence
 ##      弾幕を避けながら、オプション(と自機のショット)で撃ち落とす
 ##   4. ステージの最初(地上の出口)を抜けると雲の上へ。自機は上を向き直し、上から降りてきた母艦のアームに回収される
 ##   5. 母艦と一緒に飛び去って、白くなり、ゲームクリア(タイトルへ)
-##   二周目の HARD と ANOTHER は、2・3(緊急事態と脱出)の代わりに、ネクサニア・ディザスター戦(_disaster)。倒すと 4 へ。
+##   二周目(全難易度)は、2・3(緊急事態と脱出)の代わりに、ネクサニア・ディザスター戦(_disaster)。倒すと 4 へ。
 ##   Bエンドの条件を満たしているときは、Union が優先(ディザスターは出ず、2・3 から)
 ##   Bエンド(GameManager.end_b_conditions_met)のときは、回収されようとした瞬間に、変化が起きる(_b_end_event)
 
@@ -149,8 +149,8 @@ func _on_final_boss_defeated() -> void:
 			finale = node
 	if _b_end:
 		_union_scene = load(UNION_SCENE) as PackedScene # 裏ボスを先に読み込んでおく(画面が揺れている今のうちに)
-	# ネクサニア・ディザスターは、二周目の HARD と ANOTHER だけ。裏ボス Union の条件を満たしていたら、Union が優先
-	var disaster := RunConfig.loop >= 2 and DifficultyTuning.chosen() >= 2 and not _b_end and not _PracticeRun.active
+	# ネクサニア・ディザスターは、二周目なら全難易度で出る。裏ボス Union の条件を満たしていたら、Union が優先
+	var disaster := RunConfig.loop >= 2 and not _b_end and not _PracticeRun.active
 	if DebugTools.force_disaster:
 		DebugTools.force_disaster = false
 		disaster = true

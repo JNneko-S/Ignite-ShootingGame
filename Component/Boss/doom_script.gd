@@ -2,7 +2,7 @@ extends Node
 ## ネクサニア・ディザスター(EMERALD DOOM 第2版)の台本: 3つの形態の攻撃と本体の動きを、フレーム単位(60F = 1秒)で進める。ボス(Enemy)の子に置く。
 ## 形態は BossPhaseController の段階に合わせる。弾の役割: 針 = 線・壁 / 玉と楕円 = ばらまき・リング / 米 = 螺旋・雨。
 ## 乱数は自前の種つきで、時間は物理の delta を積むので、同じ操作なら同じ弾幕になる。
-## 数と速さは HARD が基準。NORMAL / EASY は、way 数と速さを減らし、間隔をあける。
+## 数と速さは ANOTHER が基準(元の弾幕そのまま)。HARD は少しゆるく、NORMAL / EASY は HARD をもとに、way 数と速さを減らして間隔をあける。
 ## 開幕はまばらで、Ramp Time かけて本来の密度になる。
 
 ## 第1形態で使う玉の大きさ(1.0 は第3形態の大玉)
@@ -25,16 +25,22 @@ const LAUNCH_TIME := 55
 
 ## 戦闘曲で、各形態に入る時刻(秒)
 const FORM_TIMES : Array[float] = [0.0, 46.0, 67.0]
-## 難易度(EASY / NORMAL / HARD)ごとの、way 数・速さ・間隔の倍率
-const WAYS : Array[float] = [0.6, 0.8, 1.0]
-const SPEEDS : Array[float] = [0.75, 0.87, 1.0]
-const GAPS : Array[float] = [1.5, 1.22, 1.0]
+## 難易度(EASY / NORMAL / HARD / ANOTHER)ごとの、way 数・速さ・間隔の倍率
+const WAYS : Array[float] = [0.5, 0.7, 0.88, 1.0]
+const SPEEDS : Array[float] = [0.7, 0.82, 0.93, 1.0]
+const GAPS : Array[float] = [1.75, 1.4, 1.15, 1.0]
+## 第3形態(速さの倍率を使わない弾幕)の弾の速さと、第2形態の大きいビットの青楕円の、1列の発数の倍率
+const FORM3_SLOW : Array[float] = [0.82, 0.9, 0.95, 1.0]
+const BIT_LINE : Array[float] = [0.55, 0.7, 0.85, 1.0]
 
-## 最初の攻撃と同時に頭から流す戦闘曲(空なら、ステージの曲のまま)。体力はこの曲の 0:46 で第2形態、1:07 で第3形態になる量にしてある
-## (登場してから曲が始まるまでは、体力は減らない)
-@export var battle_music : AudioStream = preload("res://Assets/EmeraldDoom/emerald_doom_bgm.mp3")
+## 最初の攻撃と同時に頭から流す戦闘曲(空なら、ステージの曲のまま)。継ぎ目なくループする(取り込み設定のループ位置)。
+## 体力は、始まって 0:46 で第2形態、1:07 で第3形態になる量にしてある(登場してから曲が始まるまでは、体力は減らない)
+@export var battle_music : AudioStream = preload("res://Assets/Sounds/Music/disaster_fm_loop.wav")
 ## 戦闘曲の音量の上乗せ(dB)。ステージの曲の音量(-18dB)に足す。+6 で、およそ2倍の大きさ
-@export var battle_music_volume_db : float = 13.0
+@export var battle_music_volume_db : float = 2.0
+## 戦いが始まってから、この秒数で自爆する。その前の Fade Out Time 秒で、曲をフェードアウトする
+@export var self_destruct_time : float = 233.0
+@export var fade_out_time : float = 5.0
 ## 登場の移動が終わって撃ち始めるまでの時間(秒)
 @export var start_after : float = 3.0
 ## 開幕の薄い密度から、本来の密度になるまでの時間(秒)と、開幕の密度
@@ -80,7 +86,10 @@ const GAPS : Array[float] = [1.5, 1.22, 1.0]
 var _rng := RandomNumberGenerator.new()
 var _boss : Enemy
 var _controller : BossPhaseController
-var _level : int = 2
+var _level : int = 3
+## 戦闘曲を流し始めてからの時間(秒)と、フェードアウトを始めたか
+var _music_time : float = 0.0
+var _fading : bool = false
 var _form : int = -1
 ## 形態の中の何番目の攻撃か・その攻撃が始まってからのフレーム・形態が始まってからのフレーム
 var _attack : int = 0
@@ -113,30 +122,42 @@ var _guarding : bool = false
 func _ready() -> void:
 	_rng.seed = 20261208
 	_boss = get_parent() as Enemy
-	_level = clampi(DifficultyTuning.chosen_level, 0, 2)
+	_level = 3 if HazardRank.active else clampi(DifficultyTuning.chosen_level, 0, 2)
 
 ## ステージのBGMのプレイヤーで、戦闘曲を頭から流す
 func _play_battle_music() -> void:
+	# デバッグなどで途中の形態から始めたときは、時間もそこから数える
+	var form := _controller.current_phase() if _controller else 0
+	_music_time = FORM_TIMES[clampi(form, 0, 2)]
 	if battle_music == null or not is_inside_tree():
 		return
-	for node in get_tree().current_scene.find_children("*", "StageBGM", true, false):
-		var bgm := node as StageBGM
+	for bgm in _bgm_players():
 		bgm._kill_fade()
 		bgm._play_music(battle_music)
 		bgm.volume_db = bgm._base_volume + battle_music_volume_db
-		# この曲はループさせない。流れきったら、自爆する
-		if "loop" in bgm.stream:
-			bgm.stream.loop = false
-		if not bgm.finished.is_connected(_on_music_finished):
-			bgm.finished.connect(_on_music_finished.bind(bgm))
-		var form := _controller.current_phase() if _controller else 0
-		if form > 0:
-			bgm.seek(FORM_TIMES[clampi(form, 0, 2)])
 
-## 戦闘曲が終わった: 自爆する(倒したことにはならないので、点は入らない)
-func _on_music_finished(bgm : StageBGM) -> void:
-	if bgm.stream != battle_music or _boss == null or _boss._is_dead:
-		return
+func _bgm_players() -> Array[StageBGM]:
+	var list : Array[StageBGM] = []
+	for node in get_tree().current_scene.find_children("*", "", true, false):
+		if node is StageBGM:
+			list.append(node)
+	return list
+
+## 時間を数えて、自爆の少し前から曲をフェードアウトする
+func _run_clock(delta : float) -> void:
+	_music_time += delta
+	if not _fading and _music_time >= self_destruct_time - fade_out_time:
+		_fading = true
+		for bgm in _bgm_players():
+			bgm._kill_fade()
+			bgm._fade = bgm.create_tween()
+			bgm._fade.tween_property(bgm, "volume_db", -60.0, fade_out_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+			bgm._fade.tween_callback(bgm.stop)
+	if _music_time >= self_destruct_time:
+		_self_destruct()
+
+## 時間切れ: 自爆する(倒したことにはならないので、点は入らない)
+func _self_destruct() -> void:
 	_boss.set_meta(&"self_destruct", true)
 	_boss.hp_component.damage_lock = false
 	_boss.hp_component.hp_floor = 0
@@ -165,6 +186,9 @@ func _physics_process(delta : float) -> void:
 		_target = _boss.global_position
 		_boss.hp_component.damage_lock = false
 		_play_battle_music()
+	_run_clock(delta)
+	if _boss._is_dead:
+		return
 	_acc += delta * 60.0
 	while _acc >= 0.999:
 		_acc -= 1.0
@@ -261,6 +285,8 @@ func _shoot(p : ShotPattern, angle : float, from : Vector2) -> void:
 	var k := bullet_speed_scale * (form1_speed_scale if _form == 0 else 1.0)
 	if _form == 0 and _attack == 2:
 		k *= ring_speed_scale
+	if _form == 2:
+		k *= FORM3_SLOW[_level]
 	_quicken(p, maxf(k, 0.1))
 	EnemyShooter.spawn_bullets(p, 0, angle, from, get_tree().current_scene, p.bullet_scene)
 
@@ -453,7 +479,7 @@ func _run_form2() -> void:
 		# 青楕円の列と、赤米の 3way を交互に
 		if (_frame + i * 7) % period == 0:
 			if ((_frame + i * 7) / period + i) % 2 == 0:
-				entry["line_left"] = bit_line_count
+				entry["line_left"] = maxi(roundi(bit_line_count * BIT_LINE[_level]), 2)
 				entry["line_wait"] = 0
 			elif not blocked:
 				_shoot(_pattern(RICE, 145.0, 3, bit_fan_spread), dir, from)
@@ -485,8 +511,8 @@ func _run_form2() -> void:
 const SRC_SCALE := 448.0 / 354.0
 const SRC_SPEED := SRC_SCALE * 60.0
 const SRC_ACCEL := SRC_SCALE * 3600.0
-## 難易度(EASY / NORMAL / HARD)に対応する、参考側の難易度(0 EASY / 1 NORMAL / 2 HARD / 3 LUNATIC)
-const SRC_LEVEL : Array[int] = [0, 1, 3]
+## 難易度(EASY / NORMAL / HARD / ANOTHER)に対応する、参考側の難易度(0 EASY / 1 NORMAL / 2 HARD / 3 LUNATIC)
+const SRC_LEVEL : Array[int] = [0, 1, 2, 3]
 ## 3-1: 5波を撃ち始める時刻(間隔 93 → 67 → 41 → 39F)、各波の連射数、連射の間隔(F)
 const GEAR_WAVES : Array[int] = [0, 93, 160, 201, 240]
 const GEAR_VOLLEYS : Array[int] = [18, 12, 6, 6, 6]

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StageData" format=3 uid="uid://c3y24ii5htao4"]
+[gd_resource type="Resource" script_class="StageData" format=3 uid="uid://cttumpf5febhc"]
 
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="4_58da7"]
 [ext_resource type="Resource" uid="uid://cff51e5n3b6da" path="res://Resources/MovePatterns/Stage3/m3_bomber_sweep.tres" id="18_58da7"]

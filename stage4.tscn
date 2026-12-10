@@ -19,6 +19,7 @@
 [ext_resource type="Resource" uid="uid://crm1kb55h6s1i" path="res://Resources/StageData/Stage4_Loop1.tres" id="stage"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
 [ext_resource type="Script" path="res://Component/Stage/stage_supply.gd" id="supply"]
+[ext_resource type="Script" path="res://Component/Stage/stage_rush.gd" id="rush"]
 [ext_resource type="Script" uid="uid://drnphotqeaul" path="res://Component/Stage/background_tile_loop.gd" id="tile_loop"]
 
 [node name="Stage4" unique_id=1476515919 instance=ExtResource("base")]
@@ -120,6 +121,9 @@ next_arrive_time = 205.0
 [node name="EndingSequence" type="Node" parent="." index="16" unique_id=472167731]
 script = ExtResource("ending")
 union_music = ExtResource("18_kgi3d")
+
+[node name="StageRush" type="Node" parent="."]
+script = ExtResource("rush")
 
 [node name="StageSupply" type="Node" parent="."]
 script = ExtResource("supply")
