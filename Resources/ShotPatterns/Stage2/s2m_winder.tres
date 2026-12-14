@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="2"]
+
+; 2面ミラー: かすってイグナイトを稼ぐための「ゆっくりワインダー」。
+; ブラックスワンのワインダー(速い直線)と違って、遅い弾の筋が、ゆっくり左右へ振れる。
+; 筋と筋のあいだが広いので、筋に沿ってかすり続けられる。最初に自機の方へ向けて、そこから振る。
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+start_delay = 1.0
+shot_count = 28
+interval = 0.16
+loop = true
+pause = 2.4
+warning_time = 0.6
+bullet_count = 2
+spread_angle = 30.0
+aim_at_player = true
+base_angle = -15.4
+aim_once_per_burst = true
+rotate_per_shot = 2.2
+reverse_every_shots = 14
+bullet_speed = 115.0

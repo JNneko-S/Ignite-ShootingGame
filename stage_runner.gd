@@ -393,6 +393,11 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 		enemy.path_offset += view_offset
 		enemy.mirror_center_x = camera.home_x + (camera.get_screen_center_position().x - camera.global_position.x)
 
+	if event.follow_player_x:
+		var target := get_tree().get_first_node_in_group("player") as Node2D
+		if target:
+			var center_x := CameraView.visible_rect((enemy_parent if enemy_parent else get_tree().current_scene) as CanvasItem).get_center().x
+			enemy.path_offset.x += clampf(target.global_position.x - center_x, -event.follow_player_max, event.follow_player_max)
 	if not event.shot_patterns.is_empty() and not replaced:
 		for node in enemy.find_children("*", "", true, false):
 			if node is EnemyShooter:

@@ -39,6 +39,16 @@ var _part : EnemyPart
 ## 砲身を振る向き(ラジアン、親から見た角度)と、振り続ける残り時間
 var _swing_target : float = 0.0
 var _swing_left : float = 0.0
+## ビーム(BeamShooter)が砲身を動かしているあいだの、ビームの向き(ラジアン)。NAN なら動かしていない
+var _beam_angle : float = NAN
+
+## ビームを撃つ予告から撃ち終わりまで、砲身をビームの向きへ回す(BeamShooter が毎フレーム呼ぶ)
+func follow_beam(angle : float) -> void:
+	_beam_angle = angle
+
+## 砲身をビームから離す(自機を狙う動きに戻る)
+func release_beam() -> void:
+	_beam_angle = NAN
 
 func _ready() -> void:
 	rotation = deg_to_rad(rest_rotation)
@@ -63,7 +73,10 @@ func _ready() -> void:
 func _physics_process(delta : float) -> void:
 	if _part and _part.is_destroyed():
 		return # 壊れた砲台は、もう動かない
-	if _swing_left > 0.0:
+	if not is_nan(_beam_angle):
+		var target := _beam_angle - PI / 2.0 - get_parent_rotation()
+		rotation = rotate_toward(rotation, wrapf(target, rotation - PI, rotation + PI), deg_to_rad(540.0) * delta)
+	elif _swing_left > 0.0:
 		_swing_left -= delta
 		rotation = rotate_toward(rotation, _swing_target, deg_to_rad(swing_speed) * delta)
 	elif aim_at_player:

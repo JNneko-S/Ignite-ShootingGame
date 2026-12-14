@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://GameScene/Item/power_up_option.tscn" id="drop"]
+[ext_resource type="PackedScene" uid="uid://b4qrei08ew2aw" path="res://GameScene/Enemy/Ground/tank_small.tscn" id="base"]
+
+[node name="TankStopGo" instance=ExtResource("base")]
+
+[node name="GroundUnit" parent="." index="10"]
+drive_time = 2.0
+resume_after = 1.8
+fire_only_when_stopped = true
+
+[node name="ItemDrop" parent="." index="7"]
+item_scene = ExtResource("drop")
+chance = 0.08

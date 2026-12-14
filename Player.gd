@@ -271,6 +271,14 @@ func boost_rate_scale() -> float:
 func boost_power_scale() -> float:
 	return 1.0 + (BOOST_MAX_SCALE - 1.0) * float(power_boost) / BOOST_MAX
 
+## イグナイト中でないときの、ショット全体の威力の倍率。イグナイト中は、これまでの威力のまま(通常を弱くして、イグナイト中を主役にする)
+const NORMAL_SHOT_SCALE : float = 0.5
+## イグナイト中のショットの威力の倍率。これまでの「通常ショット」の威力(1.0)に対する倍率。機体ごとの Ignite Damage Scale は使わない
+const IGNITE_SHOT_SCALE : float = 1.2
+## 全機体共通: イグナイト中でなければ NORMAL_SHOT_SCALE、イグナイト中は 1
+func normal_shot_scale() -> float:
+	return 1.0 if is_igniting else NORMAL_SHOT_SCALE
+
 ## アシスト(フルパワー): ふつうのショットも、MAXイグナイト(Lv5)のときのショットにする(GameManager が入れる)
 var assist_max_shot : bool = false
 
@@ -278,9 +286,9 @@ var assist_max_shot : bool = false
 func ignite_power_scale() -> float:
 	if not is_igniting:
 		if assist_max_shot:
-			return ignite_damage_scale * max_ignite_power_scale * (max_ignite_level_power_scales[mini(max_ignite_level_power_scales.size(), power_level_cap) - 1] if not max_ignite_level_power_scales.is_empty() else 1.0)
-		return 1.0
-	return ignite_damage_scale * (max_ignite_power_scale if is_max_ignite() else 1.0) * max_ignite_level_scale()
+			return NORMAL_SHOT_SCALE * ignite_damage_scale * max_ignite_power_scale * (max_ignite_level_power_scales[mini(max_ignite_level_power_scales.size(), power_level_cap) - 1] if not max_ignite_level_power_scales.is_empty() else 1.0)
+		return NORMAL_SHOT_SCALE
+	return IGNITE_SHOT_SCALE * (max_ignite_power_scale if is_max_ignite() else 1.0) * max_ignite_level_scale()
 
 ## イグナイトの種類による威力の倍率: MAXイグナイトは、使ったレベルの Max Ignite Level Power Scales、
 ## 単押しのイグナイトは Ignite Tap Power Scale、イグナイト中でなければ 1
@@ -757,7 +765,9 @@ func _on_grazed(bullet : Area2D, density : int) -> void:
 
 ## 被弾。レベル(体力)を減らすかどうかは、damaged を受けた側(GameManager)が決める
 func _on_hurtbox_recieved_damage(_damage: int) -> void:
-	# 無敵中・死亡中・デバッグの無敵中は被弾を無視する
+	# 無敵中・死亡中・デバッグの無敵中・イグナイトの効果中は被弾を無視する
+	if is_igniting:
+		return
 	if is_invincible() or no_damage():
 		return
 	if _kurai_pending:
@@ -963,7 +973,7 @@ func add_life(amount: int = 1) -> void:
 
 # ---------------------------------------------------------------- イグナイト
 
-## 発動の効果中かどうかを切り替える(効果の開始・終了は GameManager が行う)。効果中は無敵ではない
+## 発動の効果中かどうかを切り替える(効果の開始・終了は GameManager が行う)。効果中は被弾しない(グレイズはできる)
 func set_igniting(on : bool) -> void:
 	if is_igniting == on:
 		return

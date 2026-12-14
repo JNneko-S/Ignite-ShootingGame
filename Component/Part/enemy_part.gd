@@ -197,8 +197,8 @@ func _destroy() -> void:
 ## 壊れた部位を直す(ボスの段階が変わったときなど)。HP を戻し、また撃てて、当たるようにする。
 ## 砲口の弾幕は、呼ぶ側が入れ直す(BossPhaseController が段階の弾幕に切り替える)
 func revive() -> void:
-	if not _destroyed:
-		return
+	if not _destroyed or has_meta(&"permanent_break"):
+		return # 持ち越しで壊れた部位(TrainCarryOver)は、直らない
 	_destroyed = false
 	hp = max_hp
 	if _was_lock_target:

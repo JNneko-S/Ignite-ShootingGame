@@ -49,7 +49,7 @@ signal score_changed(score : int)
 ## 縮んだあとの半径(px)。0 なら最大半径の半分
 @export var burn_final_radius : Array[float] = [0.0, 0.0, 0.0, 0.0, 150.0]
 ## 効果の時間(秒)
-@export var ignite_durations : Array[float] = [1.0, 2.0, 3.0, 4.0, 5.0]
+@export var ignite_durations : Array[float] = [1.3, 2.6, 3.9, 5.2, 6.5]
 ## 連鎖が使える、消費したレベルの数
 @export var chain_min_level : int = 5
 ## 効果が時間切れで終わったあとの無敵時間(秒)。死亡で終わったときは付かない
@@ -137,6 +137,8 @@ var ignite_activation_count : int = 0
 ## 1回の発動で戻るのは、その発動で使ったゲージの Refund Max Ratio まで
 @export var refund_per_burn : float = 0.3
 @export var refund_per_kill : float = 1.5
+## 鏡で弾を1発返すたびに戻る量(戻る総量は、下の Refund Max Ratio の上限まで)
+@export var refund_per_reflect : float = 0.15
 @export_range(0.0, 1.0, 0.05) var refund_max_ratio : float = 0.4
 var _refund_left : float = 0.0
 ## 被弾した回数(死亡に至らなかったものも含む)
@@ -257,6 +259,7 @@ func _ready() -> void:
 		score_system = get_tree().get_first_node_in_group("score_system") as ScoreSystem
 	if score_system:
 		score_system.score_changed.connect(_on_score_changed)
+	add_child.call_deferred(PlayTelemetry.new()) # 遊んだ記録(研究用。user://telemetry に書く)
 
 	_show_loop_mark()
 	# 二周目の一面など、霧を抜けずに始まるステージでも、前の周の自機と点数を引き継ぐ
@@ -327,6 +330,9 @@ func _ready() -> void:
 	player.ignite_toggled.connect(_on_ignite_toggled)
 	if player.ignite_aura:
 		player.ignite_aura.burned.connect(_on_bullet_burned)
+		player.ignite_aura.reflected.connect(func(_at : Vector2) -> void:
+			if player.is_igniting:
+				refund_ignite(refund_per_reflect)) # 鏡で返すと、ゲージが少し戻る(戻る総量は、払い戻しの上限まで)
 	if lives_label:
 		lives_label.bind(player)
 	_apply_start_assist.call_deferred()
@@ -631,7 +637,7 @@ func _start_ignite_effect(levels : int) -> void:
 	if score_system:
 		score_system.begin_burn() # 焼いた弾の数を、0 から数え直す
 		score_system.burn_item_scale = first_ignite_item_scale if ignite_activation_count == 1 else 1
-	EnemyBullet.set_chain_allowed(levels >= chain_min_level)
+	EnemyBullet.set_chain_allowed(false) # 連鎖はなし(鏡で返した向きを、そのまま読めるように)
 	player.set_igniting(true)
 	player.set_max_ignite(_max_levels if player.is_igniting else 0)
 	if player.has_method("start_sonar"):

@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://GameScene/Train/train_limited.tscn" id="base"]
+[ext_resource type="Script" path="res://Component/Beam/beam_shooter.gd" id="beam"]
+[ext_resource type="Script" path="res://Component/Rail/train_carry_over.gd" id="carry"]
+
+; 2面のボス「バクリアー[特急]」。通過列車で壊したレーザー砲台は、壊れたままで撃てない(TrainCarryOver)。
+; レーザー砲台は3門: 車体の真ん中(元からある Beam0)と、後ろの車両の左右(ここで追加)。壊した数だけ、ボス戦が楽になる。
+[node name="TrainLimitedCarry" instance=ExtResource("base")]
+
+[node name="BeamWingL" type="Node2D" parent="." index="39" node_paths=PackedStringArray("part")]
+z_index = 2
+position = Vector2(-37.6, 999.0)
+script = ExtResource("beam")
+start_angle_deg = 0.0
+aim_at_player = true
+track_deg_per_sec = 14
+sweep_deg = 80.0
+length = 1100.0
+width = 20.0
+active_from_phase = 1
+warn_time = 1.5
+fire_time = 6.5
+rest_time = 5.0
+start_delay = 2.0
+part = NodePath("../VisualRoot/Part_w3_l")
+
+[node name="BeamWingR" type="Node2D" parent="." index="40" node_paths=PackedStringArray("part")]
+z_index = 2
+position = Vector2(37.6, 999.0)
+script = ExtResource("beam")
+start_angle_deg = 0.0
+aim_at_player = true
+track_deg_per_sec = 16
+sweep_deg = 80.0
+length = 1100.0
+width = 20.0
+active_from_phase = 1
+warn_time = 1.5
+fire_time = 6.5
+rest_time = 5.0
+start_delay = 2.0
+part = NodePath("../VisualRoot/Part_w3_r")
+
+[node name="BeamC1" type="Node2D" parent="." index="41" node_paths=PackedStringArray("part")]
+z_index = 2
+script = ExtResource("beam")
+start_angle_deg = 0.0
+aim_at_player = true
+track_deg_per_sec = 18
+sweep_deg = 80.0
+length = 1100.0
+width = 20.0
+active_from_phase = 1
+warn_time = 1.5
+fire_time = 6.5
+rest_time = 5.0
+start_delay = 2.0
+part = NodePath("../VisualRoot/Part_w3_c1")
+
+[node name="TrainBossMover" parent="." index="32"]
+low_fire_limit = 1.0
+
+[node name="BeamTop" type="Node2D" parent="." index="42" node_paths=PackedStringArray("part")]
+z_index = 2
+script = ExtResource("beam")
+start_angle_deg = 0.0
+aim_at_player = true
+track_deg_per_sec = 15
+sweep_deg = 60.0
+length = 1100.0
+width = 20.0
+active_from_phase = 1
+warn_time = 1.5
+fire_time = 6.5
+rest_time = 5.0
+start_delay = 2.0
+part = NodePath("../VisualRoot/Part_m_top")
+
+[node name="TrainCarryOver" type="Node" parent="." index="43"]
+script = ExtResource("carry")
+mode = 2
+part_names = PackedStringArray("Part_w3_l", "Part_w3_r", "Part_w3_c1", "Part_m_top", "Part_m_mid")

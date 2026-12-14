@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://GameScene/Train/train_express.tscn" id="base"]
+[ext_resource type="Script" path="res://Component/Beam/beam_shooter.gd" id="beam"]
+[ext_resource type="Script" path="res://Component/Rail/train_carry_over.gd" id="carry"]
+
+; 2面: 倒さなくてよい大型列車(通過)。ゆっくりしたレーザーを撃つ砲台が3門(車体の真ん中と、後ろの車両の左右)。
+;   ・通常の弾は撃たない。レーザーだけ。時間がたつと、自分で走り去る
+;   ・砲台(部位)は、雑魚の弾を返して当てても、ショットでも壊せる。壊した砲台は、煙を出してレーザーが止まる
+;   ・壊した砲台は、ボス戦の列車へ持ち越される(TrainCarryOver)
+[node name="TrainLaserPassR" instance=ExtResource("base")]
+
+[node name="RailRider" parent="." index="25"]
+span = 3
+
+[node name="TrainBossMover" parent="." index="26"]
+low_fire_limit = 1.0
+exit_after = 34.0
+
+[node name="PartsDefeat" parent="." index="27"]
+part_hp_scale = 0.35
+
+[node name="BeamL" type="Node2D" parent="." index="30" node_paths=PackedStringArray("part")]
+z_index = 2
+position = Vector2(-1.9, 405.3)
+script = ExtResource("beam")
+start_angle_deg = 0.0
+aim_at_player = true
+track_deg_per_sec = 14
+sweep_deg = 70.0
+length = 1100.0
+width = 18.0
+warn_time = 2.0
+fire_time = 7.0
+rest_time = 4.0
+start_delay = 3.0
+part = NodePath("../VisualRoot/Part_w3_l")
+
+[node name="BeamC" type="Node2D" parent="." index="31" node_paths=PackedStringArray("part")]
+z_index = 2
+position = Vector2(-37.6, 999.0)
+script = ExtResource("beam")
+start_angle_deg = 0.0
+aim_at_player = true
+track_deg_per_sec = 16
+sweep_deg = 70.0
+length = 1100.0
+width = 18.0
+warn_time = 2.0
+fire_time = 7.0
+rest_time = 4.0
+start_delay = 3.0
+part = NodePath("../VisualRoot/Part_w3_c1")
+
+[node name="BeamR" type="Node2D" parent="." index="32" node_paths=PackedStringArray("part")]
+z_index = 2
+position = Vector2(37.6, 999.0)
+script = ExtResource("beam")
+start_angle_deg = 0.0
+aim_at_player = true
+track_deg_per_sec = 18
+sweep_deg = 60.0
+length = 1100.0
+width = 18.0
+warn_time = 2.0
+fire_time = 7.0
+rest_time = 4.0
+start_delay = 3.0
+part = NodePath("../VisualRoot/Part_w3_r")
+
+[node name="BeamT" type="Node2D" parent="." index="34" node_paths=PackedStringArray("part")]
+z_index = 2
+script = ExtResource("beam")
+start_angle_deg = 0.0
+aim_at_player = true
+track_deg_per_sec = 15
+sweep_deg = 60
+length = 1100.0
+width = 18.0
+warn_time = 2.0
+fire_time = 7.0
+rest_time = 4.0
+start_delay = 3.0
+part = NodePath("../VisualRoot/Part_m_top")
+
+[node name="BeamM" type="Node2D" parent="." index="35" node_paths=PackedStringArray("part")]
+z_index = 2
+script = ExtResource("beam")
+start_angle_deg = 0.0
+aim_at_player = true
+track_deg_per_sec = 17
+sweep_deg = 60
+length = 1100.0
+width = 18.0
+warn_time = 2.0
+fire_time = 7.0
+rest_time = 4.0
+start_delay = 3.0
+part = NodePath("../VisualRoot/Part_m_mid")
+
+[node name="TrainCarryOver" type="Node" parent="." index="36"]
+script = ExtResource("carry")
+mode = 1
+part_names = PackedStringArray("Part_w3_l", "Part_w3_r", "Part_w3_c1", "Part_m_top", "Part_m_mid")
+silence_guns = true

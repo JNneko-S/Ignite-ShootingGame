@@ -188,12 +188,12 @@ func _at(values : Array, index : int, fallback : float) -> float:
 
 ## 子機の威力の倍率(MAXイグナイト中は Ignite Option Scale 倍。単押しのイグナイト中は Ignite Tap Power Scale 倍)
 func _power() -> float:
-	return (ignite_option_scale if is_max_ignite() else 1.0) * boost_power_scale() * max_ignite_level_scale()
+	return (ignite_option_scale if is_max_ignite() else 1.0) * boost_power_scale() * max_ignite_level_scale() * normal_shot_scale()
 
 func _fire_shotgun(volley_damage : float) -> void:
 	var size := pellet_scale * (ignite_pellet_size if is_igniting else 1.0)
 	# 合計を弾に分ける(割り切れない分は、はじめの弾に1ずつ足す)。イグナイト中は Ignite Pellet Dps の火力
-	var total := maxi(roundi(volley_damage * boost_power_scale() * max_ignite_level_scale()), pellet_count) # MAXイグナイトのレベルによる倍率も掛ける
+	var total := maxi(roundi(volley_damage * boost_power_scale() * max_ignite_level_scale() * normal_shot_scale()), pellet_count) # MAXイグナイトのレベルによる倍率も掛ける
 	for i in pellet_count:
 		var each : int = total / pellet_count + (1 if i < total % pellet_count else 0)
 		var t := 0.5 if pellet_count <= 1 else float(i) / (pellet_count - 1)

@@ -10,6 +10,8 @@ class_name IgniteAura
 
 ## 焼却した弾の位置を通知する(スコア加算用)
 signal burned(bullet_position : Vector2)
+## 鏡で弾を返したときの位置(ゲージの回復用)
+signal reflected(bullet_position : Vector2)
 
 ## 反射弾の設定(フレアに触れた弾に使われる)
 @export var params : IgniteParams
@@ -52,11 +54,34 @@ var _fallback_on : bool = false
 var _radius_tween : Tween
 var _flares : Array[IgniteFlare] = []
 var _last_flare_pos : Vector2
+var _mirror_tangent : Vector2 = Vector2.ZERO
+var _prev_pos : Vector2
+## 自機の横位置の履歴(縦の跡で、どちらへ寄ったかを見る)
+const LEAN_FRAMES : int = 14
+const LEAN_MIN_PX : float = 8.0
+const VERTICAL_Y : float = 0.75 # 跡の向きの縦成分がこれ以上なら、縦の跡
+var _x_hist : Array[float] = []
+var _moving : bool = false
+
+## これより速く動いているあいだは「動いている」(px/秒)。動いている間は鏡、止まっている間は円で焼く
+const MOVING_SPEED : float = 60.0
+## 返した弾の狙いの補正の角度(度。イグナイト Lv1〜5。レベルが低いほど補正がかかりやすい)
+const ASSIST_DEG : Array[float] = [9.0, 8.0, 7.0, 6.0, 5.0]
+## 動いているあいだ、円で焼く範囲(px)。鏡をすり抜けた弾が、自機に当たらないための最後の守り
+const CORE_RADIUS : float = 26.0
+## 置いてから、自機のショットを曲げるまでの時間(ミリ秒)。自機から出たばかりのショットが、すぐ曲がらないように
+const MIRROR_MIN_AGE_MSEC : int = 150
+## 雑魚の弾を寄せる強さ(px/秒)と、寄せる横の範囲(px)
+const PULL_SPEED : float = 35.0
+const PULL_RANGE : float = 150.0
 
 ## イグナイトの円を描く重なり順。弾(5)・敵・アイテムより手前に出す(画面の光(30)・文字(40)・霧(50)よりは奥)
 @export var draw_z : int = 35
 
 func _ready() -> void:
+	var guide := MirrorGuide.new()
+	guide.aura = self
+	add_child(guide) # 鏡へ向かう弾の予告線
 	z_as_relative = false
 	z_index = draw_z # いちばん手前に出す(弾や敵の後ろに隠れないように)
 	if params == null:
@@ -147,6 +172,9 @@ func apply_level(level : int, max_radius : float, final_radius : float, duration
 		_set_radius(1.0)
 		set_deferred("monitoring", true)
 		_last_flare_pos = global_position
+		_prev_pos = global_position
+		_moving = false
+		_mirror_tangent = Vector2.ZERO # 前の発動の向きを引き継がない
 		_spawn_flare()
 		_radius_tween = create_tween()
 		_radius_tween.tween_method(_set_radius, 1.0, max_radius, expand_time)\
@@ -200,17 +228,98 @@ func _draw() -> void:
 
 # ---------------------------------------------------------------- フレア
 
-func _physics_process(_delta : float) -> void:
+func _physics_process(delta : float) -> void:
 	if not _active:
+		_prev_pos = global_position
+		_moving = false
 		return
+	# 動いているか(速さが一定以上か)。動いているあいだは鏡、止まっているあいだは円で焼く
+	var was_moving := _moving
+	_moving = global_position.distance_to(_prev_pos) / maxf(delta, 0.0001) > MOVING_SPEED
+	_prev_pos = global_position
+	if was_moving and not _moving:
+		_burn_overlapping() # 止まった: 円の中にいる弾を、まとめて焼く
 	# 動いた距離が flare_spacing を超えるたびに、フレアを置く(止まっているときは置かない)
 	if global_position.distance_to(_last_flare_pos) >= flare_spacing:
-		_last_flare_pos = global_position
 		_spawn_flare()
+		_last_flare_pos = global_position
+	_x_hist.append(global_position.x)
+	if _x_hist.size() > LEAN_FRAMES:
+		_x_hist.pop_front()
+	_bend_player_shots()
+	# 自弾による敵弾の誘導(_pull_zako_bullets)は、なくした
+
+## 動いているあいだに、焼かずに通した弾のうち、円の中にいるものを焼く
+func _burn_overlapping() -> void:
+	for area in get_overlapping_areas():
+		if area is EnemyBullet and area.burn():
+			burned.emit(area.global_position)
+
+## 自機のショットは、跡(鏡)を通ると、貫通する火の弾に変わる(曲げない。置いたばかりの跡・ビームの見えない弾は変えない)。
+## BEND_SHOTS を true にすると、変えずに、鏡に当たった角度で曲げる(前の案)
+const BEND_SHOTS : bool = false
+func _bend_player_shots() -> void:
+	if _flares.is_empty():
+		return
+	var now := GameClock.msec()
+	var reach := flare_radius_base + flare_radius_per_level * _level
+	for node in get_tree().get_nodes_in_group("player_shot"):
+		var shot := node as Bullet
+		if shot == null or shot.has_meta(&"fire_pierce"):
+			continue
+		var sprite := shot.get_node_or_null("Sprite2D") as CanvasItem
+		if sprite and not sprite.visible:
+			continue
+		if BEND_SHOTS and (shot.homing_target != null or now - int(shot.get_meta(&"mirror_msec", -1000)) < 120):
+			continue
+		for flare in _flares:
+			if not is_instance_valid(flare) or now - flare.born_msec < MIRROR_MIN_AGE_MSEC:
+				continue
+			if flare.global_position.distance_to(shot.global_position) > reach * flare.scale.x * 0.6:
+				continue
+			if not BEND_SHOTS:
+				shot.become_fire_pierce()
+				break
+			if flare.tangent == Vector2.ZERO:
+				continue
+			var bent := flare.bend(shot.global_position, shot.direction)
+			if bent != shot.direction:
+				shot.direction = bent
+				shot.rotation = bent.angle() + PI / 2.0
+				shot.set_meta(&"mirror_msec", now)
+				break
+
+## イグナイト中にショットを撃っているあいだ、雑魚の弾は、自機の前(ショットが飛ぶ筋)へ、弱く寄せられる。ボス・中ボスの弾と、撃った敵が分からない弾は寄せない
+func _pull_zako_bullets(delta : float) -> void:
+	if not Input.is_action_pressed("UI_Shoot"):
+		return # 寄せるのは、イグナイト中に、ショットを撃っているあいだだけ
+	for node in get_tree().get_nodes_in_group("enemy_bullet"):
+		var bullet := node as EnemyBullet
+		if bullet == null or not bullet.is_normal() or bullet.source_id == 0:
+			continue
+		var shooter := instance_from_id(bullet.source_id) as Enemy
+		if shooter == null or shooter.boss_reach_time >= 0.0 or shooter.is_midboss:
+			continue
+		var dx := global_position.x - bullet.global_position.x
+		if bullet.global_position.y > global_position.y - 20.0 or absf(dx) > PULL_RANGE:
+			continue
+		bullet.global_position.x += signf(dx) * minf(PULL_SPEED * delta, absf(dx))
 
 func _spawn_flare() -> void:
 	var flare := IgniteFlare.new()
 	flare.setup(params, collision_mask, flare_radius_base + flare_radius_per_level * _level, flare_life, chain_window)
+	# 鏡の向き: 自機が進んだ向き。まだ進んでいない最初の火は、前の向きを引き継ぐ(なければ鏡にならない)
+	var moved := global_position - _last_flare_pos
+	if moved.length() > 1.0:
+		_mirror_tangent = moved.normalized()
+	flare.tangent = _mirror_tangent
+	if absf(_mirror_tangent.y) >= VERTICAL_Y and _x_hist.size() >= 2:
+		var dx := global_position.x - _x_hist[0]
+		if absf(dx) >= LEAN_MIN_PX:
+			flare.lean_dir = Vector2(signf(dx), 0.0) # 縦に伸ばして、左右どちらかへ寄った
+	flare.assist_deg = ASSIST_DEG[clampi(_level - 1, 0, ASSIST_DEG.size() - 1)]
+	flare.born_msec = GameClock.msec()
+	flare.reflected.connect(func(at : Vector2) -> void: reflected.emit(at))
 	# イグナイトの円と同じく、敵・ボス・弾より手前に出す(ステージの直下に置くので、何もしないと z 0 でボスの下に隠れる)
 	flare.z_as_relative = false
 	flare.z_index = draw_z - 1
@@ -231,9 +340,12 @@ func _on_area_entered(area : Area2D) -> void:
 	if debug_log:
 		print("[IgniteAura] 入った: %s / EnemyBullet=%s / layer=%d" % [
 			area.get_path(), area is EnemyBullet, area.collision_layer])
-	# 範囲に入った敵弾は、入った瞬間に焼却する
-	if area is EnemyBullet and area.burn():
-		burned.emit(area.global_position)
+	# 範囲に入った敵弾は、入った瞬間に焼却する(動いているあいだは、自機のすぐそばに来たものだけ。あとは鏡の役目)
+	if area is EnemyBullet:
+		if _moving and global_position.distance_to(area.global_position) > CORE_RADIUS:
+			return
+		if area.burn():
+			burned.emit(area.global_position)
 
 func _debug_report() -> void:
 	await get_tree().physics_frame

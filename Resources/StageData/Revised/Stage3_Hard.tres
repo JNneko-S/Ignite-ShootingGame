@@ -18,7 +18,7 @@
 [ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="event"]
 [ext_resource type="PackedScene" uid="uid://c8ftr4trccogr" path="res://GameScene/Enemy/Zako/ignite_bait.tscn" id="e_ignite_bait"]
 [ext_resource type="PackedScene" uid="uid://clbmtdcaxjoka" path="res://GameScene/Enemy/Zako/formation.tscn" id="formation"]
-[ext_resource type="PackedScene" uid="uid://b13helhc5a70s" path="res://GameScene/Enemy/Sky/blackswan_kai.tscn" id="kai"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/blackswan_kai_parts.tscn" id="kai"]
 [ext_resource type="PackedScene" uid="uid://bnstmxoh3a3oj" path="res://GameScene/Enemy/Sky/blackswan_kai_intro.tscn" id="kai_intro"]
 [ext_resource type="PackedScene" uid="uid://361nr8hjrpn0" path="res://GameScene/Enemy/Zako/laser_drone.tscn" id="laser_drone"]
 [ext_resource type="Resource" uid="uid://byalnpdisln0b" path="res://Resources/ShotPatterns/Stage3/s3_rise_aim.tres" id="p_rise"]

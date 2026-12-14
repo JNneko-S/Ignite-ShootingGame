@@ -32,6 +32,19 @@ var _age : float = 0.0
 var _phase : float = 0.0
 var _target : Node2D
 var _retarget_in : float = 0.0
+## 鏡で反射した弾か(自動追尾せず、決まった向きにまっすぐ飛ぶ)
+var _mirror_flight : bool = false
+## 狙いの補正の角度(度。0 なら補正なし)と、今の補正の相手
+var _assist_deg : float = 0.0
+var _assist_target : Node2D
+## 鏡で返した弾の尾
+var _trail : Line2D
+const MIRROR_TRAIL_POINTS : int = 9
+## 狙いの補正で曲がる速さ(度/秒)。曲がる合計は ASSIST_TOTAL_DEG までで、気づかれない程度にする
+const ASSIST_TURN_DEG : float = 12.0
+## 補正で曲がってよい合計の角度(度)。難易度順 EASY / NORMAL / HARD / ANOTHER(HARD を基準にして、ANOTHER は HARD と同じ)
+const ASSIST_TOTAL_DEG : Array[float] = [5.0, 3.5, 2.0, 2.0]
+var _assist_left : float = -1.0
 
 # ---- 弾の動き(ShotPattern の Motion。空なら speed と accel だけで動く) ----
 var _motion : Array[BulletStep] = []
@@ -460,13 +473,36 @@ func ignite(params : IgniteParams, chain_until_msec : int, is_chain : bool = fal
 	set_deferred("collision_mask", params.ignited_collision_mask)
 	set_deferred("monitoring", true)
 
+## 鏡で反射する: 鏡の面に垂直に(入射角に関係なく)跳ね返り、そのまままっすぐ飛ぶ(自動追尾なし。連鎖もしない)。
+## normal: 鏡の面の向き(弾のいる側を向いた、長さ 1 の向き)
+func mirror_reflect(params : IgniteParams, normal : Vector2, assist_deg : float = 0.0) -> void:
+	if _state != BulletState.NORMAL:
+		return
+	_assist_deg = assist_deg
+	_assist_left = ASSIST_TOTAL_DEG[clampi(DifficultyTuning.chosen(), 0, ASSIST_TOTAL_DEG.size() - 1)]
+	_start_mirror_trail()
+	_drop_breakable() # 返した弾は、もう壊せない
+	_state = BulletState.IGNITED
+	_mirror_flight = true
+	_params = params
+	_age = 0.0
+	damage_source_type = DamageSourceType.Player
+	damage = params.base_damage
+	modulate = params.direct_color
+	direction = normal # 入射角に関係なく、鏡の面にまっすぐ(垂直に)返す。跡の向きだけで返る向きが決まる
+	rotation = direction.angle() + PI / 2.0
+	remove_from_group("enemy_bullet")
+	set_deferred("collision_layer", params.ignited_collision_layer)
+	set_deferred("collision_mask", params.ignited_collision_mask)
+	set_deferred("monitoring", true)
+
 func _on_area_entered(area : Area2D) -> void:
 	if HitOrder.defer(_on_area_entered, self, area):
 		return # 同じフレームの当たりは、まとめて決まった順番で処理する(リプレイがずれないように)
 	match _state:
 		BulletState.IGNITED:
-			# 連鎖: 反射弾が他の敵弾に触れたら反射させる(連鎖が許可されている間のみ)
-			if not _chain_allowed or not _params.chain_enabled:
+			# 連鎖: 反射弾が他の敵弾に触れたら反射させる(連鎖が許可されている間のみ。鏡で返した弾は連鎖しない)
+			if _mirror_flight or not _chain_allowed or not _params.chain_enabled:
 				return
 			if GameClock.msec() > _chain_until_msec:
 				return
@@ -537,7 +573,67 @@ func _begin_step(index : int) -> void:
 	direction = Vector2.from_angle(heading)
 	rotation = heading + PI / 2.0
 
+## 鏡で返した弾に、短い尾(トレイル)をつける。飛んでいるのが分かりやすいように
+func _start_mirror_trail() -> void:
+	_trail = Line2D.new()
+	_trail.top_level = true # 弾と一緒に動かさず、通った場所に残す
+	_trail.z_index = 4
+	_trail.width = 7.0
+	_trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1.0, 0.55, 0.15, 0.0))
+	fade.set_color(1, Color(1.0, 0.85, 0.45, 0.9))
+	_trail.gradient = fade
+	var taper := Curve.new()
+	taper.add_point(Vector2(0.0, 0.1))
+	taper.add_point(Vector2(1.0, 1.0))
+	_trail.width_curve = taper
+	add_child(_trail)
+	add_child(MirrorFx.make_embers(true))
+	add_child(MirrorFx.make_halo(44.0, 0.85))
+
+func _update_mirror_trail() -> void:
+	if _trail == null:
+		return
+	_trail.add_point(global_position)
+	while _trail.get_point_count() > MIRROR_TRAIL_POINTS:
+		_trail.remove_point(0)
+
+## 狙いの補正: 向いている先の、補正の角度の中にいる、いちばん近い敵(いなければ null)
+func _find_assist_target() -> Node2D:
+	var best : Node2D = null
+	var best_d := INF
+	var limit := deg_to_rad(_assist_deg)
+	for enemy in EnemyPart.targets(get_tree()):
+		var to := enemy.global_position - global_position
+		if absf(direction.angle_to(to)) > limit:
+			continue
+		var d := to.length_squared()
+		if d < best_d:
+			best_d = d
+			best = enemy
+	return best
+
 func _move_ignited(delta : float) -> void:
+	if _mirror_flight:
+		_age += delta
+		# 狙いの補正: 補正の角度の中に敵がいるあいだだけ、その敵へ少し曲がる(角度は、レベルが低いほど広い)
+		if _assist_deg > 0.0:
+			_retarget_in -= delta
+			if _retarget_in <= 0.0 or not is_instance_valid(_assist_target) or not _assist_target.is_inside_tree():
+				_assist_target = _find_assist_target()
+				_retarget_in = 0.1
+			if is_instance_valid(_assist_target):
+				var want := direction.angle_to(global_position.direction_to(_assist_target.global_position))
+				if absf(want) <= deg_to_rad(_assist_deg):
+					var max_turn := minf(deg_to_rad(ASSIST_TURN_DEG) * delta, deg_to_rad(_assist_left))
+					var turn := clampf(want, -max_turn, max_turn)
+					_assist_left -= rad_to_deg(absf(turn))
+					direction = direction.rotated(turn)
+					rotation = direction.angle() + PI / 2.0
+		global_position += direction * _params.reflect_speed * delta
+		_update_mirror_trail()
+		return
 	_age += delta
 	_retarget_in -= delta
 	if _retarget_in <= 0.0 or not is_instance_valid(_target):

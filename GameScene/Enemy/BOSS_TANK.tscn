@@ -102,11 +102,8 @@
 [ext_resource type="Resource" uid="uid://k627q63fcwa2" path="res://Resources/ShotPatterns/Boss/Tank/SubShotEasy.tres" id="t_sub_easy"]
 [ext_resource type="Resource" uid="uid://ba7h4uf1jak66" path="res://Resources/ShotPatterns/Boss/Tank/WashingMachine.tres" id="t_washer"]
 
-[sub_resource type="RectangleShape2D" id="hurt_shape"]
-size = Vector2(65, 80)
-
-[sub_resource type="RectangleShape2D" id="hull_shape"]
-size = Vector2(93, 280)
+[sub_resource type="CircleShape2D" id="hurt_shape"]
+radius = 58.0
 
 [sub_resource type="Resource" id="main_p1"]
 script = ExtResource("shooter_phase")
@@ -449,12 +446,8 @@ boss_modulate = Color(1, 0.5, 0.45, 1)
 visible = false
 
 [node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="0" unique_id=38672095]
-position = Vector2(0, -107)
+position = Vector2(0, -66)
 shape = SubResource("hurt_shape")
-
-[node name="HullShape" type="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(1184106570) index="2" unique_id=301000230]
-position = Vector2(0, 5)
-shape = SubResource("hull_shape")
 
 [node name="HPComponent" parent="." index="3" unique_id=2079593739]
 max_hp = 30000

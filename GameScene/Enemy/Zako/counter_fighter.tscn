@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://clbmtdcaxjoka" path="res://GameScene/Enemy/Zako/formation.tscn" id="base"]
+[ext_resource type="Script" path="res://Component/Enemy/death_return_fire.gd" id="ret"]
+
+[node name="CounterFighter" instance=ExtResource("base")]
+
+[node name="Sprite2D" parent="." index="0"]
+modulate = Color(1, 0.65, 0.4, 1)
+
+[node name="DeathReturnFire" type="Node" parent="." index="10"]
+script = ExtResource("ret")

@@ -59,11 +59,14 @@ var _base_x : float = NAN # 揺れの中心。最初の物理フレームで、�
 var _phase : float = 0.0
 var _done : bool = false
 var _magnet_speed : float = 0.0 # 吸い寄せの今の速さ(0 なら吸い寄せていない)
+## イグナイト中に出たものは、離れていても自動で自機へ吸い寄せられる
+var _auto_collect : bool = false
 
 @onready var _sprite : Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 
 func _ready() -> void:
 	add_to_group("power_up_item")
+	_auto_collect = _spawned_while_igniting()
 	z_as_relative = false
 	z_index = 3 # 敵弾(5)より奥に描く(アイテムで弾が隠れないように)
 	_rise = maxf(_rise, pop_speed)
@@ -105,11 +108,11 @@ func _physics_process(delta : float) -> void:
 	if is_nan(_base_x):
 		_base_x = global_position.x
 	# 自機が近くにいたら、吸い寄せられて拾われる(一度寄りはじめたら、離れても追いかける)
-	if _age >= pickup_delay and magnet_radius > 0.0:
+	if _age >= pickup_delay and (magnet_radius > 0.0 or _auto_collect):
 		var near := get_tree().get_first_node_in_group("player") as Player
 		if near and near.visible and near._is_alive:
 			var distance := global_position.distance_to(near.global_position)
-			if _magnet_speed > 0.0 or distance <= magnet_radius:
+			if _auto_collect or _magnet_speed > 0.0 or distance <= magnet_radius:
 				_magnet_speed = minf(_magnet_speed + magnet_accel * delta, magnet_max_speed)
 				global_position = global_position.move_toward(near.global_position, _magnet_speed * delta)
 				_base_x = global_position.x
@@ -186,3 +189,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 10.0, Color(color, 0.25))
 	draw_rect(Rect2(-6, -5, 12, 10), color)
 	draw_rect(Rect2(-6, -5, 12, 10), Color.WHITE, false, 1.0)
+
+func _spawned_while_igniting() -> bool:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	return player != null and player.is_igniting

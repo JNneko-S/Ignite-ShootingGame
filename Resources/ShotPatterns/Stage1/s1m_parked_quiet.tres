@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Tank_Aim.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+start_delay = 4.0
+pause = 6.5
+bullet_count = 2
+spread_angle = 24.0
+aim_at_player = true
+bullet_speed = 105.0

@@ -257,8 +257,23 @@ func current_ignite_multiplier() -> float:
 # ---------------------------------------------------------------- 撃破
 
 ## Enemy._die から呼ばれる
-## 二周目(ANOTHER 以外)で、倒した敵が一周目より多く落とすスコアアイテムの数(最小, 最大)
-const LOOP2_EXTRA_ITEMS := Vector2i(2, 5)
+## イグニッションボーナス: イグナイトで倒した敵の点にかかる上乗せの割合(0.25 = +25%)
+@export var ignition_bonus_rate : float = 0.25
+## 一周目: イグナイトで倒した敵が、よけいに落とすスコアアイテムの数(最小, 最大)
+const IGNITE_EXTRA_ITEMS := Vector2i(1, 2)
+## 二周目(ANOTHER 以外): ふつうに倒すと常に +1 個、イグナイトで倒すと +2〜+3 個
+const LOOP2_PLAIN_EXTRA_ITEMS := 1
+const LOOP2_IGNITE_EXTRA_ITEMS := Vector2i(2, 3)
+
+## 倒したときに、基本の数にさらに足すスコアアイテムの数
+func _extra_kill_items(ignited : bool) -> int:
+	if RunConfig.second_round():
+		if ignited:
+			return randi_range(LOOP2_IGNITE_EXTRA_ITEMS.x, LOOP2_IGNITE_EXTRA_ITEMS.y)
+		return LOOP2_PLAIN_EXTRA_ITEMS
+	if ignited:
+		return randi_range(IGNITE_EXTRA_ITEMS.x, IGNITE_EXTRA_ITEMS.y)
+	return 0
 const _UnionWhisper := preload("res://Component/Stage/union_whisper.gd")
 
 func on_enemy_killed(enemy : Enemy) -> void:
@@ -297,8 +312,10 @@ func on_enemy_killed(enemy : Enemy) -> void:
 	# 点はその場で入らず、アイテムになって落ちる(種類は敵による。大きい敵ほど数が多い)
 	var kind := _kill_item_kind(enemy, reward)
 	var item_count := _kill_item_count(kind, reward)
-	if RunConfig.second_round():
-		item_count += randi_range(LOOP2_EXTRA_ITEMS.x, LOOP2_EXTRA_ITEMS.y) # 二周目は、アイテムが多く出る(点の合計は同じ)
+	var ignited := enemy.ignite_kill or enemy.killed_by_reflect
+	if ignited:
+		points *= 1.0 + ignition_bonus_rate # イグニッションボーナス: イグナイトで倒すと点が増える
+	item_count += _extra_kill_items(ignited)
 	spawn_items(enemy.global_position, roundi(points), item_count, 1.0, kind)
 	# イグナイトの発動中に倒すと、さらにボーナスのアイテムが出る敵がいる
 	if reward.ignite_kill_bonus > 0 and ignite_multiplier > 1.0:
@@ -356,7 +373,7 @@ func _drop_boss_items(at : Vector2, bonus : int) -> void:
 		items.append_array(spawn_items(at, boss_large_item_value * ignite_uses, ignite_uses, 1.8, ScoreItem.Kind.LARGE))
 	var small_items := boss_small_items
 	if RunConfig.second_round():
-		small_items += randi_range(LOOP2_EXTRA_ITEMS.x, LOOP2_EXTRA_ITEMS.y)
+		small_items += LOOP2_PLAIN_EXTRA_ITEMS
 	if small_items > 0:
 		items.append_array(spawn_items(at, boss_small_item_value * small_items, small_items, 2.4))
 	await get_tree().create_timer(boss_drop_collect_delay, false).timeout

@@ -15,7 +15,7 @@ class_name IgniteParams
 
 @export_group("軌道")
 ## 反射弾の速度(px/秒)
-@export var reflect_speed : float = 420.0
+@export var reflect_speed : float = 210.0
 ## 敵へ向きを変える速さ(度/秒)。最初は緩やかで、弧を描く
 @export var turn_rate_deg : float = 120.0
 ## 時間とともに旋回が鋭くなる量(度/秒²)。いずれ必ず敵に当たるようにする

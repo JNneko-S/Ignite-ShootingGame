@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Tank_Aim.tscn" id="2"]
+
+; 2面ミラー: 雑魚のごく簡単な弾。自機狙いの1発だけを、間をあけて撃つ
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+start_delay = 1.2
+pause = 2.6
+bullet_count = 1
+aim_at_player = true
+bullet_speed = 90.0

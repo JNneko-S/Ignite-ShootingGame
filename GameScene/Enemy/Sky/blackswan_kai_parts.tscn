@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/blackswan_kai.tscn" id="base"]
+[ext_resource type="Script" path="res://Component/Part/enemy_part.gd" id="part"]
+[ext_resource type="Script" path="res://Component/Hurtbox/Hurtbox.gd" id="hurtbox"]
+
+[sub_resource type="CircleShape2D" id="core_shape"]
+radius = 22.0
+
+[sub_resource type="RectangleShape2D" id="wing_shape"]
+size = Vector2(58, 72)
+
+[sub_resource type="CircleShape2D" id="engine_shape"]
+radius = 17.0
+
+; 3面ボス「ブラックスワン -改-」の、部位破壊版。
+;   本体(Enemy の Hurtbox)は、中心のコアだけ。コアへの攻撃が、そのまま本体への攻撃になる
+;   部位(主翼 L/R・エンジン L/R)は、それぞれ HP を持ち、壊せる。部位に入ったダメージの一部(Damage To Body)は本体にも入る
+;   翼の先の砲台(WingTurretL/R)は、元のまま
+[node name="BlackSwanKaiParts" instance=ExtResource("base")]
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+position = Vector2(0, -8)
+shape = SubResource("core_shape")
+
+[node name="WingLPart" type="Node2D" parent="." index="30"]
+z_index = 2
+position = Vector2(-72, 18)
+script = ExtResource("part")
+max_hp = 3500
+damage_to_body = 0.25
+break_score = 2000
+break_items = 8
+destroyed_look = 1
+
+[node name="Mark" type="Line2D" parent="WingLPart" index="0"]
+points = PackedVector2Array(-29, -36, 29, -36, 29, 36, -29, 36, -29, -36)
+width = 1.5
+default_color = Color(1, 0.55, 0.3, 0.3)
+
+[node name="Hurtbox" type="Area2D" parent="WingLPart" index="1"]
+collision_layer = 64
+collision_mask = 8
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WingLPart/Hurtbox" index="0"]
+shape = SubResource("wing_shape")
+
+[node name="Timer" type="Timer" parent="WingLPart/Hurtbox" index="1"]
+wait_time = 0.2
+one_shot = true
+
+[node name="WingRPart" type="Node2D" parent="." index="31"]
+z_index = 2
+position = Vector2(72, 18)
+script = ExtResource("part")
+max_hp = 3500
+damage_to_body = 0.25
+break_score = 2000
+break_items = 8
+destroyed_look = 1
+
+[node name="Mark" type="Line2D" parent="WingRPart" index="0"]
+points = PackedVector2Array(-29, -36, 29, -36, 29, 36, -29, 36, -29, -36)
+width = 1.5
+default_color = Color(1, 0.55, 0.3, 0.3)
+
+[node name="Hurtbox" type="Area2D" parent="WingRPart" index="1"]
+collision_layer = 64
+collision_mask = 8
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WingRPart/Hurtbox" index="0"]
+shape = SubResource("wing_shape")
+
+[node name="Timer" type="Timer" parent="WingRPart/Hurtbox" index="1"]
+wait_time = 0.2
+one_shot = true
+
+[node name="EngineLPart" type="Node2D" parent="." index="32"]
+z_index = 2
+position = Vector2(-59, 108)
+script = ExtResource("part")
+max_hp = 2400
+damage_to_body = 0.25
+break_score = 1500
+break_items = 6
+destroyed_look = 1
+
+[node name="Mark" type="Line2D" parent="EngineLPart" index="0"]
+points = PackedVector2Array(-17, 0, -12, -12, 0, -17, 12, -12, 17, 0, 12, 12, 0, 17, -12, 12, -17, 0)
+width = 1.5
+default_color = Color(1, 0.55, 0.3, 0.3)
+
+[node name="Hurtbox" type="Area2D" parent="EngineLPart" index="1"]
+collision_layer = 64
+collision_mask = 8
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EngineLPart/Hurtbox" index="0"]
+shape = SubResource("engine_shape")
+
+[node name="Timer" type="Timer" parent="EngineLPart/Hurtbox" index="1"]
+wait_time = 0.2
+one_shot = true
+
+[node name="EngineRPart" type="Node2D" parent="." index="33"]
+z_index = 2
+position = Vector2(56, 108)
+script = ExtResource("part")
+max_hp = 2400
+damage_to_body = 0.25
+break_score = 1500
+break_items = 6
+destroyed_look = 1
+
+[node name="Mark" type="Line2D" parent="EngineRPart" index="0"]
+points = PackedVector2Array(-17, 0, -12, -12, 0, -17, 12, -12, 17, 0, 12, 12, 0, 17, -12, 12, -17, 0)
+width = 1.5
+default_color = Color(1, 0.55, 0.3, 0.3)
+
+[node name="Hurtbox" type="Area2D" parent="EngineRPart" index="1"]
+collision_layer = 64
+collision_mask = 8
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EngineRPart/Hurtbox" index="0"]
+shape = SubResource("engine_shape")
+
+[node name="Timer" type="Timer" parent="EngineRPart/Hurtbox" index="1"]
+wait_time = 0.2
+one_shot = true

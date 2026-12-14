@@ -33,6 +33,12 @@ class_name BeamShooter
 @export var part : EnemyPart
 ## オンなら、撃ち始める向きを自機の方にする(Start Angle Deg は、自機の方からのずれ)。太くすれば極太の光線になる
 @export var aim_at_player : bool = false
+## 0 より大きければ、撃っているあいだ、ビームが自機の方へこの速さ(度/秒)で向きを変え続ける(Sweep Deg の薙ぎ払いの代わり)。
+## 横の画面へ逃げても、ビームが追ってくる。遅いので、動き続ければ避けられる
+@export var track_deg_per_sec : float = 0.0
+## 追うときの慣性。Track Stiffness が大きいほど強く自機の方へ引かれ、Track Damping が小さいほど、自機を通り過ぎてからゆっくり戻ってくる(行き過ぎる)
+@export var track_stiffness : float = 0.9
+@export var track_damping : float = 0.5
 ## オンなら、二周目(RunConfig.loop が 2 以上)のときだけ撃つ
 @export var loop2_only : bool = false
 ## 0 以上なら、ボスのこの段階より後では撃たない(Active From Phase〜この段階のあいだだけ撃つ)
@@ -49,6 +55,8 @@ var _shape : CollisionShape2D
 var _angle : float = 0.0
 var _time : float = 0.0
 var _serial : int = 0
+var _ang_vel : float = 0.0 # 追っているときの、ビームの回る速さ(ラジアン/秒)
+var _muzzle : Node2D # 砲台の砲口(Muzzle)。あれば、ビームは砲口の先から出る
 
 func _ready() -> void:
 	# 敵のレーザーは、列車や敵の絵より手前に描く(弾と同じ高さ)。外から Z を決めてあるときは、それに従う
@@ -134,6 +142,7 @@ var _silenced : bool = false
 
 ## 撃つのをやめる
 func stop_beam() -> void:
+	_aim_turret(false)
 	_serial += 1
 	state = BeamState.IDLE
 	if _body:
@@ -143,6 +152,7 @@ func stop_beam() -> void:
 
 func _fire_once(serial : int) -> void:
 	_angle = deg_to_rad(start_angle_deg)
+	_ang_vel = 0.0
 	if aim_at_player:
 		var player := get_tree().get_first_node_in_group("player") as Node2D
 		if player:
@@ -189,10 +199,13 @@ func _can_fire() -> bool:
 func _process(delta : float) -> void:
 	# 撃つ位置は、砲台(Part)の位置に合わせる(列車が動いても、砲台から出る)
 	if part and is_instance_valid(part):
-		global_position = part.global_position
+		if _muzzle == null or not is_instance_valid(_muzzle):
+			_muzzle = part.find_child("Muzzle", true, false) as Node2D
+		global_position = _muzzle.global_position if _muzzle else part.global_position
 	if state == BeamState.IDLE:
 		if _body and _body.visible:
 			_body.visible = false
+		_aim_turret(false)
 		return
 	_time += delta
 	if _part_destroyed() or (_owner_enemy() and _owner_enemy().hp_component.hp <= 0) or TrainBossMover.holds_fire(_owner_enemy()) or EnemyShooter.is_holding_fire() or not _in_view_height():
@@ -201,9 +214,19 @@ func _process(delta : float) -> void:
 			_loop()
 		return
 	if state == BeamState.FIRE:
-		var speed := deg_to_rad(sweep_deg) / maxf(fire_time, 0.01)
-		_angle += speed * delta * (1.0 if clockwise else -1.0) # 画面は y が下なので、角度が増えると時計回り
+		if track_deg_per_sec > 0.0:
+			var player := get_tree().get_first_node_in_group("player") as Node2D
+			if player:
+				var diff := angle_difference(_angle, (player.global_position - global_position).angle())
+				_ang_vel += (track_stiffness * diff - track_damping * _ang_vel) * delta
+				var cap := deg_to_rad(track_deg_per_sec)
+				_ang_vel = clampf(_ang_vel, -cap, cap)
+				_angle += _ang_vel * delta
+		else:
+			var speed := deg_to_rad(sweep_deg) / maxf(fire_time, 0.01)
+			_angle += speed * delta * (1.0 if clockwise else -1.0) # 画面は y が下なので、角度が増えると時計回り
 	_hitbox.global_rotation = _angle
+	_aim_turret(true)
 	_update_cut()
 	_update_body()
 	queue_redraw()
@@ -228,6 +251,18 @@ func _draw() -> void:
 		var flick := 0.8 + 0.4 * sin(_time * 60.0)
 		draw_circle(end, w * 1.4 * flick, Color(color, 0.45))
 		draw_circle(end, w * 0.8 * flick, Color(1.0, 0.95, 0.85, 0.9))
+
+## 砲台の砲身を、ビームの向きへ回す(撃っていないときは離す)
+func _aim_turret(on : bool) -> void:
+	if part == null or not is_instance_valid(part):
+		return
+	var turret := part.find_child("Turret", true, false) as Turret
+	if turret == null:
+		return
+	if on:
+		turret.follow_beam(_angle)
+	else:
+		turret.release_beam()
 
 ## 撃つ位置の高さが、画面の中か(画面の上下の外にいるときは撃たない)
 func _in_view_height() -> bool:
@@ -275,6 +310,9 @@ func _update_cut() -> void:
 	cut_length = cut
 	if _shape and _shape.shape is RectangleShape2D:
 		var rect := _shape.shape as RectangleShape2D
+		# 当たり判定の太さは、見た目の光が太くなるのに合わせる(予告の細い線のあいだは、判定なし)
+		var grow := clampf(_time / 0.12, 0.0, 1.0) if state == BeamState.FIRE else 0.0
+		rect.size.y = maxf(width * 1.2 * grow, 1.0)
 		rect.size.x = maxf(cut, 1.0)
 		_shape.position = Vector2(cut * 0.5, 0.0)
 	if cut < length - 0.5:

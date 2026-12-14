@@ -43,6 +43,9 @@ class_name SpawnEvent
 @export var offset_step : Vector2 = Vector2.ZERO
 ## 左右反転して動く
 @export var mirror_x : bool = false
+## オンにすると、出てくる位置の横を、出る瞬間の自機の横位置に合わせる(自機の上から出てくる)。ずれる量は Follow Player Max まで
+@export var follow_player_x : bool = false
+@export var follow_player_max : float = 130.0
 ## true なら、1体おきに左右反転する(左右対称のペアになる)
 @export var alternate_mirror : bool = false
 ## カメラが横に動くステージ(StageCamera)で、どの画面の座標として出すか。

@@ -208,6 +208,8 @@ func _die() -> void:
 		close_kill = score_system.is_close_kill(self)
 		ignite_kill = score_system.is_ignite_kill()
 	died.emit(self)
+	if is_midboss and boss_reach_time < 0.0:
+		_take_down_nearby_zako()
 	HazardRank.on_enemy_killed(self) # ANOTHER: 撃破数・中ボスで、ランクが上がる
 	get_tree().call_group("score_system", "on_enemy_killed", self)
 	# イグナイト中に雑魚・小ボスを倒した: その敵が撃った弾が、スコアアイテムになる(ボス・中ボスは撃破の演出で弾が消える)
@@ -233,6 +235,23 @@ func _die() -> void:
 	if stay:
 		return
 	queue_free()
+
+## 中ボスが倒されたとき、周りにいる雑魚も道連れに倒れる(それぞれ、ふつうに倒したときと同じにスコアアイテムを落とす)。
+## 中心から遠いものほど、少し遅れて倒れる(連鎖して見える)。ボス・中ボスと、時間切れで帰る敵は対象外
+const MIDBOSS_CHAIN_RADIUS : float = 260.0
+func _take_down_nearby_zako() -> void:
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var other := node as Enemy
+		if other == null or other == self or other._is_dead or other.is_midboss or other.boss_reach_time >= 0.0:
+			continue
+		if other.has_meta(&"retreating") or other.has_meta(&"self_destruct"):
+			continue
+		var distance := global_position.distance_to(other.global_position)
+		if distance > MIDBOSS_CHAIN_RADIUS:
+			continue
+		get_tree().create_timer(distance / 1500.0, false).timeout.connect(func() -> void:
+			if is_instance_valid(other) and not other._is_dead and other.hp_component:
+				other.hp_component.apply_damage(maxi(other.hp_component.hp, 1)))
 
 ## 残骸になる: 絵を替え、当たり判定と砲口を止め、敵や待機の印から外れる
 func _become_wreck() -> void:

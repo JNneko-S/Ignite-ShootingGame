@@ -89,6 +89,7 @@ func _ready() -> void:
 	z_as_relative = false
 	z_index = draw_z
 	add_to_group("score_item")
+	_forced = _spawned_while_igniting()
 	_sprite.hframes = maxi(hframes, 1)
 	_sprite.frame = randi() % _sprite.hframes
 
@@ -180,3 +181,8 @@ func _end_hold() -> void:
 	if _sprite:
 		_sprite.position = Vector2.ZERO
 		_sprite.modulate.a = 1.0
+
+## イグナイト中に出たアイテムは、離れていても自動で自機へ吸い寄せられる
+func _spawned_while_igniting() -> bool:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	return player != null and player.is_igniting

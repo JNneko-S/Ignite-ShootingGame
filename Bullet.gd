@@ -83,6 +83,22 @@ func _on_damage_dealt(_hurtbox : Hurtbox) -> void:
 	set_physics_process(false)
 	queue_free()
 
+## イグナイトの跡(鏡)を通った: 当たっても消えずに、貫通する火の弾になる
+func become_fire_pierce() -> void:
+	if pierce or has_meta(&"fire_pierce"):
+		return
+	set_meta(&"fire_pierce", true)
+	pierce = true
+	if damage_dealt.is_connected(_on_damage_dealt):
+		damage_dealt.disconnect(_on_damage_dealt)
+	if damage_dealt.is_connected(_on_homing_hit):
+		damage_dealt.disconnect(_on_homing_hit)
+	modulate = Color(1.7, 0.95, 0.45) # 火の色
+	damage_dealt.connect(func(_h : Hurtbox) -> void: MirrorFx.melt(get_tree(), global_position)) # 当たった所が融ける
+	_start_fire_trail()
+	MirrorFx.heat_up(self) # 加熱されて、白熱 → 火の色へ。火の粉が散る
+	MirrorFx.pierce(get_tree(), global_position)
+
 ## ロックショットにする。相手を追いかけて曲がり、当たったら消える(通り抜けて何度も当たらないように)
 func set_homing(target : Node2D, turn_rate : float) -> void:
 	homing_target = target
@@ -95,6 +111,7 @@ func _on_homing_hit(_hurtbox : Hurtbox) -> void:
 	queue_free()
 
 func _physics_process(delta : float) -> void:
+	_update_fire_trail()
 	if life > 0.0:
 		life -= delta
 		if life <= 0.0:
@@ -114,3 +131,32 @@ func _physics_process(delta : float) -> void:
 		else:
 			homing_target = null # 相手が倒れたら、そのまままっすぐ飛ぶ
 	global_position += direction * speed * delta
+
+## 貫通する火の弾の尾。飛んでいるのが分かりやすいように
+const FIRE_TRAIL_POINTS : int = 8
+var _fire_trail : Line2D
+
+func _start_fire_trail() -> void:
+	_fire_trail = Line2D.new()
+	_fire_trail.top_level = true # 弾と一緒に動かさず、通った所に残す
+	_fire_trail.z_index = 4
+	_fire_trail.width = 9.0
+	_fire_trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1.0, 0.5, 0.1, 0.0))
+	fade.set_color(1, Color(1.0, 0.85, 0.4, 0.85))
+	_fire_trail.gradient = fade
+	var taper := Curve.new()
+	taper.add_point(Vector2(0.0, 0.1))
+	taper.add_point(Vector2(1.0, 1.0))
+	_fire_trail.width_curve = taper
+	add_child(_fire_trail)
+	add_child(MirrorFx.make_embers(false))
+	add_child(MirrorFx.make_halo(34.0, 0.7))
+
+func _update_fire_trail() -> void:
+	if _fire_trail == null:
+		return
+	_fire_trail.add_point(global_position)
+	while _fire_trail.get_point_count() > FIRE_TRAIL_POINTS:
+		_fire_trail.remove_point(0)
