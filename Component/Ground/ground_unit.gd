@@ -252,7 +252,14 @@ func _process(delta : float) -> void:
 	if not driving and not _dead and drive_speed > 0.0 and _inside_solid():
 		driving = true # くぐれない物(止まっているボスの姿など)の下: 横へ抜けるまで走る
 	var speed := 0.0
-	if driving:
+	# 止まったままの戦車(Drive Speed 0)が、屋根やくぐれない物の下に入ってしまった: 横へ走って抜け出す
+	# (下にいるあいだは弾が当たらないので、そのままだと倒せない)
+	if not driving and not _dead and drive_speed <= 0.0 and keep_off_roof \
+			and GroundObstacles.is_blocked(get_tree(), _enemy.global_position, obstacle_alpha):
+		driving = true
+		_heading = _escape_direction(true)
+		speed = SOLID_ESCAPE_SPEED
+	elif driving:
 		speed = _steer(delta)
 	if _ground:
 		if speed > 0.0:
@@ -350,17 +357,20 @@ func _inside_solid() -> bool:
 	return not _dead and GroundObstacles.is_solid(get_tree(), _enemy.global_position, obstacle_alpha)
 
 ## くぐれない物の下から、横へ抜け出す向き(左右のうち近く空いているほう。同じなら画面の真ん中へ向かうほう)
-func _escape_direction() -> Vector2:
+## roof なら、くぐれない物だけでなく、屋根(弾が当たらなくなる物)の下からも抜け出す向きを探す
+func _escape_direction(roof : bool = false) -> Vector2:
 	var tree := get_tree()
+	var blocked := func(point : Vector2) -> bool:
+		return GroundObstacles.is_blocked(tree, point, obstacle_alpha) if roof else GroundObstacles.is_solid(tree, point, obstacle_alpha)
 	var pos := _enemy.global_position
 	var view := CameraView.visible_rect(_enemy)
 	var left := INF
 	var right := INF
 	var d := SOLID_ESCAPE_STEP
 	while d <= SOLID_ESCAPE_REACH and (left == INF or right == INF):
-		if left == INF and pos.x - d >= view.position.x and not GroundObstacles.is_solid(tree, pos + Vector2(-d, 0.0), obstacle_alpha):
+		if left == INF and pos.x - d >= view.position.x and not blocked.call(pos + Vector2(-d, 0.0)):
 			left = d
-		if right == INF and pos.x + d <= view.end.x and not GroundObstacles.is_solid(tree, pos + Vector2(d, 0.0), obstacle_alpha):
+		if right == INF and pos.x + d <= view.end.x and not blocked.call(pos + Vector2(d, 0.0)):
 			right = d
 		d += SOLID_ESCAPE_STEP
 	if left == right:
