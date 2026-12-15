@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
 [ext_resource type="PackedScene" uid="uid://dro6tqpru25cy" path="res://GameScene/Enemy/BOSS_TANK.tscn" id="boss_tank"]
 [ext_resource type="Script" uid="uid://d22cluekqj0ou" path="res://Component/Boss/parked_boss_decoy.gd" id="parked_decoy"]
-[ext_resource type="Resource" uid="uid://c8fe0hk3o0kc5" path="res://Resources/StageData/Stage1TankRush.tres" id="stage"]
+[ext_resource type="Resource" path="res://Resources/StageData/Stage1Mirror.tres" id="stage"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
 
 [node name="ScrollTest" unique_id=2065326320 instance=ExtResource("base")]

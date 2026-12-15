@@ -416,7 +416,7 @@ func _apply_start_assist() -> void:
 	if RunConfig.has_assist(RunConfig.ASSIST_IGNITE_MAX):
 		ignite.add_value(ignite.max_value())
 
-## 被弾: ゲージ(体力)が減る。0未満になったら死亡
+## 被弾: 一撃で撃墜(残機が減る)。イグナイトのゲージは体力ではないので、減らさない
 func _on_player_damaged() -> void:
 	if RunConfig.has_assist(RunConfig.ASSIST_INVINCIBLE):
 		return # アシスト(無敵): 当たっても、ゲージは減らず、撃墜されない
@@ -426,7 +426,7 @@ func _on_player_damaged() -> void:
 	player.reset_shot_power()
 	var level_before := ignite.level
 	var progress_before := ignite.ratio() # 被弾したときのレベル内の進捗(アイテムの量に使う)
-	var dead := ignite.on_miss()
+	var dead := true # ゲージは体力にしない: どのレベルでも、当たれば撃墜
 	if debug_ignite:
 		print("[Ignite] 被弾 Lv%d → %s" % [level_before, "死亡" if dead else "Lv%d" % ignite.level])
 	if score_system:

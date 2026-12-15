@@ -11,7 +11,7 @@ const ROWS : Array = [
 	[RunConfig.ASSIST_LOOP2, "二周目からスタート", "一周目を飛ばして、二周目の一面から出撃する。\n実績も、スコアボードの記録も、ふつうに残る。", "二周目をクリアすると解禁"],
 	[RunConfig.ASSIST_OPTIONS, "子機フルからスタート", "子機を最大の数だけ連れて出撃する。", "EASY をクリアすると解禁"],
 	[RunConfig.ASSIST_IGNITE_MAX, "IGNITE MAX からスタート", "イグナイトゲージが MAX の状態で出撃する。", "NORMAL をクリアすると解禁"],
-	[RunConfig.ASSIST_INVINCIBLE, "無敵モード", "弾に当たっても、ゲージが減らず、撃墜されない。", "HARD をクリアすると解禁"],
+	[RunConfig.ASSIST_INVINCIBLE, "無敵モード", "弾に当たっても、撃墜されない。", "HARD をクリアすると解禁"],
 	[RunConfig.ASSIST_FULL_POWER, "フルパワー", "いつも POWER MAX・SPEED MAX。\nふつうのショットが、MAXイグナイトのショットになる。", "ANOTHER をクリアすると解禁"],
 ]
 const NOTE := "「二周目からスタート」のほかを使うと、実績は解除されず、

@@ -149,7 +149,7 @@ func _step_shoot() -> void:
 func _step_graze() -> void:
 	if _skipped:
 		return
-	_show_step("4/8  グレイズ", "", "弾のギリギリをかすめる([color=#7fe0ff]グレイズ[/color])と\n画面の{corner}の[color=#ffc04d]炎[/color]がたまる\n炎は[color=#ff8080]体力[/color]。使えば攻撃([color=#ffc04d]イグナイト[/color])にもなる\n炎が多いほど[color=#ffd060]ショットも強くなる[/color]ぞ!\n(この練習では、当たってもやられない)")
+	_show_step("4/8  グレイズ", "", "弾のギリギリをかすめる([color=#7fe0ff]グレイズ[/color])と\n画面の{corner}の[color=#ffc04d]炎[/color]がたまる\n炎を使うと攻撃([color=#ffc04d]イグナイト[/color])になる\n炎が多いほど[color=#ffd060]ショットも強くなる[/color]ぞ!\n(この練習では、当たってもやられない)")
 	_grazes = 0
 	var elapsed := 0.0
 	var next_volley := 0.6

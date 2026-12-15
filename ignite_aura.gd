@@ -232,6 +232,7 @@ func _physics_process(delta : float) -> void:
 	if not _active:
 		_prev_pos = global_position
 		_moving = false
+		_bend_player_shots() # イグナイトが終わっても、跡が完全に消えるまでは、通った弾を貫通する火の弾にする
 		return
 	# 動いているか(速さが一定以上か)。動いているあいだは鏡、止まっているあいだは円で焼く
 	var was_moving := _moving
