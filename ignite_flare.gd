@@ -21,8 +21,12 @@ var assist_deg : float = 0.0
 var born_msec : int = 0
 ## 縦に伸ばした跡で、自機が寄った方向(左右。ZERO なら寄っていない)。ZERO でなければ、弾はどちら側から当たっても、この向きへ返る
 var lean_dir : Vector2 = Vector2.ZERO
-## 鎮火が始まった火。弱って、もう弾を返せない
+## 鎮火が始まった火(半透明)。消えるまでは弾を返せる。HARD・ANOTHER では、返した弾の飛ぶ速さが半分になる
 var _weak : bool = false
+## 薄れきって見えなくなった火。もう弾を返せない
+var _gone : bool = false
+## HARD・ANOTHER で、半透明の火が返した弾の速さの倍率
+const WEAK_HARD_SPEED : float = 0.5
 
 func setup(params : IgniteParams, mask : int, radius : float, life : float, chain_window : float) -> void:
 	_params = params
@@ -92,6 +96,7 @@ func _extinguish(out : float) -> void:
 	fade.tween_property(self, "modulate", Color(0.9, 0.35, 0.13, 0.0), out)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	fade.tween_property(self, "scale", Vector2(0.8, 0.8), out) # 縮みすぎず、ぐにゃっと潰れない
+	fade.chain().tween_callback(func() -> void: _gone = true)
 	await get_tree().create_timer(out * 1.2, false).timeout
 	if is_inside_tree():
 		queue_free()
@@ -99,8 +104,8 @@ func _extinguish(out : float) -> void:
 func _on_area_entered(area : Area2D) -> void:
 	if HitOrder.defer(_on_area_entered, self, area):
 		return # 同じフレームの当たりは、まとめて決まった順番で処理する(リプレイがずれないように)
-	if _weak:
-		return # 弱った火は、もう弾を返せない
+	if _gone:
+		return # 見えなくなった火は、もう弾を返せない
 	if not (area is EnemyBullet and area.is_normal()) or area.is_unreflectable() or tangent == Vector2.ZERO:
 		return
 	# 鏡: 弾のいる側を向いた面の向きへ、垂直に跳ね返す。鏡から離れていく弾は、そのまま通す
@@ -112,7 +117,8 @@ func _on_area_entered(area : Area2D) -> void:
 			normal = -normal
 		if area.direction.dot(normal) >= 0.0:
 			return
-	area.mirror_reflect(_params, normal, assist_deg)
+	var speed_scale := WEAK_HARD_SPEED if _weak and DifficultyTuning.chosen() >= DifficultyTuning.HARD else 1.0
+	area.mirror_reflect(_params, normal, assist_deg, speed_scale)
 	MirrorFx.reflect(get_tree(), area.global_position, area.direction) # 鏡で返した演出と、コンボ音
 	reflected.emit(area.global_position)
 
@@ -142,8 +148,8 @@ func _scatter_embers() -> void:
 	embers.scale_amount_min = 0.05
 	embers.scale_amount_max = 0.11
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.95, 0.65, 1.0))
-	ramp.add_point(0.35, Color(1.0, 0.55, 0.15, 0.95))
+	ramp.set_color(0, Color(1.0, 0.95, 0.65, 0.65))
+	ramp.add_point(0.35, Color(1.0, 0.55, 0.15, 0.6))
 	ramp.set_color(1, Color(0.55, 0.1, 0.03, 0.0))
 	embers.color_ramp = ramp
 	var mat := CanvasItemMaterial.new()

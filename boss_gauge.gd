@@ -59,6 +59,49 @@ var _outro_tween : Tween
 ## 待たせたゲージは、release_intro() で出る
 static var hold_next_intro : bool = false
 var _intro_held : bool = false
+## カウンター大技の耐久ゲージを出しているあいだ(紫。HPの変化は映さない)
+var _endurance : bool = false
+var _endurance_ratio : float = 1.0
+var _normal_colors : Array[Color] = []
+const ENDURANCE_COLOR := Color(0.66, 0.25, 1.0)
+
+func begin_endurance(enemy : Node) -> void:
+	if not _active or _boss != enemy:
+		return
+	for t in [_intro_tween, _main_tween, _damage_tween, _pulse_tween]:
+		_kill(t)
+	_intro_playing = false
+	_pulse.color.a = 0.0
+	_endurance = true
+	_endurance_ratio = 1.0
+	_normal_colors = [_main_bar.color, _damage_bar.color]
+	_main_bar.color = ENDURANCE_COLOR
+	_damage_bar.color = ENDURANCE_COLOR.darkened(0.45)
+	_set_main(1.0)
+	_set_damage(1.0)
+	_flash_hit(1.0, 0.4)
+	_shake(8.0, true)
+
+func set_endurance(ratio : float) -> void:
+	if not _endurance or _outro_started:
+		return
+	if _endurance_ratio - ratio > 0.05: # COUNTER BREAK で大きく削れた
+		_flash_hit(1.0, 0.35)
+		_shake(10.0, true)
+	_endurance_ratio = ratio
+	_set_main(ratio)
+	_set_damage(ratio)
+
+func end_endurance() -> void:
+	if not _endurance:
+		return
+	_endurance = false
+	_main_bar.color = _normal_colors[0]
+	_damage_bar.color = _normal_colors[1]
+	if _hp:
+		_target_ratio = _ratio_of(_hp)
+		_animate_to(_target_ratio)
+		_update_low_hp()
 
 func _ready() -> void:
 	_root.visible = false
@@ -125,6 +168,7 @@ func bind(hp : HPComponent, boss_name : String = "", thresholds : Array[float] =
 	_play_intro()
 
 func _unbind(kill_outro : bool = true) -> void:
+	end_endurance()
 	if _hp and is_instance_valid(_hp):
 		if _hp.hp_changed.is_connected(_on_hp_changed):
 			_hp.hp_changed.disconnect(_on_hp_changed)
@@ -209,7 +253,7 @@ func _end_intro() -> void:
 # ---------------------------------------------------------------- HPの変化
 
 func _on_hp_changed() -> void:
-	if not _active or _hp == null or _outro_started:
+	if not _active or _hp == null or _outro_started or _endurance:
 		return
 	var old_ratio := _target_ratio
 	var new_ratio := _ratio_of(_hp)

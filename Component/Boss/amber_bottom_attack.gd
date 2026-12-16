@@ -185,7 +185,6 @@ func _spawn(scene : PackedScene, at : Vector2, angle_deg : float, speed : float)
 	var bullet := scene.instantiate() as EnemyBullet
 	get_tree().current_scene.add_child(bullet)
 	bullet.source_id = _boss.get_instance_id()
-	bullet.z_index = 5
 	bullet.global_position = _to_world(at)
 	bullet.setup(Vector2.from_angle(deg_to_rad(angle_deg)), speed, 1.0)
 	return bullet
@@ -300,7 +299,6 @@ class BounceBullets extends Node:
 		var bullet := SIDE_BULLET.instantiate() as EnemyBullet
 		get_tree().current_scene.add_child(bullet)
 		bullet.source_id = source.source_id
-		bullet.z_index = 5
 		bullet.global_position = origin + at * scale_factor
 		bullet.setup(Vector2.DOWN, 0.0, 1.0)
 		return {"ref": weakref(bullet), "pos": at, "vel": Vector2(-side * rate * bounce_speed, 2.23 + (open - 45.0) * 0.002877),

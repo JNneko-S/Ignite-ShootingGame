@@ -47,7 +47,7 @@ static func launch(tree : SceneTree, from : Vector2, dir : Vector2, enemy : Enem
 
 func _ready() -> void:
 	z_as_relative = false
-	z_index = 5
+	z_index = 36
 	_phase = randf() * TAU
 	_sprite = Sprite2D.new()
 	_sprite.texture = TEX

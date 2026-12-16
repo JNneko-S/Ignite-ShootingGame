@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+
+; 7段の扇: 速さ違いの扇を、向きを回しながら3回(軽い版)
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+skip_auto_tuning = true
+loop = true
+start_delay = 0.5
+shot_count = 2
+interval = 0.35
+pause = 2.2
+bullet_count = 5
+spread_angle = 80.0
+aim_at_player = false
+rotate_per_shot = 9.0
+line_count = 3
+line_speed_ratio = 0.14
+bullet_speed = 135.0

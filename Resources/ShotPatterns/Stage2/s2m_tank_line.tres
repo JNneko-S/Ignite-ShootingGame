@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Purple_Revenge.tscn" id="2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_tank_line_low.tres" id="low"]
+
+; 2面ミラーの戦車: 自機狙いの、縦一列の紫玉。向きは撃ち始めに決め、全部同じ速さなので列は崩れない。
+; EASY / NORMAL は3発、HARD 以上は4発
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+normal_version = ExtResource("low")
+easy_version = ExtResource("low")
+skip_auto_tuning = true
+start_delay = 1.2
+shot_count = 4
+interval = 0.1
+loop = true
+pause = 2.6
+bullet_count = 1
+aim_at_player = true
+aim_once_per_burst = true
+bullet_speed = 130.0

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+skip_auto_tuning = true
+start_delay = 1.0
+shot_count = 60
+interval = 0.08
+loop = true
+pause = 1.6
+warning_time = 0.6
+bullet_count = 1
+spread_angle = 0.0
+aim_at_player = false
+base_angle = 5.0
+rotate_per_shot = 0.7
+reverse_every_shots = 20
+line_count = 2
+line_speed_ratio = 0.2
+bullet_speed = 200.0

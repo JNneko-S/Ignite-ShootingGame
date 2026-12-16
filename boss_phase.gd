@@ -14,6 +14,8 @@ class_name BossPhase
 @export var clear_bullets : bool = true
 ## この段階のボスの色(白なら元の色)。発狂などを、見た目で分かるようにする
 @export var boss_modulate : Color = Color.WHITE
+## この段階に入った直後に1回だけ出すもの(finished シグナルを持つ Node のスクリプト)。終わるまで、ボスは撃たない
+@export var opening : Script
 
 @export_group("呼び寄せ(援護)")
 ## この段階のあいだに出すもの(SpawnEvent / TrainEvent など。Time は呼び寄せてからの秒数)

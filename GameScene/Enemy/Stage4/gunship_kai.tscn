@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Texture2D" uid="uid://b1caafbuvcfrl" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MT3.png" id="t0"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_stopfan__shot_gunship_3way_l_kai.tres" id="k4_stopfan__shot_gunship_3way_l_kai"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_needle__shot_gunship_3way_r_kai.tres" id="k4_needle__shot_gunship_3way_r_kai"]
 [node name="GunshipKai" unique_id=2049078121 instance=ExtResource("base")]
 
 [node name="Sprite2D" parent="." index="0" unique_id=430556030]
@@ -24,10 +26,10 @@ visible = false
 visible = false
 
 [node name="EnemyShooterComponent" parent="GunLeft" parent_id_path=PackedInt32Array(1880214772) index="2" unique_id=1925740631]
-patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("ex_ex_e_zako_ring3d")])
+patterns = Array[ExtResource("shot")]([ExtResource("k4_stopfan__shot_gunship_3way_l_kai")])
 
 [node name="Sprite2D" parent="GunRight" parent_id_path=PackedInt32Array(1407394566) index="0" unique_id=1188925706]
 visible = false
 
 [node name="EnemyShooterComponent" parent="GunRight" parent_id_path=PackedInt32Array(1407394566) index="2" unique_id=1361843090]
-patterns = Array[ExtResource("shot")]([ExtResource("p2"), ExtResource("ex_ex_e_zako_ring3d")])
+patterns = Array[ExtResource("shot")]([ExtResource("k4_needle__shot_gunship_3way_r_kai")])

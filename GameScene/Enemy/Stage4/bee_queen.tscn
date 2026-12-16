@@ -11,6 +11,9 @@
 [ext_resource type="Texture2D" uid="uid://1nx80n512whq" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Yellow4.png" id="y4"]
 [ext_resource type="Texture2D" uid="uid://c1ltiem6tyyn3" path="res://Assets/Full Shmup Asset Pack/Enm_Model1/Yellow5.png" id="y5"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_twist_l__bee_honeycomb.tres" id="k4_twist_l__bee_honeycomb"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_side_l__bee_sting.tres" id="k4_side_l__bee_sting"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_side_r__bee_sting.tres" id="k4_side_r__bee_sting"]
 [node name="BeeQueen" unique_id=1635601829 instance=ExtResource("base")]
 
 [node name="Sprite2D" parent="." index="0" unique_id=430556030]
@@ -24,7 +27,7 @@ fps = 12.0
 ping_pong = true
 
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
-patterns = Array[ExtResource("shot")]([ExtResource("honeycomb")])
+patterns = Array[ExtResource("shot")]([ExtResource("k4_twist_l__bee_honeycomb")])
 
 [node name="Thruster" parent="." index="5" unique_id=1312790644]
 visible = false
@@ -33,10 +36,10 @@ visible = false
 visible = false
 
 [node name="EnemyShooterComponent" parent="GunLeft" parent_id_path=PackedInt32Array(1880214772) index="2" unique_id=1925740631]
-patterns = Array[ExtResource("shot")]([ExtResource("sting")])
+patterns = Array[ExtResource("shot")]([ExtResource("k4_side_l__bee_sting")])
 
 [node name="Sprite2D" parent="GunRight" parent_id_path=PackedInt32Array(1407394566) index="0" unique_id=1188925706]
 visible = false
 
 [node name="EnemyShooterComponent" parent="GunRight" parent_id_path=PackedInt32Array(1407394566) index="2" unique_id=1361843090]
-patterns = Array[ExtResource("shot")]([ExtResource("sting")])
+patterns = Array[ExtResource("shot")]([ExtResource("k4_side_r__bee_sting")])

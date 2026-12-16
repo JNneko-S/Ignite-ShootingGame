@@ -12,8 +12,18 @@ class_name BeamShooter
 @export var start_angle_deg : float = 90.0
 ## 1回で回る角度(度)
 @export var sweep_deg : float = 180.0
+## 0 より大きければ、この秒数で Sweep Deg を回りきり、残りの撃つ時間は、その向きで止まる(0 なら、撃つ時間いっぱいで回る)
+@export var sweep_time : float = 0.0
+## Random Max Deg が Random Min Deg より大きければ、撃つたびに、この範囲のランダムな向きに撃つ(自機は狙わない。乱数は Random Seed で決まり、リプレイでも同じ)
+@export var random_min_deg : float = 0.0
+@export var random_max_deg : float = 0.0
+@export var random_seed : int = 1
 ## オンなら時計回り
 @export var clockwise : bool = true
+## 0 でなければ、撃つ向きに対して横へ、この px だけずらして撃つ(2本並べて十字にする、など)
+@export var side_offset : float = 0.0
+## オンなら、撃つたびに回る向きを逆にする
+@export var alternate_direction : bool = false
 ## 長さ(px)と太さ(px)
 @export var length : float = 900.0
 @export var width : float = 22.0
@@ -56,13 +66,15 @@ var _angle : float = 0.0
 var _time : float = 0.0
 var _serial : int = 0
 var _ang_vel : float = 0.0 # 追っているときの、ビームの回る速さ(ラジアン/秒)
+var _rng := RandomNumberGenerator.new()
 var _muzzle : Node2D # 砲台の砲口(Muzzle)。あれば、ビームは砲口の先から出る
 
 func _ready() -> void:
+	_rng.seed = random_seed
 	# 敵のレーザーは、列車や敵の絵より手前に描く(弾と同じ高さ)。外から Z を決めてあるときは、それに従う
 	if z_index == 0 and z_as_relative:
 		z_as_relative = false
-		z_index = 5
+		z_index = 36
 	_make_body()
 	if sync_pattern != "":
 		autostart = false
@@ -140,8 +152,39 @@ func set_silenced(on : bool) -> void:
 
 var _silenced : bool = false
 
+## 消えるときに細くなっていく時間(秒)
+const VANISH_TIME : float = 0.25
+
+## 撃っていたビームの見た目だけを残して、細くしながら消す(当たり判定はない)。撃った敵ごと消えても残る
+func _leave_vanishing() -> void:
+	if state != BeamState.FIRE or _body == null or not _body.visible:
+		return
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var ghost := Polygon2D.new()
+	ghost.polygon = _body.polygon
+	ghost.uv = _body.uv
+	ghost.texture = _body.texture
+	ghost.material = _body_mat.duplicate()
+	ghost.z_as_relative = false
+	ghost.z_index = z_index
+	var at := _body.global_transform
+	ghost.ready.connect(func() -> void:
+		ghost.global_transform = at
+		var tween := ghost.create_tween()
+		tween.tween_property(ghost, "scale:y", 0.0, VANISH_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.tween_callback(ghost.queue_free))
+	scene.add_child.call_deferred(ghost)
+
+func _exit_tree() -> void:
+	var enemy := _owner_enemy()
+	if (enemy and enemy.is_queued_for_deletion()) or is_queued_for_deletion():
+		_leave_vanishing() # 撃った敵が倒された
+
 ## 撃つのをやめる
 func stop_beam() -> void:
+	_leave_vanishing()
 	_aim_turret(false)
 	_serial += 1
 	state = BeamState.IDLE
@@ -153,12 +196,16 @@ func stop_beam() -> void:
 func _fire_once(serial : int) -> void:
 	_angle = deg_to_rad(start_angle_deg)
 	_ang_vel = 0.0
+	if random_max_deg > random_min_deg:
+		_angle = deg_to_rad(_rng.randf_range(random_min_deg, random_max_deg))
 	if aim_at_player:
 		var player := get_tree().get_first_node_in_group("player") as Node2D
 		if player:
 			_angle = (player.global_position - global_position).angle() + deg_to_rad(start_angle_deg)
 	rotation = 0.0
 	state = BeamState.WARN
+	if side_offset != 0.0 and part == null:
+		position = Vector2.from_angle(_angle).orthogonal() * side_offset
 	_time = 0.0
 	LaserTip.notify(self) # 初めてのレーザー: 跳ね返せないが、相殺はできることを小さく知らせる
 	await _wait(warn_time)
@@ -170,9 +217,12 @@ func _fire_once(serial : int) -> void:
 	await _wait(fire_time)
 	if serial != _serial:
 		return
+	_leave_vanishing()
 	state = BeamState.IDLE
 	_set_hit(false)
 	queue_redraw()
+	if alternate_direction:
+		clockwise = not clockwise
 
 func _can_fire() -> bool:
 	if loop2_only and RunConfig.loop < 2:
@@ -223,8 +273,12 @@ func _process(delta : float) -> void:
 				_ang_vel = clampf(_ang_vel, -cap, cap)
 				_angle += _ang_vel * delta
 		else:
-			var speed := deg_to_rad(sweep_deg) / maxf(fire_time, 0.01)
-			_angle += speed * delta * (1.0 if clockwise else -1.0) # 画面は y が下なので、角度が増えると時計回り
+			var duration := sweep_time if sweep_time > 0.0 else fire_time
+			var speed := deg_to_rad(sweep_deg) / maxf(duration, 0.01)
+			var step := clampf(duration - (_time - delta), 0.0, delta) # 回りきったあとは止まる
+			_angle += speed * step * (1.0 if clockwise else -1.0) # 画面は y が下なので、角度が増えると時計回り
+	if side_offset != 0.0 and part == null:
+		position = Vector2.from_angle(_angle).orthogonal() * side_offset
 	_hitbox.global_rotation = _angle
 	_aim_turret(true)
 	_update_cut()

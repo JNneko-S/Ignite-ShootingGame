@@ -227,7 +227,6 @@ func _make_bullet(scene : PackedScene, at : Vector2, kick : bool = true) -> Enem
 	if bullet == null:
 		return null
 	get_tree().current_scene.add_child(bullet)
-	bullet.z_index = 5 # ほかの敵弾と同じ高さ(レーザーなどの下に隠れない)
 	bullet.global_position = at
 	bullet.setup(Vector2.DOWN, 0.0, 1.0) # 速さ 0: 動きは、こちらで決める
 	if kick:

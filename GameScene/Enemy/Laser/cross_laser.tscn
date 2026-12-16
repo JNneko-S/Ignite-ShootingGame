@@ -1,0 +1,178 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Texture2D" uid="uid://cyjrigcsy0xdq" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/Body.png" id="body"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/LGun.png" id="lgun"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/RGun.png" id="rgun"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/Thruster1.png" id="t1"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/Thruster2.png" id="t2"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/Thruster3.png" id="t3"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/Thruster4.png" id="t4"]
+[ext_resource type="Script" path="res://Component/Beam/beam_shooter.gd" id="beam"]
+[ext_resource type="Script" path="res://Component/Beam/laser_drone.gd" id="drone"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(60, 70)
+
+[sub_resource type="SpriteFrames" id="thrust_frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("t1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t4")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 14.0
+}]
+
+[node name="CrossLaser" instance=ExtResource("base")]
+pattern = null
+
+[node name="Sprite2D" parent="." index="0"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("body")
+offset = Vector2(3, 0)
+hframes = 1
+
+[node name="CollisionShape2D" parent="." index="1"]
+shape = SubResource("shape")
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+shape = SubResource("shape")
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 900
+hp = 900
+
+[node name="EnemyShooterComponent" parent="." index="4"]
+patterns = []
+
+[node name="ScoreReward" parent="." index="8"]
+score_value = 5000
+
+[node name="Thruster" type="AnimatedSprite2D" parent="."]
+z_index = 1
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+sprite_frames = SubResource("thrust_frames")
+autoplay = "default"
+offset = Vector2(3, 0)
+
+[node name="GunLeft" type="Sprite2D" parent="."]
+z_index = 2
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("lgun")
+offset = Vector2(3, 0)
+
+[node name="GunRight" type="Sprite2D" parent="."]
+z_index = 2
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("rgun")
+offset = Vector2(3, 0)
+
+[node name="Drone" type="Node" parent="."]
+script = ExtResource("drone")
+slot = Vector2(0.5, 0.3)
+from = Vector2(0, -240)
+enter_time = 1.5
+volleys = 0
+
+[node name="Beam1" type="Node2D" parent="."]
+script = ExtResource("beam")
+start_angle_deg = 0.0
+sweep_deg = 162.0
+width = 9.0
+warn_time = 1.6
+fire_time = 9.0
+rest_time = 2.0
+start_delay = 1.6
+alternate_direction = true
+
+[node name="Beam2" type="Node2D" parent="."]
+script = ExtResource("beam")
+start_angle_deg = 45.0
+sweep_deg = 162.0
+width = 9.0
+warn_time = 1.6
+fire_time = 9.0
+rest_time = 2.0
+start_delay = 1.6
+alternate_direction = true
+
+[node name="Beam3" type="Node2D" parent="."]
+script = ExtResource("beam")
+start_angle_deg = 90.0
+sweep_deg = 162.0
+width = 9.0
+warn_time = 1.6
+fire_time = 9.0
+rest_time = 2.0
+start_delay = 1.6
+alternate_direction = true
+
+[node name="Beam4" type="Node2D" parent="."]
+script = ExtResource("beam")
+start_angle_deg = 135.0
+sweep_deg = 162.0
+width = 9.0
+warn_time = 1.6
+fire_time = 9.0
+rest_time = 2.0
+start_delay = 1.6
+alternate_direction = true
+
+[node name="Beam5" type="Node2D" parent="."]
+script = ExtResource("beam")
+start_angle_deg = 180.0
+sweep_deg = 162.0
+width = 9.0
+warn_time = 1.6
+fire_time = 9.0
+rest_time = 2.0
+start_delay = 1.6
+alternate_direction = true
+
+[node name="Beam6" type="Node2D" parent="."]
+script = ExtResource("beam")
+start_angle_deg = 225.0
+sweep_deg = 162.0
+width = 9.0
+warn_time = 1.6
+fire_time = 9.0
+rest_time = 2.0
+start_delay = 1.6
+alternate_direction = true
+
+[node name="Beam7" type="Node2D" parent="."]
+script = ExtResource("beam")
+start_angle_deg = 270.0
+sweep_deg = 162.0
+width = 9.0
+warn_time = 1.6
+fire_time = 9.0
+rest_time = 2.0
+start_delay = 1.6
+alternate_direction = true
+
+[node name="Beam8" type="Node2D" parent="."]
+script = ExtResource("beam")
+start_angle_deg = 315.0
+sweep_deg = 162.0
+width = 9.0
+warn_time = 1.6
+fire_time = 9.0
+rest_time = 2.0
+start_delay = 1.6
+alternate_direction = true

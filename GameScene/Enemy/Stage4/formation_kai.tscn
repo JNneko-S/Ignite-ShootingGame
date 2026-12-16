@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://d3yri2aup8ou1" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hb_1.png" id="t1"]
 [ext_resource type="Texture2D" uid="uid://bgjnw4u7k42ua" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hb_2.png" id="t2"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_needle__shot_formation_aim_kai.tres" id="k4_needle__shot_formation_aim_kai"]
 [node name="FormationKai" unique_id=1961616640 instance=ExtResource("base")]
 
 [node name="Sprite2D" parent="." index="0" unique_id=430556030]
@@ -21,4 +22,4 @@ textures = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("
 fps = 12.0
 
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
-patterns = Array[ExtResource("shot")]([ExtResource("p1"), ExtResource("ex_ex_n_zako_twotone")])
+patterns = Array[ExtResource("shot")]([ExtResource("k4_needle__shot_formation_aim_kai")])

@@ -122,6 +122,25 @@ func _ready() -> void:
 			_save()
 	_fill_old_progress()
 
+## 読み込んである実績と進み具合を、初期状態に戻す(セーブデータを消したときに SaveData が呼ぶ。ファイルは書かない)
+func reset_all() -> void:
+	_unlocked.clear()
+	_toast_queue.clear()
+	another_unlocked = false
+	rate_a_count = 0
+	rate_b_count = 0
+	rate_s_count = 0
+	another_loop2_cleared = false
+	ships_cleared = []
+	loop2_cleared = []
+	loop2_entered = []
+	ignite_boss_kills = 0
+	ships_unlocked = []
+	ship_reveals_pending = []
+	b_hint_views = 0
+	cleared_levels = []
+	union_met = []
+
 ## 実績・進み具合を残さないプレイか(デバッグ機能を使った・アシストを使った)
 func _no_progress() -> bool:
 	return DebugTools.used or RunConfig.assisted()

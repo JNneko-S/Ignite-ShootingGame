@@ -29,26 +29,46 @@ gap_random = true
 random_seed = 41
 bullet_speed = 62.0
 
-[sub_resource type="Resource" id="p3"]
+[sub_resource type="Resource" id="k1"]
+script = ExtResource("2_sdmky")
+duration = 0.45
+speed_trans = 0
+
+[sub_resource type="Resource" id="k2"]
+script = ExtResource("2_sdmky")
+duration = 0.6
+change_speed = false
+
+[sub_resource type="Resource" id="k3"]
+script = ExtResource("2_sdmky")
+duration = 0.6
+turn_mode = 2
+target_speed = 170.0
+speed_trans = 0
+
+[sub_resource type="Resource" id="ring"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e3")
 start_delay = 1.8
-pause = 3.3
-bullet_speed = 50.0
+pause = 2.9
+bullet_count = 14
+spread_angle = 360.0
+aim_at_player = false
+bullet_speed = 130.0
+motion = Array[ExtResource("2_sdmky")]([SubResource("k1"), SubResource("k2"), SubResource("k3")])
 
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 another_version = SubResource("p1")
-with_patterns = Array[ExtResource("e1")]([SubResource("p3")])
-start_delay = 1.2
-shot_count = 2
-interval = 0.5
-pause = 2.4
-bullet_count = 7
-spread_angle = 76.0
+with_patterns = Array[ExtResource("e1")]([SubResource("ring")])
+start_delay = 1.0
+shot_count = 3
+interval = 0.22
+pause = 2.2
+bullet_count = 5
+spread_angle = 60.0
 aim_once_per_burst = true
-gap_size = 2
-gap_random = true
-random_seed = 41
-bullet_speed = 56.0
+line_count = 3
+line_speed_ratio = 0.14
+bullet_speed = 130.0

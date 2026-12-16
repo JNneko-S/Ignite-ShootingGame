@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+
+; 左右の針束: 速さ違いの弾が縦に伸びる(軽い版)
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+skip_auto_tuning = true
+loop = true
+start_delay = 0.6
+shot_count = 2
+interval = 0.3
+pause = 1.6
+bullet_count = 1
+aim_at_player = false
+base_angle = -40.0
+random_shot_angle = 30.0
+random_seed = 3
+line_count = 3
+line_speed_ratio = 0.08
+bullet_speed = 150.0

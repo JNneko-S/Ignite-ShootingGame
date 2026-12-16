@@ -139,7 +139,6 @@ phases = Array[ExtResource("boss_phase")]([SubResource("phase_1"), SubResource("
 script = ExtResource("counter_spell")
 spell_name = "深海のエコー"
 trigger_hp_ratio = 0.5
-duration = 34.0
 patterns = Array[ExtResource("shot_script")]([ExtResource("c_giant")])
 
 [node name="LepidoBob" type="Node" parent="." index="11" unique_id=1748176836]

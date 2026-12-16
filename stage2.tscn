@@ -7,7 +7,8 @@
 [ext_resource type="Script" uid="uid://swltn5qbai51" path="res://Component/UI/offscreen_arrows.gd" id="offscreen_arrows"]
 [ext_resource type="Script" uid="uid://fnsdhndbfxei" path="res://Component/Rail/rail_ground.gd" id="rail_ground"]
 [ext_resource type="Script" uid="uid://dtxcymmtlpyyp" path="res://Component/Rail/speed_lines.gd" id="speed_lines"]
-[ext_resource type="Resource" uid="uid://cntywovlfev65" path="res://Resources/StageData/Stage2.tres" id="stage"]
+[ext_resource type="Resource" path="res://Resources/StageData/Stage2Mirror.tres" id="stage"]
+[ext_resource type="Script" path="res://Component/Rail/train_carry_over.gd" id="carry_reset"]
 [ext_resource type="Script" uid="uid://bfilhsngcrmm2" path="res://Component/Camera/stage_camera.gd" id="stage_camera"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
 
@@ -66,5 +67,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("offscreen_arrows")
+
+[node name="TrainCarryReset" type="Node" parent="." index="18"]
+script = ExtResource("carry_reset")
+mode = 0
 
 [editable path="UI/ScoreUI"]

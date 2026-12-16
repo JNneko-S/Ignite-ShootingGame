@@ -20,6 +20,10 @@ class_name LepidoEcho
 
 const BLUE : PackedScene = preload("res://GameScene/Bullet/E_Blue_Cian.tscn")
 const GREEN : PackedScene = preload("res://GameScene/Bullet/E_Green_Curve.tscn")
+## 画面を埋める格子の弾は、黒い弾(イグナイトで焼けない・返せない。BASTION のバリアだけは返せる)
+const BLACK : PackedScene = preload("res://GameScene/Bullet/E_Black_Orb.tscn")
+## 黒い弾の当たり判定は少し大きい(半径 5.5)ので、ほかの格子の弾(5)と同じになるように小さくする
+const BLACK_SCALE : float = 5.0 / 5.5
 
 ## 1 回の流れの長さ(秒)・潜ってから浮かぶエコーを出すまで(秒)・くり返す回数
 const CYCLE : float = 2.6
@@ -77,6 +81,8 @@ const MERCY_RADIUS : float = 60.0
 
 ## 潜った弾の色
 const DIVED_COLOR : Color = Color(0.25, 0.95, 0.6, 0.26)
+## 潜った黒い弾の色(黒は薄くすると見えなくなるので、赤いふちが分かる濃さにする)
+const DIVED_BLACK : Color = Color(1.3, 1.3, 1.3, 0.45)
 
 var _enemy : Enemy
 var _spell : CounterSpell
@@ -134,10 +140,14 @@ func _on_started() -> void:
 	_run += 1
 	var id := _run
 	_submerged = false
-	# 後半のエコーの回数を決めて、大技の長さを合わせる(CounterSpell は、名前を出したあと、この長さを数え始める)
-	var ring_echoes := randi_range(RING_ECHOES.x, RING_ECHOES.y)
-	_spell.duration = FIELDS * CYCLE + (ring_echoes + 0.5) * RING_ECHO_GAP + QUIET_BEFORE_BIG + 3.6
 	await _wait(_spell.start_delay)
+	# 耐久のあいだ、ひと通りの流れをくり返す
+	while _alive(id):
+		await _sequence(id)
+		await _wait(3.6)
+
+func _sequence(id : int) -> void:
+	var ring_echoes := randi_range(RING_ECHOES.x, RING_ECHOES.y)
 	var n := 1
 	for i in FIELDS:
 		if not _alive(id):
@@ -399,7 +409,6 @@ class CoreFx extends Node2D:
 func _make_bullet(scene : PackedScene, at : Vector2, big : bool) -> EnemyBullet:
 	var bullet := scene.instantiate() as EnemyBullet
 	get_tree().current_scene.add_child(bullet)
-	bullet.z_index = 5 # ほかの敵弾と同じ高さ(レーザーなどの下に隠れない)
 	bullet.global_position = at
 	bullet.setup(Vector2.DOWN, 0.0, 1.0)
 	if big:
@@ -449,7 +458,7 @@ func _spawn_field(echo : EchoRing) -> void:
 					open = true
 					break
 			if not open:
-				echo.pending.append({"p": p, "s": GREEN if (r + c) % 3 == 0 else BLUE, "f": _field_no})
+				echo.pending.append({"p": p, "s": BLACK, "f": _field_no})
 	# エコーの中心から遠い順(うしろから取り出すと、近い順)
 	var c := echo.global_position - view.position
 	echo.pending.sort_custom(func(a : Dictionary, b : Dictionary) -> bool:
@@ -484,7 +493,12 @@ func _reveal_pending(echo : EchoRing) -> void:
 			return
 		echo.pending.pop_back()
 		var bullet := _make_bullet(item["s"], at, true)
+		bullet.scale *= BLACK_SCALE
+		bullet.force_clash = true
+		bullet.set_meta(&"no_clash", true) # 格子が動かすので、火とは押し合わない(すり抜ける)
+		bullet.set_meta(&"barrier_ok", true)
 		_dive(bullet, false)
+		bullet.modulate = DIVED_BLACK # (出した時点の影の色は、黒い弾と分かる前に決まるので、塗り直す)
 		_field.append({"b": bullet, "p": item["p"], "f": item["f"]})
 
 ## 安置の位置(画面の中)を選ぶ: 自機から近すぎず遠すぎず、画面の下のほう、安置どうしは離す
@@ -605,12 +619,13 @@ func _dive(bullet : EnemyBullet, animate : bool) -> void:
 		return
 	bullet.set_meta(&"echo_dived", true)
 	bullet.set_deferred("monitorable", false)
+	var dim := DIVED_BLACK if bullet.force_clash else DIVED_COLOR
 	if animate:
 		var tween := bullet.create_tween()
 		tween.tween_property(bullet, "modulate", Color(0.6, 1.6, 1.0, 1.0), 0.06)
-		tween.tween_property(bullet, "modulate", DIVED_COLOR, 0.22)
+		tween.tween_property(bullet, "modulate", dim, 0.22)
 	else:
-		bullet.modulate = DIVED_COLOR
+		bullet.modulate = dim
 
 ## 前の格子の弾: 潜って、そのまま沈んで消える
 func _sink(bullet : EnemyBullet) -> void:
@@ -645,6 +660,8 @@ func _update_homing(delta : float) -> void:
 		for f in _field:
 			if f["b"] == bullet:
 				f["dead"] = true
+		if bullet.has_meta(&"barrier_ok"):
+			bullet.remove_meta(&"no_clash") # 格子を離れたら、ふつうの黒い弾(火と押し合う)
 		item["t"] = float(item["t"]) + delta
 		var t : float = item["t"]
 		var start_dir : Vector2 = item["dir"]

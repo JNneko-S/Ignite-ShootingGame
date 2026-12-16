@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://7yg8necfgf08" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/MSS_3.png" id="t3"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/s3_bomber_trail_kai.tres" id="trail"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_placed__s3_bomber_trail_kai.tres" id="k4_placed__s3_bomber_trail_kai"]
 [node name="BomberKai" unique_id=294176608 instance=ExtResource("base")]
 
 [node name="Sprite2D" parent="." index="0" unique_id=430556030]
@@ -25,4 +26,4 @@ max_hp = 600
 hp = 600
 
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
-patterns = Array[ExtResource("shot")]([ExtResource("trail")])
+patterns = Array[ExtResource("shot")]([ExtResource("k4_placed__s3_bomber_trail_kai")])

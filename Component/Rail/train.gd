@@ -67,6 +67,8 @@ var _held : bool = true
 ## 急いで去っているときの、速さの倍率
 var _speed_scale : float = 1.0
 var _bonus_done : bool = false
+## イグナイトで倒した車両。全車両を壊したら、ここのぶんの回復アイテムを落とす(残したまま走り去れば、落とさない)
+var _ignite_rewards : Array[Enemy] = []
 var _spark_in : float = 0.0
 ## 全車両撃破で落とすパワーアップ(StageRunner が、ステージの Train Clear Power Up から決める。空なら落とさない)
 static var clear_power_up : PackedScene
@@ -177,6 +179,8 @@ func _physics_process(delta : float) -> void:
 			_spark_in = spark_interval
 			_emit_sparks()
 	_cars.assign(_cars.filter(func(c) -> bool: return is_instance_valid(c))) # 消えた車両は、型を付けた引数に渡すとエラーになる
+	if not _ignite_rewards.is_empty() and alive_cars() == 0:
+		_drop_ignite_rewards()
 	if _cars.is_empty():
 		_finish()
 		return
@@ -224,6 +228,16 @@ func hurry() -> void:
 		return
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, "_speed_scale", hurry_multiplier, hurry_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+func hold_ignite_reward(car : Enemy) -> void:
+	_ignite_rewards.append(car)
+
+func _drop_ignite_rewards() -> void:
+	var manager := get_tree().current_scene as GameManager
+	for car in _ignite_rewards:
+		if manager and is_instance_valid(car):
+			manager.drop_ignite_reward(car)
+	_ignite_rewards.clear()
 
 ## 全部の車両を壊した: 前から順に爆発して、まん中あたりにボーナスのスコアアイテムを落とす。
 ## 車両は消さずに、残骸のまま走り去る

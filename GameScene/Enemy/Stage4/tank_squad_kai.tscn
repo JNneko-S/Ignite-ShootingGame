@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Texture2D" uid="uid://cnhwbeakrp0je" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/tnk_rd_rip.png" id="wreck"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_tankline__g_tank_aim_kai.tres" id="k4_tankline__g_tank_aim_kai"]
 [node name="TankSquadKai" unique_id=1697305411 instance=ExtResource("base")]
 
 [node name="Sprite2D" parent="." index="0" unique_id=430556030]
@@ -19,7 +20,7 @@ max_hp = 100
 hp = 100
 
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
-patterns = Array[ExtResource("shot")]([ExtResource("p1")])
+patterns = Array[ExtResource("shot")]([ExtResource("k4_tankline__g_tank_aim_kai")])
 
 [node name="Turret" parent="." index="9" unique_id=1959167398]
 scale = Vector2(1.45, 1.45)

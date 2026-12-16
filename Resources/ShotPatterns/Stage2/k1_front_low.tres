@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="2"]
+
+; 正面の連射: 真下へ4列の弾を続けて撃つ(軽い版)
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+skip_auto_tuning = true
+loop = true
+start_delay = 0.4
+shot_count = 4
+interval = 0.12
+pause = 1.8
+bullet_count = 3
+spread_angle = 30.0
+aim_at_player = false
+bullet_speed = 170.0

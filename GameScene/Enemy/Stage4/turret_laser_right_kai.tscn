@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://ceihdvylgg85o" path="res://GameScene/Enemy/Ground/turret_ground.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/Turre_head_silver_0.png" id="head"]
+[ext_resource type="Script" path="res://Component/Beam/beam_shooter.gd" id="beam"]
+[ext_resource type="Script" path="res://Component/Beam/side_laser_turret.gd" id="side"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Explosive/AS_1634288_ボン！爆発音_中_01.mp3" id="slam"]
+
+[node name="TurretLaser" instance=ExtResource("base")]
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 240
+hp = 240
+
+[node name="EnemyShooterComponent" parent="." index="4"]
+patterns = []
+
+[node name="Turret" parent="." index="9"]
+texture = ExtResource("head")
+
+[node name="GroundUnit" parent="." index="10"]
+spawn_x = 442.0
+spawn_margin = -40.0
+
+[node name="SideLaser" type="Node" parent="."]
+script = ExtResource("side")
+right_side = true
+slam_sound = ExtResource("slam")
+
+[node name="Beam" type="Node2D" parent="."]
+scale = Vector2(0.625, 0.625)
+script = ExtResource("beam")
+sweep_deg = 0.0
+width = 10.0
+warn_time = 1.0
+fire_time = 2.0
+rest_time = 2.2
+start_delay = 0.2

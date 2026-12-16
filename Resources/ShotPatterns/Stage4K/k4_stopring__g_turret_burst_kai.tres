@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_stopring_low.tres" id="low"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/g_turret_burst_kai.tres" id="another"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("step")
+duration = 0.4
+target_speed = 0.0
+speed_trans = 0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("step")
+duration = 0.18
+target_speed = 0.0
+speed_trans = 0
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("step")
+duration = 0.55
+turn_mode = 2
+target_speed = 240.0
+speed_trans = 0
+
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+easy_version = ExtResource("low")
+normal_version = ExtResource("low")
+another_version = ExtResource("another")
+skip_auto_tuning = true
+loop = true
+aim_at_player = false
+bullet_count = 16
+bullet_speed = 210.0
+interval = 0.16
+pause = 2.4
+rotate_per_shot = 11.25
+shot_count = 3
+spread_angle = 360.0
+start_delay = 0.8
+motion = Array[ExtResource("step")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

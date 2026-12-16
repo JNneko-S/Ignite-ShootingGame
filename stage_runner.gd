@@ -300,6 +300,13 @@ func _physics_process(delta : float) -> void:
 @export var final_boss_clear_delay : float = 3.0
 
 ## 中ボスに、オプションの確定ドロップを付ける(ステージで雑魚のドロップを切っていても出す)
+## 小ボスを倒したとき: その場所から、ゲージ levels 段ぶんのイグナイト補給アイテムを飛び散らせる(列車のごほうびと同じ)
+func _drop_ignite_items(enemy : Enemy, levels : float) -> void:
+	var drop := TrainRewards.new()
+	drop.ignite_levels = levels
+	drop._drop_ignite(get_tree(), enemy.global_position)
+	drop.free()
+
 func _add_midboss_drop(enemy : Enemy) -> void:
 	if midboss_drop_scene == null:
 		return
@@ -398,6 +405,8 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 		if target:
 			var center_x := CameraView.visible_rect((enemy_parent if enemy_parent else get_tree().current_scene) as CanvasItem).get_center().x
 			enemy.path_offset.x += clampf(target.global_position.x - center_x, -event.follow_player_max, event.follow_player_max)
+	if event.ignite_drop_levels > 0.0:
+		enemy.died.connect(_drop_ignite_items.bind(event.ignite_drop_levels))
 	if not event.shot_patterns.is_empty() and not replaced:
 		for node in enemy.find_children("*", "", true, false):
 			if node is EnemyShooter:
@@ -479,6 +488,8 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 				child.chance = event.power_drop_chance
 	if event.tag != "":
 		register_tag(enemy, event.tag)
+	if event.is_boss or event.mini_boss:
+		enemy.set_meta(&"boss_like", true) # 二周目の黒い弾の対象
 	if event.is_boss:
 		var death := DeathExplosion.of(enemy)
 		if death:

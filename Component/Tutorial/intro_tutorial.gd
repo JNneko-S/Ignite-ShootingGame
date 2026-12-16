@@ -1,15 +1,15 @@
 extends CanvasLayer
 class_name IntroTutorial
-## 出撃のときの操作チュートリアル。EASY・NORMAL で、はじめて出撃したときだけ、雲の上で行う(StageIntro が置く)。
+## 出撃のときの操作チュートリアル。はじめて出撃したときだけ(難易度を問わない)、雲の上で行う(StageIntro が置く)。
 ## 母艦が自機を切り離して去ったあと、雲が晴れる前に、実際に操作させて覚えてもらう:
-##   1. 移動        … 決まった距離を動く
-##   2. 低速移動    … 低速ボタンを押しながら動く
-##   3. ショット    … 出てきた的を3つ壊す
-##   4. グレイズ    … 画面の上から撃たれる弾をかすめる(レベルが上がるとショットも強くなる、も伝える)
-##   5. イグナイト  … ゲージのレベルを使って、弾を跳ね返す
-##   6. 長押し      … イグナイトを長押しして、全レベルを使う(MAXイグナイト)
-##   7. 喰らいイグナイト … 当たった瞬間に押すと助かる、を説明だけする(受付が一瞬なので、練習はしない。VESPA はカウンター)
-##   8. 弾消し      … イグナイト中に敵を倒すと弾がスコアアイテムになる、を説明だけする
+##   1. 操縦        … 移動と、低速移動
+##   2. ショット    … 出てきた的を3つ壊す
+##   3. グレイズ    … 弾をかすめて炎(体力)をためる
+##   4. 焼く        … 止まったままイグナイトして、まわりの弾を燃やす
+##   5. 跡は鏡      … 動きながらイグナイトして、通った跡で弾を跳ね返す
+##   6. 長押し      … 全レベルを使う MAXイグナイト
+##   (COMPASS は 4〜6 のかわりに、ソナーと MAXソナー)
+##   最後に、ピンチのかわし方と稼ぎ方を読んでもらう(ショットで次へ)
 ## 説明の文は、最後に触ったのがキーボードかコントローラーかで切り替わる。
 ## ポーズのボタン(Esc / START)で、いつでもスキップできる。終えたか飛ばしたら、次からは出さない(TutorialProgress)。
 ## 練習で増えたゲージ・スコア・ショット強化と、イグナイトを使った回数は、終わったら元に戻す。
@@ -20,28 +20,27 @@ signal finished
 static var active : bool = false
 
 const SKIP_ACTION : StringName = &"UI_Pause"
-## キーボード / コントローラーの、ボタンの呼び方
-const KEYS := {
-	"move": "W A S D", "focus": "Shift", "shoot": "Space", "ignite": "E", "skip": "Esc",
-}
-const PAD := {
-	"move": "左スティック / 十字キー", "focus": "X / LB / LT", "shoot": "A / RB", "ignite": "B / Y / RT", "skip": "START",
-}
+## コントローラーの、ボタンの呼び方
+const PAD := {"UI_Focus": "X / LB / LT", "UI_Shoot": "A / RB", "UI_Ignite": "B / Y / RT", "UI_Pause": "START"}
 const PRACTICE_BULLET : PackedScene = preload("res://GameScene/Bullet/E_Red_Normal.tscn")
 ## このチュートリアルで教える、EASY の案内
 const TUTORED_TIPS := ["graze", "level", "ignite"]
 const OK_SOUND : AudioStream = preload("res://Assets/Sounds/Score/AS_897229_ポチン（報酬獲得・クーポン・エントリー）.mp3")
 
 ## 移動で動く距離(px)、低速で動く時間(秒)、壊す的の数と体力、グレイズする回数
-@export var move_goal : float = 450.0
-@export var focus_goal : float = 1.2
+@export var move_goal : float = 350.0
+@export var focus_goal : float = 1.0
 @export var target_count : int = 3
 @export var target_hp : int = 40
 @export var graze_goal : int = 8
-## グレイズの練習の長さの上限(秒)。かすめられなくても、これで次へ進む
+## 焼く弾と、鏡で返す弾の数
+@export var burn_goal : int = 6
+@export var reflect_goal : int = 8
+## グレイズとイグナイトの練習の長さの上限(秒)。できなくても、これで次へ進む
 @export var graze_timeout : float = 25.0
-## 喰らいイグナイトの説明を出しておく秒数
-@export var kurai_read_time : float = 7.0
+@export var ignite_timeout : float = 35.0
+## 読むだけの説明を出しておく秒数の上限(ショットで次へ進める)
+@export var read_time : float = 14.0
 
 var player : Player
 ## 練習の弾を撃つ場所。空なら、画面の上の真ん中から撃つ
@@ -50,7 +49,6 @@ var mothership : Node2D
 var _pad : bool = false
 var _skipped : bool = false
 var _step_title : String = ""
-var _step_key : String = ""
 var _progress : String = ""
 var _panel : PanelContainer
 var _title : Label
@@ -63,13 +61,18 @@ var _grazes : int = 0
 var _ignited : bool = false
 ## 長押し(全レベル)のイグナイトを出せたか
 var _max_ignited : bool = false
+## 焼いた弾と、鏡で返した弾の数
+var _burned : int = 0
+var _reflected : int = 0
+var _step_number : int = 0
+var _step_total : int = 0
 var _was_invincible : bool = false
 ## 練習の前の状態(終わったら戻す)
 var _saved : Dictionary = {}
 
-## このプレイで、チュートリアルをするか(EASY・NORMAL で、まだ終えていない)
+## このプレイで、チュートリアルをするか(まだ終えていない。どの難易度でも)
 static func should_run() -> bool:
-	return RunConfig.difficulty <= 1 and not TutorialProgress.intro_done()
+	return not TutorialProgress.intro_done()
 
 func _ready() -> void:
 	layer = 27
@@ -89,26 +92,31 @@ func run() -> void:
 	if player:
 		player.graze_hit.connect(_on_graze)
 		player.ignite_toggled.connect(_on_ignite_toggled)
-	await _step_move()
-	await _step_focus()
-	await _step_shoot()
-	await _step_graze()
-	await _step_ignite()
-	await _step_max_ignite()
-	await _step_kurai()
-	await _step_bullet_items()
+		if player.ignite_aura:
+			player.ignite_aura.burned.connect(_on_burned)
+			player.ignite_aura.reflected.connect(_on_reflected)
+	var steps : Array[Callable] = [_step_move, _step_shoot, _step_graze]
+	if player is CompassPlayer:
+		steps.append_array([_step_sonar, _step_max_ignite])
+	else:
+		steps.append_array([_step_burn, _step_mirror, _step_max_ignite])
+	steps.append_array([_step_pinch, _step_reward])
+	_step_total = steps.size()
+	for i in steps.size():
+		if _skipped:
+			break
+		_step_number = i + 1
+		await steps[i].call()
 	if not _skipped:
-		_show_step("準備完了!", "", "健闘を祈る!")
+		_show_step("準備完了!", "機体ごとの操作は、機体を選ぶ画面で\n[color=#ffd060]{ignite}[/color] を押すと、いつでも見られる\n健闘を祈る!")
 		_ok()
-		await _wait(1.4)
+		await _wait(2.6)
 	_cleanup()
 
 # ---------------------------------------------------------------- 手順
 
 func _step_move() -> void:
-	if _skipped:
-		return
-	_show_step("1/8  移動", "move", "[color=#ffd060]{move}[/color] で自機を動かそう")
+	_show_numbered("操縦", "[color=#ffd060]{move}[/color] で自機を動かそう")
 	var moved := 0.0
 	var last := player.global_position
 	while not _skipped and moved < move_goal:
@@ -116,14 +124,11 @@ func _step_move() -> void:
 		moved += player.global_position.distance_to(last)
 		last = player.global_position
 		_set_progress("%d%%" % mini(int(moved / move_goal * 100.0), 100))
-	await _done_step()
-
-func _step_focus() -> void:
 	if _skipped:
 		return
-	_show_step("2/8  低速移動", "focus", "[color=#ffd060]{focus}[/color] を押しながら動くと、ゆっくり動ける\n弾のすき間を、細かくよけるときに使おう")
+	_ok()
+	_show_numbered("低速移動", "[color=#ffd060]{focus}[/color] を押しながら動こう\nゆっくり動けて、[color=#ff8080]当たり判定の点[/color]が見える\n当たるのは、この小さな点だけだ")
 	var held := 0.0
-	var last := player.global_position
 	while not _skipped and held < focus_goal:
 		await get_tree().process_frame
 		var moving := player.global_position.distance_to(last) > 0.2
@@ -134,9 +139,7 @@ func _step_focus() -> void:
 	await _done_step()
 
 func _step_shoot() -> void:
-	if _skipped:
-		return
-	_show_step("3/8  ショット", "shoot", "[color=#ffd060]{shoot}[/color] でショット!\n的を %d つ壊そう" % target_count)
+	_show_numbered("ショット", "[color=#ffd060]{shoot}[/color] を押して撃つ\n的を %d つ壊そう" % target_count)
 	_spawn_targets()
 	while not _skipped:
 		var left := _targets.filter(func(t) -> bool: return is_instance_valid(t)).size()
@@ -147,90 +150,100 @@ func _step_shoot() -> void:
 	await _done_step()
 
 func _step_graze() -> void:
-	if _skipped:
-		return
-	_show_step("4/8  グレイズ", "", "弾のギリギリをかすめる([color=#7fe0ff]グレイズ[/color])と\n画面の{corner}の[color=#ffc04d]炎[/color]がたまる\n炎は[color=#ff8080]体力[/color]。使えば攻撃([color=#ffc04d]イグナイト[/color])にもなる\n炎が多いほど[color=#ffd060]ショットも強くなる[/color]ぞ!\n(この練習では、当たってもやられない)")
+	_show_numbered("グレイズ", "弾をギリギリでかすめる([color=#7fe0ff]グレイズ[/color])と\n画面の{corner}の[color=#ffc04d]炎[/color]がたまる\n炎は[color=#ff8080]体力[/color]。当たると1つ減り、0で当たると撃墜\n炎が多いほど、[color=#ffd060]ショットも強くなる[/color]\n(練習では、当たってもやられない)")
 	_grazes = 0
-	var elapsed := 0.0
-	var next_volley := 0.6
-	while not _skipped and _grazes < graze_goal and elapsed < graze_timeout:
-		await get_tree().process_frame
-		var delta := get_process_delta_time()
-		elapsed += delta
-		next_volley -= delta
-		if next_volley <= 0.0:
-			next_volley = 0.9
-			_fire_practice(5, 46.0, 120.0)
-		_set_progress("%d / %d" % [mini(_grazes, graze_goal), graze_goal])
+	await _practice(func() -> bool: return _grazes >= graze_goal, graze_timeout, 0.9, 5, 46.0, 120.0,
+		func() -> String: return "%d / %d" % [mini(_grazes, graze_goal), graze_goal])
 	await _done_step()
 
-func _step_ignite() -> void:
-	if _skipped:
-		return
-	_show_step("5/8  イグナイト", "ignite", "炎が1個でもあれば [color=#ffd060]{ignite}[/color] で[color=#ffc04d]イグナイト[/color]!\nまわりの弾を跳ね返して、敵にぶつけられる\n迫ってくる弾の壁を、跳ね返してみよう")
-	_ensure_ignite_level()
+func _step_burn() -> void:
+	_show_numbered("イグナイト: 焼く", "炎を使うのが[color=#ffc04d]イグナイト[/color]\n[color=#ffd060]止まったまま {ignite}[/color] を押そう\nまわりの弾が燃えて、[color=#ffd060]スコアアイテム[/color]になる")
+	_burned = 0
+	await _practice(func() -> bool: return _burned >= burn_goal, ignite_timeout, 1.3, 15, 120.0, 90.0,
+		func() -> String: return "焼いた弾 %d / %d" % [mini(_burned, burn_goal), burn_goal], _ensure_ignite_level)
+	await _done_step()
+
+func _step_mirror() -> void:
+	_show_numbered("イグナイト: 跡は鏡", "イグナイトして、[color=#ffd060]そのまま左右に動こう[/color]\n通った跡の炎は[color=#ffc04d]鏡[/color]。当たった弾が跳ね返る\n跡の向きで、返る向きが決まる\n跡を通したショットは、敵を貫通する")
+	_reflected = 0
+	_spawn_targets()
+	await _practice(func() -> bool: return _reflected >= reflect_goal, ignite_timeout, 0.9, 11, 80.0, 100.0,
+		func() -> String: return "返した弾 %d / %d" % [mini(_reflected, reflect_goal), reflect_goal], _ensure_ignite_level)
+	await _done_step()
+	for target in _targets:
+		if is_instance_valid(target):
+			target.queue_free() # 残った的は、次の手順に持ち越さない
+
+## COMPASS はイグナイトのかわりにソナー
+func _step_sonar() -> void:
+	_show_numbered("ソナー", "この機体は、イグナイトのかわりに[color=#7fe0ff]ソナー[/color]\n[color=#ffd060]{ignite}[/color] を押すと、敵弾が隠れて当たらなくなる\n隠れた弾に触れて集めると、\nソナーが切れたとき、全部はね返る")
 	_ignited = false
-	var next_volley := 0.2
-	while not _skipped and not _ignited:
-		await get_tree().process_frame
-		_ensure_ignite_level()
-		next_volley -= get_process_delta_time()
-		if next_volley <= 0.0:
-			next_volley = 1.4
-			_fire_practice(15, 120.0, 90.0)
-		_set_progress("")
+	await _practice(func() -> bool: return _ignited, ignite_timeout, 1.2, 9, 90.0, 90.0,
+		func() -> String: return "", _ensure_ignite_level)
 	if not _skipped:
-		await _wait(1.2) # 跳ね返すところを見せる
+		await _wait(3.5) # はね返すところを見せる
 	await _done_step()
 
 func _step_max_ignite() -> void:
-	if _skipped:
-		return
-	var result := "長く跳ね返し続けられる。炎5個で使うとショットも強くなるぞ"
+	var name := "MAXイグナイト"
+	var result := "長いあいだ、イグナイトが続く"
 	if player is CompassPlayer:
-		result = "自機の周りに、弾を防ぐバリアを張れる"
-	_show_step("6/8  長押し", "ignite", "[color=#ffd060]{ignite} を長押し[/color]すると、\n持っている炎を全部使う[color=#ffc04d]MAXイグナイト[/color]!\n%s\n輪が一周するまで、押し続けよう" % result)
+		name = "MAXソナー"
+		result = "無敵のまま弾を集めて、被弾を防ぐバリアにする"
+	elif player is VespaPlayer:
+		result = "発動中は、ショットを長押しして離すと大きな弾"
+	elif player is BastionPlayer:
+		result = "自機の前に、弾をはね返すバリアを張る"
+	elif player.max_ignite_laser:
+		result = "まっすぐ伸びるレーザーが撃てる"
+	_show_numbered(name, "[color=#ffd060]{ignite} を長押し[/color]すると、持っている%sを全部使う\n%s\n輪が一周するまで押し続けよう" % ["ゲージ" if player is CompassPlayer else "炎", result])
 	_max_ignited = false
-	var next_volley := 0.6
-	while not _skipped and not _max_ignited:
-		await get_tree().process_frame
-		if not player.is_igniting:
-			_fill_ignite_gauge()
-		next_volley -= get_process_delta_time()
-		if next_volley <= 0.0:
-			next_volley = 1.4
-			_fire_practice(15, 120.0, 90.0)
-		_set_progress("")
+	await _practice(func() -> bool: return _max_ignited, ignite_timeout, 1.4, 15, 120.0, 90.0,
+		func() -> String: return "", _fill_ignite_gauge)
 	if not _skipped:
 		await _wait(2.0) # MAXイグナイトを見せる
 	await _done_step()
 
 ## 受付が一瞬なので、練習はさせず、読んでもらうだけ
-func _step_kurai() -> void:
-	if _skipped:
-		return
+func _step_pinch() -> void:
 	if player is VespaPlayer:
-		_show_step("7/8  カウンター", "ignite", "弾が当たる瞬間に [color=#ffd060]{ignite}[/color] を押すと\n[color=#ffc04d]カウンター[/color]で被弾を防げる!\n炎は減らない")
+		await _read("ピンチ: カウンター", "弾が当たる瞬間に [color=#ffd060]{ignite}[/color] を押すと\n[color=#ffc04d]カウンター[/color]で被弾を防げる\n炎は減らない")
 	else:
-		_show_step("7/8  喰らいイグナイト", "ignite", "弾に当たった[color=#ffd060]その瞬間[/color]に [color=#ffd060]{ignite}[/color] を押すと\n被弾せずにイグナイトで切り返せる!\n(炎を1個使う。受付は一瞬だけ)")
-	var left := kurai_read_time
-	while not _skipped and left > 0.0:
-		await get_tree().process_frame
-		left -= get_process_delta_time()
-		_set_progress("%d" % ceili(maxf(left, 0.0)))
+		await _read("ピンチ: 喰らいイグナイト", "弾に当たった[color=#ffd060]その瞬間[/color]に [color=#ffd060]{ignite}[/color] を押すと\n被弾せずに切り返せる\n炎を1つ使う。受付は一瞬だけ")
 
-## 説明だけ: イグナイト中に雑魚を倒すと、その敵が撃った弾がスコアアイテムになる
-func _step_bullet_items() -> void:
-	if _skipped:
-		return
-	_show_step("8/8  弾をスコアに", "", "[color=#ffc04d]イグナイト中[/color]にザコ敵を倒すと
-その敵が撃った弾が、[color=#ffd060]全部スコアアイテム[/color]になる!
-弾が多いときこそ、稼ぐチャンスだ")
-	var left := kurai_read_time
-	while not _skipped and left > 0.0:
+## 読むだけ: 稼ぎ方と、炎の取り戻し方
+func _step_reward() -> void:
+	await _read("稼ぎ方", "[color=#ffc04d]イグナイト中[/color]にザコを倒すと\nその敵が撃った弾が、全部[color=#ffd060]スコアアイテム[/color]に\n返した弾やイグナイトで倒すと、\n[color=#ff8080]炎を取り戻すアイテム[/color]も落ちる")
+
+## 説明を読んでもらう。ショットを押すか、read_time 秒で次へ
+func _read(title : String, body : String) -> void:
+	_show_numbered(title, body + "\n[color=#9aa8c0]{shoot}: 次へ[/color]")
+	var elapsed := 0.0
+	while not _skipped and elapsed < read_time:
 		await get_tree().process_frame
-		left -= get_process_delta_time()
-		_set_progress("%d" % ceili(maxf(left, 0.0)))
+		elapsed += get_process_delta_time()
+		if elapsed > 1.2 and Input.is_action_just_pressed(&"UI_Shoot"):
+			break
+
+## 練習の弾を撃ちながら、done が true になるか limit 秒たつまで待つ。keep は毎フレーム呼ぶ(ゲージの補充)
+func _practice(done : Callable, limit : float, interval : float, count : int, spread : float, speed : float,
+		progress : Callable, keep : Callable = Callable()) -> void:
+	var elapsed := 0.0
+	var next_volley := 0.4
+	while not _skipped and not done.call() and elapsed < limit:
+		await get_tree().process_frame
+		var delta := get_process_delta_time()
+		elapsed += delta
+		next_volley -= delta
+		if next_volley <= 0.0:
+			next_volley = interval
+			_fire_practice(count, spread, speed)
+		if keep.is_valid() and not player.is_igniting:
+			keep.call()
+		_set_progress(progress.call())
+
+func _show_numbered(title : String, body : String) -> void:
+	_show_step("%d/%d  %s" % [_step_number, _step_total, title], body)
 
 ## 1つの手順ができた: 合図を出して、少し待つ
 func _done_step() -> void:
@@ -302,6 +315,12 @@ func _on_ignite_toggled(on : bool) -> void:
 		_ignited = true
 		if player.ignite_shot_level > 0: # 長押し(全レベル)で出したときだけ入る
 			_max_ignited = true
+
+func _on_burned(_at : Vector2) -> void:
+	_burned += 1
+
+func _on_reflected(_at : Vector2) -> void:
+	_reflected += 1
 
 ## イグナイトの練習: ゲージのレベルを1以上にしておく
 func _ensure_ignite_level() -> void:
@@ -391,6 +410,9 @@ func _cleanup() -> void:
 			player.graze_hit.disconnect(_on_graze)
 		if player.ignite_toggled.is_connected(_on_ignite_toggled):
 			player.ignite_toggled.disconnect(_on_ignite_toggled)
+		if player.ignite_aura and player.ignite_aura.burned.is_connected(_on_burned):
+			player.ignite_aura.burned.disconnect(_on_burned)
+			player.ignite_aura.reflected.disconnect(_on_reflected)
 	# 練習で増えたゲージとスコアは、元に戻す
 	_restore_state()
 	var score := get_tree().get_first_node_in_group("score_system") as ScoreSystem
@@ -409,9 +431,8 @@ func _cleanup() -> void:
 
 # ---------------------------------------------------------------- 表示
 
-func _show_step(title : String, key : String, body : String) -> void:
+func _show_step(title : String, body : String) -> void:
 	_step_title = title
-	_step_key = key
 	_body.set_meta("template", body)
 	_progress = ""
 	_refresh()
@@ -426,13 +447,21 @@ func _set_progress(text : String) -> void:
 	_status.text = text
 
 func _refresh() -> void:
-	var names : Dictionary = PAD if _pad else KEYS
+	var words := {
+		"move": "左スティック / 十字キー" if _pad else " ".join([_key("UI_Forward"), _key("UI_Left"), _key("UI_Back"), _key("UI_Right")]),
+		"focus": _key("UI_Focus"), "shoot": _key("UI_Shoot"), "ignite": _key("UI_Ignite"), "skip": _key("UI_Pause"),
+		"corner": "左上" if GameSettings.ui_style == GameSettings.UiStyle.OLD else "左下", # 炎のゲージがある場所
+	}
 	_title.text = _step_title
-	var words := names.duplicate()
-	words["corner"] = "左上" if GameSettings.ui_style == GameSettings.UiStyle.OLD else "左下" # 炎のゲージがある場所
 	_body.text = String(_body.get_meta("template", "")).format(words)
 	_status.text = _progress
-	_skip_label.text = "スキップ: %s" % names["skip"]
+	_skip_label.text = "スキップ: %s" % words["skip"]
+
+## ボタンの呼び方(キーボードは、キーコンフィグの今の割り当て)
+func _key(action : String) -> String:
+	if _pad:
+		return String(PAD.get(action, ""))
+	return GameSettings.key_name(action)
 
 func _ok() -> void:
 	if _ok_player:

@@ -49,6 +49,10 @@ static func _migrate_phase_keys() -> void:
 	if changed:
 		_config.save(_path())
 
+## 読み込んである記録を忘れる(次に使うとき、ファイルから読み直す)
+static func reset_memory() -> void:
+	_config = null
+
 static func _save() -> void:
 	_cfg().save(_path())
 

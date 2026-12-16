@@ -121,6 +121,9 @@ const FINALE_RAGE_FIRST_ADD : Array[float] = [0.3, 0.2]
 static func revised_hard() -> bool:
 	return revised and chosen_level == HARD and not HazardRank.active
 
+## ステージが雑魚を怒らせない(StageData.no_zako_rage。GameManager が毎ステージ入れる)
+static var calm_stage : bool = false
+
 ## 雑魚の「怒り」を使うか(作り直した EASY / NORMAL)
 static func rage_enabled() -> bool:
 	return revised and chosen_level <= NORMAL and not HazardRank.active

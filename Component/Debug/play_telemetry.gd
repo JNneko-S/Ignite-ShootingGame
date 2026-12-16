@@ -59,7 +59,7 @@ func _ready() -> void:
 			_write({"k": "boss", "name": boss_name}))
 
 func _physics_process(_delta : float) -> void:
-	if _file == null:
+	if _file == null or not is_instance_valid(player):
 		return
 	_frame += 1
 	if _frame % 6 == 0:

@@ -55,6 +55,27 @@ var _count_label : Label
 ## ステージ名の欄(長い名前は、選んでいる間だけ横へ流す)
 var _stage_cell : MarqueeCell
 var _options : Control
+## 説明の画面(開いていなければ null)と、そのページ
+var _guide : Control
+var _guide_page : int = 0
+var _guide_title : Label
+var _guide_body : Label
+## 始める前の設定の、選んでいる項目の説明
+var _opt_help : Label
+const GUIDE_PAGES : Array = [
+	["プラクティスとは", "本編で出会った場面を、何度でも練習できます。\n\n道中\n　区間の終わりまで生き残れば成功。\n\nボスの攻撃\n　形態ごとに、決めた秒数を生き残れば成功。\n　ボスは倒れないので、よけることに集中できます。\n\n大技\n　大技が終わるまで生き残れば成功。"],
+	["解禁とマーク", "道中は、本編でミスせずに抜けると解禁。\nボスの攻撃と大技は、本編で受けると解禁。\n？？？ は、まだ解禁していないものです。\n\nnew!　解禁したばかり\nTRY!　今の実力で、ちょうど手が届きそう\nCLEAR　クリアした\nPLUS CLEAR　イグナイトなしでクリアした\nASSIST　残機を足してクリアした"],
+	["始める前の設定", "残機\n　増やすと失敗しにくい。クリアはASSIST扱い。\n\nプラクティス＋\n　イグナイトを使わずに挑戦します。\n\n機体\n　使う機体を選びます。\n\n生存時間\n　ボスの攻撃を、何秒生き残るか。\n　耐久は、やられるまで続けて記録を狙います。\n\n下見の画面で、弾の形を先に確認できます。"],
+	["レート", "右上の PRACTICE RATE は、実力の目安です。\nクリアしたミッションが多く、難しいほど上がります。\n\n一覧の数字は、そのミッションの推奨レート。\n自分のレートに近いものから挑戦しましょう。\n\nASSIST でのクリアは、半分だけ数えます。"],
+]
+const OPT_HELP : Array[String] = [
+	"残機を足すと、クリアは ASSIST 扱いになります。",
+	"イグナイトなしで挑戦。成功すると PLUS CLEAR。",
+	"このミッションで使う機体を選びます。",
+	"生き残る秒数。耐久は、やられるまで続けます。",
+	"この設定で、ミッションを始めます。",
+	"一覧に戻ります。",
+]
 var _opt_index : int = 0
 var _opt_lives : int = 0
 var _opt_plus : bool = false
@@ -213,7 +234,7 @@ func _build_ui() -> void:
 		var debug := _label("DEBUG  一時解禁中", FONT_JA, 9, ACCENT)
 		debug.position = Vector2(244, 53)
 		add_child(debug)
-	var help := _label("↑↓ 選ぶ    ←→ 切り替え    決定 はじめる    キャンセル もどる", FONT_JA, 9, DIM)
+	var help := _label("↑↓ 選ぶ  ←→ 切替  決定 はじめる  戻る  %s 説明" % GameSettings.key_name(&"UI_Focus"), FONT_JA, 9, DIM)
 	help.position = Vector2(6, 418)
 	help.size = Vector2(324, 14)
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -371,10 +392,16 @@ func _unhandled_input(event : InputEvent) -> void:
 		return
 	if _age < 0.3:
 		return
+	if _guide:
+		_guide_input(event)
+		return
 	if _options:
 		_options_input(event)
 		return
-	if _is(event, ["UI_Forward", "UI_StickUp", "ui_up"]):
+	if _is(event, ["UI_Focus"]):
+		_play(_snd_decide)
+		_open_guide()
+	elif _is(event, ["UI_Forward", "UI_StickUp", "ui_up"]):
 		_cursor = wrapi(_cursor - 1, 0, _entries.size() + 1)
 		_play(_snd_move)
 		_update_cursor()
@@ -435,6 +462,49 @@ func _leave() -> void:
 	await fade.finished
 	SceneSwitcher.change(TITLE_SCENE)
 
+# ---------------------------------------------------------------- 説明
+
+func _open_guide() -> void:
+	_guide = PaperFrame.new()
+	_guide.position = Vector2(14, 40)
+	_guide.size = Vector2(308, 372)
+	add_child(_guide)
+	_guide_title = _label("", FONT_JA, 15, ACCENT)
+	_guide_title.position = Vector2(0, 18)
+	_guide_title.size = Vector2(308, 20)
+	_guide_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_guide.add_child(_guide_title)
+	_guide_body = _label("", FONT_JA, 10, INK)
+	_guide_body.position = Vector2(22, 54)
+	_guide_body.size = Vector2(264, 280)
+	_guide_body.add_theme_constant_override("line_spacing", 4)
+	_guide.add_child(_guide_body)
+	var hint := _label("←→ ページ    決定・キャンセル 閉じる", FONT_JA, 9, DIM)
+	hint.position = Vector2(0, 346)
+	hint.size = Vector2(308, 14)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_guide.add_child(hint)
+	_guide_page = 0
+	_show_guide_page()
+
+func _show_guide_page() -> void:
+	_guide_title.text = "%s  %d/%d" % [GUIDE_PAGES[_guide_page][0], _guide_page + 1, GUIDE_PAGES.size()]
+	_guide_body.text = GUIDE_PAGES[_guide_page][1]
+
+func _guide_input(event : InputEvent) -> void:
+	if _is(event, ["UI_Left", "UI_StickLeft", "ui_left", "UI_Right", "UI_StickRight", "ui_right"]):
+		var dir := -1 if _is(event, ["UI_Left", "UI_StickLeft", "ui_left"]) else 1
+		_guide_page = wrapi(_guide_page + dir, 0, GUIDE_PAGES.size())
+		_show_guide_page()
+		_play(_snd_move)
+	elif _is(event, ["UI_Shoot", "ui_accept", "UI_Ignite", "ui_cancel", "UI_Focus"]):
+		_play(_snd_back)
+		_guide.queue_free()
+		_guide = null
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
 # ---------------------------------------------------------------- 始める前の設定
 
 func _open_options() -> void:
@@ -471,10 +541,15 @@ func _open_options() -> void:
 	_opt_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_opt_info.set_meta("rec", rec)
 	_options.add_child(_opt_info)
+	_opt_help = _label("", FONT_JA, 9, DIM)
+	_opt_help.position = Vector2(10, _opt_info.position.y + 18)
+	_opt_help.size = Vector2(276, 14)
+	_opt_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_options.add_child(_opt_help)
 	# 弾幕の下見(選んだ攻撃を、小さな画面で撃って見せる)
 	var preview := MissionPreview.new()
-	preview.position = Vector2((296 - 120) * 0.5, 246)
-	preview.size = Vector2(120, 160)
+	preview.position = Vector2((296 - 120) * 0.5, 258)
+	preview.size = Vector2(120, 154)
 	_options.add_child(preview)
 	preview.show_mission.call_deferred(m)
 	var tag := _label("下見", FONT_JA, 9, DIM)
@@ -519,6 +594,7 @@ func _update_options() -> void:
 		elif i == OPT_DURATION and _is_cut():
 			color = DIM
 		_opt_labels[i].add_theme_color_override("font_color", Color.WHITE if i == _opt_index else color)
+	_opt_help.text = OPT_HELP[_opt_index]
 	_opt_bar.position = Vector2(14, 48 + _opt_index * 28)
 	_opt_bar.size = Vector2(268, 22)
 

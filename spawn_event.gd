@@ -67,6 +67,8 @@ class_name SpawnEvent
 ## オンなら、作り直した EASY / NORMAL で「小ボス」として扱う(体力が多く、怒らない。長く撃ち合って、その弾をグレイズしてゲージを稼ぐ)。
 ## revised_stages.py が付ける
 @export var mini_boss : bool = false
+## 0 より大きければ、倒したときに、イグナイトの補給アイテムをこのゲージ段数ぶん落とす
+@export var ignite_drop_levels : float = 0.0
 ## オンなら、選んだ難易度が EASY か NORMAL のときだけ出す(HARD・ANOTHER では、ほかの敵(Hard And Above Only の敵)に置き換えるときに使う)
 @export var normal_and_below_only : bool = false
 

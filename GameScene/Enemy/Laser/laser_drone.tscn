@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/hb_0.png" id="body"]
+[ext_resource type="Script" path="res://Component/Beam/beam_shooter.gd" id="beam"]
+[ext_resource type="Script" path="res://Component/Beam/laser_drone.gd" id="drone"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(22, 22)
+
+[node name="LaserDrone" instance=ExtResource("base")]
+pattern = null
+
+[node name="Sprite2D" parent="." index="0"]
+texture = ExtResource("body")
+hframes = 1
+
+[node name="CollisionShape2D" parent="." index="1"]
+shape = SubResource("shape")
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+shape = SubResource("shape")
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 45
+hp = 45
+
+[node name="EnemyShooterComponent" parent="." index="4"]
+patterns = []
+
+[node name="ScoreReward" parent="." index="8"]
+score_value = 300
+
+[node name="Beam" type="Node2D" parent="."]
+script = ExtResource("beam")
+start_angle_deg = 90.0
+sweep_deg = 0.0
+width = 9.0
+warn_time = 1.0
+fire_time = 1.4
+rest_time = 0.9
+autostart = false
+
+[node name="Drone" type="Node" parent="."]
+script = ExtResource("drone")

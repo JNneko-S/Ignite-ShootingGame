@@ -750,7 +750,11 @@ func reset_shot_power() -> void:
 # ---------------------------------------------------------------- グレイズ
 
 ## GrazeArea(GrazeDetector)が、敵弾をグレイズしたとき
+## 今グレイズした弾が、黒い弾か(ゲージの溜まりが2倍になる)
+var last_graze_black : bool = false
+
 func _on_grazed(bullet : Area2D, density : int) -> void:
+	last_graze_black = bullet is EnemyBullet and (bullet as EnemyBullet).clash_with_ignite
 	graze_count += 1
 	grazed.emit(graze_count)
 	graze_hit.emit(bullet.global_position, density)
@@ -1075,7 +1079,8 @@ func _hitbox_shown() -> bool:
 
 func _create_hitbox_marker() -> void:
 	_marker = HitboxMarker.new()
-	_marker.z_index = 10
+	_marker.z_as_relative = false
+	_marker.z_index =  41
 	_marker.radius = hitbox_display_radius
 	var shape_node := get_node_or_null("Hurtbox/CollisionShape2D") as CollisionShape2D
 	if shape_node:

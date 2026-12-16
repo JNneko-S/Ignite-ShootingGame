@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 [ext_resource type="Resource" uid="uid://ch3eaqqo1bry1" path="res://Resources/ShotPatterns/Stage4/Bee/bee_sting.tres" id="sting"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_needle__bee_sting.tres" id="k4_needle__bee_sting"]
 [node name="BeeWorker" unique_id=691153337 instance=ExtResource("base")]
 
 [node name="Sprite2D" parent="." index="0" unique_id=430556030]
@@ -24,4 +25,4 @@ max_hp = 60
 hp = 60
 
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
-patterns = Array[ExtResource("shot")]([ExtResource("sting")])
+patterns = Array[ExtResource("shot")]([ExtResource("k4_needle__bee_sting")])

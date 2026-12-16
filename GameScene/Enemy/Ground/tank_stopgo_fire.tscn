@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_stopgo.tscn" id="base"]
+
+; 走っている間も撃つ、走って止まる戦車(1面の戦車がたくさん出る場面用)
+[node name="TankStopGoFire" instance=ExtResource("base")]
+
+[node name="GroundUnit" parent="." index="10"]
+fire_only_when_stopped = false

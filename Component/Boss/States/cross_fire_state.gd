@@ -142,13 +142,27 @@ func _plan() -> Array[ShotPattern]:
 			result.append(pattern)
 	return result
 
+## 予備の砲台(SwanSpareTurrets)用の、弱いワインダー: 本数が少なく、遅く、しならない
+func _weaker(pattern : ShotPattern) -> ShotPattern:
+	var copy := pattern.duplicate(false) as ShotPattern
+	copy.bullet_count = 3
+	copy.spread_angle = pattern.spread_angle * 0.55
+	copy.bullet_speed = pattern.bullet_speed * 0.6
+	copy.interval = pattern.interval * 1.4
+	copy.shot_count = maxi(roundi(pattern.shot_count / 1.4), 1) # 撃っている時間は変えない
+	copy.bullet_delay = 0.0
+	copy.whip_speed_step = 0.0
+	copy.another_version = null
+	copy.black_version = null
+	return copy
+
 ## 両方の大砲から pattern を1回撃つ。CrossFire なら、Shift Interval ごとに発射の角度を少しずつずらす
 func _volley(token : int, pattern : ShotPattern) -> void:
 	var length := _length(pattern)
 	_set_turn(0.0)
 	for shooter in shooters:
 		if is_instance_valid(shooter) and shooter.enabled:
-			shooter.set_patterns([pattern])
+			shooter.set_patterns([_weaker(pattern) if shooter.has_meta(&"spare") else pattern])
 	if pattern != cross_fire:
 		await wait(length)
 		return

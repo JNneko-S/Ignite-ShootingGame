@@ -23,6 +23,8 @@ static func set_chain_allowed(allowed : bool) -> void:
 ## イグナイトの火(軌跡・円)とは鍔迫り合いになって、その場で押し合う。火が消えると、上にはじかれて、また下へ落ちる
 static var clash_active : bool = false
 @export var clash_with_ignite : bool = false
+## Union 戦でなくても焼けない黒い弾(二周目のボス弾幕に混ざるもの)
+var force_clash : bool = false
 @export_group("鍔迫り合い")
 ## 軌跡が消えたときに、上へはじかれる距離(px)と時間(秒)
 @export var clash_bounce_height : float = 110.0
@@ -54,6 +56,7 @@ var _target : Node2D
 var _retarget_in : float = 0.0
 ## 鏡で反射した弾か(自動追尾せず、決まった向きにまっすぐ飛ぶ)
 var _mirror_flight : bool = false
+var _mirror_speed : float = 1.0 # 鏡で返した弾の速さの倍率
 ## 狙いの補正の角度(度。0 なら補正なし)と、今の補正の相手
 var _assist_deg : float = 0.0
 var _assist_target : Node2D
@@ -127,7 +130,42 @@ func just_revealed_from_offscreen(within_msec : int) -> bool:
 		return false # まだ画面に入ったと分かっていない(念のため守らない)
 	return _revealed_msec - _born_msec > 80 and GameClock.msec() - _revealed_msec <= within_msec
 
+## 敵弾の描く高さ。VFX(爆発・火の跡・レーザーなど)に隠れないよう、ほかより手前にする
+const DRAW_Z : int = 37
+## 小さい弾ほど手前に描く(大きい弾や、その光の下に小さい弾が隠れないように)。大 = DRAW_Z、中 = +1、小 = +2
+const BIG_SIZE : float = 22.0
+const MEDIUM_SIZE : float = 17.0
+## 弾の絵の大きさ(透明な余白を除く。絵ごとに一度だけ測る)
+static var _size_cache : Dictionary = {}
+var _layer_z : int = DRAW_Z
+
+func _size_layer() -> int:
+	var sprite := get_node_or_null("Sprite2D") as Sprite2D
+	for child in get_children():
+		if child is Node2D and (child as Node2D).z_index > 0:
+			return DRAW_Z # 光(オーラ)を持つ大きい弾
+	if sprite == null or sprite.texture == null:
+		return DRAW_Z + 1
+	var key := sprite.texture.get_rid().get_id()
+	if not _size_cache.has(key):
+		var used := 0.0
+		var image := sprite.texture.get_image()
+		if image:
+			if image.is_compressed():
+				image.decompress()
+			var frame := Vector2i(image.get_width() / maxi(sprite.hframes, 1), image.get_height() / maxi(sprite.vframes, 1))
+			var rect := image.get_region(Rect2i(Vector2i.ZERO, frame)).get_used_rect()
+			used = maxf(rect.size.x, rect.size.y)
+		_size_cache[key] = used
+	var size : float = _size_cache[key] * absf(sprite.scale.x * scale.x)
+	if size >= BIG_SIZE:
+		return DRAW_Z
+	return DRAW_Z + (1 if size >= MEDIUM_SIZE else 2)
+
 func _ready() -> void:
+	z_as_relative = false
+	z_index = _size_layer()
+	_layer_z = z_index
 	damage_source_type = DamageSourceType.Enemy
 	add_to_group("enemy_bullet") # 被弾時・イグナイト終了時の弾消しの対象
 	# 当たったら消える(自機に当たっても、反射弾が敵に当たっても)
@@ -205,7 +243,7 @@ func _apply_ring(delta : float) -> void:
 	global_position += offset - _ring_offset
 	_ring_offset = offset
 	scale = _ring_base_scale * (1.0 + p.ring3d_depth_scale * depth)
-	z_index = 6 if depth >= 0.0 else 4
+	z_index = _layer_z if depth >= 0.0 else DRAW_Z - 1
 	if _ring_sprite:
 		_ring_sprite.self_modulate = _ring_sprite_color.darkened(clampf(-depth, 0.0, 1.0) * 0.5)
 
@@ -493,11 +531,37 @@ func ignite(params : IgniteParams, chain_until_msec : int, is_chain : bool = fal
 	set_deferred("collision_mask", params.ignited_collision_mask)
 	set_deferred("monitoring", true)
 
+## BASTION の MAX バリアが返す。焼けない黒い弾も返せる(ボスが動かしている鎖の黒い弾だけは除く)
+func barrier_reflect(params : IgniteParams, chain_until_msec : int) -> bool:
+	if _state != BulletState.NORMAL or has_meta(&"echo_dived"):
+		return false
+	var black := is_unreflectable()
+	if black:
+		if has_meta(&"no_clash") and not has_meta(&"barrier_ok"):
+			return false
+		if _bounce:
+			_bounce.kill()
+			_bounce = null
+		if _clashing: # 押し合いの途中なら、見た目を元に戻す
+			_clashing = false
+			z_index = _clash_z
+			z_as_relative = _clash_z_relative
+			var sprite := _find_sprite()
+			if sprite:
+				sprite.offset = Vector2.ZERO
+		clash_with_ignite = false
+		force_clash = false
+	ignite(params, chain_until_msec, false)
+	if black:
+		add_child(MirrorFx.make_halo(36.0, 0.85)) # 黒いままだと敵の弾に見えるので、光をまとわせる
+	return true
+
 ## 鏡で反射する: 鏡の面に垂直に(入射角に関係なく)跳ね返り、そのまままっすぐ飛ぶ(自動追尾なし。連鎖もしない)。
 ## normal: 鏡の面の向き(弾のいる側を向いた、長さ 1 の向き)
-func mirror_reflect(params : IgniteParams, normal : Vector2, assist_deg : float = 0.0) -> void:
+func mirror_reflect(params : IgniteParams, normal : Vector2, assist_deg : float = 0.0, speed_scale : float = 1.0) -> void:
 	if _state != BulletState.NORMAL or is_unreflectable():
 		return
+	_mirror_speed = speed_scale
 	_assist_deg = assist_deg
 	_assist_left = ASSIST_TOTAL_DEG[clampi(DifficultyTuning.chosen(), 0, ASSIST_TOTAL_DEG.size() - 1)]
 	_start_mirror_trail()
@@ -563,7 +627,7 @@ func _physics_process(delta : float) -> void:
 
 ## イグナイトで返せない(焼けない)弾か
 func is_unreflectable() -> bool:
-	return clash_with_ignite and clash_active
+	return clash_with_ignite and (clash_active or force_clash)
 
 func is_clashing() -> bool:
 	return _clashing
@@ -621,7 +685,7 @@ func _begin_clash(at : Vector2) -> void:
 		_clash_z = z_index
 		_clash_z_relative = z_as_relative
 		z_as_relative = false
-		z_index = 37 # 押し合っている間は、イグナイトの炎(34, 35)より手前に見せる
+		z_index = DRAW_Z + 3 # 押し合っている間は、ほかの弾より手前に見せる
 	_clashing = true
 	_clash_at = at
 	_clash_spark = 0.0
@@ -744,7 +808,7 @@ func _move_ignited(delta : float) -> void:
 					_assist_left -= rad_to_deg(absf(turn))
 					direction = direction.rotated(turn)
 					rotation = direction.angle() + PI / 2.0
-		global_position += direction * _params.reflect_speed * delta
+		global_position += direction * _params.reflect_speed * _mirror_speed * delta
 		_update_mirror_trail()
 		return
 	_age += delta

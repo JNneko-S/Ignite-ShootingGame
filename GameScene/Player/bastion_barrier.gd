@@ -1,8 +1,8 @@
 extends Node2D
 class_name BastionBarrier
 ## BASTION の MAXイグナイトのバリア。自機の前に押し出され、横へ広がる三日月の盾。
-##   ・触れた敵弾は、全部はね返す(イグナイトの反射弾になって、敵へ向かう)
-##   ・敵のレーザー(BeamShooter)も、ここで止める("beam_blocker" グループ)
+##   ・触れた敵弾は、黒い弾もふくめて全部はね返す(イグナイトの反射弾になって、敵へ向かう)
+##   ・敵のレーザー(BeamShooter)は、ここで押し返す("beam_blocker" グループ)
 ##   ・自機の前(Front Distance)について動く。横幅は画面の Width Ratio(半分)
 ## 見た目はシェーダー(bastion_barrier.gdshader)。
 
@@ -117,8 +117,7 @@ func _reflect_bullets() -> void:
 		if absf(local.x) > _half_width:
 			continue
 		var d := local.y - _curve_y(local.x)
-		if d > -reach and d < reach:
-			bullet.ignite(params, until, false)
+		if d > -reach and d < reach and bullet.barrier_reflect(params, until):
 			_flash = maxf(_flash, 0.35)
 			reflected_count += 1
 			if reflected_count == MIRROR_CASTLE_COUNT:

@@ -77,7 +77,7 @@ func _make_layer() -> void:
 		return
 	_layer = Node2D.new()
 	_layer.z_as_relative = false
-	_layer.z_index = 8 # 弾(4〜6)より手前
+	_layer.z_index = 40 # 弾(36〜39)より手前
 	_rect = ColorRect.new()
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mat = ShaderMaterial.new()

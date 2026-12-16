@@ -93,6 +93,7 @@ func _on_hp_changed() -> void:
 	_check_summon(ratio)
 
 func _start_phase(index : int) -> void:
+	_end_opening()
 	_index = index
 	_attacks_done = 0
 	_interlude_index = 0
@@ -114,8 +115,28 @@ func _start_phase(index : int) -> void:
 	tween.tween_property(boss, "modulate", Color(2.0, 2.0, 2.0), 0.08)
 	tween.tween_property(boss, "modulate", phase.boss_modulate, 0.4)
 	phase_started.emit(index)
+	if phase.opening:
+		_play_opening(phase)
 	if _hp and _hp.max_hp > 0:
 		_check_summon(float(_hp.hp) / _hp.max_hp)
+
+var _opening : Node
+
+## 段階に入った直後の演出攻撃。そのあいだ、ボスは撃たない
+func _play_opening(phase : BossPhase) -> void:
+	_set_boss_silent(true)
+	_opening = phase.opening.new()
+	_opening.set("boss", get_parent())
+	_opening.connect("finished", _end_opening)
+	get_tree().current_scene.add_child(_opening)
+
+func _end_opening() -> void:
+	if _opening == null:
+		return
+	if is_instance_valid(_opening):
+		_opening.call("cancel")
+	_opening = null
+	_set_boss_silent(false)
 
 ## 戦いが始まったら(列車のボスなら、入ってきて止まったら)、最初の段階の呼び寄せを確かめる。
 ## 呼び寄せは HP が変わったときにも確かめるが、Summon Hp Ratio が 1.0 のときは、ダメージを受ける前に呼ぶため

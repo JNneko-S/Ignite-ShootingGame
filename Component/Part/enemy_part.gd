@@ -183,6 +183,7 @@ func _destroy() -> void:
 		var score_system := get_tree().get_first_node_in_group("score_system") as ScoreSystem
 		if score_system:
 			score_system.spawn_items(global_position, break_score, break_items, 1.3)
+	_show_mark(false)
 	destroyed.emit(self)
 	var tween := create_tween()
 	modulate = Color(2.0, 1.6, 1.2)
@@ -194,6 +195,12 @@ func _destroy() -> void:
 		tween.tween_property(self, "modulate", Color(0.35, 0.3, 0.3, 0.0), 0.5)
 		tween.parallel().tween_property(self, "scale", scale * 0.6, 0.5)
 
+## 部位の当たり位置を示す目印の線("Mark")は、壊れたら消す
+func _show_mark(on : bool) -> void:
+	var mark := get_node_or_null("Mark") as CanvasItem
+	if mark:
+		mark.visible = on
+
 ## 壊れた部位を直す(ボスの段階が変わったときなど)。HP を戻し、また撃てて、当たるようにする。
 ## 砲口の弾幕は、呼ぶ側が入れ直す(BossPhaseController が段階の弾幕に切り替える)
 func revive() -> void:
@@ -201,6 +208,7 @@ func revive() -> void:
 		return # 持ち越しで壊れた部位(TrainCarryOver)は、直らない
 	_destroyed = false
 	hp = max_hp
+	_show_mark(true)
 	if _was_lock_target:
 		add_to_group("lock_target")
 	var revived : Array = shooters.duplicate()

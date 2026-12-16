@@ -13,6 +13,8 @@ var _dead : bool = false #死亡済みか(is_dead を二重に出さないため
 var damage_lock : bool = false
 ## 次の1回だけ、Damage Lock を素通りする(カウンター弾を返して当てたとき)
 var counter_pass : bool = false
+## 設定されていれば、ダメージはHPに入れず、ここへ渡す(カウンター大技の耐久ゲージ)。引数は (ダメージ, カウンター弾か)
+var absorber : Callable
 ## 0 より大きければ、HPはこれより下がらない(倒れる直前で止める)。下がろうとしたら floor_reached を出す
 var hp_floor : int = 0
 signal floor_reached
@@ -31,6 +33,11 @@ func restore_hp() -> void:
 	hp = max_hp #初期化用の関数
 
 func apply_damage(amount : int) -> void:
+	if absorber.is_valid():
+		var counter := counter_pass
+		counter_pass = false
+		absorber.call(amount, counter)
+		return
 	if damage_lock and not counter_pass:
 		amount = mini(amount, 1)
 	counter_pass = false

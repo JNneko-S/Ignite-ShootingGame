@@ -130,7 +130,7 @@ func _rage_on() -> bool:
 		var enemy := _owner_enemy()
 		# 名前の付いた敵(no_rage)と小ボス(mini_boss。じっくり撃ち合う相手)は怒らない
 		var calm := enemy == null or enemy.has_meta(&"no_rage") or enemy.has_meta(&"mini_boss")
-		_rage = 1 if DifficultyTuning.rage_enabled() and is_zako() and not calm else 0
+		_rage = 1 if DifficultyTuning.rage_enabled() and not DifficultyTuning.calm_stage and is_zako() and not calm else 0
 	return _rage == 1
 
 ## 撃つ間・休みに掛ける倍率(怒らない砲口は 1)
@@ -193,6 +193,8 @@ func _has_conductor() -> bool:
 
 ## Patterns で撃つのを止める(BeatConductor が、譜面で撃つときに呼ぶ)
 func stop() -> void:
+	if has_meta(&"spell_lock"):
+		return # カウンター大技の砲口: 前の攻撃の後片付けに、止められないようにする
 	_generation += 1
 
 ## 撃っている弾幕を止めて、new_patterns(同時に撃つ)と new_sequence(順番に撃つ)に切り替える(ボスの段階の切り替えなど)
@@ -263,6 +265,7 @@ func _run_once(pattern : ShotPattern, generation : int) -> void:
 	_PracticeCatalog.note_attack(self, pattern) # プラクティスの解禁(ボスの攻撃を受けた)
 	pattern_started.emit(pattern)
 	pattern = DifficultyTuning.tune(pattern, is_zako())
+	_roll_black(pattern)
 	var clock := MusicClock.find_in(get_tree())
 	var unit := ShotMath.time_unit(pattern, clock.seconds_per_beat() if clock else 0.5)
 	# この弾幕のあいだ、同じボスのゆずる弾幕をやさしくする(やさしくしない弾幕は、ほかの弾幕の設定を変えない。複合で一緒に撃つ弾幕など)
@@ -332,6 +335,7 @@ func _run_pattern(pattern : ShotPattern) -> void:
 	while generation == _generation:
 		if not is_inside_tree():
 			return # シーンから外れた砲口は、撃つのをやめる
+		_roll_black(pattern)
 		var cycle_start := Engine.get_process_frames()
 		var burst_aim := _aim_angle()
 		for i in maxi(pattern.shot_count, 1):
@@ -481,6 +485,13 @@ static func spawn_bullets(pattern : ShotPattern, shot_index : int, aim_angle : f
 		for k in ring:
 			cluster.append(Vector2.ZERO)
 	for shot in ShotMath.bullets(pattern, shot_index, aim_angle, mirror):
+		var shot_scene := scene
+		var black := false
+		if _delay_owner != null and _delay_owner._black_volley:
+			_black_count += 1
+			if _black_count % BLACK_EVERY == 0:
+				shot_scene = load(BLACK_BULLET_PATH) as PackedScene
+				black = true
 		var wait := delay_of(pattern, shot, shot_index)
 		if pattern.bullet_delay > 0.0:
 			_apply_whip(pattern, shot, shot_index, mirror)
@@ -506,10 +517,36 @@ static func spawn_bullets(pattern : ShotPattern, shot_index : int, aim_angle : f
 						return
 					at = shooter.global_position + from_offset # その時の砲口の位置から
 				_source_id = source_id
-				_spawn_one(pattern, shot, cluster, ring, scene, p, at, turn, mirror, split_depth, split_heading, arrive_at, top_y)
+				_spawn_one(pattern, shot, cluster, ring, shot_scene, p, at, turn, mirror, split_depth, split_heading, arrive_at, top_y, black)
 				_source_id = 0)
 			continue
-		_spawn_one(pattern, shot, cluster, ring, scene, parent, origin, turn, mirror, split_depth, split_heading, arrive_at, top_y)
+		_spawn_one(pattern, shot, cluster, ring, shot_scene, parent, origin, turn, mirror, split_depth, split_heading, arrive_at, top_y, black)
+
+## 二周目の黒い弾: ボス・中ボス・小ボスの、やさしい弾幕の一部を、焼けない黒い弾に変える。
+## 1回おきの弾幕で、3発に1発だけ(全部は黒くしない)
+const BLACK_BULLET_PATH : String = "res://GameScene/Bullet/E_Black_Orb.tscn" # preload にすると読み込みが循環する
+const BLACK_EVERY : int = 3
+## これより少ない(1秒あたりの弾の数)弾幕が、「やさしい」弾幕
+const BLACK_GENTLE_RATE : float = 30.0
+static var _black_count : int = 0
+var _black_volley : bool = false
+var _black_runs : int = 0
+
+## 弾幕を撃ち始めるたびに呼んで、今回を黒混じりにするか決める
+func _roll_black(pattern : ShotPattern) -> void:
+	_black_volley = false
+	if RunConfig.loop < 2:
+		return
+	var enemy := _owner_enemy()
+	if enemy == null or not enemy.has_meta(&"boss_like"):
+		return
+	var shots := maxi(pattern.shot_count, 1)
+	var total := pattern.bullet_count * maxi(pattern.line_count, 1) * maxi(pattern.ring3d_count, 1) * shots
+	var seconds := shots * pattern.interval + pattern.pause
+	if total / maxf(seconds, 0.1) > BLACK_GENTLE_RATE:
+		return
+	_black_volley = _black_runs % 2 == 0
+	_black_runs += 1
 
 ## 今出している弾を撃った敵(Enemy)の instance id。弾の source_id に入る(0 = 覚えない: 撃ち返しや仕掛けの弾)。
 ## spawn_bullets を呼ぶあいだだけ入れる
@@ -571,16 +608,17 @@ static func delay_key_max(pattern : ShotPattern, shot : Dictionary) -> float:
 ## 1発(集合弾・立体弾幕なら、その塊)を出す
 static func _spawn_one(pattern : ShotPattern, shot : Dictionary, cluster : Array[Vector2], ring : int, scene : PackedScene,
 		parent : Node, origin : Vector2, turn : float, mirror : bool, split_depth : int, split_heading : float,
-		arrive_at : Vector2, top_y : float) -> void:
+		arrive_at : Vector2, top_y : float, black : bool = false) -> void:
 	for member_index in cluster.size():
 		var member : Vector2 = cluster[member_index]
 		var bullet : Node2D = scene.instantiate()
 		if pattern.bullet_scale != 1.0 and split_depth == 0:
 			bullet.scale *= pattern.bullet_scale # 巨大弾(当たり判定も一緒に大きくなる)
 		parent.add_child(bullet)
+		if black and "force_clash" in bullet:
+			bullet.force_clash = true
 		if "source_id" in bullet:
 			bullet.source_id = _source_id
-		bullet.z_index = 5
 		var offset : Vector2 = shot["offset"]
 		var in_group : Vector2 = member.rotated(shot["angle"] + turn + PI * 0.25) # ひし形の角を、飛ぶ向きに合わせる
 		bullet.global_position = origin + offset.rotated(turn) + in_group

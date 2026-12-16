@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://7qte20dfqmy1"]
 
+[ext_resource type="Script" path="res://Component/Boss/ketsui_layer.gd" id="ketsui_layer"]
 [ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="64_wdhpv"]
 [ext_resource type="Resource" uid="uid://d2lcifd38blbu" path="res://Resources/ShotPatterns/Another/a1_shell_bloom.tres" id="a_bloom"]
 [ext_resource type="Resource" uid="uid://bv7h1kd4bafuu" path="res://Resources/ShotPatterns/Another/a1_cage_net.tres" id="a_cage"]
@@ -248,3 +249,6 @@ max_marks = 240
 
 [node name="BossWreck" type="Node" parent="." index="17" unique_id=133160259]
 script = ExtResource("boss_wreck")
+
+[node name="KetsuiLayer" type="Node" parent="."]
+script = ExtResource("ketsui_layer")

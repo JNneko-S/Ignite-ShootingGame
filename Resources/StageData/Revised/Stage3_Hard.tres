@@ -44,6 +44,10 @@
 [ext_resource type="PackedScene" uid="uid://t26vdwy8qwct" path="res://GameScene/Enemy/Sky/black_swans.tscn" id="swans"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="wait"]
 [ext_resource type="Resource" uid="uid://t03sy2b52ev6" path="res://Resources/ShotPatterns/Stage2/s2_z_fighter.tres" id="z_fighter"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/drone_from_left.tscn" id="lz_0"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/drone_from_right.tscn" id="lz_1"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/drone_top.tscn" id="lz_2"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/cross_laser.tscn" id="lz_3"]
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("scroll")
@@ -177,7 +181,6 @@ time = 26.5
 [sub_resource type="Resource" id="e13"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("carrier")
-shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_armored")])
 offset = Vector2(-70, 0)
 time = 29.0
 
@@ -747,7 +750,6 @@ time = 78.0
 [sub_resource type="Resource" id="e39"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("carrier")
-shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_armored")])
 offset = Vector2(80, 0)
 time = 80.5
 
@@ -1002,7 +1004,6 @@ time = 112.5
 [sub_resource type="Resource" id="e62"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("carrier")
-shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_armored")])
 time = 114.0
 
 [sub_resource type="Resource" id="e63"]
@@ -1198,7 +1199,6 @@ time = 133.5
 [sub_resource type="Resource" id="ac11"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("carrier")
-shot_patterns = Array[ExtResource("shot")]([ExtResource("st3_armored")])
 interval = 0.0
 offset = Vector2(60, 0)
 count_by_difficulty = Array[int]([1, 1, 1])
@@ -1417,10 +1417,71 @@ mirror_x = true
 hard_and_above_only = true
 time = 129.2
 
+[sub_resource type="Resource" id="lzs_0"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("lz_0")
+count = 2
+interval = 0.0
+time = 33
+
+[sub_resource type="Resource" id="lzs_1"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("lz_1")
+count = 2
+interval = 0.0
+time = 40
+
+[sub_resource type="Resource" id="lzs_2"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("lz_2")
+count = 4
+interval = 0.0
+count_by_difficulty = Array[int]([2, 3, 4])
+time = 74
+
+[sub_resource type="Resource" id="lzs_3"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("lz_0")
+count = 2
+interval = 0.0
+time = 84
+
+[sub_resource type="Resource" id="lzs_4"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("lz_1")
+count = 2
+interval = 0.0
+time = 84.5
+
+[sub_resource type="Resource" id="lzs_5"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("lz_3")
+count = 1
+interval = 0.0
+tag = "cross_laser"
+mini_boss = true
+time = 99
+
+[sub_resource type="Resource" id="lzs_6"]
+script = ExtResource("wait")
+tag = "cross_laser"
+timeout = 45.0
+retreat_on_timeout = true
+loop2_timeout = 45.0
+time = 99.5
+
+[sub_resource type="Resource" id="lzs_7"]
+script = ExtResource("spawn")
+enemy_scene = ExtResource("lz_2")
+count = 4
+interval = 0.0
+count_by_difficulty = Array[int]([2, 3, 4])
+time = 134
+
 [resource]
 script = ExtResource("data")
 stage_name = "Stage 3 (Revised HARD)"
-events = Array[ExtResource("event")]([SubResource("e1"), SubResource("e2"), SubResource("sky_phase_1"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("e8"), SubResource("e9"), SubResource("e10"), SubResource("e11"), SubResource("e12"), SubResource("e13"), SubResource("Resource_58da7"), SubResource("Resource_p15fs"), SubResource("Resource_q7f36"), SubResource("Resource_x3gml"), SubResource("Resource_441jl"), SubResource("Resource_o7j5x"), SubResource("Resource_s8xme"), SubResource("e22"), SubResource("e23"), SubResource("e24"), SubResource("e25"), SubResource("e26"), SubResource("e27"), SubResource("e28"), SubResource("sky_phase_2"), SubResource("e29"), SubResource("Resource_y32b2"), SubResource("Resource_2181a"), SubResource("Resource_wq42m"), SubResource("Resource_akd68"), SubResource("Resource_ixama"), SubResource("Resource_fq7rf"), SubResource("Resource_8s5lw"), SubResource("Resource_lpk2e"), SubResource("Resource_kw1ew"), SubResource("Resource_tnjie"), SubResource("Resource_3frt2"), SubResource("Resource_bwvay"), SubResource("Resource_smf0q"), SubResource("Resource_4olo3"), SubResource("Resource_jbwio"), SubResource("Resource_rxxra"), SubResource("Resource_72j23"), SubResource("Resource_mf72h"), SubResource("Resource_0xpx4"), SubResource("Resource_jqv86"), SubResource("Resource_cqs6l"), SubResource("Resource_2ye6s"), SubResource("Resource_5o84p"), SubResource("Resource_yuf8c"), SubResource("e30"), SubResource("e31"), SubResource("e32"), SubResource("e33"), SubResource("e34"), SubResource("e35"), SubResource("e36"), SubResource("e37"), SubResource("e38"), SubResource("e39"), SubResource("Resource_5rnv4"), SubResource("Resource_tf1j2"), SubResource("Resource_do38r"), SubResource("Resource_x6uah"), SubResource("Resource_770st"), SubResource("Resource_ueefj"), SubResource("Resource_wm3d5"), SubResource("Resource_s32yp"), SubResource("e48"), SubResource("e49"), SubResource("e50"), SubResource("e51"), SubResource("e52"), SubResource("e53"), SubResource("e54"), SubResource("sky_phase_3"), SubResource("e55"), SubResource("e56"), SubResource("e57"), SubResource("e58"), SubResource("e59"), SubResource("e60"), SubResource("e61"), SubResource("e62"), SubResource("e63"), SubResource("e64"), SubResource("e65"), SubResource("e66"), SubResource("e67"), SubResource("ignite_chance_1"), SubResource("ignite_chance_2"), SubResource("ac1"), SubResource("ac2"), SubResource("ac3"), SubResource("ac4"), SubResource("ac5"), SubResource("ac6"), SubResource("ac7"), SubResource("ac8"), SubResource("ac9"), SubResource("ac10"), SubResource("ac11"), SubResource("ac12"), SubResource("ac13"), SubResource("ac14"), SubResource("ac15"), SubResource("ac16"), SubResource("ac17"), SubResource("ac18"), SubResource("ac19"), SubResource("ld_s3a"), SubResource("ld_s3b"), SubResource("ld_s3c")])
+events = Array[ExtResource("event")]([SubResource("e1"), SubResource("e2"), SubResource("sky_phase_1"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("e8"), SubResource("e9"), SubResource("e10"), SubResource("e11"), SubResource("e12"), SubResource("e13"), SubResource("Resource_58da7"), SubResource("Resource_p15fs"), SubResource("Resource_q7f36"), SubResource("Resource_x3gml"), SubResource("Resource_441jl"), SubResource("Resource_o7j5x"), SubResource("Resource_s8xme"), SubResource("e22"), SubResource("e23"), SubResource("e24"), SubResource("e25"), SubResource("e26"), SubResource("e27"), SubResource("e28"), SubResource("sky_phase_2"), SubResource("e29"), SubResource("Resource_y32b2"), SubResource("Resource_2181a"), SubResource("Resource_wq42m"), SubResource("Resource_akd68"), SubResource("Resource_ixama"), SubResource("Resource_fq7rf"), SubResource("Resource_8s5lw"), SubResource("Resource_lpk2e"), SubResource("Resource_kw1ew"), SubResource("Resource_tnjie"), SubResource("Resource_3frt2"), SubResource("Resource_bwvay"), SubResource("Resource_smf0q"), SubResource("Resource_4olo3"), SubResource("Resource_jbwio"), SubResource("Resource_rxxra"), SubResource("Resource_72j23"), SubResource("Resource_mf72h"), SubResource("Resource_0xpx4"), SubResource("Resource_jqv86"), SubResource("Resource_cqs6l"), SubResource("Resource_2ye6s"), SubResource("Resource_5o84p"), SubResource("Resource_yuf8c"), SubResource("e30"), SubResource("e31"), SubResource("e32"), SubResource("e33"), SubResource("e34"), SubResource("e35"), SubResource("e36"), SubResource("e37"), SubResource("e38"), SubResource("e39"), SubResource("Resource_5rnv4"), SubResource("Resource_tf1j2"), SubResource("Resource_do38r"), SubResource("Resource_x6uah"), SubResource("Resource_770st"), SubResource("Resource_ueefj"), SubResource("Resource_wm3d5"), SubResource("Resource_s32yp"), SubResource("e48"), SubResource("e49"), SubResource("e50"), SubResource("e51"), SubResource("e52"), SubResource("e53"), SubResource("e54"), SubResource("sky_phase_3"), SubResource("e55"), SubResource("e56"), SubResource("e57"), SubResource("e58"), SubResource("e59"), SubResource("e60"), SubResource("e61"), SubResource("e62"), SubResource("e63"), SubResource("e64"), SubResource("e65"), SubResource("e66"), SubResource("e67"), SubResource("ignite_chance_1"), SubResource("ignite_chance_2"), SubResource("ac1"), SubResource("ac2"), SubResource("ac3"), SubResource("ac4"), SubResource("ac5"), SubResource("ac6"), SubResource("ac7"), SubResource("ac8"), SubResource("ac9"), SubResource("ac10"), SubResource("ac11"), SubResource("ac12"), SubResource("ac13"), SubResource("ac14"), SubResource("ac15"), SubResource("ac16"), SubResource("ac17"), SubResource("ac18"), SubResource("ac19"), SubResource("ld_s3a"), SubResource("ld_s3b"), SubResource("ld_s3c"), SubResource("lzs_0"), SubResource("lzs_1"), SubResource("lzs_2"), SubResource("lzs_3"), SubResource("lzs_4"), SubResource("lzs_5"), SubResource("lzs_6"), SubResource("lzs_7")])
 hard_events = Array[ExtResource("event")]([SubResource("rv_hard_0_0"), SubResource("rv_hard_0_1"), SubResource("rv_hard_1"), SubResource("rv_hard_2_0"), SubResource("rv_hard_2_1")])
 another_tail_from = 148.0
 another_tail_delay = 30.0

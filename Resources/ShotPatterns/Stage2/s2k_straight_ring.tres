@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="2"]
+[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2k_straight_ring_low.tres" id="low"]
+
+; 2面ボス(ケツイ風リメイク): 止まる輪と同じ形で、そのまま飛んでいく輪(混ぜて読ませる)
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+easy_version = ExtResource("low")
+normal_version = ExtResource("low")
+skip_auto_tuning = true
+start_delay = 2.4
+shot_count = 2
+interval = 0.15
+loop = true
+pause = 2.45
+bullet_count = 16
+spread_angle = 360.0
+aim_at_player = false
+rotate_per_shot = 11.25
+bullet_speed = 130.0

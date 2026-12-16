@@ -1,12 +1,13 @@
 extends Node
 class_name CounterSpell
 const _PracticeCatalog := preload("res://Component/Practice/practice_catalog.gd")
-## カウンター大技。ボス(Enemy)の子に置く。
-## 決まったきっかけで始まり、Duration 秒のあいだ、ボスはいつもの攻撃をやめて「大技」を撃つ:
+## カウンター大技(耐久)。ボス(Enemy)の子に置く。
+## 決まったきっかけで始まると、ボスのHPゲージが紫の「耐久ゲージ」になって満タンになり、ボスはいつもの攻撃をやめて「大技」を撃つ:
 ##   ・残留弾をばらまく(自分からグレイズしにいって、イグナイトのゲージをためる)
 ##   ・避けられるくらいの軽い攻撃
-##   ・カウンター弾(ShotPattern の Counter Hp Ratio)。イグナイトで返して当てると、ボスを大きく削れる
-## 大技のあいだは、次の形態へ移らず、ボスが受けるふつうのダメージは 1 に固定される(カウンター弾だけが効く)。
+##   ・カウンター弾(ShotPattern の Counter Hp Ratio)。イグナイトで返して当てると(COUNTER BREAK)、耐久ゲージを大きく削れる
+## 耐久ゲージは Duration 秒(60秒)で空になる。ショットを当て続けても、少し早まるだけ。大技のあいだ、ボスの本当のHPは減らない。
+## COUNTER BREAK を1回以上決めて、一度も被弾せずに終えると、自機のまわりにイグナイトの回復アイテム(Lv2ぶん)が出る。
 ## きっかけ:
 ##   Trigger Hp Ratio … HPの割合がこれ以下になったら(1回だけ)
 ##   Trigger Phase    … ボスの段階(0 から)がこれになったら(1回だけ)
@@ -20,8 +21,8 @@ signal finished
 @export_range(-1.0, 1.0, 0.01) var trigger_hp_ratio : float = -1.0
 @export var trigger_phase : int = -1
 @export var lethal : bool = false
-## 大技の長さ(秒)と、名前が出てから撃ち始めるまでの時間(秒)
-@export var duration : float = 14.0
+## 耐久ゲージが空になるまでの時間(秒)と、名前が出てから撃ち始めるまでの時間(秒)
+@export var duration : float = 60.0
 @export var start_delay : float = 1.4
 ## 大技で撃つ弾幕(同時に撃つ)
 @export var patterns : Array[ShotPattern] = []
@@ -49,6 +50,27 @@ var _spell_shooter : EnemyShooter
 var _done : bool = false
 var _active : bool = false
 var _burned_at_start : int = 0
+
+## ショットを当てているあいだ、耐久ゲージが早く減る割合(当て続けても、60秒が55秒ほどになるだけ)
+const SHOT_BONUS : float = 0.08
+## COUNTER BREAK 1回で削る割合の下限と上限
+const BREAK_MIN : float = 0.10
+const BREAK_MAX : float = 0.15
+## 同じ一斉射の弾が続けて当たっても、削るのは1回(秒)
+const BREAK_COOLDOWN : float = 1.5
+## ごほうびの回復アイテムの数と、回復するレベルの数
+const REWARD_ITEMS : int = 8
+const REWARD_LEVELS : int = 2
+const _ITEM_SCENE := preload("res://GameScene/Item/ignite_item.tscn")
+
+## 耐久ゲージの残り(秒)
+var endurance_left : float = 0.0
+## 耐久ゲージが減っている最中
+var _running : bool = false
+var _breaks : int = 0
+var _missed : bool = false
+var _shot_time : float = 0.0
+var _break_wait : float = 0.0
 
 func _ready() -> void:
 	_enemy = get_parent() as Enemy
@@ -96,7 +118,7 @@ func _start() -> void:
 		return
 	_active = true
 	_enemy.set_meta(&"counter_spell", true)
-	_hp.damage_lock = true
+	_begin_endurance()
 	started.emit()
 	_PracticeCatalog.note_spell(_enemy, spell_name) # プラクティスの解禁(カウンター大技を受けた)
 	var tree := get_tree()
@@ -126,13 +148,63 @@ func _start() -> void:
 		_spell_shooter.global_position = _anchor_point()
 	var second := loop2_normal_with_lasers and RunConfig.second_round()
 	_spell_shooter.set_patterns(_loop2_patterns() if second else patterns, [], false, true) # どの難易度でも、残留弾・軽い攻撃・カウンター弾をそろえて撃つ
+	_spell_shooter.set_meta(&"spell_lock", true)
 	if second:
 		_add_lasers()
 	_burned_at_start = EnemyBullet.burned_total
-	await tree.create_timer(duration, false).timeout
-	if not _still_alive():
+	_running = true # ここから耐久ゲージが減る(空になったら _finish)
+
+
+## 耐久ゲージを出して、ダメージをそちらで受ける
+func _begin_endurance() -> void:
+	endurance_left = duration
+	_running = false
+	_breaks = 0
+	_missed = false
+	_shot_time = 0.0
+	_break_wait = 0.0
+	_hp.absorber = _absorb
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player and not player.damaged.is_connected(_on_player_damaged):
+		player.damaged.connect(_on_player_damaged)
+	get_tree().call_group("boss_gauge", "begin_endurance", _enemy)
+
+func _on_player_damaged() -> void:
+	_missed = true
+
+func _absorb(amount : int, counter : bool) -> void:
+	if not _running:
 		return
-	_finish()
+	if not counter:
+		_shot_time = 0.2
+		return
+	_breaks += 1
+	if _break_wait > 0.0:
+		return
+	_break_wait = BREAK_COOLDOWN
+	var fraction := clampf(2.0 * amount / maxf(_hp.max_hp, 1.0), BREAK_MIN, BREAK_MAX)
+	endurance_left = maxf(endurance_left - duration * fraction, 0.0)
+
+## 被弾せずに、COUNTER BREAK を決めて耐えきった: 自機のまわりに回復アイテムをばらまく
+func _drop_endurance_reward() -> void:
+	var tree := get_tree()
+	var player := tree.get_first_node_in_group("player") as Player
+	var game_manager := StageCarry._game_manager(tree)
+	if player == null or game_manager == null or _missed or _breaks <= 0:
+		return
+	var gauge := game_manager.ignite
+	var total := gauge.threshold(mini(gauge.level + REWARD_LEVELS, IgniteGauge.MAX_LEVEL)) - gauge.threshold(gauge.level)
+	if total <= 0.0:
+		total = gauge.threshold(IgniteGauge.MAX_LEVEL) - gauge.threshold(IgniteGauge.MAX_LEVEL - REWARD_LEVELS)
+	var view := CameraView.visible_rect(_enemy).grow(-24.0)
+	for i in REWARD_ITEMS:
+		var item := _ITEM_SCENE.instantiate() as IgniteItem
+		var out := Vector2.from_angle(TAU * i / REWARD_ITEMS)
+		item.setup(player, total / REWARD_ITEMS, out * 60.0)
+		item.collected.connect(gauge.add_value)
+		tree.current_scene.add_child(item)
+		item.global_position = (player.global_position + out * 48.0).clamp(view.position, view.end)
+	FloatingText.spawn(tree, player.global_position + Vector2(0, -60), "ENDURANCE BONUS", Color(0.85, 0.6, 1.0), 16)
 
 ## 二周目の大技の弾幕: 一周目の NORMAL(EASY を選んでいれば EASY)の段の弾幕を、選んだ難易度に関係なく撃てる写しにする
 func _loop2_patterns() -> Array[ShotPattern]:
@@ -191,7 +263,15 @@ func _anchor_point() -> Vector2:
 	var view := CameraView.visible_rect(_enemy)
 	return view.position + view.size * screen_anchor
 
-func _physics_process(_delta : float) -> void:
+func _physics_process(delta : float) -> void:
+	if _running and _still_alive():
+		_shot_time = maxf(_shot_time - delta, 0.0)
+		_break_wait = maxf(_break_wait - delta, 0.0)
+		endurance_left = maxf(endurance_left - delta * (1.0 + (SHOT_BONUS if _shot_time > 0.0 else 0.0)), 0.0)
+		get_tree().call_group("boss_gauge", "set_endurance", endurance_left / maxf(duration, 0.01))
+		if endurance_left <= 0.0:
+			_finish()
+			return
 	if _active and _anchored() and is_instance_valid(_spell_shooter):
 		_spell_shooter.global_position = _anchor_point() # 画面が動いても(縦に流れるステージなど)、画面の同じ位置に
 
@@ -200,16 +280,23 @@ func _still_alive() -> bool:
 
 func _finish() -> void:
 	_remove_lasers()
+	_running = false
+	_hp.absorber = Callable()
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player and player.damaged.is_connected(_on_player_damaged):
+		player.damaged.disconnect(_on_player_damaged)
+	get_tree().call_group("boss_gauge", "end_endurance")
+	_drop_endurance_reward()
 	_active = false
 	_done = true
 	if is_instance_valid(_spell_shooter):
+		_spell_shooter.remove_meta(&"spell_lock")
 		_spell_shooter.stop()
 		_spell_shooter.queue_free()
 		_spell_shooter = null
 	for node in freeze_nodes:
 		if is_instance_valid(node):
 			node.process_mode = Node.PROCESS_MODE_INHERIT
-	_hp.damage_lock = false
 	_enemy.remove_meta(&"counter_spell")
 	finished.emit()
 	_drop_burn_reward()

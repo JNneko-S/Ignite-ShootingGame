@@ -3,10 +3,472 @@
 [ext_resource type="PackedScene" path="res://GameScene/Train/train_limited.tscn" id="base"]
 [ext_resource type="Script" path="res://Component/Beam/beam_shooter.gd" id="beam"]
 [ext_resource type="Script" path="res://Component/Rail/train_carry_over.gd" id="carry"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_main_p0.tres" id="a2r_main_p0"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_main_p1.tres" id="a2r_main_p1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_main_p2.tres" id="a2r_main_p2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_mid_rails.tres" id="a2r_mid_rails"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_mid_rails_combo.tres" id="a2r_mid_rails_combo"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr1_q_railgap_e.tres" id="l2_tr1_q_railgap_e"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr1_q_railgap_h.tres" id="l2_tr1_q_railgap_h"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr1_q_railgap_n.tres" id="l2_tr1_q_railgap_n"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr1_spread_e.tres" id="l2_tr1_spread_e"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr1_spread_h.tres" id="l2_tr1_spread_h"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr1_spread_n.tres" id="l2_tr1_spread_n"]
+[ext_resource type="Resource" uid="uid://vjkhpll3s5a3" path="res://Resources/ShotPatterns/Loop2/tr2_q_crossfire_e.tres" id="l2_tr2_q_crossfire_e"]
+[ext_resource type="Resource" uid="uid://vuh3kr1xps32" path="res://Resources/ShotPatterns/Loop2/tr2_q_crossfire_h.tres" id="l2_tr2_q_crossfire_h"]
+[ext_resource type="Resource" uid="uid://dxclr0rk08dec" path="res://Resources/ShotPatterns/Loop2/tr2_q_crossfire_n.tres" id="l2_tr2_q_crossfire_n"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr2_ring_e.tres" id="l2_tr2_ring_e"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr2_ring_h.tres" id="l2_tr2_ring_h"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr2_ring_n.tres" id="l2_tr2_ring_n"]
+[ext_resource type="Resource" uid="uid://df8mf4uho4ehd" path="res://Resources/ShotPatterns/Loop2/tr3_burst_e.tres" id="l2_tr3_burst_e"]
+[ext_resource type="Resource" uid="uid://5nmtbh4pii6" path="res://Resources/ShotPatterns/Loop2/tr3_burst_h.tres" id="l2_tr3_burst_h"]
+[ext_resource type="Resource" uid="uid://bdh1xdt51hes0" path="res://Resources/ShotPatterns/Loop2/tr3_burst_n.tres" id="l2_tr3_burst_n"]
+[ext_resource type="Resource" uid="uid://k4ibyo4ap2yb" path="res://Resources/ShotPatterns/Loop2/tr3_q_boomerang_e.tres" id="l2_tr3_q_boomerang_e"]
+[ext_resource type="Resource" uid="uid://5eioitnggwgq" path="res://Resources/ShotPatterns/Loop2/tr3_q_boomerang_h.tres" id="l2_tr3_q_boomerang_h"]
+[ext_resource type="Resource" uid="uid://dfypdhks8vij6" path="res://Resources/ShotPatterns/Loop2/tr3_q_boomerang_n.tres" id="l2_tr3_q_boomerang_n"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr_mid_aim_e.tres" id="l2_tr_mid_aim_e"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr_mid_aim_h.tres" id="l2_tr_mid_aim_h"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/tr_mid_aim_n.tres" id="l2_tr_mid_aim_n"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2k_chase.tres" id="s2k_chase"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2k_stop_ring.tres" id="s2k_stop_ring"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2k_straight_ring.tres" id="s2k_straight_ring"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_pattern_script"]
+[ext_resource type="Script" uid="uid://5e6refxj3qvq" path="res://shooter_phase.gd" id="x8"]
+[ext_resource type="Script" path="res://shooter_phase.gd" id="phase"]
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_deny_curve.tres" id="a2r_deny_curve"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_deny_curve_fast.tres" id="a2r_deny_curve_fast"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_deny_combo.tres" id="a2r_deny_combo"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_aim_orbit.tres" id="a2r_aim_orbit"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_aim_orbit_double.tres" id="a2r_aim_orbit_double"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_aim_orbit_combo.tres" id="a2r_aim_orbit_combo"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_firework_c1.tres" id="s2m_firework_c1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_firework_c2.tres" id="s2m_firework_c2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_wall_l.tres" id="s2m_wall_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_wall_r.tres" id="s2m_wall_r"]
 
 ; 2面のボス「バクリアー[特急]」。通過列車で壊したレーザー砲台は、壊れたままで撃てない(TrainCarryOver)。
 ; レーザー砲台は3門: 車体の真ん中(元からある Beam0)と、後ろの車両の左右(ここで追加)。壊した数だけ、ボス戦が楽になる。
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/k1_front.tres" id="k1_front"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/k2_winder.tres" id="k2_winder"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/k2_seven.tres" id="k2_seven"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/k1_needle_l.tres" id="k1_needle_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/k2_twist_l.tres" id="k2_twist_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_deny_rain.tres" id="a2r_deny_rain"]
+[ext_resource type="Resource" uid="uid://cucn084nmwogo" path="res://Resources/ShotPatterns/Stage2/s2_boss_burst.tres" id="x17"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/k1_needle_r.tres" id="k1_needle_r"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/k2_twist_r.tres" id="k2_twist_r"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_aim_line.tres" id="a2r_aim_line"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_aim_fan.tres" id="a2r_aim_fan"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_aim_burst_combo.tres" id="a2r_aim_burst_combo"]
+[ext_resource type="Resource" uid="uid://k0vfinxhv8xk" path="res://Resources/ShotPatterns/Stage1/s1_rain.tres" id="x22"]
+[ext_resource type="Resource" uid="uid://dd3kvu0d0hhu4" path="res://Resources/ShotPatterns/Stage2/s2_t_aim_stream.tres" id="x15"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_deny_curtain.tres" id="a2r_deny_curtain"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_curtain_combo.tres" id="a2r_curtain_combo"]
+[ext_resource type="Resource" uid="uid://dujnwb7au2vk4" path="res://Resources/ShotPatterns/Stage2/s2_t_aim5.tres" id="x18"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Another/a2r_aim_line_orbit_combo.tres" id="a2r_aim_line_orbit_combo"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/k2_freeze.tres" id="k2_freeze"]
+[ext_resource type="Resource" uid="uid://b1gceayatkmx2" path="res://Resources/ShotPatterns/Stage1/s1_boss_spray.tres" id="x12"]
+[ext_resource type="Resource" uid="uid://bcxqvmpehfv7w" path="res://Resources/ShotPatterns/Stage2/s2_bonus_spiral.tres" id="x21"]
+[ext_resource type="Resource" uid="uid://b0racswu4w5fh" path="res://Resources/ShotPatterns/Another/a2r_sky_rain.tres" id="a2r_sky_rain"]
+[ext_resource type="Resource" uid="uid://b6rc3t3qirbta" path="res://Resources/ShotPatterns/Another/a2r_sky_rain_dense.tres" id="a2r_sky_rain_dense"]
+[ext_resource type="Resource" uid="uid://bmu1224q486v3" path="res://Resources/ShotPatterns/Stage1/s1_turret_curve.tres" id="x19"]
+[ext_resource type="Resource" uid="uid://c5ra5fmncm6jf" path="res://Resources/ShotPatterns/Another/a2r_sky_rain_combo.tres" id="a2r_sky_rain_combo"]
+[sub_resource type="Resource" id="o_w0_a_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k1_needle_l")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_rain")])
+
+[sub_resource type="Resource" id="o_w0_a_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k2_twist_l")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_rain")])
+
+[sub_resource type="Resource" id="o_w0_a_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_combo")])
+
+[sub_resource type="Resource" id="o_w0_b_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k1_needle_r")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line")])
+
+[sub_resource type="Resource" id="o_w0_b_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k2_twist_r")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
+
+[sub_resource type="Resource" id="o_w0_b_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_burst_combo")])
+
+[sub_resource type="Resource" id="o_w0_c_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("s2k_stop_ring")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line")])
+
+[sub_resource type="Resource" id="o_w0_c_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k2_seven")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
+
+[sub_resource type="Resource" id="o_w0_c_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x22"), ExtResource("x15")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_burst_combo")])
+
+[sub_resource type="Resource" id="o_w1_l_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k1_needle_l")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curtain")])
+
+[sub_resource type="Resource" id="o_w1_l_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k1_needle_l")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curtain")])
+
+[sub_resource type="Resource" id="o_w1_l_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_curtain_combo")])
+
+[sub_resource type="Resource" id="o_w1_p1_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line")])
+
+[sub_resource type="Resource" id="o_w1_p1_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
+
+[sub_resource type="Resource" id="o_w1_p1_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x18")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line_orbit_combo")])
+
+[sub_resource type="Resource" id="o_w1_p2_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k1_front")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit")])
+
+[sub_resource type="Resource" id="o_w1_p2_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k2_freeze")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit_double")])
+
+[sub_resource type="Resource" id="o_w1_p2_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x12"), ExtResource("x21")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit_combo")])
+
+[sub_resource type="Resource" id="o_w1_p3_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line")])
+
+[sub_resource type="Resource" id="o_w1_p3_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
+
+[sub_resource type="Resource" id="o_w1_p3_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x18")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line_orbit_combo")])
+
+[sub_resource type="Resource" id="o_w1_r_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k1_needle_r")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curtain")])
+
+[sub_resource type="Resource" id="o_w1_r_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k1_needle_r")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curtain")])
+
+[sub_resource type="Resource" id="o_w1_r_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_curtain_combo")])
+
+[sub_resource type="Resource" id="o_w2_a_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("s2k_stop_ring")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain")])
+
+[sub_resource type="Resource" id="o_w2_a_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k2_twist_l")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain_dense")])
+
+[sub_resource type="Resource" id="o_w2_a_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x19")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain_combo")])
+
+[sub_resource type="Resource" id="o_w2_b_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("s2k_straight_ring")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain")])
+
+[sub_resource type="Resource" id="o_w2_b_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k2_twist_r")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain_dense")])
+
+[sub_resource type="Resource" id="o_w2_b_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain_combo")])
+
+[sub_resource type="Resource" id="o_w2_c_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k1_needle_l")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
+
+[sub_resource type="Resource" id="o_w2_c_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k2_freeze")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
+
+[sub_resource type="Resource" id="o_w2_c_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_burst_combo")])
+
+[sub_resource type="Resource" id="o_w2_d_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k1_needle_r")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
+
+[sub_resource type="Resource" id="o_w2_d_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
+
+[sub_resource type="Resource" id="o_w2_d_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x19")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_burst_combo")])
+
+[sub_resource type="Resource" id="m_w3_l_0"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([ExtResource("k1_needle_l")])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_deny_curve")])
+
+[sub_resource type="Resource" id="m_w3_l_1"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([ExtResource("k2_twist_l")])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_deny_curve_fast")])
+
+[sub_resource type="Resource" id="m_w3_l_2"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([ExtResource("s2m_wall_l")])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_deny_combo")])
+
+[sub_resource type="Resource" id="m_w3_r_0"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([ExtResource("k1_needle_r")])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_deny_curve")])
+
+[sub_resource type="Resource" id="m_w3_r_1"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([ExtResource("k2_twist_r")])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_deny_curve_fast")])
+
+[sub_resource type="Resource" id="m_w3_r_2"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([ExtResource("s2m_wall_r")])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_deny_combo")])
+
+[sub_resource type="Resource" id="m_w3_c1_0"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([ExtResource("s2k_chase")])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_aim_orbit")])
+
+[sub_resource type="Resource" id="m_w3_c1_1"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([ExtResource("k2_freeze")])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_aim_orbit_double")])
+
+[sub_resource type="Resource" id="m_w3_c1_2"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([ExtResource("s2m_firework_c1")])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_aim_orbit_combo")])
+
+[sub_resource type="Resource" id="m_w3_c2_0"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_aim_orbit")])
+
+[sub_resource type="Resource" id="m_w3_c2_1"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_aim_orbit_double")])
+
+[sub_resource type="Resource" id="m_w3_c2_2"]
+script = ExtResource("phase")
+patterns = Array[ExtResource("shot")]([ExtResource("s2m_firework_c2")])
+another_replace = true
+another_patterns = Array[ExtResource("shot")]([ExtResource("a2r_aim_orbit_combo")])
+
+[sub_resource type="Resource" id="k_m_top_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("s2k_stop_ring"), ExtResource("s2k_straight_ring")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_main_p0")])
+loop2_replace = true
+loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr1_spread_e"), ExtResource("l2_tr1_spread_n"), ExtResource("l2_tr1_spread_h"), ExtResource("l2_tr1_q_railgap_e"), ExtResource("l2_tr1_q_railgap_n"), ExtResource("l2_tr1_q_railgap_h")])
+
+[sub_resource type="Resource" id="k_m_top_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k2_seven")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_main_p1")])
+loop2_replace = true
+loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr2_ring_e"), ExtResource("l2_tr2_ring_n"), ExtResource("l2_tr2_ring_h"), ExtResource("l2_tr2_q_crossfire_e"), ExtResource("l2_tr2_q_crossfire_n"), ExtResource("l2_tr2_q_crossfire_h")])
+
+[sub_resource type="Resource" id="k_m_top_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("s2k_stop_ring"), ExtResource("s2k_straight_ring")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_main_p2")])
+loop2_replace = true
+loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr3_burst_e"), ExtResource("l2_tr3_burst_n"), ExtResource("l2_tr3_burst_h"), ExtResource("l2_tr3_q_boomerang_e"), ExtResource("l2_tr3_q_boomerang_n"), ExtResource("l2_tr3_q_boomerang_h")])
+
+[sub_resource type="Resource" id="k_m_mid_0"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k1_front")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_mid_rails")])
+loop2_replace = true
+loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr_mid_aim_e"), ExtResource("l2_tr_mid_aim_n"), ExtResource("l2_tr_mid_aim_h")])
+
+[sub_resource type="Resource" id="k_m_mid_1"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("k2_winder")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_mid_rails")])
+loop2_replace = true
+loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr_mid_aim_e"), ExtResource("l2_tr_mid_aim_n"), ExtResource("l2_tr_mid_aim_h")])
+
+[sub_resource type="Resource" id="k_m_mid_2"]
+script = ExtResource("x8")
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("s2k_chase")])
+another_replace = true
+another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_mid_rails_combo")])
+loop2_replace = true
+loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr_mid_aim_e"), ExtResource("l2_tr_mid_aim_n"), ExtResource("l2_tr_mid_aim_h")])
+
+; 2面ミラー: 後ろの車両は連携弾幕。左右の砲台が通り道を絞る壁、下の2門が上へ花火(分裂弾)を撃ち上げる
 [node name="TrainLimitedCarry" instance=ExtResource("base")]
+
+[node name="Gun_m_top" parent="." index="10"]
+phases = Array[ExtResource("x8")]([SubResource("k_m_top_0"), SubResource("k_m_top_1"), SubResource("k_m_top_2")])
+
+[node name="Gun_m_mid" parent="." index="11"]
+phases = Array[ExtResource("x8")]([SubResource("k_m_mid_0"), SubResource("k_m_mid_1"), SubResource("k_m_mid_2")])
+
+[node name="Gun_w0_a" parent="." index="25"]
+phases = Array[ExtResource("x8")]([SubResource("o_w0_a_0"), SubResource("o_w0_a_1"), SubResource("o_w0_a_2")])
+
+[node name="Gun_w0_b" parent="." index="26"]
+phases = Array[ExtResource("x8")]([SubResource("o_w0_b_0"), SubResource("o_w0_b_1"), SubResource("o_w0_b_2")])
+
+[node name="Gun_w0_c" parent="." index="27"]
+phases = Array[ExtResource("x8")]([SubResource("o_w0_c_0"), SubResource("o_w0_c_1"), SubResource("o_w0_c_2")])
+
+[node name="Gun_w1_l" parent="." index="20"]
+phases = Array[ExtResource("x8")]([SubResource("o_w1_l_0"), SubResource("o_w1_l_1"), SubResource("o_w1_l_2")])
+
+[node name="Gun_w1_p1" parent="." index="22"]
+phases = Array[ExtResource("x8")]([SubResource("o_w1_p1_0"), SubResource("o_w1_p1_1"), SubResource("o_w1_p1_2")])
+
+[node name="Gun_w1_p2" parent="." index="23"]
+phases = Array[ExtResource("x8")]([SubResource("o_w1_p2_0"), SubResource("o_w1_p2_1"), SubResource("o_w1_p2_2")])
+
+[node name="Gun_w1_p3" parent="." index="24"]
+phases = Array[ExtResource("x8")]([SubResource("o_w1_p3_0"), SubResource("o_w1_p3_1"), SubResource("o_w1_p3_2")])
+
+[node name="Gun_w1_r" parent="." index="21"]
+phases = Array[ExtResource("x8")]([SubResource("o_w1_r_0"), SubResource("o_w1_r_1"), SubResource("o_w1_r_2")])
+
+[node name="Gun_w2_a" parent="." index="16"]
+phases = Array[ExtResource("x8")]([SubResource("o_w2_a_0"), SubResource("o_w2_a_1"), SubResource("o_w2_a_2")])
+
+[node name="Gun_w2_b" parent="." index="17"]
+phases = Array[ExtResource("x8")]([SubResource("o_w2_b_0"), SubResource("o_w2_b_1"), SubResource("o_w2_b_2")])
+
+[node name="Gun_w2_c" parent="." index="18"]
+phases = Array[ExtResource("x8")]([SubResource("o_w2_c_0"), SubResource("o_w2_c_1"), SubResource("o_w2_c_2")])
+
+[node name="Gun_w2_d" parent="." index="19"]
+phases = Array[ExtResource("x8")]([SubResource("o_w2_d_0"), SubResource("o_w2_d_1"), SubResource("o_w2_d_2")])
+
+[node name="Gun_w3_l" parent="." index="12"]
+phases = Array[ExtResource("phase")]([SubResource("m_w3_l_0"), SubResource("m_w3_l_1"), SubResource("m_w3_l_2")])
+
+[node name="Gun_w3_r" parent="." index="13"]
+phases = Array[ExtResource("phase")]([SubResource("m_w3_r_0"), SubResource("m_w3_r_1"), SubResource("m_w3_r_2")])
+
+[node name="Gun_w3_c1" parent="." index="14"]
+phases = Array[ExtResource("phase")]([SubResource("m_w3_c1_0"), SubResource("m_w3_c1_1"), SubResource("m_w3_c1_2")])
+
+[node name="Gun_w3_c2" parent="." index="15"]
+phases = Array[ExtResource("phase")]([SubResource("m_w3_c2_0"), SubResource("m_w3_c2_1"), SubResource("m_w3_c2_2")])
+
+[node name="Beam0" parent="." index="28"]
+active_from_phase = 99
 
 [node name="BeamWingL" type="Node2D" parent="." index="39" node_paths=PackedStringArray("part")]
 z_index = 2
@@ -19,6 +481,7 @@ sweep_deg = 80.0
 length = 1100.0
 width = 20.0
 active_from_phase = 1
+active_until_phase = 1
 warn_time = 1.5
 fire_time = 6.5
 rest_time = 5.0
@@ -36,6 +499,7 @@ sweep_deg = 80.0
 length = 1100.0
 width = 20.0
 active_from_phase = 1
+active_until_phase = 1
 warn_time = 1.5
 fire_time = 6.5
 rest_time = 5.0
@@ -52,32 +516,89 @@ sweep_deg = 80.0
 length = 1100.0
 width = 20.0
 active_from_phase = 1
+active_until_phase = 1
 warn_time = 1.5
 fire_time = 6.5
 rest_time = 5.0
 start_delay = 2.0
 part = NodePath("../VisualRoot/Part_w3_c1")
 
+[node name="PartsDefeat" parent="." index="33"]
+final_part_hp_scale = 1.5
+
 [node name="TrainBossMover" parent="." index="32"]
 low_fire_limit = 1.0
 
-[node name="BeamTop" type="Node2D" parent="." index="42" node_paths=PackedStringArray("part")]
+; 第三形態の左右のレーザー: 画面端の方から撃ち始め、2本の開きが30度になるまで絞って止まる
+[node name="BeamNarrowL" type="Node2D" parent="." node_paths=PackedStringArray("part")]
 z_index = 2
+position = Vector2(-37.6, 999.0)
 script = ExtResource("beam")
-start_angle_deg = 0.0
-aim_at_player = true
-track_deg_per_sec = 15
+start_angle_deg = 165.0
 sweep_deg = 60.0
+sweep_time = 4.5
+clockwise = false
 length = 1100.0
 width = 20.0
-active_from_phase = 1
+active_from_phase = 2
 warn_time = 1.5
 fire_time = 6.5
 rest_time = 5.0
 start_delay = 2.0
+part = NodePath("../VisualRoot/Part_w3_l")
+
+[node name="BeamNarrowR" type="Node2D" parent="." node_paths=PackedStringArray("part")]
+z_index = 2
+position = Vector2(37.6, 999.0)
+script = ExtResource("beam")
+start_angle_deg = 15.0
+sweep_deg = 60.0
+sweep_time = 4.5
+clockwise = true
+length = 1100.0
+width = 20.0
+active_from_phase = 2
+warn_time = 1.5
+fire_time = 6.5
+rest_time = 5.0
+start_delay = 2.0
+part = NodePath("../VisualRoot/Part_w3_r")
+
+; 一番上の車両: 自機を狙わず、ランダムな向きに短いレーザーを交互に撃つ(第二・第三形態)
+[node name="BeamRandTop" type="Node2D" parent="." node_paths=PackedStringArray("part")]
+z_index = 2
+script = ExtResource("beam")
+random_min_deg = 35.0
+random_max_deg = 145.0
+random_seed = 11
+sweep_deg = 0.0
+length = 1100.0
+width = 20.0
+active_from_phase = 1
+warn_time = 1.2
+fire_time = 1.5
+rest_time = 1.6
+start_delay = 2
 part = NodePath("../VisualRoot/Part_m_top")
+
+[node name="BeamRandMid" type="Node2D" parent="." node_paths=PackedStringArray("part")]
+z_index = 2
+script = ExtResource("beam")
+random_min_deg = 35.0
+random_max_deg = 145.0
+random_seed = 29
+sweep_deg = 0.0
+length = 1100.0
+width = 20.0
+active_from_phase = 1
+warn_time = 1.2
+fire_time = 1.5
+rest_time = 1.6
+start_delay = 4.1
+part = NodePath("../VisualRoot/Part_m_mid")
 
 [node name="TrainCarryOver" type="Node" parent="." index="43"]
 script = ExtResource("carry")
 mode = 2
 part_names = PackedStringArray("Part_w3_l", "Part_w3_r", "Part_w3_c1", "Part_m_top", "Part_m_mid")
+laser_part_hp = 0

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://7fionxyyfud"]
 
+[ext_resource type="Script" path="res://Component/Boss/ketsui_layer.gd" id="ketsui_layer"]
 [ext_resource type="PackedScene" uid="uid://b13helhc5a70s" path="res://GameScene/Enemy/Sky/blackswan_kai.tscn" id="base"]
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
 [ext_resource type="Script" uid="uid://di7lbfhwv7dj6" path="res://Component/Boss/boss_rampage.gd" id="boss_rampage"]
@@ -159,3 +160,6 @@ trigger_hp_ratio = -1.0
 [node name="BossRampage" type="Node" parent="." index="32" unique_id=1383524076]
 script = ExtResource("boss_rampage")
 subtitle = "暴走 -鮮血の暴走-"
+
+[node name="KetsuiLayer" type="Node" parent="."]
+script = ExtResource("ketsui_layer")

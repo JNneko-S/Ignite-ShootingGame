@@ -745,7 +745,6 @@ time = 26.5
 [sub_resource type="Resource" id="s53"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e17")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_mid_spiral_e"), ExtResource("l2_z2_mid_spiral_n"), ExtResource("l2_z2_mid_spiral_h")])
 camera_lane = 1
 time = 28.0
 
@@ -1030,7 +1029,6 @@ time = 52.5
 [sub_resource type="Resource" id="s81"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e17")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_mid_spiral_e"), ExtResource("l2_z2_mid_spiral_n"), ExtResource("l2_z2_mid_spiral_h")])
 camera_lane = 1
 time = 54.5
 

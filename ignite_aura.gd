@@ -104,6 +104,7 @@ func _ready() -> void:
 		# 見た目(Ignite)は IgniteAura の子でないこともあるので、見た目にも同じ重なり順を付ける
 		visual.z_as_relative = false
 		visual.z_index = draw_z
+		visual.modulate.a = 0.7 # 弾が見やすいように、少し薄く
 
 	# 当たり判定のシェイプ。無ければ自動で作る
 	var shapes := find_children("*", "CollisionShape2D", false, false)
@@ -230,6 +231,7 @@ func _draw() -> void:
 
 func _physics_process(delta : float) -> void:
 	if not _active:
+		_bend_player_shots() # イグナイトが終わっても、跡が残っているあいだは、通った弾は貫通弾になる
 		_prev_pos = global_position
 		_moving = false
 		return
@@ -262,7 +264,6 @@ func _bend_player_shots() -> void:
 	if _flares.is_empty():
 		return
 	var now := GameClock.msec()
-	var reach := flare_radius_base + flare_radius_per_level * _level
 	for node in get_tree().get_nodes_in_group("player_shot"):
 		var shot := node as Bullet
 		if shot == null or shot.has_meta(&"fire_pierce"):
@@ -275,7 +276,7 @@ func _bend_player_shots() -> void:
 		for flare in _flares:
 			if not is_instance_valid(flare) or now - flare.born_msec < MIRROR_MIN_AGE_MSEC:
 				continue
-			if flare.global_position.distance_to(shot.global_position) > reach * flare.scale.x * 0.6:
+			if flare.global_position.distance_to(shot.global_position) > flare._radius * flare.scale.x * 0.6:
 				continue
 			if not BEND_SHOTS:
 				shot.become_fire_pierce()

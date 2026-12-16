@@ -179,6 +179,7 @@ func _enter_tree() -> void:
 	DifficultyTuning.chosen_level = int(difficulty) # 限定弾幕は、選んだ難易度で決める
 	DifficultyTuning.hard_plus = false
 	DifficultyTuning.zako_interval_scale = 1.0
+	DifficultyTuning.calm_stage = false
 	# 作り直した EASY / NORMAL / HARD か(機体選択から出撃した一周目で、旧難易度でないとき)
 	DifficultyTuning.revised = RunConfig.has_selection and not RunConfig.legacy_difficulty 		and RunConfig.difficulty < RunConfig.ANOTHER and RunConfig.loop < 2
 	# ステージによっては、弾幕だけ一段上の難易度として扱う(最終面など。ゲージなどは選んだ難易度のまま)
@@ -208,6 +209,7 @@ func _enter_tree() -> void:
 		DifficultyTuning.level = mini(DifficultyTuning.level + int(runner.stage.difficulty_step), DifficultyTuning.HARD)
 		DifficultyTuning.hard_plus = runner.stage.difficulty_step > 0 and difficulty == Difficulty.HARD
 		DifficultyTuning.zako_interval_scale = runner.stage.zako_fire_interval_scale
+		DifficultyTuning.calm_stage = runner.stage.no_zako_rage
 	# 二周目(Another Round): 弾幕を一段上の難易度として撃つ。もう HARD なら、HARD+(撃つ間を詰めて速く)にする
 	if RunConfig.loop >= 2 and not (RunConfig.has_selection and RunConfig.difficulty == RunConfig.ANOTHER):
 		if DifficultyTuning.level >= DifficultyTuning.HARD:
@@ -389,16 +391,22 @@ func _physics_process(delta : float) -> void:
 
 # ---------------------------------------------------------------- グレイズ・被弾
 
+## 黒い弾をグレイズしたときの、ゲージの溜まりの倍率
+const BLACK_GRAZE_SCALE : float = 2.0
+
 func _on_player_graze_hit(_bullet_position : Vector2, density : int) -> void:
 	# イグナイトの効果中は、グレイズしてもゲージが増えない
 	if player.is_igniting:
 		return
 	ignite.graze_gain_scale = _graze_scale_now()
+	var black := BLACK_GRAZE_SCALE if player.last_graze_black else 1.0 # 黒い弾は、ゲージが早く溜まる
 	ignite.add_graze(density)
+	if black > 1.0:
+		ignite.add_graze(density)
 	# 機体によっては、グレイズで入るゲージが多い(BASTION の被弾後など)
 	var gain := player.graze_gain_scale()
 	if gain > 1.0:
-		ignite.add_value((gain - 1.0) * (1.0 + density_bonus * maxi(density - 1, 0)) * ignite.graze_gain_scale)
+		ignite.add_value((gain - 1.0) * (1.0 + density_bonus * maxi(density - 1, 0)) * ignite.graze_gain_scale * black)
 
 ## ANOTHER でボス・中ボスが生きているあいだのグレイズの溜まり方(1 より小さいほど、レベルを上げるのに多くのグレイズが要る)。ほかは 1
 const HAZARD_BOSS_GRAZE_SCALE : float = 0.6

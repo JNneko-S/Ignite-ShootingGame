@@ -20,13 +20,25 @@ const TIPS : Array[String] = [
 	"イグナイト中にザコ敵を倒すと、\nその敵が撃った弾が全部スコアアイテムになる！",
 	"弾をギリギリでかすめる(グレイズ)と、\n炎がたまる。",
 	"炎は体力でもあり、\nイグナイトを使える回数でもある。",
-	"イグナイトは、まわりの弾を跳ね返して\n敵にぶつけることができる。",
+	"止まったままイグナイトすると、\nまわりの弾をまとめて焼ける。",
+	"動きながらイグナイトすると跡が鏡になる。\n横か縦かで、弾の返る向きが変わる。",
 	"イグナイトのボタンを長押しすると、\n炎を全部使うMAXイグナイトになる。",
 	"弾に当たった瞬間にイグナイトを押すと、\n被弾せずに切り返せることがある。",
 	"低速移動を使うと、\n弾のすき間を細かくよけられる。",
+	"イグナイトの跡を通したショットは敵を貫通する。\n跡が残っていれば、効果が切れた後でも使える。",
+	"縦に動きながら左右に寄ると、\n寄った側へ弾が返る。",
+	"イグナイトの炎は、\n敵のレーザーも止める。",
+	"弾を焼いたり返したりすると、\n炎が少し戻る。",
+	"返した弾やイグナイトで敵を倒すと、\n炎を取り戻すアイテムが落ちる。",
+	"雑魚列車は、全車両を壊さないと\n炎を取り戻すアイテムを落とさない。",
+	"Lv5のMAXイグナイトを出すと、\nショットが1段階強くなる。被弾すると戻る。",
+	"イグナイトが切れた直後は、\n少しのあいだ無敵になる。",
+	"放っておいた敵は怒る。\n赤い印の敵から撃ち落とそう。",
+	"本編で受けたボスの攻撃は、\nプラクティスで練習できるようになる。",
+	"黒い弾は焼けず、返せない。\nなぜ炎を拒むのかは、謎に包まれている……",
 ]
-## 次に出す Tips の番号(ゲームを起動しているあいだ覚えておく)
-static var _next_tip : int = 0
+## 次に出す Tips の番号(ゲームを起動しているあいだ覚えておく)。-1 なら、まだ決めていない(起動して最初の1個は、ランダム)
+static var _next_tip : int = -1
 
 const PAPER := Color(1.0, 0.99, 0.97)
 const INK := Color(0.1, 0.07, 0.07)
@@ -122,42 +134,61 @@ func _build() -> void:
 	var fade_in := create_tween()
 	fade_in.tween_property(_root, "modulate:a", 1.0, 0.15)
 
-## 墨の帯の下の Tips
+## 墨の帯の下の Tips: タイトルの板と同じ「紙に朱の枠」。左上に朱の見出し、右上に何番目か
 func _build_tips(size : Vector2, top : float) -> void:
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", "MS Gothic"])
-	font.font_weight = 700
-	var panel := ColorRect.new()
-	panel.color = Color(INK, 0.92)
-	panel.size = Vector2(size.x - 32.0, 66.0)
-	panel.position = Vector2(16.0, top)
-	_root.add_child(panel)
-	var head := Label.new()
-	head.text = "TIPS"
-	head.add_theme_font_override("font", SMALL_FONT)
-	head.add_theme_font_size_override("font_size", 10)
-	head.add_theme_color_override("font_color", Color(1.0, 0.75, 0.3))
-	head.position = Vector2(10.0, 5.0)
-	panel.add_child(head)
-	var body := Label.new()
-	body.text = TIPS[_next_tip % TIPS.size()]
+	if _next_tip < 0:
+		# ゲームの乱数(リプレイがたどる順番)を進めないように、専用の乱数を使う
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		_next_tip = rng.randi_range(0, TIPS.size() - 1)
+	var index := _next_tip % TIPS.size()
 	_next_tip += 1
-	body.add_theme_font_override("font", font)
-	body.add_theme_font_size_override("font_size", 12)
-	body.add_theme_color_override("font_color", PAPER)
+
+	var panel := Control.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.size = Vector2(size.x - 24.0, 80.0)
+	panel.position = Vector2(12.0, top + 6.0)
+	_root.add_child(panel)
+	panel.draw.connect(func() -> void: _draw_tip_paper(panel))
+
+	var head := _tip_label(panel, "TIPS", 11, PAPER, Vector2(14.0, -8.0), Vector2(52.0, 17.0))
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var count := _tip_label(panel, "%02d / %02d" % [index + 1, TIPS.size()], 9, Color(INK, 0.5),
+		Vector2(panel.size.x - 72.0, 7.0), Vector2(62.0, 12.0))
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var body := _tip_label(panel, TIPS[index], 12, INK, Vector2(8.0, 20.0), Vector2(panel.size.x - 16.0, 44.0))
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	body.position = Vector2(0.0, 18.0)
-	body.size = Vector2(panel.size.x, 44.0)
-	panel.add_child(body)
-	_skip_hint = Label.new()
-	_skip_hint.text = "ボタンで進む"
-	_skip_hint.add_theme_font_override("font", font)
-	_skip_hint.add_theme_font_size_override("font_size", 9)
-	_skip_hint.add_theme_color_override("font_color", Color(PAPER, 0.6))
-	_skip_hint.position = Vector2(panel.size.x - 66.0, 3.0)
+	body.add_theme_constant_override("line_spacing", 3)
+	_skip_hint = _tip_label(panel, "ボタンで進む ▶", 9, VERMILION, Vector2(panel.size.x - 112.0, 62.0), Vector2(102.0, 12.0))
+	_skip_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_skip_hint.visible = false
-	panel.add_child(_skip_hint)
+
+func _tip_label(parent : Control, text : String, font_size : int, color : Color, at : Vector2, area : Vector2) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override("font", TITLE_FONT)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.position = at
+	label.size = area
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+func _draw_tip_paper(panel : Control) -> void:
+	var rect := Rect2(Vector2.ZERO, panel.size)
+	panel.draw_rect(rect, Color(PAPER, 0.97))
+	panel.draw_rect(rect, VERMILION, false, 1.0)
+	panel.draw_rect(rect.grow(-3.0), Color(VERMILION, 0.35), false, 1.0)
+	# 四隅の朱の印
+	for point in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]:
+		var sx := 1.0 if point.x < rect.get_center().x else -1.0
+		var sy := 1.0 if point.y < rect.get_center().y else -1.0
+		panel.draw_line(point, point + Vector2(9.0 * sx, 0.0), VERMILION, 3.0)
+		panel.draw_line(point, point + Vector2(0.0, 9.0 * sy), VERMILION, 3.0)
+	# 見出しの朱の札
+	panel.draw_rect(Rect2(14.0, -8.0, 52.0, 17.0), VERMILION)
 
 ## 読み込みが終わっていれば、ボタンを押すと、Tips の時間を待たずに進む
 func _input(event : InputEvent) -> void:

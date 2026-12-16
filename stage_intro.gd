@@ -171,8 +171,8 @@ func _begin() -> void:
 func _process(delta : float) -> void:
 	if not _done and _cloud_material and player and not player.is_physics_processing():
 		_playing_time += delta
-		# 演出の途中でショットを押すと、飛ばしてすぐ始める(押しっぱなしの誤爆を避けて、少し待ってから受け付ける)
-		if _playing_time > 0.25 and InputMap.has_action(SKIP_ACTION) and Input.is_action_just_pressed(SKIP_ACTION):
+		# 演出の途中でショットを押すと、飛ばしてすぐ始める(押しっぱなしの誤爆を避けて、少し待ってから受け付ける)。はじめての出撃は飛ばせない(チュートリアルまで飛んでしまうので)
+		if _playing_time > 0.25 and not IntroTutorial.should_run() and InputMap.has_action(SKIP_ACTION) and Input.is_action_just_pressed(SKIP_ACTION):
 			_skip()
 			return
 	if _cloud_material:
@@ -284,7 +284,7 @@ func _play() -> void:
 		return
 
 	# 6. 母艦が加速して画面の上へ飛び去り、雲と風が薄れて流れ去る
-	#    (EASY・NORMAL ではじめての出撃なら、母艦が去ったあと、雲が晴れる前に、雲の上で操作チュートリアルをする)
+	#    (はじめての出撃なら、母艦が去ったあと、雲が晴れる前に、雲の上で操作チュートリアルをする)
 	var tutorial_first := IntroTutorial.should_run() and player != null
 	var half_height := _ship_sprite.texture.get_height() * _ship_sprite.scale.y * depart_scale * 0.5
 	var depart := _tween().set_parallel(true)

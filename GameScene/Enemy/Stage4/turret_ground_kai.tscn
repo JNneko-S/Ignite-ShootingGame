@@ -10,6 +10,7 @@
 [ext_resource type="Resource" uid="uid://dds3r3vefq2b6" path="res://Resources/ShotPatterns/Stage4/g_turret_burst_kai.tres" id="p1"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_stopring__g_turret_burst_kai.tres" id="k4_stopring__g_turret_burst_kai"]
 [node name="TurretGroundKai" unique_id=124814631 instance=ExtResource("base")]
 
 [node name="Sprite2D" parent="." index="0" unique_id=430556030]
@@ -25,7 +26,7 @@ max_hp = 170
 hp = 170
 
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
-patterns = Array[ExtResource("shot")]([ExtResource("p1")])
+patterns = Array[ExtResource("shot")]([ExtResource("k4_stopring__g_turret_burst_kai")])
 
 [node name="Turret" parent="." index="9" unique_id=1099975904]
 texture = ExtResource("head")

@@ -30,6 +30,8 @@ class_name StageData
 ## ANOTHER で、ランクによって雑魚の撃つ頻度が上がる量の割合(1 でそのまま、0.5 なら半分だけ上がる)。
 ## 雑魚の弾がもともと多いステージで下げる
 @export var another_zako_rate_ratio : float = 0.4
+## オンなら、作り直した EASY / NORMAL でも、雑魚が「怒らない」(避けやすい弾幕でゲージを溜める構成の 1・2面)
+@export var no_zako_rage : bool = false
 ## このステージの弾幕を、難易度を何段上として扱うか(1 なら EASY は NORMAL 用、NORMAL は HARD 用の弾幕を撃つ)。
 ## 最終面など、集大成として一段難しくしたいステージで使う。HARD より上はない
 @export_range(0, 2) var difficulty_step : int = 0

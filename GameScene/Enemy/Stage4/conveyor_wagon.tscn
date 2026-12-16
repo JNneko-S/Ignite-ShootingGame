@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 [ext_resource type="Texture2D" uid="uid://dsyuso4bhsfl3" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Nucleo Stage/Enemies/Wagon_Turret_Strip6.png" id="turret_tex"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_front__w_wagon_fan.tres" id="k4_front__w_wagon_fan"]
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(30, 48)
 
@@ -33,7 +34,7 @@ hp = 260
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
 z_index = 0
 position = Vector2(0, 12)
-patterns = Array[ExtResource("shot_script")]([ExtResource("pat0")])
+patterns = Array[ExtResource("shot_script")]([ExtResource("k4_front__w_wagon_fan")])
 
 [node name="DeathExplosion" parent="." index="6" unique_id=301000002]
 explosion_scale = 2.0

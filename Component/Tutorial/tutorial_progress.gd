@@ -45,6 +45,12 @@ static func mark_ignite_used() -> void:
 	config.set_value("tutorial", "ignite_used", true)
 	config.save(SAVE_PATH)
 
+## 読み込んである記録を忘れる(次に使うとき、ファイルから読み直す)
+static func reset_memory() -> void:
+	_loaded = false
+	_ignite_used = false
+	_intro_done = false
+
 static func _load() -> void:
 	if _loaded:
 		return

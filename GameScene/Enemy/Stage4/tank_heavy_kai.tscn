@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dtmoxmed7vapf" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Small_Tank_Strip2.png" id="strip"]
 [ext_resource type="Texture2D" uid="uid://o7htlah5iclu" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/Small_Tank_rip.png" id="wreck"]
 
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_stopfan__g_heavy_fan_kai.tres" id="k4_stopfan__g_heavy_fan_kai"]
 [sub_resource type="AtlasTexture" id="b0"]
 atlas = ExtResource("strip")
 region = Rect2(0, 0, 22, 18)
@@ -27,7 +28,7 @@ max_hp = 650
 hp = 650
 
 [node name="EnemyShooterComponent" parent="." index="4" unique_id=140393654]
-patterns = Array[ExtResource("shot")]([ExtResource("p1")])
+patterns = Array[ExtResource("shot")]([ExtResource("k4_stopfan__g_heavy_fan_kai")])
 
 [node name="Turret" parent="." index="9" unique_id=1361399321]
 scale = Vector2(3, 3)

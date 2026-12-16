@@ -271,7 +271,11 @@ func _die() -> void:
 	if ignite_kill or killed_by_reflect:
 		var rewarder := get_tree().current_scene as GameManager
 		if rewarder:
-			rewarder.drop_ignite_reward(self)
+			var train := get_parent() as Train
+			if train:
+				train.hold_ignite_reward(self) # 雑魚列車: 全車両を壊したときに、まとめて落とす
+			else:
+				rewarder.drop_ignite_reward(self)
 	ItemDrop.drop_all(self, global_position)
 	var death := DeathExplosion.of(self)
 	var stay := wreck_texture != null or keep_after_death

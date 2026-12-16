@@ -12,16 +12,17 @@ class_name OptionPanel
 ##   SLOW MODE    : 左右でオン・オフ(オンだとスコアとリプレイが保存されない)
 ##   RATE DOWN    : 左右でオン・オフ(オンだと、直近のプレイが悪いとゲームレートが下がる)
 ##   KEY CONFIG   : 決定で、キーの割り当ての画面へ
-##   RESET        : 決定で、全部を初期状態に戻す
+##   RESET        : 決定で、設定を初期状態に戻す
+##   DELETE DATA  : 決定で、セーブデータを削除する(3回確認する)
 ##   QUIT         : 決定で、設定を保存してオプションを閉じる(戻るボタンでも同じ)
 ## キーの割り当ての画面: 決定してから、割り当てたいキーかボタンを押す(Capture Time 秒で取り消し)。
 
 ## キーの入力を待つ時間(秒)
 @export var capture_time : float = 5.0
 
-enum Row { BGM, SE, GRAPHIC, MODE, VSYNC, SHAKE, FLASH, HITBOX, UI_STYLE, COUNTDOWN, SLOW, RATE_DOWN, KEY_CONFIG, RESET, QUIT }
+enum Row { BGM, SE, GRAPHIC, MODE, VSYNC, SHAKE, FLASH, HITBOX, UI_STYLE, COUNTDOWN, SLOW, RATE_DOWN, KEY_CONFIG, RESET, DELETE_DATA, QUIT }
 const ROW_NAMES : Array[String] = ["BGM", "SE VOL", "GRAPHIC", "MODE", "VSYNC", "SHAKE", "FLASH", "HITBOX", "UI",
-	"COUNTDOWN", "SLOW MODE", "RATE DOWN", "KEY CONFIG", "RESET", "QUIT"]
+	"COUNTDOWN", "SLOW MODE", "RATE DOWN", "KEY CONFIG", "RESET", "DELETE DATA", "QUIT"]
 const ROW_HELP : Array[String] = [
 	"BGM の音量を調整します。",
 	"効果音の音量を調整します。",
@@ -37,13 +38,14 @@ const ROW_HELP : Array[String] = [
 	"敵弾が増えたときに、意図的に処理落ちさせます。\n有効にすると、スコアやリプレイが保存されません。",
 	"ゲームレートが下がるようにします。直近15回の\nうち5回以上が今のレートより低いと下がります。",
 	"ショット・イグナイト・低速移動・ポーズ・\n方向移動の割り当てを変更します。",
-	"すべての設定を初期状態に戻します。",
+	"すべての設定を初期状態に戻します。\n(遊んだ記録は消えません)",
+	"セーブデータを削除します。実績・解禁・記録・\nリプレイが消えます(設定は残ります)。",
 	"設定を保存して、オプションを終了します。",
 ]
 const KEY_HELP : String = "決定を押してから、割り当てたいキーか\nボタンを押してください。(%d秒で取り消し)\n同じキーを使っていた操作とは、入れ替わります。"
 
 const ROW_TOP : float = 64.0
-const ROW_STEP : float = 19.0 # 15行が、説明の欄の線と重ならない間隔
+const ROW_STEP : float = 17.5 # 16行が、説明の欄の線と重ならない間隔
 const NAME_X : float = 34.0
 const VALUE_X : float = 150.0
 const PAD_X : float = 238.0
@@ -65,6 +67,18 @@ var _in_keys : bool = false
 ## キーの入力を待っている残り時間(秒)。0 なら待っていない
 var _capture_left : float = 0.0
 var _main_page : Control
+## セーブデータ削除の確認の画面。3回とも「はい」を選んだら消す
+const DELETE_QUESTIONS : Array[String] = ["セーブデータを削除しますか", "本当に削除していいんですか？", "後悔しないんですよね？"]
+const WIPE := preload("res://GameScene/Title/save_wipe_sequence.gd")
+var _confirm_page : Control
+var _confirm_question : Label
+var _confirm_count : Label
+var _confirm_choices : Array[Label] = []
+var _confirm_bar : ColorRect
+## 確認の何回目か(0 なら、確認していない)と、選んでいる答え(0: いいえ / 1: はい)
+var _confirm_step : int = 0
+var _confirm_choice : int = 0
+var _wiping : bool = false
 
 func _build() -> void:
 	var heading_bottom := make_heading("OPTION", 22.0)
@@ -85,6 +99,12 @@ func _build() -> void:
 		_key_names.append(_page_label(_keys_page, title, 13, Vector2(NAME_X, y)))
 		_key_values.append(_page_label(_keys_page, "", 13, Vector2(VALUE_X, y), 80.0, HORIZONTAL_ALIGNMENT_CENTER))
 		_pad_values.append(_page_label(_keys_page, "", 13, Vector2(PAD_X, y), 70.0, HORIZONTAL_ALIGNMENT_CENTER))
+	_confirm_page = _page()
+	_confirm_bar = _page_bar(_confirm_page)
+	_confirm_question = _page_label(_confirm_page, "", 14, Vector2(20.0, 130.0), size.x - 40.0, HORIZONTAL_ALIGNMENT_CENTER)
+	_confirm_count = _page_label(_confirm_page, "", 10, Vector2(20.0, 100.0), size.x - 40.0, HORIZONTAL_ALIGNMENT_CENTER)
+	for i in 2:
+		_confirm_choices.append(_page_label(_confirm_page, ["いいえ", "はい"][i], 14, Vector2(60.0, 186.0 + i * 30.0), size.x - 120.0, HORIZONTAL_ALIGNMENT_CENTER))
 	# 説明の欄と、操作の案内
 	var line := ColorRect.new()
 	line.color = Color(accent_color, 0.5)
@@ -119,17 +139,24 @@ func _page_label(page : Control, text : String, font_size : int, at : Vector2, w
 func _on_open() -> void:
 	_in_keys = false
 	_capture_left = 0.0
+	_confirm_step = 0
 	_row = 0
 	_show_page()
 
 func _show_page() -> void:
-	_main_page.visible = not _in_keys
+	_main_page.visible = not _in_keys and _confirm_step == 0
+	_confirm_page.visible = _confirm_step > 0
 	_keys_page.visible = _in_keys
 	_refresh()
 
 # ---------------------------------------------------------------- 入力
 
 func _handle_input() -> void:
+	if _wiping:
+		return
+	if _confirm_step > 0:
+		_handle_confirm_input()
+		return
 	if _capture_left > 0.0:
 		_capture_left -= get_process_delta_time()
 		if _capture_left <= 0.0:
@@ -208,6 +235,9 @@ func _decide() -> void:
 			GameSettings.reset_to_defaults()
 			_refresh()
 			_help.text = "すべての設定を、初期状態に戻しました。"
+		Row.DELETE_DATA:
+			SoundManager.play(confirm_sound)
+			_ask(1)
 		Row.QUIT:
 			_quit()
 		Row.COUNTDOWN, Row.SLOW, Row.RATE_DOWN, Row.VSYNC, Row.HITBOX, Row.UI_STYLE:
@@ -219,6 +249,40 @@ func _decide() -> void:
 func _quit() -> void:
 	GameSettings.save_settings()
 	close()
+
+# ---------------------------------------------------------------- セーブデータの削除
+
+## step 回目の確認を出す。選んでいるのは、いつも「いいえ」から(連打で消えないように)
+func _ask(step : int) -> void:
+	_confirm_step = step
+	_confirm_choice = 0
+	_opened_frame = Engine.get_process_frames()
+	_show_page()
+
+func _handle_confirm_input() -> void:
+	if pressed_up() or pressed_down() or pressed_left() or pressed_right():
+		_confirm_choice = 1 - _confirm_choice
+		SoundManager.play(move_sound)
+		_refresh()
+	elif pressed_back() or (pressed_ok() and _confirm_choice == 0):
+		SoundManager.play(back_sound)
+		_confirm_step = 0
+		_show_page()
+	elif pressed_ok():
+		SoundManager.play(confirm_sound)
+		if _confirm_step < DELETE_QUESTIONS.size():
+			_ask(_confirm_step + 1)
+		else:
+			_wiping = true
+			WIPE.play(get_tree())
+
+func _refresh_confirm() -> void:
+	_confirm_question.text = DELETE_QUESTIONS[_confirm_step - 1]
+	_confirm_count.text = "確認 %d / %d" % [_confirm_step, DELETE_QUESTIONS.size()]
+	for i in _confirm_choices.size():
+		set_color(_confirm_choices[i], Color.WHITE if i == _confirm_choice else ink_color)
+	_place_bar(_confirm_bar, _confirm_choices[_confirm_choice])
+	_help.text = "実績・解禁・プラクティスとスコアの記録・\nリプレイが消えます。元には戻せません。"
 
 # ---------------------------------------------------------------- キーの割り当て
 
@@ -275,6 +339,9 @@ func _input(event : InputEvent) -> void:
 # ---------------------------------------------------------------- 表示
 
 func _refresh() -> void:
+	if _confirm_step > 0:
+		_refresh_confirm()
+		return
 	if _in_keys:
 		_refresh_keys()
 		return

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="2"]
+[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2k_chase_low.tres" id="low"]
+
+; 2面ボス(ケツイ風リメイク): 自機を追いながら、撃つほど速くなる連射
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+easy_version = ExtResource("low")
+normal_version = ExtResource("low")
+skip_auto_tuning = true
+start_delay = 1.6
+shot_count = 12
+interval = 0.08
+loop = true
+pause = 2.4
+bullet_count = 3
+spread_angle = 14.0
+aim_at_player = true
+launch_speed_step = 14.0
+bullet_speed = 140.0

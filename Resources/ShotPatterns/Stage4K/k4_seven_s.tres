@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_seven_s_low.tres" id="low"]
+
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+easy_version = ExtResource("low")
+normal_version = ExtResource("low")
+skip_auto_tuning = true
+loop = false
+aim_at_player = false
+bullet_count = 7
+bullet_speed = 150.0
+interval = 0.28
+line_count = 5
+line_speed_ratio = 0.1
+pause = 0.9
+rotate_per_shot = 7.0
+shot_count = 3
+spread_angle = 90.0
+start_delay = 0.3

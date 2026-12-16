@@ -26,10 +26,10 @@ class_name IgniteScreenEffect
 ## 光の色
 @export var edge_color : Color = Color(1.0, 0.45, 0.1)
 ## 光の太さ(画面の幅に対する割合)。残り時間が減ると、end_thickness まで細くなる
-@export var start_thickness : float = 0.14
+@export var start_thickness : float = 0.1
 @export var end_thickness : float = 0.04
 ## 光の強さ
-@export var edge_intensity : float = 0.85
+@export var edge_intensity : float = 0.55
 ## 残りがこの秒数を切ったら点滅する
 @export var blink_time : float = 0.5
 ## 終わったときに消えるまでの時間(秒)

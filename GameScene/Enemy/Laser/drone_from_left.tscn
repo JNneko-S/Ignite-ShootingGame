@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/laser_drone.tscn" id="base"]
+
+[node name="LaserDrone" instance=ExtResource("base")]
+
+[node name="Beam" parent="." index="9"]
+start_angle_deg = 0.0
+
+[node name="Drone" parent="." index="10"]
+slot = Vector2(0.06, 0.34)
+slot_step = Vector2(0.0, 0.2)
+from = Vector2(-90, 0)
+volleys = 2
