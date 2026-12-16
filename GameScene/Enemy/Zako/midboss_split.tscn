@@ -18,6 +18,8 @@
 [ext_resource type="PackedScene" uid="uid://bq3me11tcmm5" path="res://Component/Shooter/enemy_shooter_component.tscn" id="shooter_scene"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
 
+[ext_resource type="Script" path="res://Component/Boss/split_entrance.gd" id="split_entrance"]
+
 [sub_resource type="RectangleShape2D" id="hurt_shape"]
 size = Vector2(176, 70)
 
@@ -98,3 +100,6 @@ item_scene = ExtResource("drop")
 score_value = 1000
 ignite_kill_bonus = 5000
 ignite_kill_bonus_items = 10
+
+[node name="SplitEntrance" type="Node" parent="."]
+script = ExtResource("split_entrance")

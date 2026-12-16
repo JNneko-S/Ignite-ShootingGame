@@ -107,6 +107,23 @@ var _diving : bool = false
 
 func is_diving() -> bool:
 	return _diving
+
+## 技を取りやめて、元の位置へ戻る(カウンター大技が始まったとき)
+var _cancelled : bool = false
+var _home : Vector2
+
+func cancel() -> void:
+	if not _diving or _cancelled or not is_instance_valid(_enemy):
+		return
+	_cancelled = true # 動きかけの Tween は、_set_pos が無視する
+	_shake_power = 0.0
+	if is_instance_valid(_camera):
+		_camera.offset = _camera_base
+	_stop_attack()
+	var back := _enemy.create_tween()
+	back.tween_method(func(value : Vector2) -> void:
+		_pos = value
+		_enemy.global_position = value + _enemy._applied_sway, _pos, _home, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 var _shake_power : float = 0.0
 var _camera_base : Vector2
 var _camera : Camera2D
@@ -158,6 +175,7 @@ func perform() -> void:
 	if not _alive():
 		return
 	_diving = true
+	_cancelled = false
 	var attacked := await _dive(_pick_feint())
 	if not attacked:
 		# 見せかけだった: 少しあとで、本当に突っ込む
@@ -177,6 +195,7 @@ func _dive(feint : int) -> bool:
 	var shooters := _stop_shooters()
 	_pos = _enemy.global_position - _enemy._applied_sway
 	var home := _pos
+	_home = home
 	var view := CameraView.visible_rect(_enemy)
 	var bottom := Vector2(home.x, view.end.y - bottom_offset)
 	if is_instance_valid(tail_marker):
@@ -298,7 +317,7 @@ func _stop_attack() -> void:
 
 func _set_ram(on : bool) -> void:
 	if is_instance_valid(ram_hitbox):
-		ram_hitbox.set_active(on)
+		ram_hitbox.set_active(on and not _cancelled)
 
 func _move(target : Vector2, duration : float, trans : Tween.TransitionType, ease_type : Tween.EaseType) -> void:
 	if not _alive():
@@ -323,7 +342,7 @@ func show_flame(power : float) -> void:
 func _set_power(value : float) -> void:
 	for flame in _flames:
 		if is_instance_valid(flame):
-			flame.power = clampf(value, 0.0, 1.0)
+			flame.power = 0.0 if _cancelled and _diving else clampf(value, 0.0, 1.0)
 
 ## 撃つのをやめさせて、やめさせた砲口を返す
 func _stop_shooters() -> Array[EnemyShooter]:
@@ -374,4 +393,4 @@ func _wait(seconds : float) -> void:
 	await _enemy.get_tree().create_timer(seconds, false).timeout
 
 func _alive() -> bool:
-	return is_instance_valid(_enemy) and _enemy.is_inside_tree() and not _enemy._is_dead and not _enemy.has_meta(&"retreating") # 帰るあいだは動かさない(帰る動きと取り合わない)
+	return not _cancelled and is_instance_valid(_enemy) and _enemy.is_inside_tree() and not _enemy._is_dead and not _enemy.has_meta(&"retreating") # 帰るあいだは動かさない(帰る動きと取り合わない)

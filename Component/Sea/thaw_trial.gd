@@ -30,7 +30,7 @@ func _reward() -> void:
 	var tree := get_tree()
 	var player := tree.get_first_node_in_group("player") as Node2D
 	var at := player.global_position if player else Vector2.ZERO
-	EnemyBullet.vanish_all(tree, at)
+	EnemyBullet.vanish_all(tree, at, 0.35, true)
 	ScreenFlash.play(tree, 0.35)
 	FloatingText.spawn(tree, at + Vector2(0, -50), "THAW!", Color(0.7, 0.95, 1.0), 22)
 	var score_system := tree.get_first_node_in_group("score_system") as ScoreSystem

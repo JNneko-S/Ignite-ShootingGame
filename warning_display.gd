@@ -198,7 +198,7 @@ func show_warning(text : String = "") -> void:
 	if clear_bullets:
 		# 先に弾を消す(画面の真ん中から広がるように消える)。表示が終わるまで、敵は撃たない
 		var view := CameraView.visible_rect(get_tree().current_scene as CanvasItem) if get_tree().current_scene is CanvasItem else Rect2()
-		EnemyBullet.vanish_all(get_tree(), view.get_center())
+		EnemyBullet.vanish_all(get_tree(), view.get_center(), 0.35, true)
 		EnemyShooter.hold_fire(clear_wait + duration)
 		await get_tree().create_timer(clear_wait, false).timeout
 		if serial != _serial:

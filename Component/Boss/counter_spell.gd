@@ -41,6 +41,11 @@ signal finished
 ## オンなら、二周目(ANOTHER 以外)の大技は、一周目の NORMAL の弾幕(EASY は EASY の弾幕)に、薙ぎ払うレーザーを足したものにする
 @export var loop2_normal_with_lasers : bool = false
 
+## HARD だけ: 大技の弾幕を、Hard Fire Time 秒撃って Hard Rest Time 秒休む、のくり返しにする(画面が弾で埋まらないように)。
+## Hard Rest Time が 0 なら、撃ちっぱなし
+@export var hard_fire_time : float = 2.5
+@export var hard_rest_time : float = 0.0
+
 const _SHOOTER_SCENE := preload("res://Component/Shooter/enemy_shooter_component.tscn")
 
 var _enemy : Enemy
@@ -122,7 +127,7 @@ func _start() -> void:
 	started.emit()
 	_PracticeCatalog.note_spell(_enemy, spell_name) # プラクティスの解禁(カウンター大技を受けた)
 	var tree := get_tree()
-	EnemyBullet.vanish_all(tree, _enemy.global_position)
+	EnemyBullet.vanish_all(tree, _enemy.global_position, 0.35, true)
 	_announce()
 	# いつもの攻撃と動きを止める
 	for node in _enemy.find_children("*", "", true, false):
@@ -131,6 +136,10 @@ func _start() -> void:
 			(node as EnemyShooter).stop()
 		elif node is BeamShooter:
 			(node as BeamShooter).set_silenced(true)
+	# 突撃の途中で大技が始まっても、そのまま降りてこないように、元の高さへ戻す
+	for child in _enemy.get_children():
+		if child is AfterburnerDive:
+			(child as AfterburnerDive).cancel()
 	for node in freeze_nodes:
 		if is_instance_valid(node):
 			node.process_mode = Node.PROCESS_MODE_DISABLED
@@ -149,6 +158,9 @@ func _start() -> void:
 	var second := loop2_normal_with_lasers and RunConfig.second_round()
 	_spell_shooter.set_patterns(_loop2_patterns() if second else patterns, [], false, true) # どの難易度でも、残留弾・軽い攻撃・カウンター弾をそろえて撃つ
 	_spell_shooter.set_meta(&"spell_lock", true)
+	_burst_left = hard_fire_time
+	_resting = false
+	_bursts = hard_rest_time > 0.0 and not second and DifficultyTuning.chosen() == 2
 	if second:
 		_add_lasers()
 	_burned_at_start = EnemyBullet.burned_total
@@ -258,6 +270,26 @@ func _drop_burn_reward() -> void:
 func _anchored() -> bool:
 	return screen_anchor.x >= 0.0 and screen_anchor.y >= 0.0
 
+## HARD の撃つ・休むの切り替え。撃ち直すたびに、弾幕は最初(Start Delay)から
+var _bursts : bool = false
+var _resting : bool = false
+var _burst_left : float = 0.0
+
+func _update_burst(delta : float) -> void:
+	if not _bursts or not is_instance_valid(_spell_shooter):
+		return
+	_burst_left -= delta
+	if _burst_left > 0.0:
+		return
+	_resting = not _resting
+	_burst_left = hard_rest_time if _resting else hard_fire_time
+	_spell_shooter.remove_meta(&"spell_lock")
+	if _resting:
+		_spell_shooter.stop()
+	else:
+		_spell_shooter.set_patterns(patterns, [], false, true)
+	_spell_shooter.set_meta(&"spell_lock", true)
+
 ## Screen Anchor の、今の画面での位置
 func _anchor_point() -> Vector2:
 	var view := CameraView.visible_rect(_enemy)
@@ -265,6 +297,7 @@ func _anchor_point() -> Vector2:
 
 func _physics_process(delta : float) -> void:
 	if _running and _still_alive():
+		_update_burst(delta)
 		_shot_time = maxf(_shot_time - delta, 0.0)
 		_break_wait = maxf(_break_wait - delta, 0.0)
 		endurance_left = maxf(endurance_left - delta * (1.0 + (SHOT_BONUS if _shot_time > 0.0 else 0.0)), 0.0)

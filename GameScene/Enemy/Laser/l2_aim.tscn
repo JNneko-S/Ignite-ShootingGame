@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+; 二周目2面のレーザー砲台(tools/gen/loop2_stage2.py が作る)
+
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/laser_drone.tscn" id="base"]
+
+[node name="LaserDrone" instance=ExtResource("base")]
+
+[node name="Beam" parent="." index="9"]
+graze_interval = 0.25
+width = 10.0
+warn_time = 1.1
+fire_time = 1.2
+rest_time = 1.6
+aim_at_player = true
+start_angle_deg = 0.0
+
+[node name="Drone" parent="." index="10"]
+slot = Vector2(0.3, 0.1)
+slot_step = Vector2(0.4, 0.0)
+from = Vector2(0, -220)
+volleys = 2

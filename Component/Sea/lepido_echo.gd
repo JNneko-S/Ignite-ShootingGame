@@ -265,7 +265,7 @@ func _on_finished() -> void:
 	for node in get_tree().get_nodes_in_group("enemy_bullet"):
 		var bullet := node as EnemyBullet
 		if bullet and bullet.has_meta(&"echo_dived"):
-			bullet.vanish(randf() * 0.3)
+			bullet.vanish(randf() * 0.3, true)
 
 
 # ---------------------------------------------------------------- 後半の、360度の弾幕

@@ -35,6 +35,9 @@ class_name BeamShooter
 @export var start_delay : float = 2.0
 ## ボスのこの段階(0 から)以上のときだけ撃つ。-1 なら段階に関係なく撃つ
 @export var active_from_phase : int = -1
+## 0 より大きければ、撃っているあいだ、光線のそば(自機のグレイズの円が光線に重なる所)にいると、
+## この間隔(秒)でくり返しグレイズになる(光線に沿ってかすり続けて、イグナイトをためる)。0 なら、1回だけ
+@export var graze_interval : float = 0.0
 ## 光の色
 @export var color : Color = Color(1.0, 0.35, 0.2)
 ## オフにすると、撃たない(ステートなどから start_beam() を呼ぶとき)
@@ -280,6 +283,7 @@ func _process(delta : float) -> void:
 	if side_offset != 0.0 and part == null:
 		position = Vector2.from_angle(_angle).orthogonal() * side_offset
 	_hitbox.global_rotation = _angle
+	_update_graze(delta)
 	_aim_turret(true)
 	_update_cut()
 	_update_body()
@@ -317,6 +321,23 @@ func _aim_turret(on : bool) -> void:
 		turret.follow_beam(_angle)
 	else:
 		turret.release_beam()
+
+var _graze_wait : float = 0.0
+
+## かすり続け(Graze Interval): 自機がそばにいれば、もう一度グレイズにする
+func _update_graze(delta : float) -> void:
+	if graze_interval <= 0.0 or state != BeamState.FIRE:
+		_graze_wait = 0.0
+		return
+	_graze_wait -= delta
+	if _graze_wait > 0.0:
+		return
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player == null or player.graze_area == null or not player.graze_area.overlaps_area(_hitbox):
+		return
+	_graze_wait = graze_interval
+	_hitbox.remove_meta(GrazeDetector.GRAZED_META)
+	player.graze_area._on_area_entered(_hitbox)
 
 ## 撃つ位置の高さが、画面の中か(画面の上下の外にいるときは撃たない)
 func _in_view_height() -> bool:

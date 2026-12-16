@@ -103,7 +103,7 @@ func _start_phase(index : int) -> void:
 	var phase := phases[index]
 	if phase.clear_bullets:
 		# ボスから近い弾ほど先に、光ってはじけて消える(点にはならない)
-		EnemyBullet.vanish_all(get_tree(), (get_parent() as Node2D).global_position)
+		EnemyBullet.vanish_all(get_tree(), (get_parent() as Node2D).global_position, 0.35, true)
 	var boss := get_parent()
 	for shooter in (_shooters(boss) if switch_shooters else []):
 		if shooter.has_phases():
@@ -218,7 +218,7 @@ func _summon_with_cut_in(runner : StageRunner, camera : StageCamera, entries : A
 	var boss := get_parent() as Node2D
 	var player := camera._get_player() as Player
 	var ground := RailGround.of(self)
-	EnemyBullet.vanish_all(get_tree(), boss.global_position if boss else camera.global_position)
+	EnemyBullet.vanish_all(get_tree(), boss.global_position if boss else camera.global_position, 0.35, true)
 	# 演出のあいだは自機が動けず、カメラも離れるので、出ているアイテムを先に全部回収する
 	var score_system := get_tree().get_first_node_in_group("score_system") as ScoreSystem
 	if score_system:

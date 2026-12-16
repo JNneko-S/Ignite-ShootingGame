@@ -25,10 +25,7 @@ STAGES = [
     # (一周目, 二周目, 地上の雑魚の数も増やすか, 縦列の雑魚, 縦列を出す時刻)
     ("Resources/StageData/Stage1TankRush.tres", "Resources/StageData/Loop2/Stage1_Loop2.tres", True,
      "res://GameScene/Enemy/Zako/formation.tscn", [19.0, 37.5, 64.0, 86.0, 109.5]),
-    ("Resources/StageData/Stage2.tres", "Resources/StageData/Loop2/Stage2_Loop2.tres", False,
-     "res://GameScene/Enemy/Zako/formation.tscn", [11.0, 30.0, 46.5, 66.0, 87.0],
-     # 2面の道中は弾幕戦: 中型機はグレイズしやすい弾幕、重戦車は中ボス戦車として何度も出る
-     dict(mid_scenes={"gunship", "armored", "absorber"}, heavy_times=[14.0, 31.0, 47.5, 66.5, 77.5, 83.5], heavy_hp=2200)),
+    # 2面は、一周目の2面(Stage2Mirror)を土台に loop2_stage2.py が作る
     ("Resources/StageData/Stage3.tres", "Resources/StageData/Loop2/Stage3_Loop2.tres", False,
      "res://GameScene/Enemy/Zako/formation.tscn", [10.5, 47.5, 67.0, 86.0, 116.0]),
     # 4面は、一周目と二周目を入れ替える(build_stage4_swap)
@@ -421,3 +418,9 @@ if __name__ == "__main__":
     for row in STAGES:
         print(row[1], build(*row))
     print("stage4 swap: dropped mini-bosses", build_stage4_swap())
+    import loop2_stage1_opening
+    loop2_stage1_opening.main() # 1面の序盤は、一周目の戦車の壁を元にした手直し
+    import loop2_stage2
+    loop2_stage2.main() # 2面は、レーザーとかすりの構成
+    import loop2_stage34
+    loop2_stage34.main() # 3面・4面は、一周目のタイムラインを土台にする

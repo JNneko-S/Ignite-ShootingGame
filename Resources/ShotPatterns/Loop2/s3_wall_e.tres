@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="2"]
+
+; 二周目3面: 焼いて道を開く壁
+[resource]
+script = ExtResource("1")
+bullet_scene = ExtResource("2")
+min_difficulty = 0
+max_difficulty = 0
+skip_auto_tuning = true
+start_delay = 0.9
+loop = false
+pause = 1.1
+bullet_count = 5
+spread_angle = 60.0
+aim_once_per_burst = true
+bullet_speed = 70.0

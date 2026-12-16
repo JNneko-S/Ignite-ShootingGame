@@ -23,22 +23,6 @@
 [ext_resource type="Resource" uid="uid://b6rc3t3qirbta" path="res://Resources/ShotPatterns/Another/a2r_sky_rain_dense.tres" id="a2r_sky_rain_dense"]
 [ext_resource type="Resource" uid="uid://bf6xcssh1l5pj" path="res://Resources/ShotPatterns/Stage2/s2_boss_center_aim.tres" id="center_aim"]
 [ext_resource type="Resource" uid="uid://lkouty4e7lqy" path="res://Resources/ShotPatterns/Stage2/s2_boss_center_spiral.tres" id="center_spiral"]
-[ext_resource type="Script" uid="uid://buu53ih2d88f3" path="res://Component/Boss/counter_spell.gd" id="counter_spell"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_extra1_a.tres" id="ct_sp2_extra1_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_extra1_h.tres" id="ct_sp2_extra1_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_extra2_a.tres" id="ct_sp2_extra2_a"]
-[ext_resource type="Resource" uid="uid://df0ev1ei4dr37" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_jaw_a.tres" id="ct_sp2_sp2_jaw_a"]
-[ext_resource type="Resource" uid="uid://cut0i4dmtk0qk" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_jaw_e.tres" id="ct_sp2_sp2_jaw_e"]
-[ext_resource type="Resource" uid="uid://dr0q4ddlcsgtc" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_jaw_h.tres" id="ct_sp2_sp2_jaw_h"]
-[ext_resource type="Resource" uid="uid://bl0opv084yjie" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_jaw_n.tres" id="ct_sp2_sp2_jaw_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_light_line_a.tres" id="ct_sp2_sp2_light_line_a"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_light_line_e.tres" id="ct_sp2_sp2_light_line_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_light_line_h.tres" id="ct_sp2_sp2_light_line_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_light_line_n.tres" id="ct_sp2_sp2_light_line_n"]
-[ext_resource type="Resource" uid="uid://knnfunu6rh0f" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_sand_slide_a.tres" id="ct_sp2_sp2_sand_slide_a"]
-[ext_resource type="Resource" uid="uid://beqkewmacmq5h" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_sand_slide_e.tres" id="ct_sp2_sp2_sand_slide_e"]
-[ext_resource type="Resource" uid="uid://0rj77estq74p" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_sand_slide_h.tres" id="ct_sp2_sp2_sand_slide_h"]
-[ext_resource type="Resource" uid="uid://bh38t54mgorvr" path="res://Resources/ShotPatterns/Counter/Tiers/sp2_sp2_sand_slide_n.tres" id="ct_sp2_sp2_sand_slide_n"]
 [ext_resource type="Resource" uid="uid://xt36feaghksu" path="res://Resources/ShotPatterns/Exclusive/ex_e_worm.tres" id="ex_ex_e_worm"]
 [ext_resource type="Resource" uid="uid://vxf855hxd6di" path="res://Resources/ShotPatterns/Exclusive/ex_h_sandworm.tres" id="ex_ex_h_sandworm"]
 [ext_resource type="Resource" uid="uid://djxj05x5ivukr" path="res://Resources/ShotPatterns/Exclusive/ex_n_worm_twin.tres" id="ex_ex_n_worm_twin"]
@@ -1626,11 +1610,3 @@ shooters = [NodePath("../Gun_push_0"), NodePath("../Gun_push_1")]
 
 [node name="SupportBomberRaid" type="Node" parent="." index="37" unique_id=1900000101]
 script = ExtResource("support_bomber_raid")
-
-[node name="CounterSpell" type="Node" parent="." index="38" unique_id=1655903891 node_paths=PackedStringArray("shooter")]
-script = ExtResource("counter_spell")
-spell_name = "蟻地獄 -アリジゴク-"
-trigger_phase = 2
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("ct_sp2_sp2_sand_slide_e"), ExtResource("ct_sp2_sp2_light_line_e"), ExtResource("ct_sp2_sp2_jaw_e"), ExtResource("ct_sp2_sp2_sand_slide_n"), ExtResource("ct_sp2_sp2_light_line_n"), ExtResource("ct_sp2_sp2_jaw_n"), ExtResource("ct_sp2_sp2_sand_slide_h"), ExtResource("ct_sp2_sp2_light_line_h"), ExtResource("ct_sp2_sp2_jaw_h"), ExtResource("ct_sp2_extra1_h"), ExtResource("ct_sp2_sp2_sand_slide_a"), ExtResource("ct_sp2_sp2_light_line_a"), ExtResource("ct_sp2_sp2_jaw_a"), ExtResource("ct_sp2_extra1_a"), ExtResource("ct_sp2_extra2_a")])
-shooter = NodePath("../Gun_m_top")
-screen_anchor = Vector2(0.5, 0.38)

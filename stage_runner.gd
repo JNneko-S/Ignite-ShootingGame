@@ -329,7 +329,7 @@ func _on_final_boss_died(_boss : Enemy) -> void:
 	_finished = true # これより後のイベントは進めない
 	final_boss_defeated.emit()
 	EnemyShooter.hold_fire(final_boss_clear_delay + 10.0)
-	EnemyBullet.vanish_all(get_tree(), _boss.global_position)
+	EnemyBullet.vanish_all(get_tree(), _boss.global_position, 0.35, true)
 	for node in get_tree().get_nodes_in_group("enemy"):
 		if node == _boss:
 			continue

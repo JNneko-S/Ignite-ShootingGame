@@ -469,10 +469,14 @@ func burn() -> bool:
 	tween.chain().tween_callback(queue_free)
 	return true
 
+## 弾消しで出たスコアアイテムが、その場にとどまる時間(秒)
+const VANISH_ITEM_HOLD : float = 0.25
+
 ## 弾消し(ボスの形態変更など)で消える。点にはならない。
 ## 当たり判定はすぐ消え、その場で止まって、delay 秒後に白く光ってはじけ、消滅のエフェクトを残す。
+## to_item: はじけた所にスコアアイテムを1つ出して、自機へ吸い寄せる(ボスの弾幕が演出で消えるとき)
 ## 通常の弾だけが対象(反射弾・焼却中の弾はそのまま)。消えることになったら true
-func vanish(delay : float = 0.0) -> bool:
+func vanish(delay : float = 0.0, to_item : bool = false) -> bool:
 	if _state != BulletState.NORMAL:
 		return false
 	_state = BulletState.VANISHING
@@ -485,16 +489,26 @@ func vanish(delay : float = 0.0) -> bool:
 	var tween := create_tween()
 	if delay > 0.0:
 		tween.tween_interval(delay)
-	tween.tween_callback(func() -> void: VanishPuff.spawn(get_tree(), global_position, color))
+	tween.tween_callback(func() -> void:
+		VanishPuff.spawn(get_tree(), global_position, color)
+		if to_item:
+			_drop_vanish_item())
 	tween.set_parallel(true)
 	tween.tween_property(self, "modulate", Color(2.5, 2.5, 2.5, 0.0), 0.14)
 	tween.tween_property(self, "scale", scale * 1.7, 0.14)
 	tween.chain().tween_callback(queue_free)
 	return true
 
+func _drop_vanish_item() -> void:
+	var score_system := get_tree().get_first_node_in_group("score_system") as ScoreSystem
+	if score_system == null:
+		return
+	for item in score_system.spawn_items(global_position, CinematicSafety.BULLET_ITEM_POINTS, 1, 0.4):
+		item.hold(VANISH_ITEM_HOLD) # 一瞬その場で光ってから、自機へ飛んでくる(取り逃さない)
+
 ## 画面の敵弾を、まとめて弾消しする。from から近い弾ほど先に消える(波が広がるように)。
 ## spread_time: いちばん遠い弾が消えるまでの時間(秒)
-static func vanish_all(tree : SceneTree, from : Vector2, spread_time : float = 0.35) -> void:
+static func vanish_all(tree : SceneTree, from : Vector2, spread_time : float = 0.35, to_items : bool = false) -> void:
 	if tree == null:
 		return
 	var bullets := tree.get_nodes_in_group("enemy_bullet")
@@ -504,7 +518,7 @@ static func vanish_all(tree : SceneTree, from : Vector2, spread_time : float = 0
 	for node in bullets:
 		var bullet := node as EnemyBullet
 		if bullet:
-			bullet.vanish(spread_time * from.distance_to(bullet.global_position) / far)
+			bullet.vanish(spread_time * from.distance_to(bullet.global_position) / far, to_items)
 		elif is_instance_valid(node):
 			node.queue_free()
 

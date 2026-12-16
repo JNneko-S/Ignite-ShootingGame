@@ -45,7 +45,7 @@ func _run() -> void:
 	var tree := get_tree()
 	# 1. -改- を止める
 	_freeze()
-	EnemyBullet.vanish_all(tree, _boss.global_position)
+	EnemyBullet.vanish_all(tree, _boss.global_position, 0.35, true)
 	var camera := StageCamera.of(_boss)
 	var view := CameraView.visible_rect(_boss)
 	# 2. 自機の後ろ(画面の下の外)から、-亜- の姿が上がってくる

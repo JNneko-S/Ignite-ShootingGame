@@ -6,1287 +6,927 @@
 [ext_resource type="Script" uid="uid://bmmsqs21nxnjs" path="res://train_event.gd" id="e0"]
 [ext_resource type="PackedScene" uid="uid://b4qrei08ew2aw" path="res://GameScene/Enemy/Ground/tank_small.tscn" id="e1"]
 [ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="e2"]
-[ext_resource type="PackedScene" uid="uid://cawwmtmo2wkq2" path="res://GameScene/Enemy/Ground/tank_squad.tscn" id="e3"]
 [ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="e4"]
-[ext_resource type="Script" uid="uid://ccfmq4kd2eata" path="res://wait_kills_event.gd" id="e5"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="e6"]
 [ext_resource type="Script" uid="uid://c5e87maa7fwsm" path="res://camera_event.gd" id="e7"]
 [ext_resource type="Script" uid="uid://cvjxvvhodi6e5" path="res://scroll_speed_event.gd" id="e8"]
-[ext_resource type="PackedScene" uid="uid://cdtwfn1v4y4os" path="res://GameScene/Train/train_rapid.tscn" id="e9"]
 [ext_resource type="PackedScene" uid="uid://clbmtdcaxjoka" path="res://GameScene/Enemy/Zako/formation.tscn" id="e10"]
-[ext_resource type="PackedScene" uid="uid://bdgkopm2s363s" path="res://GameScene/Enemy/Zako/sniper.tscn" id="e11"]
 [ext_resource type="PackedScene" uid="uid://x3ak7x038kty" path="res://GameScene/Enemy/Zako/gunship.tscn" id="e12"]
-[ext_resource type="PackedScene" uid="uid://dc0yogfaxm6ds" path="res://GameScene/Enemy/Zako/charger.tscn" id="e13"]
 [ext_resource type="PackedScene" uid="uid://bta0lririnhg5" path="res://GameScene/Enemy/Ground/tank_heavy.tscn" id="e14"]
-[ext_resource type="PackedScene" uid="uid://bw7h5h6wbmv5y" path="res://GameScene/Enemy/Zako/firework.tscn" id="e16"]
-[ext_resource type="PackedScene" uid="uid://i131tu5hvwxs" path="res://GameScene/Enemy/Zako/armored.tscn" id="e17"]
-[ext_resource type="PackedScene" uid="uid://d13gekopurpo2" path="res://GameScene/Enemy/Zako/mine_layer.tscn" id="e18"]
-[ext_resource type="PackedScene" uid="uid://dauyljihq118l" path="res://GameScene/Train/train_express.tscn" id="e19"]
-[ext_resource type="PackedScene" uid="uid://d2cow05163fxg" path="res://GameScene/Enemy/Zako/absorber.tscn" id="e20"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e21"]
-[ext_resource type="Resource" uid="uid://bggq55vfcl74b" path="res://Resources/ShotPatterns/Stage2/s2_bonus_rain.tres" id="e22"]
-[ext_resource type="Resource" uid="uid://chbp83cf2biqg" path="res://Resources/ShotPatterns/Stage2/s2_bonus_ring.tres" id="e23"]
-[ext_resource type="Resource" uid="uid://bcxqvmpehfv7w" path="res://Resources/ShotPatterns/Stage2/s2_bonus_spiral.tres" id="e24"]
 [ext_resource type="Script" uid="uid://cebo166p6gckc" path="res://stage_signal_event.gd" id="e25"]
-[ext_resource type="PackedScene" uid="uid://cbur37swq878p" path="res://GameScene/Train/train_limited.tscn" id="e26"]
+[ext_resource type="PackedScene" path="res://GameScene/Train/train_limited_carry.tscn" id="e26"]
 [ext_resource type="Script" uid="uid://ceg02jlh6ynpy" path="res://stage_data.gd" id="e27"]
 [ext_resource type="PackedScene" uid="uid://c8ftr4trccogr" path="res://GameScene/Enemy/Zako/ignite_bait.tscn" id="e_ignite_bait"]
-[ext_resource type="Resource" uid="uid://c8voad2o3cseg" path="res://Resources/MovePatterns/Loop2/m_l2_column.tres" id="l2_column_move"]
-[ext_resource type="Resource" uid="uid://bfrju3cefglns" path="res://Resources/ShotPatterns/Loop2/z2_mid_spiral_e.tres" id="l2_z2_mid_spiral_e"]
-[ext_resource type="Resource" uid="uid://c6vlef5mjy4yy" path="res://Resources/ShotPatterns/Loop2/z2_mid_spiral_h.tres" id="l2_z2_mid_spiral_h"]
-[ext_resource type="Resource" uid="uid://dgxn6yo827plr" path="res://Resources/ShotPatterns/Loop2/z2_mid_spiral_n.tres" id="l2_z2_mid_spiral_n"]
-[ext_resource type="Resource" uid="uid://b66sq23gylwrg" path="res://Resources/ShotPatterns/Loop2/z2_tank_bloom_e.tres" id="l2_z2_tank_bloom_e"]
-[ext_resource type="Resource" uid="uid://xg5ske7dui0a" path="res://Resources/ShotPatterns/Loop2/z2_tank_bloom_h.tres" id="l2_z2_tank_bloom_h"]
-[ext_resource type="Resource" uid="uid://tl7ts0qvxmaw" path="res://Resources/ShotPatterns/Loop2/z2_tank_bloom_n.tres" id="l2_z2_tank_bloom_n"]
-[ext_resource type="Resource" uid="uid://myj44m6o1u1c" path="res://Resources/ShotPatterns/Loop2/z_air_e.tres" id="l2_z_air_e"]
-[ext_resource type="Resource" uid="uid://7h3ythwu5wp" path="res://Resources/ShotPatterns/Loop2/z_air_h.tres" id="l2_z_air_h"]
-[ext_resource type="Resource" uid="uid://cudv4sqm8shvi" path="res://Resources/ShotPatterns/Loop2/z_air_n.tres" id="l2_z_air_n"]
-[ext_resource type="Resource" uid="uid://bd2o0q3rha50w" path="res://Resources/ShotPatterns/Loop2/z_column_e.tres" id="l2_z_column_e"]
-[ext_resource type="Resource" uid="uid://dlfp8avbeqnkb" path="res://Resources/ShotPatterns/Loop2/z_column_h.tres" id="l2_z_column_h"]
-[ext_resource type="Resource" uid="uid://piayq5o5v1xk" path="res://Resources/ShotPatterns/Loop2/z_column_n.tres" id="l2_z_column_n"]
-[ext_resource type="Resource" uid="uid://tnqqdf13wx5b" path="res://Resources/ShotPatterns/Loop2/z_ground_e.tres" id="l2_z_ground_e"]
-[ext_resource type="Resource" uid="uid://bmm5w6acgsq6h" path="res://Resources/ShotPatterns/Loop2/z_ground_h.tres" id="l2_z_ground_h"]
-[ext_resource type="Resource" uid="uid://b52wdrpnbn88j" path="res://Resources/ShotPatterns/Loop2/z_ground_n.tres" id="l2_z_ground_n"]
+[ext_resource type="PackedScene" path="res://GameScene/Train/train_laser_pass.tscn" id="e_pass"]
+[ext_resource type="PackedScene" path="res://GameScene/Train/train_laser_pass_l.tscn" id="e_pass_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_calm.tres" id="s2m_calm"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_graze.tres" id="s2m_graze"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_tank_line.tres" id="s2m_tank"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_winder.tres" id="s2m_winder"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/s2_graze_e.tres" id="l2g_e"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/s2_graze_n.tres" id="l2g_n"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/s2_graze_h.tres" id="l2g_h"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_gate.tscn" id="l2_gate"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_rail_left.tscn" id="l2_rail_left"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_rail_right.tscn" id="l2_rail_right"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_pendulum_left.tscn" id="l2_pendulum_left"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_pendulum_right.tscn" id="l2_pendulum_right"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_aim.tscn" id="l2_aim"]
 
-[sub_resource type="Resource" id="ax1"]
+[sub_resource type="Resource" id="m_ph_b1"]
 script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-mirror_x = true
-camera_lane = 0
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 13.5
-
-[sub_resource type="Resource" id="ax2"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.287
-camera_lane = 0
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 16.8
-
-[sub_resource type="Resource" id="ax3"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 12
-interval = 0.201
-camera_lane = 2
-count_by_difficulty = Array[int]([8, 10, 12])
-time = 20.0
-
-[sub_resource type="Resource" id="ax4"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 6
-interval = 0.345
-alternate_mirror = true
-camera_lane = 2
-count_by_difficulty = Array[int]([4, 5, 6])
-time = 23.0
-
-[sub_resource type="Resource" id="ax5"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-camera_lane = 0
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 24.0
-
-[sub_resource type="Resource" id="ax6"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.287
-mirror_x = true
-camera_lane = 0
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 26.8
-
-[sub_resource type="Resource" id="ax7"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-camera_lane = 2
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 29.0
-
-[sub_resource type="Resource" id="ax8"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.287
+enemy_scene = ExtResource("e14")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_winder")])
+hp_override = 4200
+follow_player_x = true
 camera_lane = 1
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 33.0
+mini_boss = true
+ignite_drop_levels = 1.0
+time = 51.0
 
-[sub_resource type="Resource" id="ax9"]
+[sub_resource type="Resource" id="m_ph_b2"]
 script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 6
-interval = 0.345
-alternate_mirror = true
-camera_lane = 2
-count_by_difficulty = Array[int]([4, 5, 6])
-time = 37.5
-
-[sub_resource type="Resource" id="ax10"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.287
-camera_lane = 0
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 48.0
-
-[sub_resource type="Resource" id="ax11"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-mirror_x = true
+enemy_scene = ExtResource("e14")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+hp_override = 4200
+follow_player_x = true
 camera_lane = 1
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 50.0
-
-[sub_resource type="Resource" id="ax12"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 6
-interval = 0.345
-alternate_mirror = true
-camera_lane = 2
-count_by_difficulty = Array[int]([4, 5, 6])
-time = 52.0
-
-[sub_resource type="Resource" id="ax13"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-mirror_x = true
-camera_lane = 0
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 54.0
-
-[sub_resource type="Resource" id="ax14"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.23
-mirror_x = true
-camera_lane = 2
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 55.0
-
-[sub_resource type="Resource" id="ax15"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-camera_lane = 1
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 57.0
-
-[sub_resource type="Resource" id="ax16"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.287
-mirror_x = true
-camera_lane = 1
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 59.0
-
-[sub_resource type="Resource" id="ax17"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-camera_lane = 0
-count_by_difficulty = Array[int]([11, 14, 16])
+mini_boss = true
+ignite_drop_levels = 1.0
 time = 61.0
 
-[sub_resource type="Resource" id="ax18"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.201
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 69.5
-
-[sub_resource type="Resource" id="ax19"]
+[sub_resource type="Resource" id="m_ph_g0"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.172
-mirror_x = true
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 72.5
-
-[sub_resource type="Resource" id="ax20"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.201
-mirror_x = true
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 75.5
-
-[sub_resource type="Resource" id="ax21"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 17
-interval = 0.213
-mirror_x = true
-count_by_difficulty = Array[int]([12, 14, 17])
-time = 78.0
-
-[sub_resource type="Resource" id="ax22"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.201
-mirror_x = true
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 80.5
-
-[sub_resource type="Resource" id="ax23"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.172
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 81.5
-
-[sub_resource type="Resource" id="ax24"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 17
-interval = 0.213
-count_by_difficulty = Array[int]([12, 14, 17])
-time = 84.0
-
-[sub_resource type="Resource" id="ax25"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 5
-interval = 0.6
-offset = Vector2(-120, 0)
-offset_step = Vector2(60, 0)
-time = 82.5
-
-[sub_resource type="Resource" id="s1"]
-script = ExtResource("e0")
-time = 1.0
-
-[sub_resource type="Resource" id="s2"]
-script = ExtResource("e0")
-rail = 7
-time = 2.0
-
-[sub_resource type="Resource" id="s3"]
-script = ExtResource("e0")
-rail = 1
-time = 3.0
-
-[sub_resource type="Resource" id="s4"]
-script = ExtResource("e0")
-rail = 5
-time = 3.5
-
-[sub_resource type="Resource" id="s5"]
-script = ExtResource("e0")
-rail = 10
-time = 4.0
-
-[sub_resource type="Resource" id="s6"]
-script = ExtResource("e0")
-rail = 6
-time = 4.5
-
-[sub_resource type="Resource" id="s7"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 1.0
-offset = Vector2(-60, 0)
-offset_step = Vector2(60, 0)
-time = 2.5
-
-[sub_resource type="Resource" id="n1"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 4
-interval = 0.8
-offset = Vector2(-90, 0)
-offset_step = Vector2(60, 0)
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
 camera_lane = 1
-time = 3.0
+time = 52.0
 
-[sub_resource type="Resource" id="s8"]
+[sub_resource type="Resource" id="m_ph_g1"]
 script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 1.0
-offset = Vector2(-60, 0)
-offset_step = Vector2(60, 0)
-camera_lane = 0
-time = 4.0
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
+mirror_x = true
+camera_lane = 1
+time = 56.0
 
-[sub_resource type="Resource" id="s9"]
+[sub_resource type="Resource" id="m_ph_g2"]
 script = ExtResource("e2")
-enemy_scene = ExtResource("e3")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 0.0
-offset = Vector2(-50, 0)
-offset_step = Vector2(50, -40)
-camera_lane = 2
-time = 5.0
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
+camera_lane = 1
+time = 60.0
 
-[sub_resource type="Resource" id="n2"]
+[sub_resource type="Resource" id="m_ph_g3"]
 script = ExtResource("e2")
-enemy_scene = ExtResource("e3")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
+mirror_x = true
+camera_lane = 1
+time = 64.0
+
+[sub_resource type="Resource" id="m_ph_g4"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
+camera_lane = 1
+time = 68.0
+
+[sub_resource type="Resource" id="m_ph_f0"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
 count = 3
-interval = 0.0
-offset = Vector2(-50, 0)
-offset_step = Vector2(50, -40)
-camera_lane = 0
-time = 5.5
+interval = 0.35
+offset = Vector2(-120, 0)
+offset_step = Vector2(120, 0)
+camera_lane = 1
+time = 54.0
 
-[sub_resource type="Resource" id="s10"]
+[sub_resource type="Resource" id="m_ph_f1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
+count = 3
+interval = 0.35
+offset = Vector2(-120, 0)
+offset_step = Vector2(120, 0)
+camera_lane = 1
+time = 60.0
+
+[sub_resource type="Resource" id="m_ph_f2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
+count = 3
+interval = 0.35
+offset = Vector2(-120, 0)
+offset_step = Vector2(120, 0)
+camera_lane = 1
+time = 66.0
+
+[sub_resource type="Resource" id="m_ph_t0"]
 script = ExtResource("e0")
+time = 50.0
 
-[sub_resource type="Resource" id="s11"]
+[sub_resource type="Resource" id="m_ph_t1"]
 script = ExtResource("e0")
-rail = 11
-time = 0.8
+rail = 9
+time = 52.0
 
-[sub_resource type="Resource" id="s12"]
-script = ExtResource("e0")
-rail = 7
-time = 1.5
-
-[sub_resource type="Resource" id="s13"]
-script = ExtResource("e0")
-rail = 0
-time = 2.2
-
-[sub_resource type="Resource" id="s14"]
-script = ExtResource("e0")
-rail = 5
-time = 3.0
-
-[sub_resource type="Resource" id="s15"]
-script = ExtResource("e0")
-rail = 8
-time = 3.6
-
-[sub_resource type="Resource" id="s16"]
-script = ExtResource("e0")
-rail = 6
-time = 4.5
-
-[sub_resource type="Resource" id="s17"]
-script = ExtResource("e0")
-rail = 3
-time = 5.2
-
-[sub_resource type="Resource" id="s18"]
+[sub_resource type="Resource" id="m_ph_t2"]
 script = ExtResource("e0")
 rail = 2
-time = 6.0
+time = 54.0
 
-[sub_resource type="Resource" id="s19"]
-script = ExtResource("e0")
-rail = 9
-time = 6.8
-
-[sub_resource type="Resource" id="s20"]
-script = ExtResource("e0")
-rail = 1
-time = 7.6
-
-[sub_resource type="Resource" id="s21"]
-script = ExtResource("e0")
-rail = 10
-time = 8.5
-
-[sub_resource type="Resource" id="s22"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 1.0
-offset = Vector2(-60, 0)
-offset_step = Vector2(60, 0)
-camera_lane = 1
-time = 1.0
-
-[sub_resource type="Resource" id="s23"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e3")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 0.0
-offset = Vector2(-50, 0)
-offset_step = Vector2(50, -40)
-camera_lane = 0
-time = 3.5
-
-[sub_resource type="Resource" id="s24"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 1.0
-offset = Vector2(-60, 0)
-offset_step = Vector2(60, 0)
-camera_lane = 2
-time = 6.0
-
-[sub_resource type="Resource" id="s25"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e3")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 0.0
-offset = Vector2(-50, 0)
-offset_step = Vector2(50, -40)
-camera_lane = 1
-time = 8.0
-
-[sub_resource type="Resource" id="n11"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 1.0
-offset = Vector2(-90, 0)
-offset_step = Vector2(60, 0)
-camera_lane = 0
-time = 4.5
-
-[sub_resource type="Resource" id="s26"]
-script = ExtResource("e5")
-tag = "train"
-kills = 20
-timeout = 80.0
-loop_events = Array[ExtResource("e4")]([SubResource("s10"), SubResource("s11"), SubResource("s12"), SubResource("s13"), SubResource("s14"), SubResource("s15"), SubResource("s16"), SubResource("s17"), SubResource("s18"), SubResource("s19"), SubResource("s20"), SubResource("s21"), SubResource("s22"), SubResource("s23"), SubResource("s24"), SubResource("s25"), SubResource("n11")])
-loop_length = 10.0
-time = 6.0
-
-[sub_resource type="Resource" id="s27"]
-script = ExtResource("e6")
-timeout = 15.0
-include_trains = true
-time = 6.5
-
-[sub_resource type="Resource" id="s28"]
-script = ExtResource("e7")
-lane = 0
-move_time = 1.5
-time = 7.0
-
-[sub_resource type="Resource" id="s29"]
-script = ExtResource("e8")
-speed_multiplier = 2.0
-duration = 2.0
-time = 7.0
-
-[sub_resource type="Resource" id="s30"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e9")
-tag = "midboss"
-is_boss = true
-boss_name = "兵器輸送列車リソウィキア[快速]"
-camera_lane = 0
-time = 9.0
-
-[sub_resource type="Resource" id="s31"]
-script = ExtResource("e6")
-tag = "midboss"
-time = 9.5
-
-[sub_resource type="Resource" id="s32"]
-script = ExtResource("e7")
-mode = 0
-time = 12.0
-
-[sub_resource type="Resource" id="s33"]
-script = ExtResource("e8")
-duration = 2.0
-time = 12.0
-
-[sub_resource type="Resource" id="s34"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-camera_lane = 0
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 12.5
-
-[sub_resource type="Resource" id="s35"]
-script = ExtResource("e0")
-time = 13.0
-
-[sub_resource type="Resource" id="s36"]
-script = ExtResource("e0")
-rail = 9
-time = 13.0
-
-[sub_resource type="Resource" id="s37"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e3")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 0.0
-offset = Vector2(-50, 0)
-offset_step = Vector2(50, -40)
-camera_lane = 1
-time = 14.0
-
-[sub_resource type="Resource" id="m1"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 4
-interval = 0.8
-offset = Vector2(-90, 0)
-offset_step = Vector2(60, 0)
-camera_lane = 0
-time = 14.5
-
-[sub_resource type="Resource" id="s38"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 6
-interval = 0.345
-alternate_mirror = true
-camera_lane = 2
-count_by_difficulty = Array[int]([4, 5, 6])
-time = 15.0
-
-[sub_resource type="Resource" id="s39"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e12")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_mid_spiral_e"), ExtResource("l2_z2_mid_spiral_n"), ExtResource("l2_z2_mid_spiral_h")])
-camera_lane = 1
-time = 16.5
-
-[sub_resource type="Resource" id="n3"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 4
-interval = 0.8
-offset = Vector2(-90, 0)
-offset_step = Vector2(60, 0)
-camera_lane = 2
-time = 16.0
-
-[sub_resource type="Resource" id="s40"]
-script = ExtResource("e0")
-rail = 0
-time = 17.0
-
-[sub_resource type="Resource" id="s41"]
+[sub_resource type="Resource" id="m_ph_t3"]
 script = ExtResource("e0")
 rail = 7
-time = 17.5
+time = 56.0
 
-[sub_resource type="Resource" id="s42"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 1.0
-offset = Vector2(-60, 0)
-offset_step = Vector2(60, 0)
-camera_lane = 0
-time = 18.0
-
-[sub_resource type="Resource" id="m2"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 12
-interval = 0.201
-mirror_x = true
-camera_lane = 2
-count_by_difficulty = Array[int]([8, 10, 12])
-time = 18.5
-
-[sub_resource type="Resource" id="s43"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.287
-camera_lane = 0
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 19.0
-
-[sub_resource type="Resource" id="s44"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-mirror_x = true
-camera_lane = 2
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 20.5
-
-[sub_resource type="Resource" id="s45"]
+[sub_resource type="Resource" id="m_ph_t4"]
 script = ExtResource("e0")
 rail = 10
-time = 21.0
+time = 58.0
 
-[sub_resource type="Resource" id="s46"]
+[sub_resource type="Resource" id="m_ph_t5"]
 script = ExtResource("e0")
 rail = 5
-time = 21.0
+time = 60.0
 
-[sub_resource type="Resource" id="s47"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e14")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_tank_bloom_e"), ExtResource("l2_z2_tank_bloom_n"), ExtResource("l2_z2_tank_bloom_h")])
-hp_override = 2200
-camera_lane = 2
-time = 22.0
+[sub_resource type="Resource" id="m_ph_t6"]
+script = ExtResource("e0")
+rail = 0
+time = 62.0
 
-[sub_resource type="Resource" id="n4"]
+[sub_resource type="Resource" id="m_ph_t7"]
+script = ExtResource("e0")
+rail = 8
+time = 64.0
+
+[sub_resource type="Resource" id="m_ph_t8"]
+script = ExtResource("e0")
+rail = 11
+time = 66.0
+
+[sub_resource type="Resource" id="m_ph_t9"]
+script = ExtResource("e0")
+rail = 6
+time = 68.0
+
+[sub_resource type="Resource" id="m_wd1"]
 script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.287
+enemy_scene = ExtResource("e12")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_winder")])
+count = 2
+interval = 1.0
+offset = Vector2(-90, 0)
+offset_step = Vector2(180, 0)
+follow_player_x = true
 camera_lane = 1
-count_by_difficulty = Array[int]([7, 8, 10])
+time = 37.5
+
+[sub_resource type="Resource" id="m_wd2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e12")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_winder")])
+count = 2
+interval = 1.0
+offset = Vector2(-90, 0)
+offset_step = Vector2(180, 0)
+follow_player_x = true
+camera_lane = 1
+time = 43.5
+
+[sub_resource type="Resource" id="m_wd3"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e12")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_winder")])
+count = 2
+interval = 1.0
+offset = Vector2(-90, 0)
+offset_step = Vector2(180, 0)
+follow_player_x = true
+camera_lane = 1
+time = 97.5
+
+[sub_resource type="Resource" id="m_wd4"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e12")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_winder")])
+count = 2
+interval = 1.0
+offset = Vector2(-90, 0)
+offset_step = Vector2(180, 0)
+follow_player_x = true
+camera_lane = 1
+time = 103.5
+
+[sub_resource type="Resource" id="m_xr0"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
+time = 14.7
+
+[sub_resource type="Resource" id="m_xr1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 1
+time = 18.1
+
+[sub_resource type="Resource" id="m_xr2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
 time = 21.5
 
-[sub_resource type="Resource" id="s49"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e16")
-count = 2
-interval = 0.8
-alternate_mirror = true
-camera_lane = 0
-time = 25.0
-
-[sub_resource type="Resource" id="m3"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.23
-camera_lane = 0
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 24.5
-
-[sub_resource type="Resource" id="s50"]
-script = ExtResource("e0")
-rail = 2
-time = 25.5
-
-[sub_resource type="Resource" id="s51"]
-script = ExtResource("e0")
-rail = 11
-time = 26.0
-
-[sub_resource type="Resource" id="s52"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e3")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 0.0
-offset = Vector2(-50, 0)
-offset_step = Vector2(50, -40)
-camera_lane = 2
-time = 26.5
-
-[sub_resource type="Resource" id="s53"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e17")
-camera_lane = 1
-time = 28.0
-
-[sub_resource type="Resource" id="n5"]
+[sub_resource type="Resource" id="m_xr3"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
 mirror_x = true
+camera_lane = 1
+time = 24.9
+
+[sub_resource type="Resource" id="m_xr4"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
+time = 28.3
+
+[sub_resource type="Resource" id="m_xr5"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 1
+time = 31.7
+
+[sub_resource type="Resource" id="m_xr6"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
+time = 35.1
+
+[sub_resource type="Resource" id="m_xtr0"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 3
+interval = 0.9
 camera_lane = 2
-count_by_difficulty = Array[int]([11, 14, 16])
+time = 19.0
+
+[sub_resource type="Resource" id="m_xtr1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 3
+interval = 0.9
+camera_lane = 2
+time = 23.0
+
+[sub_resource type="Resource" id="m_xtr2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 3
+interval = 0.9
+camera_lane = 2
 time = 27.0
 
-[sub_resource type="Resource" id="s54"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 6
-interval = 0.345
-alternate_mirror = true
-camera_lane = 0
-count_by_difficulty = Array[int]([4, 5, 6])
-time = 29.5
-
-[sub_resource type="Resource" id="s55"]
-script = ExtResource("e0")
-rail = 6
-time = 30.0
-
-[sub_resource type="Resource" id="s56"]
-script = ExtResource("e0")
-rail = 1
-time = 30.5
-
-[sub_resource type="Resource" id="s57"]
+[sub_resource type="Resource" id="m_xtr3"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
 count = 3
-interval = 1.0
-offset = Vector2(-60, 0)
-offset_step = Vector2(60, 0)
-camera_lane = 1
+interval = 0.9
+camera_lane = 2
 time = 31.0
 
-[sub_resource type="Resource" id="m4"]
+[sub_resource type="Resource" id="m_xtr4"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 4
-interval = 0.8
-offset = Vector2(-90, 0)
-offset_step = Vector2(60, 0)
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 3
+interval = 0.9
 camera_lane = 2
-time = 30.5
-
-[sub_resource type="Resource" id="s58"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 17
-interval = 0.213
-camera_lane = 1
-count_by_difficulty = Array[int]([12, 14, 17])
-time = 32.5
-
-[sub_resource type="Resource" id="s59"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e12")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_mid_spiral_e"), ExtResource("l2_z2_mid_spiral_n"), ExtResource("l2_z2_mid_spiral_h")])
-camera_lane = 2
-time = 33.5
-
-[sub_resource type="Resource" id="n6"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 6
-interval = 0.345
-alternate_mirror = true
-camera_lane = 2
-count_by_difficulty = Array[int]([4, 5, 6])
-time = 34.0
-
-[sub_resource type="Resource" id="s60"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e18")
-count = 2
-interval = 1.0
-camera_lane = 0
 time = 35.0
 
-[sub_resource type="Resource" id="s61"]
-script = ExtResource("e0")
-rail = 8
-time = 35.5
-
-[sub_resource type="Resource" id="s62"]
-script = ExtResource("e0")
-rail = 3
-time = 36.0
-
-[sub_resource type="Resource" id="s63"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e14")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_tank_bloom_e"), ExtResource("l2_z2_tank_bloom_n"), ExtResource("l2_z2_tank_bloom_h")])
-hp_override = 2200
-camera_lane = 1
-time = 36.5
-
-[sub_resource type="Resource" id="m5"]
+[sub_resource type="Resource" id="m_xl0"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 12
-interval = 0.201
-camera_lane = 0
-count_by_difficulty = Array[int]([8, 10, 12])
-time = 35.5
-
-[sub_resource type="Resource" id="s64"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.287
-camera_lane = 2
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 38.0
-
-[sub_resource type="Resource" id="n7"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e3")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 0.0
-offset = Vector2(-50, 0)
-offset_step = Vector2(50, -40)
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
 camera_lane = 1
+time = 74.7
+
+[sub_resource type="Resource" id="m_xl1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 1
+time = 78.1
+
+[sub_resource type="Resource" id="m_xl2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
+time = 81.5
+
+[sub_resource type="Resource" id="m_xl3"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 1
+time = 84.9
+
+[sub_resource type="Resource" id="m_xl4"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
+time = 88.3
+
+[sub_resource type="Resource" id="m_xl5"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 1
+time = 91.7
+
+[sub_resource type="Resource" id="m_xtl0"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 3
+interval = 0.9
+camera_lane = 0
+time = 78.0
+
+[sub_resource type="Resource" id="m_xtl1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 3
+interval = 0.9
+camera_lane = 0
+time = 82.0
+
+[sub_resource type="Resource" id="m_xtl2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 3
+interval = 0.9
+camera_lane = 0
+time = 86.0
+
+[sub_resource type="Resource" id="m_xtl3"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 3
+interval = 0.9
+camera_lane = 0
+time = 90.0
+
+[sub_resource type="Resource" id="m_xtl4"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 3
+interval = 0.9
+camera_lane = 0
+time = 94.0
+
+[sub_resource type="Resource" id="m_tr0"]
+script = ExtResource("e0")
+rail = 5
+time = 3.0
+
+[sub_resource type="Resource" id="m_tr1"]
+script = ExtResource("e0")
+rail = 2
+time = 6.0
+
+[sub_resource type="Resource" id="m_tr2"]
+script = ExtResource("e0")
+rail = 10
+time = 9.0
+
+[sub_resource type="Resource" id="m_tr3"]
+script = ExtResource("e0")
+rail = 10
+time = 14.0
+
+[sub_resource type="Resource" id="m_tr4"]
+script = ExtResource("e0")
+rail = 11
+time = 17.0
+
+[sub_resource type="Resource" id="m_tr5"]
+script = ExtResource("e0")
+rail = 2
+time = 20.0
+
+[sub_resource type="Resource" id="m_tr6"]
+script = ExtResource("e0")
+rail = 0
+time = 23.0
+
+[sub_resource type="Resource" id="m_tr7"]
+script = ExtResource("e0")
+rail = 10
+time = 26.0
+
+[sub_resource type="Resource" id="m_tr8"]
+script = ExtResource("e0")
+rail = 1
+time = 29.0
+
+[sub_resource type="Resource" id="m_tr9"]
+script = ExtResource("e0")
+rail = 11
+time = 32.0
+
+[sub_resource type="Resource" id="m_tr10"]
+script = ExtResource("e0")
 time = 37.0
 
-[sub_resource type="Resource" id="s65"]
+[sub_resource type="Resource" id="m_tr11"]
+script = ExtResource("e0")
+rail = 2
+time = 40.0
+
+[sub_resource type="Resource" id="m_tr12"]
+script = ExtResource("e0")
+rail = 5
+time = 43.0
+
+[sub_resource type="Resource" id="m_tr13"]
+script = ExtResource("e0")
+rail = 0
+time = 46.0
+
+[sub_resource type="Resource" id="m_tr14"]
+script = ExtResource("e0")
+rail = 8
+time = 71.0
+
+[sub_resource type="Resource" id="m_tr15"]
+script = ExtResource("e0")
+rail = 10
+time = 74.0
+
+[sub_resource type="Resource" id="m_tr16"]
+script = ExtResource("e0")
+rail = 6
+time = 77.0
+
+[sub_resource type="Resource" id="m_tr17"]
+script = ExtResource("e0")
+rail = 0
+time = 80.0
+
+[sub_resource type="Resource" id="m_tr18"]
+script = ExtResource("e0")
+rail = 9
+time = 83.0
+
+[sub_resource type="Resource" id="m_tr19"]
+script = ExtResource("e0")
+rail = 11
+time = 86.0
+
+[sub_resource type="Resource" id="m_tr20"]
+script = ExtResource("e0")
+rail = 7
+time = 89.0
+
+[sub_resource type="Resource" id="m_tr21"]
+script = ExtResource("e0")
+rail = 1
+time = 92.0
+
+[sub_resource type="Resource" id="m_tr22"]
+script = ExtResource("e0")
+rail = 10
+time = 97.0
+
+[sub_resource type="Resource" id="m_tr23"]
+script = ExtResource("e0")
+rail = 11
+time = 100.0
+
+[sub_resource type="Resource" id="m_tr24"]
+script = ExtResource("e0")
+rail = 9
+time = 103.0
+
+[sub_resource type="Resource" id="m_tr25"]
+script = ExtResource("e0")
+rail = 0
+time = 106.0
+
+[sub_resource type="Resource" id="m_i1"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-mirror_x = true
-camera_lane = 0
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 39.0
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.6
+camera_lane = 1
+time = 2.0
 
-[sub_resource type="Resource" id="s66"]
-script = ExtResource("e6")
-timeout = 10.0
-include_trains = true
-time = 41.0
-
-[sub_resource type="Resource" id="s67"]
-script = ExtResource("e7")
-lane = 2
-move_time = 1.5
-time = 41.5
-
-[sub_resource type="Resource" id="s68"]
-script = ExtResource("e8")
-speed_multiplier = 2.0
-duration = 2.0
-time = 41.5
-
-[sub_resource type="Resource" id="s69"]
+[sub_resource type="Resource" id="m_i2"]
 script = ExtResource("e2")
-enemy_scene = ExtResource("e19")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.6
+mirror_x = true
+camera_lane = 1
+time = 5.0
+
+[sub_resource type="Resource" id="m_i3"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 3
+interval = 1.2
+camera_lane = 1
+time = 7.0
+
+[sub_resource type="Resource" id="m_r0"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_pass")
 tag = "midboss"
 is_boss = true
 boss_name = "兵器輸送列車カメルス[急行]"
-camera_lane = 2
-time = 43.5
+time = 10.0
 
-[sub_resource type="Resource" id="s70"]
-script = ExtResource("e6")
-tag = "midboss"
-time = 44.0
-
-[sub_resource type="Resource" id="s71"]
-script = ExtResource("e7")
-mode = 0
-time = 46.5
-
-[sub_resource type="Resource" id="s72"]
-script = ExtResource("e8")
-duration = 2.0
-time = 46.5
-
-[sub_resource type="Resource" id="s73"]
+[sub_resource type="Resource" id="m_ra0"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-camera_lane = 1
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 47.5
-
-[sub_resource type="Resource" id="s74"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-mirror_x = true
-camera_lane = 0
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 48.5
-
-[sub_resource type="Resource" id="s75"]
-script = ExtResource("e0")
-rail = 0
-time = 49.5
-
-[sub_resource type="Resource" id="s76"]
-script = ExtResource("e0")
-rail = 5
-time = 49.5
-
-[sub_resource type="Resource" id="s77"]
-script = ExtResource("e0")
-rail = 10
-time = 49.5
-
-[sub_resource type="Resource" id="s78"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e12")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_mid_spiral_e"), ExtResource("l2_z2_mid_spiral_n"), ExtResource("l2_z2_mid_spiral_h")])
-camera_lane = 1
-time = 50.5
-
-[sub_resource type="Resource" id="m6"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 4
-interval = 0.8
-offset = Vector2(-90, 0)
-offset_step = Vector2(60, 0)
-camera_lane = 0
-time = 51.0
-
-[sub_resource type="Resource" id="n8"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 4
-interval = 0.8
-offset = Vector2(-90, 0)
-offset_step = Vector2(60, 0)
-camera_lane = 2
-time = 49.0
-
-[sub_resource type="Resource" id="s79"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 6
-interval = 0.345
-alternate_mirror = true
-camera_lane = 2
-count_by_difficulty = Array[int]([4, 5, 6])
-time = 51.5
-
-[sub_resource type="Resource" id="s80"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.287
-camera_lane = 0
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 52.5
-
-[sub_resource type="Resource" id="s81"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e17")
-camera_lane = 1
-time = 54.5
-
-[sub_resource type="Resource" id="s82"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e16")
-count = 2
-interval = 0.8
-alternate_mirror = true
-camera_lane = 2
-time = 55.5
-
-[sub_resource type="Resource" id="s83"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e20")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_mid_spiral_e"), ExtResource("l2_z2_mid_spiral_n"), ExtResource("l2_z2_mid_spiral_h")])
-camera_lane = 0
-time = 56.5
-
-[sub_resource type="Resource" id="n10"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.287
-camera_lane = 1
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 56.0
-
-[sub_resource type="Resource" id="s84"]
-script = ExtResource("e0")
-rail = 1
-time = 57.5
-
-[sub_resource type="Resource" id="s85"]
-script = ExtResource("e0")
-time = 57.5
-
-[sub_resource type="Resource" id="s86"]
-script = ExtResource("e0")
-rail = 11
-time = 57.5
-
-[sub_resource type="Resource" id="s87"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e18")
-count = 2
-interval = 1.0
-camera_lane = 1
-time = 59.5
-
-[sub_resource type="Resource" id="m7"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.23
-camera_lane = 2
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 58.0
-
-[sub_resource type="Resource" id="s88"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 17
-interval = 0.213
-camera_lane = 2
-count_by_difficulty = Array[int]([12, 14, 17])
-time = 60.5
-
-[sub_resource type="Resource" id="s90"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e12")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_mid_spiral_e"), ExtResource("l2_z2_mid_spiral_n"), ExtResource("l2_z2_mid_spiral_h")])
-camera_lane = 1
-time = 63.5
-
-[sub_resource type="Resource" id="s91"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e11")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 6
-interval = 0.345
-alternate_mirror = true
-camera_lane = 1
-count_by_difficulty = Array[int]([4, 5, 6])
-time = 64.0
-
-[sub_resource type="Resource" id="s92"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e3")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 0.0
-offset = Vector2(-50, 0)
-offset_step = Vector2(50, -40)
-camera_lane = 1
-time = 53.5
-
-[sub_resource type="Resource" id="n9"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.201
-mirror_x = true
-camera_lane = 2
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 53.0
-
-[sub_resource type="Resource" id="s93"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e14")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_tank_bloom_e"), ExtResource("l2_z2_tank_bloom_n"), ExtResource("l2_z2_tank_bloom_h")])
-hp_override = 2200
-camera_lane = 0
-time = 58.5
-
-[sub_resource type="Resource" id="s94"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 1.2
-offset = Vector2(-60, 0)
-offset_step = Vector2(60, 0)
-camera_lane = 2
-time = 62.5
-
-[sub_resource type="Resource" id="s95"]
-script = ExtResource("e6")
-timeout = 20.0
-include_trains = true
-time = 66.0
-
-[sub_resource type="Resource" id="s96"]
-script = ExtResource("e7")
-move_time = 1.5
-time = 66.5
-
-[sub_resource type="Resource" id="s97"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e16")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("e22")])
-count = 2
-interval = 0.8
-alternate_mirror = true
-time = 68.5
-
-[sub_resource type="Resource" id="b1"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
 count = 5
-interval = 0.6
+interval = 0.5
+camera_lane = 2
+time = 13.0
+
+[sub_resource type="Resource" id="m_ra1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 5
+interval = 0.5
+mirror_x = true
+camera_lane = 2
+time = 16.4
+
+[sub_resource type="Resource" id="m_ra2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 5
+interval = 0.5
+camera_lane = 2
+time = 19.8
+
+[sub_resource type="Resource" id="m_ra3"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 5
+interval = 0.5
+mirror_x = true
+camera_lane = 2
+time = 23.2
+
+[sub_resource type="Resource" id="m_ra4"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 5
+interval = 0.5
+camera_lane = 2
+time = 26.6
+
+[sub_resource type="Resource" id="m_ra5"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 5
+interval = 0.5
+mirror_x = true
+camera_lane = 2
+time = 30.0
+
+[sub_resource type="Resource" id="m_rt1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 2
+interval = 1.5
+camera_lane = 1
+time = 16.0
+
+[sub_resource type="Resource" id="m_rt2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 2
+interval = 1.5
+camera_lane = 1
+time = 26.0
+
+[sub_resource type="Resource" id="m_fb0"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
+count = 3
+interval = 0.35
 offset = Vector2(-120, 0)
-offset_step = Vector2(60, 0)
+offset_step = Vector2(120, 0)
+camera_lane = 1
+time = 36.0
+
+[sub_resource type="Resource" id="m_fb1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
+count = 3
+interval = 0.35
+offset = Vector2(-120, 0)
+offset_step = Vector2(120, 0)
+camera_lane = 1
+time = 39.2
+
+[sub_resource type="Resource" id="m_fb2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
+count = 3
+interval = 0.35
+offset = Vector2(-120, 0)
+offset_step = Vector2(120, 0)
+camera_lane = 1
+time = 42.4
+
+[sub_resource type="Resource" id="m_fg0"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
+camera_lane = 1
+time = 37.0
+
+[sub_resource type="Resource" id="m_fg1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
+mirror_x = true
+camera_lane = 1
+time = 40.0
+
+[sub_resource type="Resource" id="m_fg2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
+camera_lane = 1
+time = 43.0
+
+[sub_resource type="Resource" id="m_fg3"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
+mirror_x = true
+camera_lane = 1
+time = 46.0
+
+[sub_resource type="Resource" id="m_l0"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_pass_l")
+tag = "midboss"
+is_boss = true
+boss_name = "兵器輸送列車リソウィキア[快速]"
 time = 70.0
 
-[sub_resource type="Resource" id="s98"]
+[sub_resource type="Resource" id="m_la0"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 17
-interval = 0.213
-count_by_difficulty = Array[int]([12, 14, 17])
-time = 71.5
-
-[sub_resource type="Resource" id="b2"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e3")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 3
-interval = 0.0
-offset = Vector2(-50, 0)
-offset_step = Vector2(50, -40)
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 5
+interval = 0.5
+camera_lane = 0
 time = 73.0
 
-[sub_resource type="Resource" id="b3"]
+[sub_resource type="Resource" id="m_la1"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.172
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 5
+interval = 0.5
 mirror_x = true
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 74.5
+camera_lane = 0
+time = 76.4
 
-[sub_resource type="Resource" id="s99"]
+[sub_resource type="Resource" id="m_la2"]
 script = ExtResource("e2")
-enemy_scene = ExtResource("e12")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("e24")])
-time = 74.5
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 5
+interval = 0.5
+camera_lane = 0
+time = 79.8
 
-[sub_resource type="Resource" id="b4"]
+[sub_resource type="Resource" id="m_la3"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 5
+interval = 0.5
+mirror_x = true
+camera_lane = 0
+time = 83.2
+
+[sub_resource type="Resource" id="m_la4"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 5
+interval = 0.5
+camera_lane = 0
+time = 86.6
+
+[sub_resource type="Resource" id="m_la5"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 5
+interval = 0.5
+mirror_x = true
+camera_lane = 0
+time = 90.0
+
+[sub_resource type="Resource" id="m_lt1"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e1")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_ground_e"), ExtResource("l2_z_ground_n"), ExtResource("l2_z_ground_h")])
-count = 5
-interval = 0.6
-offset = Vector2(-120, 0)
-offset_step = Vector2(60, 0)
-time = 77.0
-
-[sub_resource type="Resource" id="s100"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e16")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("e23")])
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
 count = 2
-interval = 0.8
-alternate_mirror = true
-time = 76.5
+interval = 1.5
+camera_lane = 1
+time = 76.0
 
-[sub_resource type="Resource" id="b5"]
+[sub_resource type="Resource" id="m_lt2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 2
+interval = 1.5
+camera_lane = 1
+time = 86.0
+
+[sub_resource type="Resource" id="m_gb0"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
+count = 3
+interval = 0.35
+offset = Vector2(-120, 0)
+offset_step = Vector2(120, 0)
+camera_lane = 1
+time = 96.0
+
+[sub_resource type="Resource" id="m_gb1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
+count = 3
+interval = 0.35
+offset = Vector2(-120, 0)
+offset_step = Vector2(120, 0)
+camera_lane = 1
+time = 99.2
+
+[sub_resource type="Resource" id="m_gb2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e_ignite_bait")
+tag = "ignite_chance"
+count = 3
+interval = 0.35
+offset = Vector2(-120, 0)
+offset_step = Vector2(120, 0)
+camera_lane = 1
+time = 102.4
+
+[sub_resource type="Resource" id="m_gg0"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 16
-interval = 0.172
-count_by_difficulty = Array[int]([11, 14, 16])
-time = 79.0
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
+camera_lane = 1
+time = 97.0
 
-[sub_resource type="Resource" id="b6"]
+[sub_resource type="Resource" id="m_gg1"]
 script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.201
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 83.0
-
-[sub_resource type="Resource" id="b7"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e13")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_air_e"), ExtResource("l2_z_air_n"), ExtResource("l2_z_air_h")])
-count = 10
-interval = 0.201
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
 mirror_x = true
-count_by_difficulty = Array[int]([7, 8, 10])
-time = 85.5
+camera_lane = 1
+time = 100.0
+
+[sub_resource type="Resource" id="m_gg2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
+camera_lane = 1
+time = 103.0
+
+[sub_resource type="Resource" id="m_gg3"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 6
+interval = 0.45
+mirror_x = true
+camera_lane = 1
+time = 106.0
 
 [sub_resource type="Resource" id="s101"]
 script = ExtResource("e6")
 timeout = 20.0
 include_trains = true
-time = 88.0
+time = 108.0
 
 [sub_resource type="Resource" id="s102"]
 script = ExtResource("e8")
 speed_multiplier = 3.0
 duration = 5.0
-time = 88.5
+time = 108.5
 
 [sub_resource type="Resource" id="s103"]
 script = ExtResource("e25")
 signal_name = "warning"
-time = 89.5
+time = 109.5
 
 [sub_resource type="Resource" id="s104"]
 script = ExtResource("e2")
@@ -1297,218 +937,749 @@ boss_name = "殺戮兵器輸送列車バクリアー[特急]"
 boss_phase_thresholds = Array[float]([0.66, 0.33])
 boss_time_bonus = true
 camera_lane = 1
-time = 93.5
+time = 113.5
 
 [sub_resource type="Resource" id="s105"]
 script = ExtResource("e7")
 mode = 0
-time = 94.0
+time = 114.0
 
 [sub_resource type="Resource" id="s106"]
 script = ExtResource("e6")
 tag = "boss"
-time = 94.5
+time = 114.5
 
-[sub_resource type="Resource" id="ignite_chance_1"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e_ignite_bait")
-tag = "ignite_chance"
-count = 3
-interval = 0.35
-offset = Vector2(-120, 0)
-offset_step = Vector2(120, 0)
-time = 39.5
-
-[sub_resource type="Resource" id="ignite_chance_2"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e_ignite_bait")
-tag = "ignite_chance"
-count = 3
-interval = 0.35
-offset = Vector2(-90, 30)
-offset_step = Vector2(90, 0)
-time = 44.5
-
-[sub_resource type="Resource" id="l2_column_0_l"]
+[sub_resource type="Resource" id="m_i1_x"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-move_pattern = ExtResource("l2_column_move")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_column_e"), ExtResource("l2_z_column_n"), ExtResource("l2_z_column_h")])
-power_drop_chance = 0.0
-count = 5
-interval = 0.0
-offset_step = Vector2(0, -32)
-count_by_difficulty = Array[int]([3, 4, 5])
-time = 11.0
-
-[sub_resource type="Resource" id="l2_column_0_r"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-move_pattern = ExtResource("l2_column_move")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_column_e"), ExtResource("l2_z_column_n"), ExtResource("l2_z_column_h")])
-power_drop_chance = 0.0
-count = 5
-interval = 0.0
-offset_step = Vector2(0, -32)
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.6
 mirror_x = true
-count_by_difficulty = Array[int]([3, 4, 5])
-time = 11.35
+camera_lane = 1
+time = 3.7
 
-[sub_resource type="Resource" id="l2_column_1_l"]
+[sub_resource type="Resource" id="m_i2_x"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-move_pattern = ExtResource("l2_column_move")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_column_e"), ExtResource("l2_z_column_n"), ExtResource("l2_z_column_h")])
-power_drop_chance = 0.0
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.6
+camera_lane = 1
+time = 6.7
+
+[sub_resource type="Resource" id="m_i3_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 3
+interval = 1.2
+mirror_x = true
+camera_lane = 1
+time = 8.7
+
+[sub_resource type="Resource" id="m_la0_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 0
+time = 74.7
+
+[sub_resource type="Resource" id="m_la1_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 0
+time = 78.1
+
+[sub_resource type="Resource" id="m_la2_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 0
+time = 81.5
+
+[sub_resource type="Resource" id="m_la3_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 0
+time = 84.9
+
+[sub_resource type="Resource" id="m_la4_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 0
+time = 88.3
+
+[sub_resource type="Resource" id="m_la5_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 0
+time = 91.7
+
+[sub_resource type="Resource" id="m_lt1_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 2
+interval = 1.5
+mirror_x = true
+camera_lane = 1
+time = 77.7
+
+[sub_resource type="Resource" id="m_lt2_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 2
+interval = 1.5
+mirror_x = true
+camera_lane = 1
+time = 87.7
+
+[sub_resource type="Resource" id="m_ph_g0_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
 count = 5
-interval = 0.0
-offset_step = Vector2(0, -32)
-count_by_difficulty = Array[int]([3, 4, 5])
+interval = 0.45
+mirror_x = true
+camera_lane = 1
+time = 53.7
+
+[sub_resource type="Resource" id="m_ph_g1_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 5
+interval = 0.45
+camera_lane = 1
+time = 57.7
+
+[sub_resource type="Resource" id="m_ph_g2_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 5
+interval = 0.45
+mirror_x = true
+camera_lane = 1
+time = 61.7
+
+[sub_resource type="Resource" id="m_ph_g3_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 5
+interval = 0.45
+camera_lane = 1
+time = 65.7
+
+[sub_resource type="Resource" id="m_ph_g4_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("l2g_e"), ExtResource("l2g_n"), ExtResource("l2g_h")])
+count = 5
+interval = 0.45
+mirror_x = true
+camera_lane = 1
+time = 69.7
+
+[sub_resource type="Resource" id="m_ra0_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 2
+time = 14.7
+
+[sub_resource type="Resource" id="m_ra1_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 2
+time = 18.1
+
+[sub_resource type="Resource" id="m_ra2_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 2
+time = 21.5
+
+[sub_resource type="Resource" id="m_ra3_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 2
+time = 24.9
+
+[sub_resource type="Resource" id="m_ra4_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 2
+time = 28.3
+
+[sub_resource type="Resource" id="m_ra5_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 2
+time = 31.7
+
+[sub_resource type="Resource" id="m_rt1_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 2
+interval = 1.5
+mirror_x = true
+camera_lane = 1
+time = 17.7
+
+[sub_resource type="Resource" id="m_rt2_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e1")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_tank")])
+count = 2
+interval = 1.5
+mirror_x = true
+camera_lane = 1
+time = 27.7
+
+[sub_resource type="Resource" id="m_xl0_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 1
+time = 76.4
+
+[sub_resource type="Resource" id="m_xl1_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
+time = 79.8
+
+[sub_resource type="Resource" id="m_xl2_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 1
+time = 83.2
+
+[sub_resource type="Resource" id="m_xl3_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
+time = 86.6
+
+[sub_resource type="Resource" id="m_xl4_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 1
+time = 90.0
+
+[sub_resource type="Resource" id="m_xl5_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
+time = 93.4
+
+[sub_resource type="Resource" id="m_xr0_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 1
+time = 16.4
+
+[sub_resource type="Resource" id="m_xr1_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
+time = 19.8
+
+[sub_resource type="Resource" id="m_xr2_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 1
+time = 23.2
+
+[sub_resource type="Resource" id="m_xr3_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
+time = 26.6
+
+[sub_resource type="Resource" id="m_xr4_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+mirror_x = true
+camera_lane = 1
 time = 30.0
 
-[sub_resource type="Resource" id="l2_column_1_r"]
+[sub_resource type="Resource" id="m_xr5_x"]
 script = ExtResource("e2")
 enemy_scene = ExtResource("e10")
-move_pattern = ExtResource("l2_column_move")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_column_e"), ExtResource("l2_z_column_n"), ExtResource("l2_z_column_h")])
-power_drop_chance = 0.0
-count = 5
-interval = 0.0
-offset_step = Vector2(0, -32)
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
+camera_lane = 1
+time = 33.4
+
+[sub_resource type="Resource" id="m_xr6_x"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("e10")
+shot_patterns = Array[ExtResource("e21")]([ExtResource("s2m_calm")])
+count = 4
+interval = 0.5
 mirror_x = true
-count_by_difficulty = Array[int]([3, 4, 5])
-time = 30.35
+camera_lane = 1
+time = 36.8
 
-[sub_resource type="Resource" id="l2_column_2_l"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-move_pattern = ExtResource("l2_column_move")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_column_e"), ExtResource("l2_z_column_n"), ExtResource("l2_z_column_h")])
-power_drop_chance = 0.0
-count = 5
-interval = 0.0
-offset_step = Vector2(0, -32)
-count_by_difficulty = Array[int]([3, 4, 5])
-time = 46.5
+[sub_resource type="Resource" id="m_tr0_x"]
+script = ExtResource("e0")
+rail = 0
+time = 4.5
 
-[sub_resource type="Resource" id="l2_column_2_r"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-move_pattern = ExtResource("l2_column_move")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_column_e"), ExtResource("l2_z_column_n"), ExtResource("l2_z_column_h")])
-power_drop_chance = 0.0
-count = 5
-interval = 0.0
-offset_step = Vector2(0, -32)
-mirror_x = true
-count_by_difficulty = Array[int]([3, 4, 5])
-time = 46.85
+[sub_resource type="Resource" id="m_tr1_x"]
+script = ExtResource("e0")
+rail = 3
+time = 7.5
 
-[sub_resource type="Resource" id="l2_column_3_l"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-move_pattern = ExtResource("l2_column_move")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_column_e"), ExtResource("l2_z_column_n"), ExtResource("l2_z_column_h")])
-power_drop_chance = 0.0
-count = 5
-interval = 0.0
-offset_step = Vector2(0, -32)
-count_by_difficulty = Array[int]([3, 4, 5])
-time = 66.0
+[sub_resource type="Resource" id="m_tr2_x"]
+script = ExtResource("e0")
+rail = 11
+time = 10.5
 
-[sub_resource type="Resource" id="l2_column_3_r"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-move_pattern = ExtResource("l2_column_move")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_column_e"), ExtResource("l2_z_column_n"), ExtResource("l2_z_column_h")])
-power_drop_chance = 0.0
-count = 5
-interval = 0.0
-offset_step = Vector2(0, -32)
-mirror_x = true
-count_by_difficulty = Array[int]([3, 4, 5])
-time = 66.35
+[sub_resource type="Resource" id="m_tr3_x"]
+script = ExtResource("e0")
+rail = 1
+time = 15.5
 
-[sub_resource type="Resource" id="l2_column_4_l"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-move_pattern = ExtResource("l2_column_move")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_column_e"), ExtResource("l2_z_column_n"), ExtResource("l2_z_column_h")])
-power_drop_chance = 0.0
-count = 5
-interval = 0.0
-offset_step = Vector2(0, -32)
-count_by_difficulty = Array[int]([3, 4, 5])
-time = 87.0
+[sub_resource type="Resource" id="m_tr4_x"]
+script = ExtResource("e0")
+time = 18.5
 
-[sub_resource type="Resource" id="l2_column_4_r"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e10")
-move_pattern = ExtResource("l2_column_move")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z_column_e"), ExtResource("l2_z_column_n"), ExtResource("l2_z_column_h")])
-power_drop_chance = 0.0
-count = 5
-interval = 0.0
-offset_step = Vector2(0, -32)
-mirror_x = true
-count_by_difficulty = Array[int]([3, 4, 5])
-time = 87.35
+[sub_resource type="Resource" id="m_tr5_x"]
+script = ExtResource("e0")
+rail = 1
+time = 21.5
 
-[sub_resource type="Resource" id="l2_heavy_0"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e14")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_tank_bloom_e"), ExtResource("l2_z2_tank_bloom_n"), ExtResource("l2_z2_tank_bloom_h")])
-hp_override = 2200
-camera_lane = 2
-time = 14.0
+[sub_resource type="Resource" id="m_tr6_x"]
+script = ExtResource("e0")
+rail = 3
+time = 24.5
 
-[sub_resource type="Resource" id="l2_heavy_1"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e14")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_tank_bloom_e"), ExtResource("l2_z2_tank_bloom_n"), ExtResource("l2_z2_tank_bloom_h")])
-hp_override = 2200
-camera_lane = 2
-time = 31.0
+[sub_resource type="Resource" id="m_tr7_x"]
+script = ExtResource("e0")
+rail = 5
+time = 27.5
 
-[sub_resource type="Resource" id="l2_heavy_2"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e14")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_tank_bloom_e"), ExtResource("l2_z2_tank_bloom_n"), ExtResource("l2_z2_tank_bloom_h")])
-hp_override = 2200
-camera_lane = 2
+[sub_resource type="Resource" id="m_tr8_x"]
+script = ExtResource("e0")
+rail = 0
+time = 30.5
+
+[sub_resource type="Resource" id="m_tr9_x"]
+script = ExtResource("e0")
+rail = 3
+time = 33.5
+
+[sub_resource type="Resource" id="m_tr10_x"]
+script = ExtResource("e0")
+rail = 10
+time = 38.5
+
+[sub_resource type="Resource" id="m_tr11_x"]
+script = ExtResource("e0")
+rail = 1
+time = 41.5
+
+[sub_resource type="Resource" id="m_tr12_x"]
+script = ExtResource("e0")
+rail = 10
+time = 44.5
+
+[sub_resource type="Resource" id="m_tr13_x"]
+script = ExtResource("e0")
+rail = 11
 time = 47.5
 
-[sub_resource type="Resource" id="l2_heavy_3"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e14")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_tank_bloom_e"), ExtResource("l2_z2_tank_bloom_n"), ExtResource("l2_z2_tank_bloom_h")])
-hp_override = 2200
-camera_lane = 2
-time = 66.5
+[sub_resource type="Resource" id="m_ph_t0_x"]
+script = ExtResource("e0")
+rail = 6
+time = 51.0
 
-[sub_resource type="Resource" id="l2_heavy_4"]
-script = ExtResource("e2")
-enemy_scene = ExtResource("e14")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_tank_bloom_e"), ExtResource("l2_z2_tank_bloom_n"), ExtResource("l2_z2_tank_bloom_h")])
-hp_override = 2200
-camera_lane = 2
-time = 77.5
+[sub_resource type="Resource" id="m_ph_t1_x"]
+script = ExtResource("e0")
+rail = 0
+time = 53.0
 
-[sub_resource type="Resource" id="l2_heavy_5"]
+[sub_resource type="Resource" id="m_ph_t2_x"]
+script = ExtResource("e0")
+rail = 1
+time = 55.0
+
+[sub_resource type="Resource" id="m_ph_t3_x"]
+script = ExtResource("e0")
+rail = 3
+time = 57.0
+
+[sub_resource type="Resource" id="m_ph_t4_x"]
+script = ExtResource("e0")
+rail = 6
+time = 59.0
+
+[sub_resource type="Resource" id="m_ph_t5_x"]
+script = ExtResource("e0")
+rail = 9
+time = 61.0
+
+[sub_resource type="Resource" id="m_ph_t6_x"]
+script = ExtResource("e0")
+rail = 1
+time = 63.0
+
+[sub_resource type="Resource" id="m_ph_t7_x"]
+script = ExtResource("e0")
+rail = 3
+time = 65.0
+
+[sub_resource type="Resource" id="m_ph_t8_x"]
+script = ExtResource("e0")
+rail = 7
+time = 67.0
+
+[sub_resource type="Resource" id="m_ph_t9_x"]
+script = ExtResource("e0")
+rail = 9
+time = 69.0
+
+[sub_resource type="Resource" id="m_tr14_x"]
+script = ExtResource("e0")
+rail = 0
+time = 72.5
+
+[sub_resource type="Resource" id="m_tr15_x"]
+script = ExtResource("e0")
+rail = 7
+time = 75.5
+
+[sub_resource type="Resource" id="m_tr16_x"]
+script = ExtResource("e0")
+rail = 11
+time = 78.5
+
+[sub_resource type="Resource" id="m_tr17_x"]
+script = ExtResource("e0")
+rail = 1
+time = 81.5
+
+[sub_resource type="Resource" id="m_tr18_x"]
+script = ExtResource("e0")
+rail = 8
+time = 84.5
+
+[sub_resource type="Resource" id="m_tr19_x"]
+script = ExtResource("e0")
+rail = 0
+time = 87.5
+
+[sub_resource type="Resource" id="m_tr20_x"]
+script = ExtResource("e0")
+rail = 6
+time = 90.5
+
+[sub_resource type="Resource" id="m_tr21_x"]
+script = ExtResource("e0")
+rail = 9
+time = 93.5
+
+[sub_resource type="Resource" id="m_tr22_x"]
+script = ExtResource("e0")
+rail = 0
+time = 98.5
+
+[sub_resource type="Resource" id="m_tr23_x"]
+script = ExtResource("e0")
+rail = 7
+time = 101.5
+
+[sub_resource type="Resource" id="m_tr24_x"]
+script = ExtResource("e0")
+rail = 10
+time = 104.5
+
+[sub_resource type="Resource" id="m_tr25_x"]
+script = ExtResource("e0")
+rail = 1
+time = 107.5
+
+[sub_resource type="Resource" id="l2z_0"]
 script = ExtResource("e2")
-enemy_scene = ExtResource("e14")
-shot_patterns = Array[ExtResource("e21")]([ExtResource("l2_z2_tank_bloom_e"), ExtResource("l2_z2_tank_bloom_n"), ExtResource("l2_z2_tank_bloom_h")])
-hp_override = 2200
-camera_lane = 2
-time = 83.5
+enemy_scene = ExtResource("l2_gate")
+hp_override = 420
+power_drop_chance = 0.0
+count = 4
+interval = 0.0
+count_by_difficulty = Array[int]([3, 3, 4])
+time = 4.0
+
+[sub_resource type="Resource" id="l2z_1"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_rail_left")
+hp_override = 420
+power_drop_chance = 0.0
+count = 1
+interval = 0.0
+count_by_difficulty = Array[int]([1, 1, 1])
+time = 15.0
+
+[sub_resource type="Resource" id="l2z_2"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_rail_right")
+hp_override = 420
+power_drop_chance = 0.0
+count = 1
+interval = 0.0
+count_by_difficulty = Array[int]([1, 1, 1])
+time = 17.0
+
+[sub_resource type="Resource" id="l2z_3"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_pendulum_left")
+hp_override = 420
+power_drop_chance = 0.0
+count = 1
+interval = 0.0
+count_by_difficulty = Array[int]([1, 1, 1])
+time = 28.0
+
+[sub_resource type="Resource" id="l2z_4"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_pendulum_right")
+hp_override = 420
+power_drop_chance = 0.0
+count = 1
+interval = 0.0
+count_by_difficulty = Array[int]([0, 1, 1])
+time = 29.5
+
+[sub_resource type="Resource" id="l2z_5"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_gate")
+hp_override = 420
+power_drop_chance = 0.0
+count = 3
+interval = 0.0
+count_by_difficulty = Array[int]([2, 3, 3])
+time = 37.0
+
+[sub_resource type="Resource" id="l2z_6"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_aim")
+hp_override = 420
+power_drop_chance = 0.0
+count = 2
+interval = 0.0
+count_by_difficulty = Array[int]([1, 1, 2])
+time = 44.0
+
+[sub_resource type="Resource" id="l2z_7"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_rail_left")
+hp_override = 420
+power_drop_chance = 0.0
+count = 2
+interval = 0.0
+count_by_difficulty = Array[int]([1, 2, 2])
+time = 51.5
+
+[sub_resource type="Resource" id="l2z_8"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_pendulum_left")
+hp_override = 420
+power_drop_chance = 0.0
+count = 1
+interval = 0.0
+count_by_difficulty = Array[int]([1, 1, 1])
+time = 61.0
+
+[sub_resource type="Resource" id="l2z_9"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_pendulum_right")
+hp_override = 420
+power_drop_chance = 0.0
+count = 1
+interval = 0.0
+count_by_difficulty = Array[int]([1, 1, 1])
+time = 61.0
+
+[sub_resource type="Resource" id="l2z_10"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_aim")
+hp_override = 420
+power_drop_chance = 0.0
+count = 2
+interval = 0.0
+count_by_difficulty = Array[int]([1, 2, 2])
+time = 63.0
+
+[sub_resource type="Resource" id="l2z_11"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_gate")
+hp_override = 420
+power_drop_chance = 0.0
+count = 3
+interval = 0.0
+count_by_difficulty = Array[int]([2, 3, 3])
+time = 74.0
+
+[sub_resource type="Resource" id="l2z_12"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_rail_right")
+hp_override = 420
+power_drop_chance = 0.0
+count = 1
+interval = 0.0
+count_by_difficulty = Array[int]([1, 1, 1])
+time = 78.0
+
+[sub_resource type="Resource" id="l2z_13"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_aim")
+hp_override = 420
+power_drop_chance = 0.0
+count = 2
+interval = 0.0
+count_by_difficulty = Array[int]([1, 2, 2])
+time = 84.0
+
+[sub_resource type="Resource" id="l2z_14"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_rail_left")
+hp_override = 420
+power_drop_chance = 0.0
+count = 2
+interval = 0.0
+count_by_difficulty = Array[int]([1, 1, 2])
+time = 87.0
+
+[sub_resource type="Resource" id="l2z_15"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_gate")
+hp_override = 420
+power_drop_chance = 0.0
+count = 4
+interval = 0.0
+count_by_difficulty = Array[int]([3, 3, 4])
+time = 96.0
+
+[sub_resource type="Resource" id="l2z_16"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_rail_right")
+hp_override = 420
+power_drop_chance = 0.0
+count = 2
+interval = 0.0
+count_by_difficulty = Array[int]([1, 2, 2])
+time = 97.5
+
+[sub_resource type="Resource" id="l2z_17"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_pendulum_left")
+hp_override = 420
+power_drop_chance = 0.0
+count = 1
+interval = 0.0
+count_by_difficulty = Array[int]([1, 1, 1])
+time = 101.0
+
+[sub_resource type="Resource" id="l2z_18"]
+script = ExtResource("e2")
+enemy_scene = ExtResource("l2_pendulum_right")
+hp_override = 420
+power_drop_chance = 0.0
+count = 1
+interval = 0.0
+count_by_difficulty = Array[int]([1, 1, 1])
+time = 101.0
 
 [resource]
 script = ExtResource("e27")
-stage_name = "Stage 2 (2nd)"
-events = Array[ExtResource("e4")]([SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7"), SubResource("n1"), SubResource("s8"), SubResource("s9"), SubResource("n2"), SubResource("s26"), SubResource("s27"), SubResource("s28"), SubResource("s29"), SubResource("s30"), SubResource("s31"), SubResource("s32"), SubResource("s33"), SubResource("s34"), SubResource("s35"), SubResource("s36"), SubResource("s37"), SubResource("m1"), SubResource("s38"), SubResource("s39"), SubResource("n3"), SubResource("s40"), SubResource("s41"), SubResource("s42"), SubResource("m2"), SubResource("s43"), SubResource("s44"), SubResource("s45"), SubResource("s46"), SubResource("s47"), SubResource("n4"), SubResource("s49"), SubResource("m3"), SubResource("s50"), SubResource("s51"), SubResource("s52"), SubResource("s53"), SubResource("n5"), SubResource("s54"), SubResource("s55"), SubResource("s56"), SubResource("s57"), SubResource("m4"), SubResource("s58"), SubResource("s59"), SubResource("n6"), SubResource("s60"), SubResource("s61"), SubResource("s62"), SubResource("s63"), SubResource("m5"), SubResource("s64"), SubResource("n7"), SubResource("s65"), SubResource("s66"), SubResource("s67"), SubResource("s68"), SubResource("s69"), SubResource("s70"), SubResource("s71"), SubResource("s72"), SubResource("s73"), SubResource("s74"), SubResource("s75"), SubResource("s76"), SubResource("s77"), SubResource("s78"), SubResource("m6"), SubResource("n8"), SubResource("s79"), SubResource("s80"), SubResource("s81"), SubResource("s82"), SubResource("s83"), SubResource("n10"), SubResource("s84"), SubResource("s85"), SubResource("s86"), SubResource("s87"), SubResource("m7"), SubResource("s88"), SubResource("s90"), SubResource("s91"), SubResource("s92"), SubResource("n9"), SubResource("s93"), SubResource("s94"), SubResource("s95"), SubResource("s96"), SubResource("s97"), SubResource("b1"), SubResource("s98"), SubResource("b2"), SubResource("b3"), SubResource("s99"), SubResource("b4"), SubResource("s100"), SubResource("b5"), SubResource("b6"), SubResource("b7"), SubResource("s101"), SubResource("s102"), SubResource("s103"), SubResource("s104"), SubResource("s105"), SubResource("s106"), SubResource("ignite_chance_1"), SubResource("ignite_chance_2"), SubResource("l2_column_0_l"), SubResource("l2_column_0_r"), SubResource("l2_column_1_l"), SubResource("l2_column_1_r"), SubResource("l2_column_2_l"), SubResource("l2_column_2_r"), SubResource("l2_column_3_l"), SubResource("l2_column_3_r"), SubResource("l2_column_4_l"), SubResource("l2_column_4_r"), SubResource("l2_heavy_0"), SubResource("l2_heavy_1"), SubResource("l2_heavy_2"), SubResource("l2_heavy_3"), SubResource("l2_heavy_4"), SubResource("l2_heavy_5")])
-another_events = Array[ExtResource("e4")]([SubResource("ax1"), SubResource("ax2"), SubResource("ax3"), SubResource("ax4"), SubResource("ax5"), SubResource("ax6"), SubResource("ax7"), SubResource("ax8"), SubResource("ax9"), SubResource("ax10"), SubResource("ax11"), SubResource("ax12"), SubResource("ax13"), SubResource("ax14"), SubResource("ax15"), SubResource("ax16"), SubResource("ax17"), SubResource("ax18"), SubResource("ax19"), SubResource("ax20"), SubResource("ax21"), SubResource("ax22"), SubResource("ax23"), SubResource("ax24"), SubResource("ax25")])
-zako_hp_scale_below_another = 0.96
-boss_hp_scale_below_another = 0.896
+stage_name = "Stage 2"
+no_zako_rage = true
+events = Array[ExtResource("e4")]([SubResource("m_ph_b1"), SubResource("m_ph_b2"), SubResource("m_ph_g0"), SubResource("m_ph_g1"), SubResource("m_ph_g2"), SubResource("m_ph_g3"), SubResource("m_ph_g4"), SubResource("m_ph_f0"), SubResource("m_ph_f1"), SubResource("m_ph_f2"), SubResource("m_ph_t0"), SubResource("m_ph_t1"), SubResource("m_ph_t2"), SubResource("m_ph_t3"), SubResource("m_ph_t4"), SubResource("m_ph_t5"), SubResource("m_ph_t6"), SubResource("m_ph_t7"), SubResource("m_ph_t8"), SubResource("m_ph_t9"), SubResource("m_wd1"), SubResource("m_wd2"), SubResource("m_wd3"), SubResource("m_wd4"), SubResource("m_xr0"), SubResource("m_xr1"), SubResource("m_xr2"), SubResource("m_xr3"), SubResource("m_xr4"), SubResource("m_xr5"), SubResource("m_xr6"), SubResource("m_xtr0"), SubResource("m_xtr1"), SubResource("m_xtr2"), SubResource("m_xtr3"), SubResource("m_xtr4"), SubResource("m_xl0"), SubResource("m_xl1"), SubResource("m_xl2"), SubResource("m_xl3"), SubResource("m_xl4"), SubResource("m_xl5"), SubResource("m_xtl0"), SubResource("m_xtl1"), SubResource("m_xtl2"), SubResource("m_xtl3"), SubResource("m_xtl4"), SubResource("m_tr0"), SubResource("m_tr1"), SubResource("m_tr2"), SubResource("m_tr3"), SubResource("m_tr4"), SubResource("m_tr5"), SubResource("m_tr6"), SubResource("m_tr7"), SubResource("m_tr8"), SubResource("m_tr9"), SubResource("m_tr10"), SubResource("m_tr11"), SubResource("m_tr12"), SubResource("m_tr13"), SubResource("m_tr14"), SubResource("m_tr15"), SubResource("m_tr16"), SubResource("m_tr17"), SubResource("m_tr18"), SubResource("m_tr19"), SubResource("m_tr20"), SubResource("m_tr21"), SubResource("m_tr22"), SubResource("m_tr23"), SubResource("m_tr24"), SubResource("m_tr25"), SubResource("m_i1"), SubResource("m_i2"), SubResource("m_i3"), SubResource("m_r0"), SubResource("m_ra0"), SubResource("m_ra1"), SubResource("m_ra2"), SubResource("m_ra3"), SubResource("m_ra4"), SubResource("m_ra5"), SubResource("m_rt1"), SubResource("m_rt2"), SubResource("m_fb0"), SubResource("m_fb1"), SubResource("m_fb2"), SubResource("m_fg0"), SubResource("m_fg1"), SubResource("m_fg2"), SubResource("m_fg3"), SubResource("m_l0"), SubResource("m_la0"), SubResource("m_la1"), SubResource("m_la2"), SubResource("m_la3"), SubResource("m_la4"), SubResource("m_la5"), SubResource("m_lt1"), SubResource("m_lt2"), SubResource("m_gb0"), SubResource("m_gb1"), SubResource("m_gb2"), SubResource("m_gg0"), SubResource("m_gg1"), SubResource("m_gg2"), SubResource("m_gg3"), SubResource("s101"), SubResource("s102"), SubResource("s103"), SubResource("s104"), SubResource("s105"), SubResource("s106"), SubResource("m_i1_x"), SubResource("m_i2_x"), SubResource("m_i3_x"), SubResource("m_la0_x"), SubResource("m_la1_x"), SubResource("m_la2_x"), SubResource("m_la3_x"), SubResource("m_la4_x"), SubResource("m_la5_x"), SubResource("m_lt1_x"), SubResource("m_lt2_x"), SubResource("m_ph_g0_x"), SubResource("m_ph_g1_x"), SubResource("m_ph_g2_x"), SubResource("m_ph_g3_x"), SubResource("m_ph_g4_x"), SubResource("m_ra0_x"), SubResource("m_ra1_x"), SubResource("m_ra2_x"), SubResource("m_ra3_x"), SubResource("m_ra4_x"), SubResource("m_ra5_x"), SubResource("m_rt1_x"), SubResource("m_rt2_x"), SubResource("m_xl0_x"), SubResource("m_xl1_x"), SubResource("m_xl2_x"), SubResource("m_xl3_x"), SubResource("m_xl4_x"), SubResource("m_xl5_x"), SubResource("m_xr0_x"), SubResource("m_xr1_x"), SubResource("m_xr2_x"), SubResource("m_xr3_x"), SubResource("m_xr4_x"), SubResource("m_xr5_x"), SubResource("m_xr6_x"), SubResource("m_tr0_x"), SubResource("m_tr1_x"), SubResource("m_tr2_x"), SubResource("m_tr3_x"), SubResource("m_tr4_x"), SubResource("m_tr5_x"), SubResource("m_tr6_x"), SubResource("m_tr7_x"), SubResource("m_tr8_x"), SubResource("m_tr9_x"), SubResource("m_tr10_x"), SubResource("m_tr11_x"), SubResource("m_tr12_x"), SubResource("m_tr13_x"), SubResource("m_ph_t0_x"), SubResource("m_ph_t1_x"), SubResource("m_ph_t2_x"), SubResource("m_ph_t3_x"), SubResource("m_ph_t4_x"), SubResource("m_ph_t5_x"), SubResource("m_ph_t6_x"), SubResource("m_ph_t7_x"), SubResource("m_ph_t8_x"), SubResource("m_ph_t9_x"), SubResource("m_tr14_x"), SubResource("m_tr15_x"), SubResource("m_tr16_x"), SubResource("m_tr17_x"), SubResource("m_tr18_x"), SubResource("m_tr19_x"), SubResource("m_tr20_x"), SubResource("m_tr21_x"), SubResource("m_tr22_x"), SubResource("m_tr23_x"), SubResource("m_tr24_x"), SubResource("m_tr25_x"), SubResource("l2z_0"), SubResource("l2z_1"), SubResource("l2z_2"), SubResource("l2z_3"), SubResource("l2z_4"), SubResource("l2z_5"), SubResource("l2z_6"), SubResource("l2z_7"), SubResource("l2z_8"), SubResource("l2z_9"), SubResource("l2z_10"), SubResource("l2z_11"), SubResource("l2z_12"), SubResource("l2z_13"), SubResource("l2z_14"), SubResource("l2z_15"), SubResource("l2z_16"), SubResource("l2z_17"), SubResource("l2z_18")])
+zako_hp_scale_below_another = 0.8
+boss_hp_scale_below_another = 0.8
 zako_power_drops = false
 train_clear_power_up = ExtResource("clear_power")
 train_clear_power_interval = 14.0

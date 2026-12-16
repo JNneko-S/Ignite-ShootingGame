@@ -126,7 +126,10 @@ func _play_big_body(body : Node2D) -> void:
 		if runner and not keep_scroll:
 			runner.set_scroll_speed(0.0, clampf(duration * 0.7, 0.4, 1.5))
 	if burn_bullets:
-		get_tree().call_group("enemy_bullet", "burn") # 画面の敵弾は燃えて消える
+		if is_boss or is_midboss:
+			EnemyBullet.vanish_all(get_tree(), body.global_position, 0.35, true) # ボスの弾幕は、スコアアイテムになる
+		else:
+			get_tree().call_group("enemy_bullet", "burn") # 画面の敵弾は燃えて消える
 	if drift != Vector2.ZERO:
 		# 力尽きて、連鎖爆発のあいだ流されていく
 		var move := body.create_tween()
