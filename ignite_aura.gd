@@ -252,7 +252,7 @@ func _physics_process(delta : float) -> void:
 ## 動いているあいだに、焼かずに通した弾のうち、円の中にいるものを焼く
 func _burn_overlapping() -> void:
 	for area in get_overlapping_areas():
-		if area is EnemyBullet and area.burn():
+		if area is EnemyBullet and not area.is_unreflectable() and area.burn():
 			burned.emit(area.global_position)
 
 ## 自機のショットは、跡(鏡)を通ると、貫通する火の弾に変わる(曲げない。置いたばかりの跡・ビームの見えない弾は変えない)。
@@ -341,7 +341,7 @@ func _on_area_entered(area : Area2D) -> void:
 		print("[IgniteAura] 入った: %s / EnemyBullet=%s / layer=%d" % [
 			area.get_path(), area is EnemyBullet, area.collision_layer])
 	# 範囲に入った敵弾は、入った瞬間に焼却する(動いているあいだは、自機のすぐそばに来たものだけ。あとは鏡の役目)
-	if area is EnemyBullet:
+	if area is EnemyBullet and not area.is_unreflectable():
 		if _moving and global_position.distance_to(area.global_position) > CORE_RADIUS:
 			return
 		if area.burn():

@@ -302,8 +302,6 @@ func on_enemy_killed(enemy : Enemy) -> void:
 	_raise_graze_multiplier()
 	if is_ignite_kill():
 		ignite_chain += 1 # この敵から、連鎖の倍率が上がる
-		if game_manager:
-			game_manager.refund_ignite(game_manager.refund_per_kill) # 倒すと、ゲージが少し戻る
 	var ignite_multiplier := current_ignite_multiplier()
 	# ANOTHER: ハザードランクの倍率を、グレイズの倍率に足す(ランク 50 ごとに +0.5)
 	var points := float(reward.score_value) * (graze_multiplier + HazardRank.score_bonus()) * ignite_multiplier * kill_style_multiplier(enemy)

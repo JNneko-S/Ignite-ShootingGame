@@ -19,6 +19,26 @@ static var burned_total : int = 0
 static func set_chain_allowed(allowed : bool) -> void:
 	_chain_allowed = allowed
 
+## Union 戦のあいだは、clash_with_ignite の弾(黒い弾)は、イグナイトで返せず、焼けない。
+## イグナイトの火(軌跡・円)とは鍔迫り合いになって、その場で押し合う。火が消えると、上にはじかれて、また下へ落ちる
+static var clash_active : bool = false
+@export var clash_with_ignite : bool = false
+@export_group("鍔迫り合い")
+## 軌跡が消えたときに、上へはじかれる距離(px)と時間(秒)
+@export var clash_bounce_height : float = 110.0
+@export var clash_bounce_time : float = 0.35
+## そのあと落ちる速さ(px/秒)と、その速さになるまでの時間(秒)
+@export var clash_fall_speed : float = 240.0
+@export var clash_fall_time : float = 0.6
+@export_group("")
+
+var _clashing : bool = false
+var _clash_at : Vector2
+var _clash_spark : float = 0.0
+var _clash_z : int = 0
+var _clash_z_relative : bool = true
+var _bounce : Tween
+
 var direction : Vector2 = Vector2.DOWN
 var speed : float = 250.0
 var accel : float = 0.0
@@ -453,7 +473,7 @@ static func vanish_all(tree : SceneTree, from : Vector2, spread_time : float = 0
 ## 反射弾になる。
 ## chain_until_msec: この時刻まで連鎖できる / is_chain: 連鎖で着火したか
 func ignite(params : IgniteParams, chain_until_msec : int, is_chain : bool = false) -> void:
-	if _state != BulletState.NORMAL:
+	if _state != BulletState.NORMAL or is_unreflectable():
 		return
 	_drop_breakable() # 返した弾は、もう壊せない(自分の当たり判定に当たらないように)
 	_state = BulletState.IGNITED
@@ -476,7 +496,7 @@ func ignite(params : IgniteParams, chain_until_msec : int, is_chain : bool = fal
 ## 鏡で反射する: 鏡の面に垂直に(入射角に関係なく)跳ね返り、そのまままっすぐ飛ぶ(自動追尾なし。連鎖もしない)。
 ## normal: 鏡の面の向き(弾のいる側を向いた、長さ 1 の向き)
 func mirror_reflect(params : IgniteParams, normal : Vector2, assist_deg : float = 0.0) -> void:
-	if _state != BulletState.NORMAL:
+	if _state != BulletState.NORMAL or is_unreflectable():
 		return
 	_assist_deg = assist_deg
 	_assist_left = ASSIST_TOTAL_DEG[clampi(DifficultyTuning.chosen(), 0, ASSIST_TOTAL_DEG.size() - 1)]
@@ -520,6 +540,8 @@ func _physics_process(delta : float) -> void:
 		_check_far_away()
 	match _state:
 		BulletState.NORMAL:
+			if is_unreflectable() and _update_clash(delta):
+				return # 鍔迫り合い中・はじかれている間は、もとの動きを止める
 			if _split_in >= 0.0:
 				_split_in -= delta
 				if not _condensing and _split_in <= CONDENSE_TIME and has_node("GigaAura"):
@@ -538,6 +560,97 @@ func _physics_process(delta : float) -> void:
 				_apply_window()
 		BulletState.IGNITED:
 			_move_ignited(delta)
+
+## イグナイトで返せない(焼けない)弾か
+func is_unreflectable() -> bool:
+	return clash_with_ignite and clash_active
+
+func is_clashing() -> bool:
+	return _clashing
+
+## 鍔迫り合いの更新。弾の動きをこちらで受け持っているあいだは true
+func _update_clash(delta : float) -> bool:
+	if _bounce and _bounce.is_valid():
+		if _bounce.is_running() and direction == Vector2.UP:
+			return true # はじかれて上がっている
+		return false
+	if has_meta(&"no_clash"):
+		return false # ボスが動かしている弾(鎖を出す黒い弾)
+	var reach := 6.0 * absf(global_scale.x)
+	var touching := false
+	for node in get_tree().get_nodes_in_group("beam_blocker"):
+		if node is IgniteFlare:
+			var flare := node as IgniteFlare
+			if flare.tangent != Vector2.ZERO and flare.global_position.distance_to(global_position) <= flare.clash_radius() + reach:
+				touching = true
+		elif node is IgniteAura:
+			var aura := node as IgniteAura
+			var ring := aura.current_radius() + reach
+			var away := global_position - aura.global_position
+			if aura.current_radius() > 4.0 and away.length() <= ring:
+				touching = true
+				# 円が押してきたら、ふちまで押し戻される(円の中には入れない)
+				var out := away.normalized() if away.length() > 0.1 else Vector2.UP
+				_clash_at = aura.global_position + out * ring
+				if not _clashing:
+					_begin_clash(_clash_at)
+				global_position = _clash_at
+	if touching:
+		if not _clashing:
+			_begin_clash(global_position)
+		_clash_spark -= delta
+		if _clash_spark <= 0.0:
+			_clash_spark = 0.09
+			MirrorFx.clash(get_tree(), global_position)
+		# 押し合いの震え(位置は変えず、見た目だけ)
+		var sprite := _find_sprite()
+		if sprite:
+			sprite.offset = Vector2(randf_range(-1.5, 1.5), randf_range(-1.5, 1.5))
+		global_position = _clash_at
+		return true
+	if _clashing:
+		_bounce_off()
+		return true
+	return false
+
+func _begin_clash(at : Vector2) -> void:
+	if _bounce:
+		_bounce.kill()
+		_bounce = null
+	if not _clashing:
+		_clash_z = z_index
+		_clash_z_relative = z_as_relative
+		z_as_relative = false
+		z_index = 37 # 押し合っている間は、イグナイトの炎(34, 35)より手前に見せる
+	_clashing = true
+	_clash_at = at
+	_clash_spark = 0.0
+
+## 火が消えた: 上にはじかれてから、下へ落ちる。以後は、まっすぐ落ちるだけの弾になる
+func _bounce_off() -> void:
+	_clashing = false
+	z_index = _clash_z
+	z_as_relative = _clash_z_relative
+	var sprite := _find_sprite()
+	if sprite:
+		sprite.offset = Vector2.ZERO
+	_motion.clear()
+	_ring_pattern = null
+	_window_pattern = null
+	_split_in = -1.0
+	accel = 0.0
+	speed = 0.0
+	_launch_age = LAUNCH_TIME
+	direction = Vector2.UP
+	# 画面の上へ出ると消えてしまうので、はじかれるのは画面の中まで
+	var top := CameraView.visible_rect(self).position.y + 12.0
+	var peak := Vector2(global_position.x, maxf(global_position.y - clash_bounce_height, minf(top, global_position.y)))
+	_bounce = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_bounce.tween_property(self, "global_position", peak, clash_bounce_time).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	_bounce.tween_callback(func() -> void:
+		direction = Vector2.DOWN
+		rotation = direction.angle() + PI / 2.0)
+	_bounce.tween_property(self, "speed", clash_fall_speed, clash_fall_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 ## Motion の区間を進めて、動かす(ShotMath.motion_table と同じ順番の計算)
 func _update_motion(delta : float) -> void:

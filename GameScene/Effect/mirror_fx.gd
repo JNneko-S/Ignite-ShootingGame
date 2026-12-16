@@ -30,6 +30,16 @@ static func reflect(tree : SceneTree, at : Vector2, direction : Vector2) -> void
 	_last_reflect_msec = now
 	_spawn(tree, at, direction, 1.0)
 
+static var _last_clash_msec : int = -1000
+
+## 黒い弾と火が押し合っている火花(弾が多くても出しすぎないように、間引く)
+static func clash(tree : SceneTree, at : Vector2) -> void:
+	var now := GameClock.msec()
+	if now - _last_clash_msec < 40:
+		return
+	_last_clash_msec = now
+	_spawn(tree, at, Vector2.from_angle(randf() * TAU), 0.5)
+
 ## 自機のショットが、貫通する火の弾に変わった
 static func pierce(tree : SceneTree, at : Vector2) -> void:
 	_spawn(tree, at, Vector2.UP, 0.6)

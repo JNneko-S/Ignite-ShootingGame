@@ -68,6 +68,45 @@ var _chase_elapsed : float = 0.0
 
 signal _chase_finished
 
+## 0 より大きければ、雑魚は移動パターンが終わっても(画面の下へ抜けても)すぐ消えず、画面のこの枚数ぶん離れてから消える。
+## GameManager がステージごとに入れる(2面)
+static var linger_screens : float = 0.0
+## 移動パターンのあと、まっすぐ去っている途中の速さ(px/秒)。0 なら去っていない
+var _leave_speed : float = 0.0
+var _leave_target : float = 0.0
+var _gone : bool = false
+
+## この敵は、離れてから消えるか(ボス・中ボスは、今までどおり)
+func lingers() -> bool:
+	return linger_screens > 0.0 and boss_reach_time < 0.0 and not is_midboss
+
+## 画面の外に出た去り際の敵: 「残っている敵」に数えず、撃たなくする(見た目と移動はそのまま)
+func mark_gone() -> void:
+	if _gone:
+		return
+	_gone = true
+	escaped = true
+	for group in get_groups():
+		if not str(group).begins_with("_"):
+			remove_from_group(group)
+	for node in find_children("*", "", true, false):
+		if node is EnemyShooter:
+			node.enabled = false
+
+## 画面(の linger_screens 枚ぶん外)より遠いか
+func is_far_gone() -> bool:
+	var view := CameraView.visible_rect(self)
+	return not view.grow_individual(view.size.x * linger_screens, view.size.y * linger_screens,
+		view.size.x * linger_screens, view.size.y * linger_screens).has_point(global_position)
+
+func _update_leaving(delta : float) -> void:
+	_leave_speed = move_toward(_leave_speed, _leave_target, 500.0 * delta)
+	global_position += _heading * _leave_speed * delta
+	if not _gone and not CameraView.visible_rect(self).grow(80.0).has_point(global_position):
+		mark_gone()
+	if is_far_gone():
+		queue_free()
+
 func _ready() -> void:
 	add_to_group("enemy") # 反射弾の追尾先
 	hp_component.is_dead.connect(_die)
@@ -106,6 +145,14 @@ func _run_pattern() -> void:
 					return
 		return
 	# 全ステップが終わったら(画面外に出ている想定)消す
+	if lingers():
+		# すぐには消さず、そのままの向きで去っていく
+		var last : MoveStep = pattern.steps.back() if not pattern.steps.is_empty() else null
+		_leave_target = 220.0
+		if last and last.mode == MoveStep.Mode.CHASE:
+			_leave_target = maxf(last.chase_speed, 150.0)
+		_leave_speed = 1.0
+		return
 	escaped = true
 	queue_free()
 
@@ -149,6 +196,9 @@ func _physics_process(delta : float) -> void:
 	if sway_offset != _applied_sway:
 		global_position += sway_offset - _applied_sway
 		_applied_sway = sway_offset
+	if _leave_speed > 0.0 and not _is_dead:
+		_update_leaving(delta)
+		return
 	if _chase_step == null or _is_dead:
 		return
 	var step := _chase_step
@@ -217,6 +267,11 @@ func _die() -> void:
 		var manager := get_tree().current_scene as GameManager
 		if manager:
 			manager.cancel_bullets_of(self)
+	# イグナイトで倒した(発動中・返した弾): 回復アイテムを落とす
+	if ignite_kill or killed_by_reflect:
+		var rewarder := get_tree().current_scene as GameManager
+		if rewarder:
+			rewarder.drop_ignite_reward(self)
 	ItemDrop.drop_all(self, global_position)
 	var death := DeathExplosion.of(self)
 	var stay := wreck_texture != null or keep_after_death

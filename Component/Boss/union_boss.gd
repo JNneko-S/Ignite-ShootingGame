@@ -133,7 +133,11 @@ var last_lane : int = -1
 var _teleport_wait : float = 0.0
 var _phase : int = 0
 
+func _exit_tree() -> void:
+	EnemyBullet.clash_active = false
+
 func _ready() -> void:
+	EnemyBullet.clash_active = true # Union 戦の黒い弾は、イグナイトと鍔迫り合いする
 	_enemy = get_parent() as Enemy
 	if _enemy == null:
 		return
@@ -548,9 +552,12 @@ func _launch_chain_orb(mouth : Vector2, anchor : Vector2, speed : float, links :
 	orb.global_position = mouth
 	orb.setup(Vector2.DOWN, 0.0, 1.0)
 	orb.scale = Vector2.ONE * chain_orb_scale
+	orb.set_meta(&"no_clash", true) # 飛んで止まるまでは、ボスが動かす
 	var fly := orb.create_tween()
 	fly.tween_property(orb, "global_position", anchor, chain_orb_fly_time).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	await fly.finished
+	if is_instance_valid(orb):
+		orb.remove_meta(&"no_clash")
 	if not is_instance_valid(orb) or not orb.is_normal():
 		return
 	# 鎖の輪: 立体弾幕の小さな輪。紫の輪(ほぼ正面を向く)と黒の輪(ほぼ真横を向く)を交互につなげる。

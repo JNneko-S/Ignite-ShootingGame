@@ -41,7 +41,7 @@ func _physics_process(_delta : float) -> void:
 	if not live.is_empty():
 		for node in get_tree().get_nodes_in_group("enemy_bullet"):
 			var b := node as EnemyBullet
-			if b == null or not b.is_normal():
+			if b == null or not b.is_normal() or b.is_unreflectable():
 				continue
 			var hit := _first_hit(b, live)
 			if not hit.is_empty():

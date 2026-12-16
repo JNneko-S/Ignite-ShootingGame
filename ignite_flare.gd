@@ -101,7 +101,7 @@ func _on_area_entered(area : Area2D) -> void:
 		return # 同じフレームの当たりは、まとめて決まった順番で処理する(リプレイがずれないように)
 	if _weak:
 		return # 弱った火は、もう弾を返せない
-	if not (area is EnemyBullet and area.is_normal()) or tangent == Vector2.ZERO:
+	if not (area is EnemyBullet and area.is_normal()) or area.is_unreflectable() or tangent == Vector2.ZERO:
 		return
 	# 鏡: 弾のいる側を向いた面の向きへ、垂直に跳ね返す。鏡から離れていく弾は、そのまま通す
 	var normal := tangent.orthogonal()
@@ -115,6 +115,10 @@ func _on_area_entered(area : Area2D) -> void:
 	area.mirror_reflect(_params, normal, assist_deg)
 	MirrorFx.reflect(get_tree(), area.global_position, area.direction) # 鏡で返した演出と、コンボ音
 	reflected.emit(area.global_position)
+
+## 黒い弾と鍔迫り合いする半径(px)
+func clash_radius() -> float:
+	return _radius * 0.8 * scale.x
 
 ## 弱って弾を返せなくなった瞬間: 火の粉がぱっと舞い散る(外へ飛んで、熱で上へ流れ、暗い赤になって消える)
 func _scatter_embers() -> void:

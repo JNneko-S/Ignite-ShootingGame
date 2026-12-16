@@ -299,7 +299,12 @@ func _process(delta : float) -> void:
 			_too_low = low
 			_update_shooters()
 	if _enemy.global_position.y > area.end.y + free_margin:
-		_enemy.queue_free()
+		if not _enemy.lingers():
+			_enemy.queue_free()
+		else:
+			_enemy.mark_gone()
+			if _enemy.is_far_gone():
+				_enemy.queue_free()
 
 ## 海の上(Sea Ice Stage)なら true。戦車は、島の氷の上だけを走れる(海は渡れない)
 func _in_water(world : Vector2) -> bool:

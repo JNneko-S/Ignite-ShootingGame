@@ -136,11 +136,18 @@ var ignite_activation_count : int = 0
 ## イグナイトの払い戻し: 発動中に焼いた弾・倒した敵の数に応じて、ゲージが少し戻る(うまく使うほど、損が小さい)。
 ## 1回の発動で戻るのは、その発動で使ったゲージの Refund Max Ratio まで
 @export var refund_per_burn : float = 0.3
-@export var refund_per_kill : float = 1.5
 ## 鏡で弾を1発返すたびに戻る量(戻る総量は、下の Refund Max Ratio の上限まで)
 @export var refund_per_reflect : float = 0.15
 @export_range(0.0, 1.0, 0.05) var refund_max_ratio : float = 0.4
+## イグナイトで倒すと(発動中の撃破・返した弾での撃破)、その数だけ回復アイテムを落とす。
+## 1個の量(発動で消費した量に対する割合)
+@export_range(0.0, 1.0, 0.05) var kill_item_ratio : float = 0.2
+## 焼く・返す・撃破のアイテムを合わせて、戻る量の上限(消費に対する割合)。稼ぎ放題を防ぐ
+@export_range(1.0, 2.0, 0.05) var refund_total_ratio : float = 1.2
 var _refund_left : float = 0.0
+## 回復の残り(焼く・返す・撃破アイテムの合計)と、撃破アイテム1個の量。次の発動まで残る(返した弾は、終了後にも当たる)
+var _total_left : float = 0.0
+var _kill_item_amount : float = 0.0
 ## 被弾した回数(死亡に至らなかったものも含む)
 var hit_count : int = 0
 ## 死亡した回数(ノーデスの判定用)
@@ -179,6 +186,8 @@ func _enter_tree() -> void:
 	# 作り直した難易度の、最後のステージ(4面)と隠しステージ: 体力は前の難易度と同じ・弾幕は少し強く
 	DifficultyTuning.finale = DifficultyTuning.revised and scene_file_path.get_file() in ["stage4.tscn", "stage_sea_ice.tscn"]
 	HazardRank.small_bullet_hitbox = true
+	# 2面の雑魚は、画面の外へ出てもすぐには消さず、3画面ぶん離れてから消す
+	Enemy.linger_screens = 3.0 if scene_file_path.get_file() in ["stage2.tscn", "stage2_mirror.tscn"] else 0.0
 	PauseMenu.union_mode = false # Union 戦のポーズ(RESUME / CONTINUE だけ)を、ほかのステージに持ち越さない
 	# ANOTHER: ANOTHER 用のタイムラインがあれば、それにする(一周目だけ軽くしたステージでも、ANOTHER は元のまま)
 	var another := RunConfig.has_selection and RunConfig.difficulty == RunConfig.ANOTHER
@@ -558,9 +567,12 @@ func _on_ignite_requested(full : bool) -> void:
 		return
 	var before := ignite.value
 	var used := ignite.consume_levels(ignite.level if full else 1)
-	_refund_left = maxf(before - ignite.value, 0.0) * refund_max_ratio
 	if used <= 0:
 		return
+	var spent := maxf(before - ignite.value, 0.0)
+	_refund_left = spent * refund_max_ratio
+	_total_left = spent * refund_total_ratio
+	_kill_item_amount = spent * kill_item_ratio
 	HazardRank.on_ignite(full)
 	if full and used >= IgniteGauge.MAX_LEVEL:
 		full_use_count += 1
@@ -678,9 +690,26 @@ func _on_ignite_toggled(on : bool) -> void:
 func refund_ignite(amount : float) -> void:
 	if _refund_left <= 0.0 or ignite == null:
 		return
-	var add := minf(amount * ignite.graze_gain_scale, _refund_left)
+	var add := minf(minf(amount * ignite.graze_gain_scale, _refund_left), _total_left)
 	_refund_left -= add
+	_total_left -= add
 	ignite.add_value(add)
+
+## イグナイトで敵を倒した: 回復アイテムを1個落とす(戻る量の合計が上限に届いたら、もう出ない)
+func drop_ignite_reward(enemy : Enemy) -> void:
+	if ignite == null or player == null or _total_left <= 0.01:
+		return
+	var amount := minf(_kill_item_amount * ignite.graze_gain_scale, _total_left)
+	if amount <= 0.0:
+		return
+	_total_left -= amount # 落とした時点で、上限から引く
+	var item := hit_item_scene.instantiate() as IgniteItem if hit_item_scene else IgniteItem.new()
+	item.setup(player, amount, Vector2.from_angle(randf() * TAU) * randf_range(60.0, 140.0))
+	item.collected.connect(ignite.add_value)
+	var at := enemy.global_position
+	var scene := get_tree().current_scene
+	scene.add_child.call_deferred(item) # 当たり判定の処理の途中で呼ばれる
+	item.set_deferred(&"global_position", at)
 
 ## イグナイト中に雑魚・小ボスを倒すと、その敵が撃った弾が、敵に近いものから順に燃えてスコアアイテムになる。
 ## アイテムの価値は、MAXイグナイトなら使ったレベル、ふつうのイグナイトなら Lv1 の分。ゲージは戻らない
