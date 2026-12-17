@@ -16,7 +16,10 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup>
-    <Scons>"$(LOCALAPPDATA)\Programs\Python\Python313\python.exe" -m SCons platform=windows -j8</Scons>
+    <!-- Python 3.13 があればそれを使い、なければ PATH の python を使う(どちらの PC でも同じファイルで動くように) -->
+    <PythonExe>$(LOCALAPPDATA)\Programs\Python\Python313\python.exe</PythonExe>
+    <PythonExe Condition="!Exists('$(PythonExe)')">python</PythonExe>
+    <Scons>"$(PythonExe)" -m SCons platform=windows -j8</Scons>
     <SconsTarget Condition="'$(Configuration)'=='Debug'">template_debug</SconsTarget>
     <SconsTarget Condition="'$(Configuration)'=='Release'">template_release</SconsTarget>
     <NMakeBuildCommandLine>$(Scons) target=$(SconsTarget)</NMakeBuildCommandLine>
