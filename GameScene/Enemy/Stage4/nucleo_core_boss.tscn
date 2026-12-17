@@ -142,6 +142,7 @@
 [ext_resource type="Texture2D" uid="uid://cwmd151qcp44y" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/Thruster_strip4.png" id="t_thruster"]
 [ext_resource type="Texture2D" uid="uid://tl2bdvseiae8" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/Turrets.png" id="t_turrets"]
 [ext_resource type="Texture2D" uid="uid://bkfn3s0wnfmpi" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/WingCannonL&R.png" id="t_wing_cannon"]
+[ext_resource type="Script" path="res://Component/Boss/spell_signature.gd" id="signature"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(104, 260)
@@ -1350,3 +1351,13 @@ script = ExtResource("missile_launcher")
 
 [node name="KetsuiLayer" type="Node" parent="."]
 script = ExtResource("ketsui_layer")
+
+[node name="GigaSignature" type="Node2D" parent="."]
+script = ExtResource("signature")
+style = 2
+spell_path = NodePath("../GigaSpell")
+
+[node name="HydraSignature" type="Node2D" parent="."]
+script = ExtResource("signature")
+style = 3
+spell_path = NodePath("../HydraSpell")

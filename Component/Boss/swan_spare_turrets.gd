@@ -1,20 +1,22 @@
 extends Node
 class_name SwanSpareTurrets
-## ブラックスワンの予備砲台。ボス(Enemy)の子に置く。
-## 翼の砲台(WingTurretL/R)を壊すと、少しして、その場所に小さな予備の砲台がせり出す:
+## ブラックスワンの壊れた砲台。ボス(Enemy)の子に置く。
+## 翼の砲台(WingTurretL/R)を壊すと、砲台は赤く焼けて、火花を散らし、煙を出す。少しすると、壊れたまま撃ち出す:
 ##   ・ふだん … 壊れた側の大砲が、弱くなったワインダーをまた撃てる(CrossFireState が、"spare" の目印を見て弱くする)
-##   ・カウンター大技(サンドストーム)のあいだ … 予備の砲台が「シンデレラアンバー」風の攻撃をする:
+##   ・カウンター大技(サンドストーム)のあいだ … 壊れた砲台が「シンデレラアンバー」風の攻撃をする:
 ##       1. 左右の壁で滑って、3発に増えてはね返る赤い弾(外へ向かって、少しずつ上へ開く)
 ##       2. 自機を狙う青い扇の弾
 ##     壊した砲台の側だけが撃つ。
-## 砲台が直ったら(補給機など)、予備の砲台は引っ込む。
+## 砲台が直ったら(補給機など)、元に戻る。
 
 const AMBER := preload("res://Component/Boss/amber_bottom_attack.gd")
 const SIDE_BULLET : PackedScene = preload("res://GameScene/Bullet/E_Pink_Medium.tscn")
 const FAN_BULLET : PackedScene = preload("res://GameScene/Bullet/E_Blue_Cian.tscn")
-const TEXTURE : Texture2D = preload("res://Assets/EmeraldDoom/doom_big_bit.png")
+const SmokePuff := preload("res://GameScene/Effect/smoke_puff.gd")
+## 壊れた砲台の色
+const BURNT := Color(0.95, 0.36, 0.3)
 
-## 砲台を壊してから、予備がせり出すまで(秒)
+## 砲台を壊してから、また撃ち出すまで(秒)
 @export var deploy_delay : float = 2.0
 ## アンバー風の攻撃の1周(秒): はね返る弾 → 青い扇 → 休み
 @export var cycle : float = 4.6
@@ -25,12 +27,12 @@ const TEXTURE : Texture2D = preload("res://Assets/EmeraldDoom/doom_big_bit.png")
 @export var fan_speed : float = 150.0
 
 ## 難易度ごと(EASY / NORMAL / HARD / ANOTHER): はね返る弾を撃つ間隔(フレーム)と、扇の弾の数
-const SIDE_EVERY : Array[int] = [16, 12, 9, 7]
+const SIDE_EVERY : Array[int] = [24, 18, 14, 7]
 const FAN_WAY : Array[int] = [5, 7, 7, 9]
 
 var _enemy : Enemy
 var _spell : CounterSpell
-## 砲台ごと: {"part": EnemyPart, "gun": EnemyShooter, "side": -1/1, "wait": 秒, "node": Sprite2D}
+## 砲台ごと: {"part": EnemyPart, "gun": EnemyShooter, "side": -1/1, "wait": 秒, "up": 撃てるか, "spark": 次の火花までの秒, "smoke": 次の煙までの秒}
 var _slots : Array[Dictionary] = []
 var _frame : int = 0
 var _side_shot : int = 0
@@ -48,7 +50,8 @@ func _setup() -> void:
 	for node in _enemy.find_children("WingTurret*Part", "", true, false):
 		var part := node as EnemyPart
 		if part and not part.shooters.is_empty():
-			_slots.append({"part": part, "gun": part.shooters[0], "side": signf(part.position.x), "wait": 0.0, "node": null})
+			part.destroyed_color = BURNT
+			_slots.append({"part": part, "gun": part.shooters[0], "side": signf(part.position.x), "wait": 0.0, "up": false, "spark": 0.0, "smoke": 0.0})
 
 func _physics_process(delta : float) -> void:
 	if _enemy == null or _enemy._is_dead:
@@ -56,11 +59,12 @@ func _physics_process(delta : float) -> void:
 	for slot in _slots:
 		var part := slot["part"] as EnemyPart
 		if part.is_destroyed():
-			if slot["node"] == null:
+			_smolder(slot, part, delta)
+			if not slot["up"]:
 				slot["wait"] += delta
 				if slot["wait"] >= deploy_delay:
 					_deploy(slot)
-		elif slot["node"] != null or slot["wait"] > 0.0:
+		elif slot["up"] or slot["wait"] > 0.0:
 			_retract(slot)
 	if _spell and _spell.is_active():
 		_attack()
@@ -73,33 +77,52 @@ func _physics_process(delta : float) -> void:
 			_bullets = null
 
 func _deploy(slot : Dictionary) -> void:
-	var part := slot["part"] as EnemyPart
-	var sprite := Sprite2D.new()
-	sprite.texture = TEXTURE
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.z_index = 3
-	part.get_parent().add_child(sprite)
-	sprite.position = part.position
-	var full := Vector2.ONE * 0.3
-	sprite.scale = Vector2.ZERO
-	sprite.create_tween().tween_property(sprite, "scale", full, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	slot["node"] = sprite
+	slot["up"] = true
 	var gun := slot["gun"] as EnemyShooter
 	gun.enabled = true
 	gun.set_meta(&"spare", true)
-	Explosion.spawn(get_tree(), Explosion.WAVE, sprite.global_position, 0.9)
 
 func _retract(slot : Dictionary) -> void:
-	if slot["node"] != null:
-		(slot["node"] as Node).queue_free()
-		slot["node"] = null
+	if slot["up"]:
 		(slot["gun"] as EnemyShooter).remove_meta(&"spare")
+	slot["up"] = false
 	slot["wait"] = 0.0
+	slot["spark"] = 0.0
+	slot["smoke"] = 0.0
+
+## 壊れた砲台の見た目: 煙が上がり続け、ときどき火花がばちっと散る
+func _smolder(slot : Dictionary, part : EnemyPart, delta : float) -> void:
+	slot["smoke"] -= delta
+	if slot["smoke"] <= 0.0:
+		slot["smoke"] = 0.09
+		SmokePuff.spawn(get_tree(), part.global_position + Vector2(randf_range(-4, 4), randf_range(-6, 2)), randf_range(10.0, 15.0),
+				Vector2(randf_range(-12, 12), -randf_range(28, 50)), 1.1, Color(0.55, 0.52, 0.5, 0.85), 3)
+	slot["spark"] -= delta
+	if slot["spark"] <= 0.0:
+		slot["spark"] = randf_range(0.25, 0.8)
+		_spark(part.global_position + Vector2(randf_range(-6, 6), randf_range(-12, 12)))
+
+func _spark(at : Vector2) -> void:
+	var burst := Node2D.new()
+	burst.z_index = 4
+	get_tree().current_scene.add_child(burst)
+	burst.global_position = at
+	var tween := burst.create_tween().set_parallel()
+	for i in 7:
+		var line := Line2D.new()
+		var out := Vector2.from_angle(randf() * TAU)
+		line.points = PackedVector2Array([out * 2.0, out.rotated(randf_range(-0.6, 0.6)) * randf_range(7.0, 10.0), out * randf_range(12.0, 19.0)])
+		line.width = 1.6
+		line.default_color = Color(1.0, 0.95, 0.6) if i % 2 == 0 else Color(1.0, 0.6, 0.2)
+		burst.add_child(line)
+		tween.tween_property(line, "position", out * 7.0, 0.16)
+	tween.tween_property(burst, "modulate:a", 0.0, 0.16).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(burst.queue_free)
 
 func _attack() -> void:
 	if EnemyShooter.is_holding_fire():
 		return
-	var up := _slots.filter(func(s : Dictionary) -> bool: return s["node"] != null)
+	var up := _slots.filter(func(s : Dictionary) -> bool: return s["up"])
 	if up.is_empty():
 		return
 	var tier := clampi(DifficultyTuning.chosen(), 0, 3)
@@ -126,7 +149,7 @@ func _fire_sides(up : Array) -> void:
 	var spread := 45.0 + 67.0 * minf(_side_shot, 9.0) / 9.0
 	_side_shot += 1
 	for slot in up:
-		var from := (slot["node"] as Sprite2D).global_position
+		var from := (slot["part"] as Node2D).global_position
 		var angle : float = 90.0 - float(slot["side"]) * spread # 左(-1)は左下、右(+1)は右下へ
 		var bullet := _spawn(SIDE_BULLET, from, angle, 0.0)
 		_bullets.add_straight(bullet, (from - view.position) / frame_scale, angle, side_speed)
@@ -137,7 +160,7 @@ func _fire_fans(up : Array, tier : int) -> void:
 	if player == null:
 		return
 	var slot : Dictionary = up[(_frame / 24) % up.size()]
-	var from := (slot["node"] as Sprite2D).global_position
+	var from := (slot["part"] as Node2D).global_position
 	var aim := rad_to_deg((player.global_position - from).angle())
 	var way := FAN_WAY[tier]
 	for i in way:

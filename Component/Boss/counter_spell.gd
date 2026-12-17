@@ -40,6 +40,10 @@ signal finished
 
 ## オンなら、二周目(ANOTHER 以外)の大技は、一周目の NORMAL の弾幕(EASY は EASY の弾幕)に、薙ぎ払うレーザーを足したものにする
 @export var loop2_normal_with_lasers : bool = false
+## 0 より大きければ、COUNTER BREAK 1回で、耐久ゲージをこの割合だけ削る(0 なら、与えたダメージで決まる 10〜15%)
+@export_range(0.0, 1.0, 0.01) var break_share : float = 0.0
+## 大技の弾の量の倍率(1 でそのまま)。EASY / NORMAL / HARD だけに効く(ANOTHER は変えない)
+@export_range(0.1, 1.0, 0.05) var density : float = 1.0
 
 ## HARD だけ: 大技の弾幕を、Hard Fire Time 秒撃って Hard Rest Time 秒休む、のくり返しにする(画面が弾で埋まらないように)。
 ## Hard Rest Time が 0 なら、撃ちっぱなし
@@ -156,7 +160,7 @@ func _start() -> void:
 		_spell_shooter.top_level = true # ボスが動いても、ついていかない
 		_spell_shooter.global_position = _anchor_point()
 	var second := loop2_normal_with_lasers and RunConfig.second_round()
-	_spell_shooter.set_patterns(_loop2_patterns() if second else patterns, [], false, true) # どの難易度でも、残留弾・軽い攻撃・カウンター弾をそろえて撃つ
+	_spell_shooter.set_patterns(_thinned(_loop2_patterns() if second else patterns), [], false, true) # どの難易度でも、残留弾・軽い攻撃・カウンター弾をそろえて撃つ
 	_spell_shooter.set_meta(&"spell_lock", true)
 	_burst_left = hard_fire_time
 	_resting = false
@@ -194,7 +198,7 @@ func _absorb(amount : int, counter : bool) -> void:
 	if _break_wait > 0.0:
 		return
 	_break_wait = BREAK_COOLDOWN
-	var fraction := clampf(2.0 * amount / maxf(_hp.max_hp, 1.0), BREAK_MIN, BREAK_MAX)
+	var fraction := break_share if break_share > 0.0 else clampf(2.0 * amount / maxf(_hp.max_hp, 1.0), BREAK_MIN, BREAK_MAX)
 	endurance_left = maxf(endurance_left - duration * fraction, 0.0)
 
 ## 被弾せずに、COUNTER BREAK を決めて耐えきった: 自機のまわりに回復アイテムをばらまく
@@ -217,6 +221,21 @@ func _drop_endurance_reward() -> void:
 		tree.current_scene.add_child(item)
 		item.global_position = (player.global_position + out * 48.0).clamp(view.position, view.end)
 	FloatingText.spawn(tree, player.global_position + Vector2(0, -60), "ENDURANCE BONUS", Color(0.85, 0.6, 1.0), 16)
+
+## density の分だけ弾を減らした写し。撃ち続ける弾は間をあけ(撃っている時間は同じ)、数回で撃つ弾は1回の本数を減らす
+func _thinned(list : Array[ShotPattern]) -> Array[ShotPattern]:
+	if density >= 1.0 or DifficultyTuning.chosen() >= 3:
+		return list
+	var result : Array[ShotPattern] = []
+	for p in list:
+		var copy := p.duplicate(false) as ShotPattern
+		if p.shot_count >= 4:
+			copy.shot_count = maxi(roundi(p.shot_count * density), 1)
+			copy.interval = p.interval * p.shot_count / copy.shot_count
+		elif p.bullet_count > 1:
+			copy.bullet_count = maxi(roundi(p.bullet_count * density), 1)
+		result.append(copy)
+	return result
 
 ## 二周目の大技の弾幕: 一周目の NORMAL(EASY を選んでいれば EASY)の段の弾幕を、選んだ難易度に関係なく撃てる写しにする
 func _loop2_patterns() -> Array[ShotPattern]:
@@ -287,7 +306,7 @@ func _update_burst(delta : float) -> void:
 	if _resting:
 		_spell_shooter.stop()
 	else:
-		_spell_shooter.set_patterns(patterns, [], false, true)
+		_spell_shooter.set_patterns(_thinned(patterns), [], false, true)
 	_spell_shooter.set_meta(&"spell_lock", true)
 
 ## Screen Anchor の、今の画面での位置
