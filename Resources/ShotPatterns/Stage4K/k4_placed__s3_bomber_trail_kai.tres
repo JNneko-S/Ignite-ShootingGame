@@ -1,16 +1,15 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://bmyfe6xqo47t6"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Spiky_Split.tscn" id="2"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="3"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4K/k4_placed_low.tres" id="low"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage4/s3_bomber_trail_kai.tres" id="another"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://dx1himca26pdf" path="res://GameScene/Bullet/E_Spiky_Split.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://b3lhsha3f7mse" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="3"]
+[ext_resource type="Resource" uid="uid://dp0v0dv2ue1mq" path="res://Resources/ShotPatterns/Stage4/s3_bomber_trail_kai.tres" id="another"]
+[ext_resource type="Resource" uid="uid://brb64o3fk6yei" path="res://Resources/ShotPatterns/Stage4K/k4_placed_low.tres" id="low"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("step")
 duration = 0.9
-target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="split"]
@@ -24,20 +23,18 @@ bullet_speed = 78.0
 [resource]
 script = ExtResource("1")
 bullet_scene = ExtResource("2")
-easy_version = ExtResource("low")
-normal_version = ExtResource("low")
-another_version = ExtResource("another")
 skip_auto_tuning = true
-loop = true
-aim_at_player = false
-bullet_count = 1
-bullet_speed = 300.0
+normal_version = ExtResource("low")
+easy_version = ExtResource("low")
+another_version = ExtResource("another")
+start_delay = 0.6
+shot_count = 6
 interval = 0.3
 pause = 2.4
-random_seed = 21
+aim_at_player = false
 random_shot_angle = 70.0
-shot_count = 6
-split_time = 1.1
-start_delay = 0.6
+random_seed = 21
+bullet_speed = 300.0
 motion = Array[ExtResource("step")]([SubResource("s0")])
+split_time = 1.1
 split_pattern = SubResource("split")

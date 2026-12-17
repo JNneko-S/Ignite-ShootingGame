@@ -1,11 +1,11 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://Component/Ground/ground_blocker.gd" id="wreck_blocker"]
+[gd_scene format=3 uid="uid://btwtjo6gu2je3"]
 
 [ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
 [ext_resource type="PackedScene" uid="uid://dro6tqpru25cy" path="res://GameScene/Enemy/BOSS_TANK.tscn" id="boss_tank"]
 [ext_resource type="Script" uid="uid://d22cluekqj0ou" path="res://Component/Boss/parked_boss_decoy.gd" id="parked_decoy"]
-[ext_resource type="Resource" path="res://Resources/StageData/Stage1Mirror.tres" id="stage"]
+[ext_resource type="Resource" uid="uid://bsu51lb5cq2m6" path="res://Resources/StageData/Stage1Mirror.tres" id="stage"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
+[ext_resource type="Script" uid="uid://53ee50v23hgs" path="res://Component/Ground/ground_blocker.gd" id="wreck_blocker"]
 
 [node name="ScrollTest" unique_id=2065326320 instance=ExtResource("base")]
 graze_per_levels = Array[float]([10.0, 12.0, 14.0])
@@ -19,6 +19,16 @@ respawn_ceasefire_time = 2.0
 
 [node name="StageRunner" parent="." index="2" unique_id=1973239994]
 stage = ExtResource("stage")
+
+[node name="WreckBlockB" type="Node2D" parent="Scroller/Sprite2D3/Sprite2D" parent_id_path=PackedInt32Array(731957679) index="0" unique_id=1015558097]
+position = Vector2(-1.5, -1080)
+script = ExtResource("wreck_blocker")
+size = Vector2(116, 72)
+
+[node name="WreckBlockA" type="Node2D" parent="Scroller/Sprite2D3" parent_id_path=PackedInt32Array(1652895685) index="1" unique_id=76971659]
+position = Vector2(-1.5, -1080)
+script = ExtResource("wreck_blocker")
+size = Vector2(116, 72)
 
 [node name="Player" parent="." index="9" unique_id=1981584153]
 lock_time = 0.5
@@ -36,15 +46,3 @@ use_anchor_y = true
 anchor_y = -6173.0
 
 [editable path="UI/ScoreUI"]
-
-; 地面に描かれた砲台の跡(一周目は中ボスの砲台が座る所)。地上の敵は踏まない
-[node name="WreckBlockA" type="Node2D" parent="Scroller/Sprite2D3"]
-position = Vector2(-1.5, -1080)
-script = ExtResource("wreck_blocker")
-size = Vector2(116, 72)
-
-; 地面に描かれた砲台の跡(一周目は中ボスの砲台が座る所)。地上の敵は踏まない
-[node name="WreckBlockB" type="Node2D" parent="Scroller/Sprite2D3/Sprite2D"]
-position = Vector2(-1.5, -1080)
-script = ExtResource("wreck_blocker")
-size = Vector2(116, 72)

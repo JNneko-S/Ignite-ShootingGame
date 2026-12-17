@@ -21,6 +21,10 @@
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Sky/blackswan_kai_parts.tscn" id="kai"]
 [ext_resource type="PackedScene" uid="uid://bnstmxoh3a3oj" path="res://GameScene/Enemy/Sky/blackswan_kai_intro.tscn" id="kai_intro"]
 [ext_resource type="PackedScene" uid="uid://361nr8hjrpn0" path="res://GameScene/Enemy/Zako/laser_drone.tscn" id="laser_drone"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/drone_from_left.tscn" id="lz_0"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/drone_from_right.tscn" id="lz_1"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/drone_top.tscn" id="lz_2"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/cross_laser.tscn" id="lz_3"]
 [ext_resource type="Resource" uid="uid://byalnpdisln0b" path="res://Resources/ShotPatterns/Stage3/s3_rise_aim.tres" id="p_rise"]
 [ext_resource type="Resource" uid="uid://dklkjm6i17q7u" path="res://Resources/ShotPatterns/Stage3/s3_side_aim.tres" id="p_side"]
 [ext_resource type="PackedScene" uid="uid://bccsq2vwkq04o" path="res://GameScene/Enemy/Zako/forbidden.tscn" id="rv_forbidden"]
@@ -39,7 +43,6 @@
 [ext_resource type="Script" uid="uid://cebo166p6gckc" path="res://stage_signal_event.gd" id="signal"]
 [ext_resource type="PackedScene" uid="uid://bdgkopm2s363s" path="res://GameScene/Enemy/Zako/sniper.tscn" id="sniper"]
 [ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="spawn"]
-[ext_resource type="Resource" uid="uid://dtqut6b4k08n3" path="res://Resources/ShotPatterns/Stage3/s3_st3_armored_fan.tres" id="st3_armored"]
 [ext_resource type="Resource" uid="uid://bw7a6kx35dcla" path="res://Resources/ShotPatterns/Stage3/s3_st3_flak_wall.tres" id="st3_flak"]
 [ext_resource type="Resource" uid="uid://d0w0ly3ur7cbg" path="res://Resources/ShotPatterns/Stage3/s3_st3_front_storm.tres" id="st3_storm"]
 [ext_resource type="Resource" uid="uid://dvq28rabcm4qy" path="res://Resources/ShotPatterns/Stage3/s3_front_stream.tres" id="st3_stream"]
@@ -47,10 +50,6 @@
 [ext_resource type="PackedScene" uid="uid://t26vdwy8qwct" path="res://GameScene/Enemy/Sky/black_swans.tscn" id="swans"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="wait"]
 [ext_resource type="Resource" uid="uid://t03sy2b52ev6" path="res://Resources/ShotPatterns/Stage2/s2_z_fighter.tres" id="z_fighter"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/drone_from_left.tscn" id="lz_0"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/drone_from_right.tscn" id="lz_1"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/drone_top.tscn" id="lz_2"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/cross_laser.tscn" id="lz_3"]
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("scroll")
@@ -1370,14 +1369,14 @@ script = ExtResource("spawn")
 enemy_scene = ExtResource("lz_0")
 count = 2
 interval = 0.0
-time = 33
+time = 33.0
 
 [sub_resource type="Resource" id="lzs_1"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("lz_1")
 count = 2
 interval = 0.0
-time = 40
+time = 40.0
 
 [sub_resource type="Resource" id="lzs_2"]
 script = ExtResource("spawn")
@@ -1385,14 +1384,14 @@ enemy_scene = ExtResource("lz_2")
 count = 4
 interval = 0.0
 count_by_difficulty = Array[int]([2, 3, 4])
-time = 74
+time = 74.0
 
 [sub_resource type="Resource" id="lzs_3"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("lz_0")
 count = 2
 interval = 0.0
-time = 84
+time = 84.0
 
 [sub_resource type="Resource" id="lzs_4"]
 script = ExtResource("spawn")
@@ -1404,11 +1403,10 @@ time = 84.5
 [sub_resource type="Resource" id="lzs_5"]
 script = ExtResource("spawn")
 enemy_scene = ExtResource("lz_3")
-count = 1
-interval = 0.0
 tag = "cross_laser"
+interval = 0.0
 mini_boss = true
-time = 99
+time = 99.0
 
 [sub_resource type="Resource" id="lzs_6"]
 script = ExtResource("wait")
@@ -1424,7 +1422,7 @@ enemy_scene = ExtResource("lz_2")
 count = 4
 interval = 0.0
 count_by_difficulty = Array[int]([2, 3, 4])
-time = 134
+time = 134.0
 
 [resource]
 script = ExtResource("data")

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rider / Visual Studio 用。入力の候補を出すためのもの。ビルドの中身は SConstruct(SCons)のまま -->
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{7B0C3F52-9A41-4E8B-9C2E-5D6A1F4B8E21}</ProjectGuid>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <Scons>"$(LOCALAPPDATA)\Programs\Python\Python313\python.exe" -m SCons platform=windows -j8</Scons>
+    <SconsTarget Condition="'$(Configuration)'=='Debug'">template_debug</SconsTarget>
+    <SconsTarget Condition="'$(Configuration)'=='Release'">template_release</SconsTarget>
+    <NMakeBuildCommandLine>$(Scons) target=$(SconsTarget)</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(Scons) target=$(SconsTarget) -c &amp;&amp; $(Scons) target=$(SconsTarget)</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(Scons) target=$(SconsTarget) -c</NMakeCleanCommandLine>
+    <IncludePath>$(ProjectDir)src;$(ProjectDir)godot-cpp\include;$(ProjectDir)godot-cpp\gen\include;$(ProjectDir)godot-cpp\gdextension;$(IncludePath)</IncludePath>
+    <NMakePreprocessorDefinitions>WINDOWS_ENABLED;TYPED_METHOD_BIND;NOMINMAX;HOT_RELOAD_ENABLED;DEBUG_ENABLED</NMakePreprocessorDefinitions>
+    <AdditionalOptions>/std:c++17 /utf-8</AdditionalOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClInclude Include="src\*.h" />
+    <ClCompile Include="src\*.cpp" />
+    <None Include="SConstruct" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

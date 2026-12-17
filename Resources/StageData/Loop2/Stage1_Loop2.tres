@@ -22,8 +22,12 @@
 [ext_resource type="Resource" uid="uid://bmm5w6acgsq6h" path="res://Resources/ShotPatterns/Loop2/z_ground_h.tres" id="l2_z_ground_h"]
 [ext_resource type="Resource" uid="uid://b52wdrpnbn88j" path="res://Resources/ShotPatterns/Loop2/z_ground_n.tres" id="l2_z_ground_n"]
 [ext_resource type="Resource" uid="uid://d30fgjov0kkm7" path="res://Resources/MovePatterns/Stage1/m1_boss_enter.tres" id="m_boss_enter"]
-[ext_resource type="Resource" uid="uid://bk5oq6gb6334b" path="res://Resources/MovePatterns/Stage1/m1_comb.tres" id="m_graze_lane"]
 [ext_resource type="Resource" uid="uid://dvorcwn7qs45n" path="res://Resources/MovePatterns/Stage1/m1_wall_hold.tres" id="m_wall_hold"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_tank_line_e.tres" id="o2_line_e"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_tank_line_h.tres" id="o2_line_h"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_tank_line_n.tres" id="o2_line_n"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1m_turret_ring.tres" id="o2_ring"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_parked_small.tscn" id="o2_tank"]
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="phase_script"]
 [ext_resource type="Script" uid="uid://dt7u5fluwbohj" path="res://prop_event.gd" id="prop_script"]
 [ext_resource type="Script" uid="uid://cvjxvvhodi6e5" path="res://scroll_speed_event.gd" id="scroll_script"]
@@ -32,15 +36,9 @@
 [ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="spawn_script"]
 [ext_resource type="Script" uid="uid://ceg02jlh6ynpy" path="res://stage_data.gd" id="stage_script"]
 [ext_resource type="Resource" uid="uid://baqit7ar6353j" path="res://Resources/ShotPatterns/Stage1/s1_aim_single.tres" id="s_aim_single"]
-[ext_resource type="Resource" uid="uid://dsmnfqv4lr0mb" path="res://Resources/ShotPatterns/Stage1/s1_graze_lane.tres" id="s_graze_lane"]
 [ext_resource type="Resource" uid="uid://ciqnnmxorfut8" path="res://Resources/ShotPatterns/Stage1/s1_ignite_wall.tres" id="s_ignite_wall"]
 [ext_resource type="Resource" uid="uid://dinoq0tgh1iam" path="res://Resources/ShotPatterns/Stage1/s1_mb_spiral.tres" id="s_mb_spiral"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="wait_script"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_parked_small.tscn" id="o2_tank"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_tank_line_e.tres" id="o2_line_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_tank_line_n.tres" id="o2_line_n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/z_tank_line_h.tres" id="o2_line_h"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1m_turret_ring.tres" id="o2_ring"]
 
 [sub_resource type="Resource" id="scroll_start"]
 script = ExtResource("scroll_script")
@@ -1063,7 +1061,7 @@ interval = 0.0
 offset = Vector2(-180, 0)
 offset_step = Vector2(90, 0)
 count_by_difficulty = Array[int]([3, 4, 5])
-time = 1.00
+time = 1.0
 
 [sub_resource type="Resource" id="o2_row1"]
 script = ExtResource("spawn_script")
@@ -1089,7 +1087,7 @@ interval = 0.0
 offset = Vector2(-180, 0)
 offset_step = Vector2(90, 0)
 count_by_difficulty = Array[int]([3, 4, 5])
-time = 3.30
+time = 3.3
 
 [sub_resource type="Resource" id="o2_row3"]
 script = ExtResource("spawn_script")
@@ -1115,7 +1113,7 @@ interval = 0.0
 offset = Vector2(-180, 0)
 offset_step = Vector2(90, 0)
 count_by_difficulty = Array[int]([3, 4, 5])
-time = 5.60
+time = 5.6
 
 [sub_resource type="Resource" id="o2_row5"]
 script = ExtResource("spawn_script")
@@ -1141,7 +1139,7 @@ interval = 0.0
 offset = Vector2(-180, 0)
 offset_step = Vector2(90, 0)
 count_by_difficulty = Array[int]([3, 4, 5])
-time = 7.90
+time = 7.9
 
 [sub_resource type="Resource" id="o2_row7"]
 script = ExtResource("spawn_script")
@@ -1167,7 +1165,7 @@ interval = 0.0
 offset = Vector2(-180, 0)
 offset_step = Vector2(90, 0)
 count_by_difficulty = Array[int]([3, 4, 5])
-time = 10.20
+time = 10.2
 
 [sub_resource type="Resource" id="o2_turret0"]
 script = ExtResource("spawn_script")

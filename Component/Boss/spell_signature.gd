@@ -39,11 +39,12 @@ func _ready() -> void:
 
 func _physics_process(delta : float) -> void:
 	if _enemy == null or _spell == null or not _spell.is_active() or _enemy._is_dead:
+		# 描いた絵は、描き直すまで画面に残る。攻撃の途中で大技が終わったら、照準を消すために描き直す
+		if _t >= 0.0 or not _tracked.is_empty():
+			queue_redraw()
 		_time = 0.0
 		_t = -1.0
-		if not _tracked.is_empty():
-			_tracked.clear()
-			queue_redraw()
+		_tracked.clear()
 		return
 	_time += delta
 	_tracked = _tracked.filter(func(d : Dictionary) -> bool: return is_instance_valid(d["b"]) and (d["b"] as EnemyBullet).is_normal())

@@ -21,6 +21,8 @@
 [ext_resource type="Resource" uid="uid://tnqqdf13wx5b" path="res://Resources/ShotPatterns/Loop2/z_ground_e.tres" id="l1_z_ground_e"]
 [ext_resource type="Resource" uid="uid://bmm5w6acgsq6h" path="res://Resources/ShotPatterns/Loop2/z_ground_h.tres" id="l1_z_ground_h"]
 [ext_resource type="Resource" uid="uid://b52wdrpnbn88j" path="res://Resources/ShotPatterns/Loop2/z_ground_n.tres" id="l1_z_ground_n"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/turret_laser_right_kai.tscn" id="lz_0"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/turret_laser_left_kai.tscn" id="lz_1"]
 [ext_resource type="Resource" uid="uid://dvorcwn7qs45n" path="res://Resources/MovePatterns/Stage1/m1_wall_hold.tres" id="m_wall_hold"]
 [ext_resource type="PackedScene" uid="uid://bccsq2vwkq04o" path="res://GameScene/Enemy/Zako/forbidden.tscn" id="rv_forbidden"]
 [ext_resource type="Resource" uid="uid://r21m361ilbpk" path="res://Resources/ShotPatterns/Revised/rv_n_chon.tres" id="rv_n_chon"]
@@ -56,8 +58,6 @@
 [ext_resource type="Resource" uid="uid://byalnpdisln0b" path="res://Resources/ShotPatterns/Stage3/s3_rise_aim.tres" id="z_p_rise"]
 [ext_resource type="PackedScene" uid="uid://d4hddbsrkxu0f" path="res://GameScene/Enemy/Stage4/bee_queen.tscn" id="z_queen"]
 [ext_resource type="PackedScene" uid="uid://mf5h0upboeea" path="res://GameScene/Enemy/Sky/strike_gunship.tscn" id="z_strike"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/turret_laser_right_kai.tscn" id="lz_0"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/turret_laser_left_kai.tscn" id="lz_1"]
 
 [sub_resource type="Resource" id="a_open_1"]
 script = ExtResource("spawn_script")
@@ -1151,7 +1151,7 @@ count = 6
 interval = 0.0
 offset_step = Vector2(0, 62)
 count_by_difficulty = Array[int]([4, 5, 6])
-time = 66
+time = 66.0
 
 [sub_resource type="Resource" id="lzs_1"]
 script = ExtResource("spawn_script")
@@ -1160,7 +1160,7 @@ count = 6
 interval = 0.0
 offset_step = Vector2(0, 62)
 count_by_difficulty = Array[int]([4, 5, 6])
-time = 86
+time = 86.0
 
 [resource]
 script = ExtResource("stage_script")

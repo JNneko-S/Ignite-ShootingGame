@@ -20,19 +20,18 @@
 [ext_resource type="PackedScene" uid="uid://c8ftr4trccogr" path="res://GameScene/Enemy/Zako/ignite_bait.tscn" id="e_ignite_bait"]
 [ext_resource type="PackedScene" path="res://GameScene/Train/train_laser_pass.tscn" id="e_pass"]
 [ext_resource type="PackedScene" path="res://GameScene/Train/train_laser_pass_l.tscn" id="e_pass_l"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_calm.tres" id="s2m_calm"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_graze.tres" id="s2m_graze"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_tank_line.tres" id="s2m_tank"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_winder.tres" id="s2m_winder"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/s2_graze_e.tres" id="l2g_e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/s2_graze_n.tres" id="l2g_n"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/s2_graze_h.tres" id="l2g_h"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Loop2/s2_graze_n.tres" id="l2g_n"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_aim.tscn" id="l2_aim"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_gate.tscn" id="l2_gate"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_rail_left.tscn" id="l2_rail_left"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_rail_right.tscn" id="l2_rail_right"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_pendulum_left.tscn" id="l2_pendulum_left"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_pendulum_right.tscn" id="l2_pendulum_right"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_aim.tscn" id="l2_aim"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_rail_left.tscn" id="l2_rail_left"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Laser/l2_rail_right.tscn" id="l2_rail_right"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_calm.tres" id="s2m_calm"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_tank_line.tres" id="s2m_tank"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_winder.tres" id="s2m_winder"]
 
 [sub_resource type="Resource" id="m_ph_b1"]
 script = ExtResource("e2")
@@ -1498,7 +1497,6 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("l2_rail_left")
 hp_override = 420
 power_drop_chance = 0.0
-count = 1
 interval = 0.0
 count_by_difficulty = Array[int]([1, 1, 1])
 time = 15.0
@@ -1508,7 +1506,6 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("l2_rail_right")
 hp_override = 420
 power_drop_chance = 0.0
-count = 1
 interval = 0.0
 count_by_difficulty = Array[int]([1, 1, 1])
 time = 17.0
@@ -1518,7 +1515,6 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("l2_pendulum_left")
 hp_override = 420
 power_drop_chance = 0.0
-count = 1
 interval = 0.0
 count_by_difficulty = Array[int]([1, 1, 1])
 time = 28.0
@@ -1528,7 +1524,6 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("l2_pendulum_right")
 hp_override = 420
 power_drop_chance = 0.0
-count = 1
 interval = 0.0
 count_by_difficulty = Array[int]([0, 1, 1])
 time = 29.5
@@ -1568,7 +1563,6 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("l2_pendulum_left")
 hp_override = 420
 power_drop_chance = 0.0
-count = 1
 interval = 0.0
 count_by_difficulty = Array[int]([1, 1, 1])
 time = 61.0
@@ -1578,7 +1572,6 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("l2_pendulum_right")
 hp_override = 420
 power_drop_chance = 0.0
-count = 1
 interval = 0.0
 count_by_difficulty = Array[int]([1, 1, 1])
 time = 61.0
@@ -1608,7 +1601,6 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("l2_rail_right")
 hp_override = 420
 power_drop_chance = 0.0
-count = 1
 interval = 0.0
 count_by_difficulty = Array[int]([1, 1, 1])
 time = 78.0
@@ -1658,7 +1650,6 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("l2_pendulum_left")
 hp_override = 420
 power_drop_chance = 0.0
-count = 1
 interval = 0.0
 count_by_difficulty = Array[int]([1, 1, 1])
 time = 101.0
@@ -1668,7 +1659,6 @@ script = ExtResource("e2")
 enemy_scene = ExtResource("l2_pendulum_right")
 hp_override = 420
 power_drop_chance = 0.0
-count = 1
 interval = 0.0
 count_by_difficulty = Array[int]([1, 1, 1])
 time = 101.0
@@ -1676,8 +1666,8 @@ time = 101.0
 [resource]
 script = ExtResource("e27")
 stage_name = "Stage 2"
-no_zako_rage = true
 events = Array[ExtResource("e4")]([SubResource("m_ph_b1"), SubResource("m_ph_b2"), SubResource("m_ph_g0"), SubResource("m_ph_g1"), SubResource("m_ph_g2"), SubResource("m_ph_g3"), SubResource("m_ph_g4"), SubResource("m_ph_f0"), SubResource("m_ph_f1"), SubResource("m_ph_f2"), SubResource("m_ph_t0"), SubResource("m_ph_t1"), SubResource("m_ph_t2"), SubResource("m_ph_t3"), SubResource("m_ph_t4"), SubResource("m_ph_t5"), SubResource("m_ph_t6"), SubResource("m_ph_t7"), SubResource("m_ph_t8"), SubResource("m_ph_t9"), SubResource("m_wd1"), SubResource("m_wd2"), SubResource("m_wd3"), SubResource("m_wd4"), SubResource("m_xr0"), SubResource("m_xr1"), SubResource("m_xr2"), SubResource("m_xr3"), SubResource("m_xr4"), SubResource("m_xr5"), SubResource("m_xr6"), SubResource("m_xtr0"), SubResource("m_xtr1"), SubResource("m_xtr2"), SubResource("m_xtr3"), SubResource("m_xtr4"), SubResource("m_xl0"), SubResource("m_xl1"), SubResource("m_xl2"), SubResource("m_xl3"), SubResource("m_xl4"), SubResource("m_xl5"), SubResource("m_xtl0"), SubResource("m_xtl1"), SubResource("m_xtl2"), SubResource("m_xtl3"), SubResource("m_xtl4"), SubResource("m_tr0"), SubResource("m_tr1"), SubResource("m_tr2"), SubResource("m_tr3"), SubResource("m_tr4"), SubResource("m_tr5"), SubResource("m_tr6"), SubResource("m_tr7"), SubResource("m_tr8"), SubResource("m_tr9"), SubResource("m_tr10"), SubResource("m_tr11"), SubResource("m_tr12"), SubResource("m_tr13"), SubResource("m_tr14"), SubResource("m_tr15"), SubResource("m_tr16"), SubResource("m_tr17"), SubResource("m_tr18"), SubResource("m_tr19"), SubResource("m_tr20"), SubResource("m_tr21"), SubResource("m_tr22"), SubResource("m_tr23"), SubResource("m_tr24"), SubResource("m_tr25"), SubResource("m_i1"), SubResource("m_i2"), SubResource("m_i3"), SubResource("m_r0"), SubResource("m_ra0"), SubResource("m_ra1"), SubResource("m_ra2"), SubResource("m_ra3"), SubResource("m_ra4"), SubResource("m_ra5"), SubResource("m_rt1"), SubResource("m_rt2"), SubResource("m_fb0"), SubResource("m_fb1"), SubResource("m_fb2"), SubResource("m_fg0"), SubResource("m_fg1"), SubResource("m_fg2"), SubResource("m_fg3"), SubResource("m_l0"), SubResource("m_la0"), SubResource("m_la1"), SubResource("m_la2"), SubResource("m_la3"), SubResource("m_la4"), SubResource("m_la5"), SubResource("m_lt1"), SubResource("m_lt2"), SubResource("m_gb0"), SubResource("m_gb1"), SubResource("m_gb2"), SubResource("m_gg0"), SubResource("m_gg1"), SubResource("m_gg2"), SubResource("m_gg3"), SubResource("s101"), SubResource("s102"), SubResource("s103"), SubResource("s104"), SubResource("s105"), SubResource("s106"), SubResource("m_i1_x"), SubResource("m_i2_x"), SubResource("m_i3_x"), SubResource("m_la0_x"), SubResource("m_la1_x"), SubResource("m_la2_x"), SubResource("m_la3_x"), SubResource("m_la4_x"), SubResource("m_la5_x"), SubResource("m_lt1_x"), SubResource("m_lt2_x"), SubResource("m_ph_g0_x"), SubResource("m_ph_g1_x"), SubResource("m_ph_g2_x"), SubResource("m_ph_g3_x"), SubResource("m_ph_g4_x"), SubResource("m_ra0_x"), SubResource("m_ra1_x"), SubResource("m_ra2_x"), SubResource("m_ra3_x"), SubResource("m_ra4_x"), SubResource("m_ra5_x"), SubResource("m_rt1_x"), SubResource("m_rt2_x"), SubResource("m_xl0_x"), SubResource("m_xl1_x"), SubResource("m_xl2_x"), SubResource("m_xl3_x"), SubResource("m_xl4_x"), SubResource("m_xl5_x"), SubResource("m_xr0_x"), SubResource("m_xr1_x"), SubResource("m_xr2_x"), SubResource("m_xr3_x"), SubResource("m_xr4_x"), SubResource("m_xr5_x"), SubResource("m_xr6_x"), SubResource("m_tr0_x"), SubResource("m_tr1_x"), SubResource("m_tr2_x"), SubResource("m_tr3_x"), SubResource("m_tr4_x"), SubResource("m_tr5_x"), SubResource("m_tr6_x"), SubResource("m_tr7_x"), SubResource("m_tr8_x"), SubResource("m_tr9_x"), SubResource("m_tr10_x"), SubResource("m_tr11_x"), SubResource("m_tr12_x"), SubResource("m_tr13_x"), SubResource("m_ph_t0_x"), SubResource("m_ph_t1_x"), SubResource("m_ph_t2_x"), SubResource("m_ph_t3_x"), SubResource("m_ph_t4_x"), SubResource("m_ph_t5_x"), SubResource("m_ph_t6_x"), SubResource("m_ph_t7_x"), SubResource("m_ph_t8_x"), SubResource("m_ph_t9_x"), SubResource("m_tr14_x"), SubResource("m_tr15_x"), SubResource("m_tr16_x"), SubResource("m_tr17_x"), SubResource("m_tr18_x"), SubResource("m_tr19_x"), SubResource("m_tr20_x"), SubResource("m_tr21_x"), SubResource("m_tr22_x"), SubResource("m_tr23_x"), SubResource("m_tr24_x"), SubResource("m_tr25_x"), SubResource("l2z_0"), SubResource("l2z_1"), SubResource("l2z_2"), SubResource("l2z_3"), SubResource("l2z_4"), SubResource("l2z_5"), SubResource("l2z_6"), SubResource("l2z_7"), SubResource("l2z_8"), SubResource("l2z_9"), SubResource("l2z_10"), SubResource("l2z_11"), SubResource("l2z_12"), SubResource("l2z_13"), SubResource("l2z_14"), SubResource("l2z_15"), SubResource("l2z_16"), SubResource("l2z_17"), SubResource("l2z_18")])
+no_zako_rage = true
 zako_hp_scale_below_another = 0.8
 boss_hp_scale_below_another = 0.8
 zako_power_drops = false

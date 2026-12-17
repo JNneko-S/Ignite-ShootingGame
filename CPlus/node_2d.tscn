@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://ylsly3yylfm7"]
+
+[ext_resource type="Script" uid="uid://dth4hsyujbsb3" path="res://CPlus/bullet_server.gd" id="1_xtyg7"]
+[ext_resource type="Texture2D" uid="uid://b4l2a6bs4nq61" path="res://Assets/EmeraldDoom/bullets/ball_red.png" id="2_lw3og"]
+
+[node name="Node2D" type="Node2D" unique_id=941975950]
+script = ExtResource("1_xtyg7")
+bullet_texture = ExtResource("2_lw3og")
+
+[node name="BulletServer" type="BulletServer" parent="." unique_id=2087505096]

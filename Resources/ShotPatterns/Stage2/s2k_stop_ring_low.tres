@@ -1,28 +1,24 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://cqkc5v1s7l1kr"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="3"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://d01m00dj4or66" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="2"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
 
-; 2面ボス(ケツイ風リメイク): 減速して止まり、一度だけ自機へ向き直って加速する輪
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("step")
 duration = 0.35
-target_speed = 0
 speed_trans = 0
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("step")
 duration = 0.12
-target_speed = 0
 speed_trans = 0
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("step")
 duration = 0.5
 turn_mode = 2
-target_speed = 260
+target_speed = 260.0
 speed_trans = 0
 
 [resource]
@@ -32,7 +28,6 @@ skip_auto_tuning = true
 start_delay = 1.0
 shot_count = 2
 interval = 0.2
-loop = true
 pause = 2.7
 warning_time = 0.5
 bullet_count = 10

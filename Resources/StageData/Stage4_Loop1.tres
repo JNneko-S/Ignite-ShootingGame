@@ -23,6 +23,8 @@
 [ext_resource type="Resource" uid="uid://bmm5w6acgsq6h" path="res://Resources/ShotPatterns/Loop2/z_ground_h.tres" id="l1_z_ground_h"]
 [ext_resource type="Resource" uid="uid://b52wdrpnbn88j" path="res://Resources/ShotPatterns/Loop2/z_ground_n.tres" id="l1_z_ground_n"]
 [ext_resource type="Resource" uid="uid://fmuprwxsfbnx" path="res://Resources/StageData/Loop2/Stage4_Loop2.tres" id="l2_second_loop"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/turret_laser_right_kai.tscn" id="lz_0"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/turret_laser_left_kai.tscn" id="lz_1"]
 [ext_resource type="Resource" uid="uid://dvorcwn7qs45n" path="res://Resources/MovePatterns/Stage1/m1_wall_hold.tres" id="m_wall_hold"]
 [ext_resource type="Resource" uid="uid://ohvpcuuuud03" path="res://Resources/ShotPatterns/Revised/rv_h_feast.tres" id="rv_feast"]
 [ext_resource type="Resource" uid="uid://ihqth74t1l7a" path="res://Resources/StageData/Revised/Stage4_Revised.tres" id="rv_revised"]
@@ -53,8 +55,6 @@
 [ext_resource type="Resource" uid="uid://byalnpdisln0b" path="res://Resources/ShotPatterns/Stage3/s3_rise_aim.tres" id="z_p_rise"]
 [ext_resource type="PackedScene" uid="uid://d4hddbsrkxu0f" path="res://GameScene/Enemy/Stage4/bee_queen.tscn" id="z_queen"]
 [ext_resource type="PackedScene" uid="uid://mf5h0upboeea" path="res://GameScene/Enemy/Sky/strike_gunship.tscn" id="z_strike"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/turret_laser_right_kai.tscn" id="lz_0"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/turret_laser_left_kai.tscn" id="lz_1"]
 
 [sub_resource type="Resource" id="a_open_1"]
 script = ExtResource("spawn_script")
@@ -1076,6 +1076,24 @@ offset = Vector2(-90, 30)
 offset_step = Vector2(90, 0)
 time = 164.0
 
+[sub_resource type="Resource" id="lzs_0"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("lz_0")
+count = 6
+interval = 0.0
+offset_step = Vector2(0, 62)
+count_by_difficulty = Array[int]([4, 5, 6])
+time = 66.0
+
+[sub_resource type="Resource" id="lzs_1"]
+script = ExtResource("spawn_script")
+enemy_scene = ExtResource("lz_1")
+count = 6
+interval = 0.0
+offset_step = Vector2(0, 62)
+count_by_difficulty = Array[int]([4, 5, 6])
+time = 86.0
+
 [sub_resource type="Resource" id="rv_hard_0_0"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("z_formation")
@@ -1173,24 +1191,6 @@ offset_step = Vector2(48, 12)
 mirror_x = true
 hard_and_above_only = true
 time = 184.2
-
-[sub_resource type="Resource" id="lzs_0"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("lz_0")
-count = 6
-interval = 0.0
-offset_step = Vector2(0, 62)
-count_by_difficulty = Array[int]([4, 5, 6])
-time = 66
-
-[sub_resource type="Resource" id="lzs_1"]
-script = ExtResource("spawn_script")
-enemy_scene = ExtResource("lz_1")
-count = 6
-interval = 0.0
-offset_step = Vector2(0, 62)
-count_by_difficulty = Array[int]([4, 5, 6])
-time = 86
 
 [resource]
 script = ExtResource("stage_script")

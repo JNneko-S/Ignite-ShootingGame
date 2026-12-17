@@ -1,20 +1,17 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://blajifk6frrou"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="2"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://baqvcwtayt61a" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="2"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="step"]
 
-; ねじれる輪: 止まってから、折れて加速する(軽い版)
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("step")
 duration = 0.55
-target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("step")
 duration = 0.2
-target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="s2"]
@@ -29,9 +26,7 @@ speed_trans = 0
 script = ExtResource("1")
 bullet_scene = ExtResource("2")
 skip_auto_tuning = true
-loop = true
 start_delay = 1.7
-shot_count = 1
 pause = 2.8
 bullet_count = 9
 spread_angle = 360.0

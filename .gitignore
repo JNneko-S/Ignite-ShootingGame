@@ -23,3 +23,21 @@ mono_crash.*.json
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
+
+# AI ツール(Claude Code など)の設定・作業ファイル
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+.codex/
+.gemini/
+.cursor/
+.cursorrules
+.windsurf/
+.aider*
+.mcp.json
+.github/copilot-instructions.md
+
+# 重さの記録(tools/profile.ps1)
+perf/

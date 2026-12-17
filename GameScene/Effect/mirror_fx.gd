@@ -256,12 +256,12 @@ static func heat_up(bullet : Node2D) -> void:
 	sparks.scale_amount_min = 0.06
 	sparks.scale_amount_max = 0.14
 	bullet.add_child(sparks)
-	tree.create_timer(HEAT_TIME, false).timeout.connect(func() -> void:
-		if is_instance_valid(sparks):
-			sparks.emitting = false
-			tree.create_timer(sparks.lifetime + 0.1, false).timeout.connect(func() -> void:
-				if is_instance_valid(sparks):
-					sparks.queue_free()))
+	# 火の粉自身の Tween にする: 弾が先に消えたら、Tween も一緒に止まる(SceneTreeTimer + ラムダだと、消えた火の粉を参照してエラーになる)
+	var life := sparks.create_tween()
+	life.tween_interval(HEAT_TIME)
+	life.tween_callback(sparks.set_emitting.bind(false))
+	life.tween_interval(sparks.lifetime + 0.1)
+	life.tween_callback(sparks.queue_free)
 	# 弾そのものも、白熱から火の色へ冷える
 	var heat := Color(2.6, 2.0, 1.2)
 	bullet.modulate = heat

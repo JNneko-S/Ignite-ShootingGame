@@ -1,16 +1,16 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://c6hxgiu48go6e"]
 
-[ext_resource type="Script" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
-[ext_resource type="Script" path="res://Resources/ShotPatterns/bullet_step.gd" id="2"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="1"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="2"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Missile.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Massive_Light_Green.tscn" id="4"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Enemies/shot_armored_missile_easy.tres" id="e"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Enemies/shot_armored_missile_normal.tres" id="n"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/Enemies/shot_armored_missile_another.tres" id="a"]
+[ext_resource type="PackedScene" uid="uid://bbf2gojgvpe26" path="res://GameScene/Bullet/E_Massive_Light_Green.tscn" id="4"]
+[ext_resource type="Resource" uid="uid://b40ssb10tvw2j" path="res://Resources/ShotPatterns/Enemies/shot_armored_missile_another.tres" id="a"]
+[ext_resource type="Resource" uid="uid://nogpdb6i51pn" path="res://Resources/ShotPatterns/Enemies/shot_armored_missile_easy.tres" id="e"]
+[ext_resource type="Resource" uid="uid://s5v2tfuowjsv" path="res://Resources/ShotPatterns/Enemies/shot_armored_missile_normal.tres" id="n"]
+
 [sub_resource type="Resource" id="stop"]
 script = ExtResource("2")
 duration = 0.3
-target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="go"]
@@ -24,8 +24,6 @@ speed_trans = 0
 script = ExtResource("1")
 bullet_scene = ExtResource("4")
 cluster_layers = 1
-cluster_spacing = 9.0
-aim_at_player = true
 bullet_speed = 90.0
 motion = Array[ExtResource("2")]([SubResource("stop"), SubResource("go")])
 
@@ -33,8 +31,8 @@ motion = Array[ExtResource("2")]([SubResource("stop"), SubResource("go")])
 script = ExtResource("1")
 bullet_scene = ExtResource("3")
 skip_auto_tuning = true
-easy_version = ExtResource("e")
 normal_version = ExtResource("n")
+easy_version = ExtResource("e")
 another_version = ExtResource("a")
 start_delay = 0.8
 pause = 2.6

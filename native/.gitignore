@@ -1,0 +1,11 @@
+# ビルドの中間ファイル
+*.obj
+*.o
+.sconsign*.dblite
+*.vcxproj.user
+.vs/
+.idea/
+
+# Rider がビルドのときに作るフォルダ
+x64/
+ignite_native/

@@ -40,7 +40,7 @@ missile_scale = Vector2(1, 1)
 missile_color = Color(1, 1, 1, 0.95)
 missile_sound = ExtResource("3_3e6lj")
 missile_sound_volume_db = -8.0
-ignite_pellet_dps = Array[float]([910.0, 910.0, 1165.0, 1575.0, 2480.0, 2600.0])
+ignite_pellet_dps = Array[float]([820.0, 820.0, 1050.0, 1420.0, 2230.0, 2600.0])
 ignite_option_scale = 2.46
 ignite_pellet_size = 1.4
 reflect_damage_scale = 1.5
@@ -56,7 +56,7 @@ hit_item_recover_override = 1.0
 hit_item_min_level_override = 0
 max_ignite_power_scale = 1.0
 max_ignite_level_power_scales = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0])
-ignite_tap_power_scale = 1.48
+ignite_tap_power_scale = 1.1
 max_ignite_full_focus_power = false
 max_ignite_laser = false
 
