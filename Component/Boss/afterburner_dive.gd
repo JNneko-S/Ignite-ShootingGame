@@ -393,4 +393,7 @@ func _wait(seconds : float) -> void:
 	await _enemy.get_tree().create_timer(seconds, false).timeout
 
 func _alive() -> bool:
-	return not _cancelled and is_instance_valid(_enemy) and _enemy.is_inside_tree() and not _enemy._is_dead and not _enemy.has_meta(&"retreating") # 帰るあいだは動かさない(帰る動きと取り合わない)
+	# 大技中(counter_spell)は突っ込まない: ステートを止めても、動きかけの順番は進むので、ここで断る
+	# 帰るあいだ(retreating)は動かさない(帰る動きと取り合わない)
+	return not _cancelled and is_instance_valid(_enemy) and _enemy.is_inside_tree() and not _enemy._is_dead \
+		and not _enemy.has_meta(&"retreating") and not _enemy.has_meta(&"counter_spell")

@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://b13helhc5a70s" path="res://GameScene/Enemy/Sky/blackswan_kai.tscn" id="base"]
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
 [ext_resource type="Script" uid="uid://di7lbfhwv7dj6" path="res://Component/Boss/boss_rampage.gd" id="boss_rampage"]
+[ext_resource type="Script" path="res://Component/Boss/wing_combination.gd" id="wing_combo"]
 [ext_resource type="Script" uid="uid://lju0o41fm8lj" path="res://stage_event.gd" id="event_script"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Stage4/blood_swan_wing.tscn" id="e_wing"]
 [ext_resource type="Resource" uid="uid://dlq1ipp3pnp0e" path="res://Resources/ShotPatterns/Stage4/BloodSwan/Unique/bsx_bloodlet_a.tres" id="l2_bsx_bloodlet_a"]
@@ -163,3 +164,6 @@ subtitle = "暴走 -鮮血の暴走-"
 
 [node name="KetsuiLayer" type="Node" parent="."]
 script = ExtResource("ketsui_layer")
+
+[node name="WingCombination" type="Node" parent="."]
+script = ExtResource("wing_combo")
