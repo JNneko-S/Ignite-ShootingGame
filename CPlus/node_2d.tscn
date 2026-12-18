@@ -1,10 +1,15 @@
 [gd_scene format=3 uid="uid://ylsly3yylfm7"]
 
 [ext_resource type="Script" uid="uid://dth4hsyujbsb3" path="res://CPlus/bullet_server.gd" id="1_xtyg7"]
-[ext_resource type="Texture2D" uid="uid://b4l2a6bs4nq61" path="res://Assets/EmeraldDoom/bullets/ball_red.png" id="2_lw3og"]
+[ext_resource type="Texture2D" uid="uid://drntmrp618vki" path="res://Assets/Full Shmup Asset Pack/Bullet Pack/Bullet Pack/Medium_tiny_Yellow_Red.png" id="2_v4cg8"]
+[ext_resource type="Shader" uid="uid://u1h6ift3f3vp" path="res://CPlus/bullet_anim.gdshader" id="3_feuc1"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pbfsw"]
+shader = ExtResource("3_feuc1")
 
 [node name="Node2D" type="Node2D" unique_id=941975950]
 script = ExtResource("1_xtyg7")
-bullet_texture = ExtResource("2_lw3og")
+bullet_texture = ExtResource("2_v4cg8")
 
 [node name="BulletServer" type="BulletServer" parent="." unique_id=2087505096]
+material = SubResource("ShaderMaterial_pbfsw")

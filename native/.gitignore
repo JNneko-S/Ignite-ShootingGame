@@ -9,3 +9,6 @@
 # Rider がビルドのときに作るフォルダ
 x64/
 ignite_native/
+
+# ヘルプ用の説明(doc_classes)から作られるファイル
+src/gen/

@@ -4,5 +4,12 @@ ARGUMENTS.setdefault("api_version", "4.8")
 
 env = SConscript("godot-cpp/SConstruct")
 env.Append(CPPPATH=["src/"])
-library = env.SharedLibrary("../bin/libignite{}{}".format(env["suffix"], env["SHLIBSUFFIX"]), source=Glob("src/*.cpp"))
+sources = Glob("src/*.cpp")
+
+# エディタのヘルプに出す説明(doc_classes/*.xml)を、ビルドのときに C++ に変換して DLL に入れる
+if env["target"] in ["editor", "template_debug"]:
+    doc_data = env.GodotCPPDocData("src/gen/doc_data.gen.cpp", source=Glob("doc_classes/*.xml"))
+    sources.append(doc_data)
+
+library = env.SharedLibrary("../bin/libignite{}{}".format(env["suffix"], env["SHLIBSUFFIX"]), source=sources)
 Default(library)

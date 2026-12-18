@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IgniteNative" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		C++ で書いた、動作確認用の小さな関数。
+	</brief_description>
+	<description>
+		GDExtension(C++)が読み込めているかの確認と、C++ で書いた計算を GDScript から呼ぶ練習のためのクラスです。
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="count_in_circle" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="points" type="PackedVector2Array" />
+			<param index="1" name="center" type="Vector2" />
+			<param index="2" name="radius" type="float" />
+			<description>
+				[param points] のうち、[param center] から [param radius] 以内にある点の数を返します(ちょうど半径上の点も数えます)。
+			</description>
+		</method>
+		<method name="version" qualifiers="const">
+			<return type="String" />
+			<description>
+				拡張のバージョンを表す文字列を返します。
+			</description>
+		</method>
+	</methods>
+</class>

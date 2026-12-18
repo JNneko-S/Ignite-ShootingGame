@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BulletServer" inherits="Node2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		敵の弾を、ノードを作らずにまとめて動かして描き、自機との当たり判定を取る。
+	</brief_description>
+	<description>
+		弾1発ごとにノードを作る代わりに、位置と速度だけの軽いデータとして持ち、C++ でまとめて動かします。弾の種類ごとに [MultiMesh] を1つ使い、種類あたり1回の描画で全部の弾を描きます。
+		使い方は次のとおりです。
+		1. [method register_type] で弾の種類を登録して、番号を受け取る。
+		2. 毎フレーム [method set_player_position] で自機の位置を教える。
+		3. [method spawn] で、種類の番号を指定して弾を出す。
+		4. 当たったら [signal player_hit]、近くを通ったら弾1発ごとに [signal grazed] が来る。
+		描画には、コマ送り用のシェーダー(コマ番号とコマ数を弾ごとのデータから受け取るもの)を、このノードの Material に設定してください。
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_bullets">
+			<return type="void" />
+			<description>
+				飛んでいる弾を全部消します(自機が死んだときなど)。消すだけで、シグナルは出ません。
+			</description>
+		</method>
+		<method name="get_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				いま飛んでいる弾の数を返します(全部の種類の合計)。
+			</description>
+		</method>
+		<method name="register_type">
+			<return type="int" />
+			<param index="0" name="texture" type="Texture2D" />
+			<param index="1" name="hframes" type="int" />
+			<param index="2" name="frame_time" type="float" />
+			<param index="3" name="hit_radius" type="float" />
+			<param index="4" name="size" type="Vector2" />
+			<description>
+				弾の種類を1つ登録して、その番号を返します。返った番号を [method spawn] の [code]type[/code] に渡します。弾を出す前に呼んでください。
+				[param texture] は、コマが横に並んだシート画像です。[param hframes] は横のコマ数(コマのない弾は 1)、[param frame_time] は1コマの秒数です。
+				[param hit_radius] は自機に当たる半径、[param size] は1コマ分の見た目の大きさ(ピクセル)です。
+			</description>
+		</method>
+		<method name="set_graze_active">
+			<return type="void" />
+			<param index="0" name="active" type="bool" />
+			<description>
+				グレイズする/しないを切り替えます。[code]false[/code] のあいだは、グレイズを数えず、弾にもグレイズ済みの印を付けません(無敵中・死亡中に使います)。止めているあいだに近づいた弾は、再開したあとでグレイズできます。当たり判定([signal player_hit])には影響しません。最初は [code]true[/code] です。
+			</description>
+		</method>
+		<method name="set_graze_radius">
+			<return type="void" />
+			<param index="0" name="radius" type="float" />
+			<description>
+				グレイズになる距離(ピクセル)を変えます。自機のグレイズ判定の半径が変わるゲーム(低速移動や難易度で変わる)では、その半径に合わせて毎フレーム呼んでください。最初は 18 です。
+			</description>
+		</method>
+		<method name="set_player_position">
+			<return type="void" />
+			<param index="0" name="position" type="Vector2" />
+			<description>
+				自機の位置を教えます。当たり判定とグレイズの基準になるので、毎フレーム呼んでください。呼ばないと、自機が画面の外にいる扱いのままで、何も当たりません。
+			</description>
+		</method>
+		<method name="set_player_radius">
+			<return type="void" />
+			<param index="0" name="radius" type="float" />
+			<description>
+				自機の当たり判定の半径(ピクセル)を教えます。弾の半径との合計より近づくと、当たりになります。最初は 3 です。
+			</description>
+		</method>
+		<method name="set_reveal_grace">
+			<return type="void" />
+			<param index="0" name="seconds" type="float" />
+			<description>
+				画面の外から入ってきた弾を、画面に入ってから何秒のあいだ当たらないことにするかを決めます(見えないところから飛んできた弾に、よける間もなく当たらないようにするため)。0 にすると守りません。守られるのは、生まれてから 0.08 秒以上たってから画面に入った弾だけです。守るには、先に [method set_view_rect] で画面の範囲を教える必要があります。守っているあいだも、グレイズはできます。
+			</description>
+		</method>
+		<method name="set_view_rect">
+			<return type="void" />
+			<param index="0" name="rect" type="Rect2" />
+			<description>
+				画面に見えている範囲を教えます。[method set_reveal_grace] が、弾がいつ画面に入ったかを知るのに使います。教えるまでは、全部の弾が見えている扱いです。
+			</description>
+		</method>
+		<method name="spawn">
+			<return type="void" />
+			<param index="0" name="position" type="Vector2" />
+			<param index="1" name="velocity" type="Vector2" />
+			<param index="2" name="type" type="int" />
+			<description>
+				弾を1発出します。[param position] は出す位置、[param velocity] は1秒あたりに進む量です。[param type] は [method register_type] が返した番号です。
+				同時に出せる数(5000発)を超えたときと、登録されていない種類のときは、何も出ません。
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="grazed">
+			<param index="0" name="position" type="Vector2" />
+			<param index="1" name="density" type="int" />
+			<description>
+				自機の近く(グレイズの距離)を弾が通ったときに、弾1発ごとに出ます。[param position] はグレイズした弾の位置、[param density] はそのフレームで、グレイズの距離の中にいた弾の数です(多いほど危険な場所という目安で、ゲージの溜まる量に使います)。同じ弾は1回しか数えません。
+			</description>
+		</signal>
+		<signal name="player_hit">
+			<param index="0" name="position" type="Vector2" />
+			<param index="1" name="velocity" type="Vector2" />
+			<description>
+				弾が自機の当たり判定に入ったときに、当たった弾1発ごとに出ます。[param position] は当たった弾の位置、[param velocity] はその速度です(向きは [code]velocity.normalized()[/code])。当たった弾は消えます。自機が無敵のときに無視するかどうかは、受け取った側が決めます。
+			</description>
+		</signal>
+	</signals>
+</class>
