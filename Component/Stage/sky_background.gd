@@ -173,6 +173,7 @@ var _flow_high : float = 0.0
 var _flow_sea : float = 0.0
 
 func _ready() -> void:
+	process_priority = 100 # カメラ揺れのあとに追従して、端が黒く抜けないようにする
 	add_to_group("background_scroller") # StageRunner が、スクロールする背景があると分かるように
 	add_to_group("sky_background")
 	z_as_relative = false
@@ -519,9 +520,9 @@ func _follow_view() -> void:
 	var vp_size := Vector2i(_size)
 	if _vp.size != vp_size:
 		_vp.size = vp_size
-	# 背景の絵(SubViewport)を、画面いっぱいに映す
+	# 背景の絵(SubViewport)を、画面いっぱいに映す(画面揺れで端が黒く抜けないよう少し余裕を持たせる)
 	_screen.global_position = view.get_center()
-	_screen.scale = view.size / _size
+	_screen.scale = (view.size + Vector2(36.0, 36.0)) / _size
 	_projection.set_shader_parameter("oversize", Vector2(oversize, oversize))
 	_rig.position = _size * 0.5
 	# ロール(ゆっくり大きく + 少し速く小さく)と、傾き(奥行き)と、ほんの少しの遠近(寄ったり離れたり)

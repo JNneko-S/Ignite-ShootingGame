@@ -32,6 +32,7 @@ var _caught : float = 0.0 # 自機がライトに入っている強さ(見た目
 var _phase_at_begin : int = -1
 
 func _ready() -> void:
+	BulletServerHost.require_nodes(get_tree()) # 弾に触る仕掛けがいつも動くので、C++ の弾にしない
 	_enemy = get_parent() as Enemy
 	if _enemy == null:
 		return

@@ -124,7 +124,7 @@ func _build_text() -> String:
 	lines.append("O プラクティス全解禁  C 隠し機体(COMPASS:32)解禁")
 	lines.append("")
 	lines.append("FPS %d  弾 %d  敵 %d" % [Engine.get_frames_per_second(),
-		get_tree().get_nodes_in_group("enemy_bullet").size(), get_tree().get_nodes_in_group("enemy").size()])
+		BulletServerHost.count_in(get_tree()), get_tree().get_nodes_in_group("enemy").size()])
 	var runner := _runner()
 	if runner:
 		lines.append("時間 %.1f 秒  スクロール x%.2f" % [runner.stage_time, runner.scroll_multiplier])
@@ -319,6 +319,7 @@ func _toggle_hitboxes() -> void:
 
 func _clear_bullets() -> void:
 	get_tree().call_group("enemy_bullet", "queue_free")
+	BulletServerHost.clear_in(get_tree())
 	_say("弾消し")
 
 func _kill_zako() -> void:

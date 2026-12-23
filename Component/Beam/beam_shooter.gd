@@ -117,7 +117,7 @@ func _loop() -> void:
 		else:
 			await _wait(0.5)
 			continue
-		await _wait(rest_time)
+		await _wait(rest_time * (DifficultyTuning.beam_rest_scale() if track_deg_per_sec > 0.0 else 1.0))
 
 ## 持ち主のボスの砲口が、組の弾幕を撃ち始めたら、1回撃つ
 func _connect_sync() -> void:
@@ -217,7 +217,7 @@ func _fire_once(serial : int) -> void:
 	state = BeamState.FIRE
 	_time = 0.0
 	_set_hit(true)
-	await _wait(fire_time)
+	await _wait(fire_time * (DifficultyTuning.beam_fire_scale() if track_deg_per_sec > 0.0 else 1.0))
 	if serial != _serial:
 		return
 	_leave_vanishing()
@@ -272,7 +272,7 @@ func _process(delta : float) -> void:
 			if player:
 				var diff := angle_difference(_angle, (player.global_position - global_position).angle())
 				_ang_vel += (track_stiffness * diff - track_damping * _ang_vel) * delta
-				var cap := deg_to_rad(track_deg_per_sec)
+				var cap := deg_to_rad(track_deg_per_sec * DifficultyTuning.beam_track_scale())
 				_ang_vel = clampf(_ang_vel, -cap, cap)
 				_angle += _ang_vel * delta
 		else:

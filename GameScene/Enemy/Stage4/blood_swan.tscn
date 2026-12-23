@@ -141,10 +141,10 @@ wait_clear_before_phase = 0
 wait_clear_before_phase = 0
 
 [node name="Bullkan" parent="." index="18" unique_id=1976277710]
-phases = Array[ExtResource("shot_script")]([])
+phases = Array[ExtResource("shooter_phase")]([])
 
 [node name="Bullkan2" parent="." index="19" unique_id=1168832720]
-phases = Array[ExtResource("shot_script")]([])
+phases = Array[ExtResource("shooter_phase")]([])
 
 [node name="DummyR" parent="." index="20" unique_id=1124395882]
 patterns = Array[ExtResource("shot_script")]([])

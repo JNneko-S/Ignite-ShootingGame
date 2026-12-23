@@ -32,13 +32,14 @@ const HARD_PLUS_SPEED := 1.06
 ## 同時に撃つ弾幕の数の上限(EASY, NORMAL, HARD の順。0 なら上限なし)
 const MAX_LAYERS : Array[int] = [1, 2, 0]
 
-## EASY の弾の速さの倍率(ボスと、雑魚)
+## EASY・NORMAL の弾の速さの倍率(ボスと、雑魚)
 const EASY_SPEED_BOSS := 0.8
 const EASY_SPEED_ZAKO := 0.65
+const NORMAL_SPEED_BOSS := 0.86
 ## 道中の雑魚の弾を、全体に少し緩める(EASY, NORMAL, HARD の順。ANOTHER は変えない)。
 ## 撃つ間をこの倍にのばし、弾をこの倍の速さにする
-const ZAKO_RELAX_INTERVAL : Array[float] = [1.15, 1.15, 1.15]
-const ZAKO_RELAX_SPEED : Array[float] = [0.94, 0.94, 0.94]
+const ZAKO_RELAX_INTERVAL : Array[float] = [1.15, 1.28, 1.15]
+const ZAKO_RELAX_SPEED : Array[float] = [0.94, 0.88, 0.94]
 
 ## 二周目(全難易度)の雑魚の体力の倍率。体力が LOOP2_SUB_BOSS_HP_FROM 以上の敵は小ボスとして扱い、
 ## 4面では LOOP2_STAGE4_SUB_BOSS_HP を掛ける。LOOP2_HP_KEPT の敵(銀の戦車・ブラッドスワンの翼)は、変えない
@@ -58,12 +59,12 @@ const LOOP2_GUARD_DIRS : Array[String] = ["res://Resources/ShotPatterns/Stage4/G
 ##   ・ばらつきをなくす(弾の流れが読めて、沿って動ける)
 ##   ・列弾の重ねを2列までにする(厚い壁にしない)
 ##   ・壁の隙間(Gap Size)を広げる
-const NORMAL_ZAKO_SPEED := 0.85
+const NORMAL_ZAKO_SPEED := 0.82
 ## 広い扇(広がりがこれ以上)は、弾と弾の間がこの角度より狭ければ、数を減らす(度)
 const NORMAL_WIDE_FAN := 45.0
-const NORMAL_FAN_STEP := 16.0
+const NORMAL_FAN_STEP := 18.0
 ## 輪(全方位)の、弾と弾の間の最小(度)
-const NORMAL_RING_STEP := 20.0
+const NORMAL_RING_STEP := 24.0
 ## EASY・NORMAL では、ウィップ弾(しなり: Whip Speed Step / Whip Turn Deg)を使わない。ラスボスの弾幕だけは例外
 const FINAL_BOSS_DIRS : Array[String] = [
 	"res://Resources/ShotPatterns/Stage4/Nucleo/",
@@ -91,12 +92,12 @@ const REVISED_MINIBOSS_HP := 1.6
 const REVISED_MIDBOSS_HP := 1.4
 ## 雑魚の「怒り」(EASY, NORMAL の順)。出てから RAGE_AT 秒までは落ち着いていて、撃つ間が RAGE_CALM 倍(のんびり)。
 ## そこから RAGE_RAMP 秒かけて、撃つ間が RAGE_STORM 倍まで詰まる(嵐)。撃ち始めの待ちは RAGE_FIRST 倍 + RAGE_FIRST_ADD 秒
-const RAGE_AT : Array[float] = [4.5, 3.5]
-const RAGE_RAMP : Array[float] = [3.0, 2.5]
-const RAGE_CALM : Array[float] = [1.45, 1.25]
-const RAGE_STORM : Array[float] = [0.45, 0.32]
-const RAGE_FIRST : Array[float] = [1.5, 1.3]
-const RAGE_FIRST_ADD : Array[float] = [0.45, 0.3]
+const RAGE_AT : Array[float] = [4.5, 4.2]
+const RAGE_RAMP : Array[float] = [3.0, 3.0]
+const RAGE_CALM : Array[float] = [1.45, 1.35]
+const RAGE_STORM : Array[float] = [0.45, 0.5]
+const RAGE_FIRST : Array[float] = [1.5, 1.4]
+const RAGE_FIRST_ADD : Array[float] = [0.45, 0.4]
 
 ## 最後のステージと隠しステージ(finale)の、弾幕の強化。
 ##   雑魚の弾: 道中の「のんびり」の緩め(ZAKO_RELAX_*)をやめる。EASY / NORMAL の怒りは、早く・詰まりやすく(RAGE_* の FINALE 版)
@@ -106,16 +107,16 @@ const FINALE_ZAKO_RELAX_SPEED := 1.0
 ## 雑魚の体力(旧難易度に対する倍率): 地上・空中
 const FINALE_ZAKO_HP_GROUND := 0.5
 const FINALE_ZAKO_HP_AIR := 0.7
-const FINALE_BOSS_RATE := 1.12
-const FINALE_BOSS_SPEED := 1.06
+const FINALE_BOSS_RATE := 1.05
+const FINALE_BOSS_SPEED := 1.02
 const FINALE_HARD_BOSS_RATE := 1.2
 const FINALE_HARD_BOSS_SPEED := 1.08
-const FINALE_RAGE_AT : Array[float] = [3.5, 3.0]
-const FINALE_RAGE_RAMP : Array[float] = [2.6, 2.2]
-const FINALE_RAGE_CALM : Array[float] = [1.2, 1.05]
-const FINALE_RAGE_STORM : Array[float] = [0.4, 0.3]
-const FINALE_RAGE_FIRST : Array[float] = [1.25, 1.15]
-const FINALE_RAGE_FIRST_ADD : Array[float] = [0.3, 0.2]
+const FINALE_RAGE_AT : Array[float] = [3.5, 3.6]
+const FINALE_RAGE_RAMP : Array[float] = [2.6, 2.6]
+const FINALE_RAGE_CALM : Array[float] = [1.2, 1.2]
+const FINALE_RAGE_STORM : Array[float] = [0.4, 0.45]
+const FINALE_RAGE_FIRST : Array[float] = [1.25, 1.25]
+const FINALE_RAGE_FIRST_ADD : Array[float] = [0.3, 0.3]
 
 ## 作り直した HARD か
 static func revised_hard() -> bool:
@@ -151,6 +152,56 @@ static func is_raging(age : float) -> bool:
 static func rage_first_delay(seconds : float) -> float:
 	var d := clampi(chosen_level, 0, 1)
 	return seconds * (FINALE_RAGE_FIRST if finale else RAGE_FIRST)[d] + (FINALE_RAGE_FIRST_ADD if finale else RAGE_FIRST_ADD)[d]
+
+## ---- ステージ×難易度の調整(難易度調査 tools/difficulty_survey で、ステージごとの難易度指数をそろえるため) ----
+## STAGE_CALIB[ステージのシーン名][EASY, NORMAL, HARD, ANOTHER の順] = [雑魚の頻度, 雑魚の弾の速さ, ボスの頻度, ボスの弾の速さ]
+## 倍率(1 ならそのまま。頻度が 1 より大きいと、撃つ間が詰まる)。一周目だけ(二周目・シーンが表にないステージは 1 倍)
+const STAGE_CALIB : Dictionary = {
+	"stage2": [[1.0, 1.0, 1.0, 1.0], [0.88, 0.94, 0.88, 0.94], [1.0, 1.0, 1.0, 1.0], [0.76, 0.95, 0.76, 0.95]],
+	"stage3": [[1.35, 1.1, 1.35, 1.1], [1.5, 1.08, 1.5, 1.08], [1.08, 1.0, 1.08, 1.0], [1.55, 1.1, 1.55, 1.1]],
+	"stage4": [[1.3, 1.06, 1.6, 1.1], [1.4, 1.08, 1.9, 1.15], [1.6, 1.12, 2.2, 1.22], [1.5, 1.1, 2.0, 1.18]],
+}
+## 難易度を通らない、コードで作った弾幕(ボスの doom_script・ketsui_layer など)に、ステージ×難易度の調整(ボスの列)をかけた写し。
+## 弾の速さにボスの速さの倍率を、弾の数(3 発以上のとき)に、ボスの頻度の倍率の半分の増減を、かける。調整がなければ pattern のまま
+static func calibrated_copy(pattern : ShotPattern) -> ShotPattern:
+	if pattern == null or stage_calib.is_empty():
+		return pattern
+	var rate : float = stage_calib[2]
+	var speed : float = stage_calib[3]
+	if is_equal_approx(rate, 1.0) and is_equal_approx(speed, 1.0):
+		return pattern
+	var p := _scale_pattern(pattern, 1.0, speed)
+	if p.bullet_count >= 3:
+		p.bullet_count = maxi(roundi(p.bullet_count * (1.0 + (rate - 1.0) * 0.5)), 3)
+	return p
+
+## 今のステージの調整([雑魚の頻度, 雑魚の速さ, ボスの頻度, ボスの速さ]。空なら調整なし。GameManager が、ステージが始まるときに決める)
+static var stage_calib : Array = []
+
+## ステージのシーン名(拡張子なし)と難易度(ANOTHER は 3)から、調整を決める
+static func set_stage_calib(stage_name : String, difficulty_index : int, second_round : bool) -> void:
+	stage_calib = []
+	if second_round or not STAGE_CALIB.has(stage_name):
+		return
+	var table : Array = STAGE_CALIB[stage_name]
+	stage_calib = table[clampi(difficulty_index, 0, table.size() - 1)]
+
+## 自機を追うレーザー(2面の列車の砲台。BeamShooter の Track Deg Per Sec)の、難易度ごとの調整(EASY, NORMAL, HARD, ANOTHER の順)。
+## 追う速さにこの倍率を掛けて、遅いほど、レーザーの先を見て動けば避けられる
+const BEAM_TRACK_SCALE : Array[float] = [0.4, 0.45, 0.75, 0.85]
+## 追うレーザーの、撃っている時間(Fire Time)と休み(Rest Time)の倍率。易しいほど短く撃って、長く休む
+const BEAM_FIRE_SCALE : Array[float] = [0.4, 0.55, 0.9, 0.95]
+const BEAM_REST_SCALE : Array[float] = [2.0, 1.6, 1.1, 1.0]
+
+## 追うレーザーの、追う速さの倍率(選んだ難易度で決まる。ANOTHER は 3)
+static func beam_track_scale() -> float:
+	return BEAM_TRACK_SCALE[clampi(chosen(), 0, BEAM_TRACK_SCALE.size() - 1)]
+
+static func beam_fire_scale() -> float:
+	return BEAM_FIRE_SCALE[clampi(chosen(), 0, BEAM_FIRE_SCALE.size() - 1)]
+
+static func beam_rest_scale() -> float:
+	return BEAM_REST_SCALE[clampi(chosen(), 0, BEAM_REST_SCALE.size() - 1)]
 
 static var _cache : Dictionary = {}
 
@@ -199,6 +250,27 @@ static func chosen() -> int:
 ## この難易度用に調整した pattern(HARD や、調整しない弾幕なら、そのまま)
 ## zako: 雑魚の弾か(EASY で、さらに遅くする)
 static func tune(pattern : ShotPattern, zako : bool = false) -> ShotPattern:
+	return _calibrate(_tune_core(pattern, zako), zako)
+
+## ステージ×難易度の調整(STAGE_CALIB)をかけた写し。調整が 1 倍(または対象外)なら、そのまま
+static func _calibrate(pattern : ShotPattern, zako : bool) -> ShotPattern:
+	if pattern == null or stage_calib.is_empty() or pattern.has_meta("stage_calib"):
+		return pattern
+	var rate : float = stage_calib[0 if zako else 2]
+	var speed : float = stage_calib[1 if zako else 3]
+	if is_equal_approx(rate, 1.0) and is_equal_approx(speed, 1.0):
+		return pattern
+	var key := "C:%d:%.3f:%.3f" % [pattern.get_instance_id(), rate, speed]
+	if not _cache.has(key):
+		var p := _scale_pattern(pattern, rate, speed)
+		if p.bullet_count >= 3: # 撃つ頻度だけでなく、1回に出る弾も、頻度の倍率の 4 割ぶん増減させる
+			p.bullet_count = maxi(roundi(p.bullet_count * (1.0 + (rate - 1.0) * 0.4)), 3)
+		p.set_meta("difficulty_tuned", pattern.get_meta("difficulty_tuned", level))
+		p.set_meta("stage_calib", true)
+		_cache[key] = p
+	return _cache[key]
+
+static func _tune_core(pattern : ShotPattern, zako : bool = false) -> ShotPattern:
 	if pattern == null or pattern.has_meta("difficulty_tuned"):
 		return pattern
 	if HazardRank.active:
@@ -373,7 +445,7 @@ static func _tune_another(source : ShotPattern, zako : bool) -> ShotPattern:
 ## 撃つ頻度を rate 倍、弾の速さを speed 倍にした写し(割れたあとの弾幕も、速さだけ同じように)
 static func _scale_pattern(source : ShotPattern, rate : float, speed : float) -> ShotPattern:
 	var p := source.duplicate(false) as ShotPattern
-	if rate > 1.0:
+	if rate != 1.0:
 		p.interval /= rate
 		p.pause /= rate
 		p.start_delay /= rate
@@ -401,12 +473,15 @@ static func _make(source : ShotPattern, lvl : int, zako : bool = false) -> ShotP
 	var speed := 1.0
 	if lvl == NORMAL:
 		if p.bullet_count >= 6:
-			p.bullet_count = maxi(roundi(p.bullet_count * 0.8), 5)
-		if p.line_count >= 4:
+			p.bullet_count = maxi(roundi(p.bullet_count * 0.7), 4)
+		if p.line_count >= 3:
 			p.line_count -= 1
-		if p.shot_count >= 8:
-			p.shot_count = roundi(p.shot_count * 0.85)
-		p.pause *= 1.1
+		if p.shot_count >= 6:
+			p.shot_count = maxi(roundi(p.shot_count * 0.75), 4)
+		p.interval *= 1.12
+		p.pause *= 1.25
+		if not zako:
+			speed = NORMAL_SPEED_BOSS
 	else: # EASY
 		if p.bullet_count >= 6:
 			p.bullet_count = maxi(roundi(p.bullet_count * 0.45), 4)

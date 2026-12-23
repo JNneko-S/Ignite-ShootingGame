@@ -102,7 +102,7 @@ func _apply_edge(strength : float, thickness : float) -> void:
 	if mat == null:
 		return
 	mat.set_shader_parameter("glow_color", edge_color)
-	mat.set_shader_parameter("intensity", strength * edge_intensity)
+	mat.set_shader_parameter("intensity", strength * edge_intensity * MirrorFx.screen_light_scale()) # 設定のフラッシュと、弾が多いときの減らし
 	mat.set_shader_parameter("thickness", thickness)
 	_edge.visible = strength > 0.001
 
@@ -120,7 +120,7 @@ func _update_wave(delta : float) -> void:
 		var tex_radius := maxf(_wave_sprite.texture.get_size().x * 0.5, 1.0)
 		_wave_sprite.visible = true
 		_wave_sprite.scale = Vector2.ONE * (_wave_radius * eased / tex_radius)
-		_wave_sprite.modulate = Color(wave_color, 1.0 - t)
+		_wave_sprite.modulate = Color(wave_color, (1.0 - t) * GameSettings.flash_scale())
 	queue_redraw()
 
 func _draw() -> void:
@@ -129,7 +129,7 @@ func _draw() -> void:
 	var t := clampf(_wave_age / wave_time, 0.0, 1.0)
 	var eased := 1.0 - pow(1.0 - t, 3.0) # 最初が速く、だんだん遅く
 	var radius := _wave_radius * eased
-	var alpha := 1.0 - t
+	var alpha := (1.0 - t) * GameSettings.flash_scale()
 	draw_circle(Vector2.ZERO, radius, Color(wave_color, 0.12 * alpha)) # 内側をうっすら
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 96, Color(wave_color, alpha), wave_width * (1.0 - t * 0.5), true)
 	draw_arc(Vector2.ZERO, radius * 0.92, 0.0, TAU, 96, Color(1.0, 1.0, 1.0, alpha * 0.6), 2.0, true)

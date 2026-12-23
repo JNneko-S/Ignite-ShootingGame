@@ -49,6 +49,7 @@ var _flash_wait : float = 3.0
 const SPECK_MAX : int = 190
 
 func _ready() -> void:
+	BulletServerHost.require_nodes(get_tree()) # 弾に触る仕掛けがいつも動くので、C++ の弾にしない
 	add_to_group("typhoon")
 	z_as_relative = false
 	z_index = -4 # 地面より手前、敵や弾より奥

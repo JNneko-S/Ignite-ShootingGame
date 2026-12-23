@@ -301,6 +301,7 @@ func _on_hurtbox_recieved_damage(damage : int) -> void:
 		HitStop.play(get_tree(), 0.06)
 		Rumble.play(Rumble.PLAYER_HIT)
 		start_invincibility(barrier_guard_time)
+		BulletServerHost.hatch_all_in(get_tree())
 		for node in get_tree().get_nodes_in_group("enemy_bullet"):
 			var bullet := node as EnemyBullet
 			if bullet and bullet.global_position.distance_to(global_position) <= barrier_clear_radius:

@@ -605,10 +605,46 @@ static func delay_key_max(pattern : ShotPattern, shot : Dictionary) -> float:
 			return maxi(pattern.line_count, 1) - 1
 	return count - 1
 
+## 1発(集合弾・立体弾幕なら、その塊)を C++ の弾で出す。出せなければ false(呼んだ側が、ノードの弾で出す)
+## true のあいだは、C++ の弾にしない(出した弾のノードを、呼んだ側がすぐ受け取って動かすとき)
+static var force_nodes : bool = false
+
+## 出せるのは、弾を出したあとに特別な動き・性質を持たない弾だけ。曲がる・割れる・加速する・壊せる・カウンター・巨大・立体・回る帯・黒い弾は、ノードのまま
+static func _spawn_on_server(pattern : ShotPattern, shot : Dictionary, cluster : Array[Vector2], ring : int, scene : PackedScene,
+		parent : Node, origin : Vector2, turn : float, split_depth : int, top_y : float, black : bool) -> bool:
+	if black or ring > 0 or not pattern.motion.is_empty() or ShotMath.splits(pattern, split_depth):
+		return false
+	if pattern.bullet_accel != 0.0 or pattern.arrive_time > 0.0 or pattern.window_width_deg > 0.0:
+		return false
+	if pattern.counter_hp_ratio > 0.0 or pattern.break_hp > 0 or pattern.bullet_scale != 1.0 or pattern.damage != 1.0:
+		return false
+	if parent == null or not parent.is_inside_tree():
+		return false
+	var host := BulletServerHost.find(parent.get_tree())
+	if host == null or host.nodes_only or host.force_nodes or force_nodes:
+		return false
+	var type_id := host.type_for(scene)
+	if type_id == BulletServerHost.NOT_SUPPORTED:
+		return false
+	var heading : float = shot["angle"] + turn
+	var speed : float = pattern.bullet_speed * shot["speed_scale"] * shot.get("launch_scale", 1.0)
+	var velocity := Vector2.from_angle(heading) * speed
+	var offset : Vector2 = shot["offset"]
+	for member in cluster:
+		var in_group : Vector2 = member.rotated(heading + PI * 0.25) # ノードの弾と同じ並べ方
+		var at := origin + offset.rotated(turn) + in_group
+		if not is_nan(top_y):
+			at.y = top_y
+		host.server.spawn(at, velocity, type_id, _source_id)
+	return true
+
 ## 1発(集合弾・立体弾幕なら、その塊)を出す
 static func _spawn_one(pattern : ShotPattern, shot : Dictionary, cluster : Array[Vector2], ring : int, scene : PackedScene,
 		parent : Node, origin : Vector2, turn : float, mirror : bool, split_depth : int, split_heading : float,
 		arrive_at : Vector2, top_y : float, black : bool = false) -> void:
+	# 素直な弾(まっすぐ飛ぶだけ)は、ノードを作らずに C++ の弾(BulletServer)で出す(BulletServerHost.enabled のときだけ)
+	if BulletServerHost.enabled and _spawn_on_server(pattern, shot, cluster, ring, scene, parent, origin, turn, split_depth, top_y, black):
+		return
 	for member_index in cluster.size():
 		var member : Vector2 = cluster[member_index]
 		var bullet : Node2D = scene.instantiate()

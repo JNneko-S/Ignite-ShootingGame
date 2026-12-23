@@ -12,6 +12,26 @@ var _busy : bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
+## 終了時: 静的キャッシュに残っているテクスチャ・マテリアル・リソースを解放する(終了時のリーク警告を防ぐ)
+func _exit_tree() -> void:
+	DifficultyTuning._cache.clear()
+	PartBarrier._white_tex = null
+	AttackFx._white_tex = null
+	BastionBarrier._white_tex = null
+	IgniteLaser._white_tex = null
+	DeflectSpark._material = null
+	HitSpark._material = null
+	PhoenixHitFlame._texture = null
+	PhoenixHitFlame._material = null
+	MirrorFx._glow_texture = null
+	var catalog := load("res://Component/Practice/practice_catalog.gd")
+	if catalog:
+		catalog._cache.clear()
+		catalog._stage_data_cache.clear()
+	var doom_wave := load("res://Component/Boss/doom_wave.gd")
+	if doom_wave:
+		doom_wave._shader = null
+
 ## path のシーンへ、つなぎ目なく切り替える
 func change(path : String, fade_time : float = FADE_TIME) -> void:
 	if path == "" or _busy:
@@ -28,6 +48,8 @@ func change(path : String, fade_time : float = FADE_TIME) -> void:
 	var packed := load(path) as PackedScene
 	if packed == null:
 		push_error("SceneSwitcher: シーンを読み込めません: " + path)
+		if is_instance_valid(cover):
+			cover.queue_free()
 		_busy = false
 		return
 	# 3. 切り替えて、描かれ始めるのを待ってから、写真を消す
@@ -51,7 +73,11 @@ func _make_cover() -> CanvasLayer:
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_SCALE
-	var image := get_viewport().get_texture().get_image()
+	var image : Image = null
+	if DisplayServer.get_name() != "headless":
+		var tex := get_viewport().get_texture()
+		if tex:
+			image = tex.get_image()
 	if image:
 		rect.texture = ImageTexture.create_from_image(image)
 	layer.add_child(rect)

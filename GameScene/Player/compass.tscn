@@ -60,5 +60,8 @@ texture = ExtResource("3_tex")
 hframes = 5
 frame = 2
 
+[node name="MotionTilt" parent="." unique_id=501000030]
+bank_max_deg = 0.0
+
 [editable path="Ignite"]
 [editable path="Hurtbox"]

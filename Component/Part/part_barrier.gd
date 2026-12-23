@@ -87,10 +87,11 @@ func _update_shells() -> void:
 		child.scale = Vector2.ONE * maxf(r, 0.01)
 		var outer := layer == layers - 1
 		(child.material as ShaderMaterial).set_shader_parameter("flash", _flash if outer else _flash * 0.3)
-		# 張ってから SHOW_TIME 秒たったら消えていく。弾を受け止めたとき・剥がれるときだけ、一瞬また見える
+		# 張ってから SHOW_TIME 秒たったら消えていく。弾を受け止めたとき・剥がれるときだけ、一瞬また見える。
+		# 段階バリア("phase")は、壊せない部位だと一目で分かるよう、薄い六角の輪郭を少し残す
 		var fade := 1.0 - clampf((_age - SHOW_TIME) / FADE_TIME, 0.0, 1.0)
-		# 0 にすると描かれなくなる(パッと消える)ので、ほんの少し残す。弾を受け止めたときは、一瞬はっきり見える
-		child.modulate.a = maxf(maxf(fade * fade, _flash * 0.9), 0.002)
+		var min_alpha := 0.22 if role == "phase" else 0.002
+		child.modulate.a = maxf(maxf(fade * fade, _flash * 0.9), min_alpha)
 
 func _process(delta : float) -> void:
 	_t += delta

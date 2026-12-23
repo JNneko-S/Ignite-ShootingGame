@@ -16,7 +16,6 @@ graze_per_levels = Array[float]([8.0, 10.0, 12.0])
 
 [node name="StageRunner" parent="." index="2" unique_id=1973239994]
 stage = ExtResource("stage")
-debug_log = true
 
 [node name="Scroller" parent="." index="4" unique_id=944740712]
 process_mode = 4

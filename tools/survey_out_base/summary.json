@@ -1,0 +1,1989 @@
+{
+ "cells": {
+  "1_0": {
+   "stage": 1,
+   "diff": 0,
+   "duration": 383.8336458333125,
+   "hits": {
+    "0": 57,
+    "1": 39,
+    "2": 19,
+    "3": 10,
+    "4": 4,
+    "5": 1,
+    "6": 1,
+    "7": 0,
+    "8": 0
+   },
+   "bullets_avg": 37.20431083078214,
+   "bullets_peak": 253,
+   "free_avg": 0.94126806837015,
+   "tight_share": 0.0,
+   "still_danger": 0.3824908806670141,
+   "still_hits": 57,
+   "traps": 0,
+   "trap_rate": 0.0,
+   "walls": 0,
+   "need": 4,
+   "parts": {
+    "hit": 0.2986259991455894,
+    "bullets": 0.14881724332312857,
+    "narrow": 0.11746386325970004,
+    "still": 0.7649817613340282,
+    "trap": 0.0
+   },
+   "index": 30.333081111817123,
+   "cleared": true
+  },
+  "1_1": {
+   "stage": 1,
+   "diff": 1,
+   "duration": 357.743125000002,
+   "hits": {
+    "0": 76,
+    "1": 45,
+    "2": 23,
+    "3": 16,
+    "4": 5,
+    "5": 3,
+    "6": 0,
+    "7": 0,
+    "8": 0
+   },
+   "bullets_avg": 57.43081931325968,
+   "bullets_peak": 273,
+   "free_avg": 0.9189420641671159,
+   "tight_share": 3.362474781439139e-05,
+   "still_danger": 0.5191392978482446,
+   "still_hits": 76,
+   "traps": 0,
+   "trap_rate": 0.0,
+   "walls": 0,
+   "need": 4,
+   "parts": {
+    "hit": 0.36278084439804265,
+    "bullets": 0.22972327725303873,
+    "narrow": 0.16214949641358264,
+    "still": 1.0,
+    "trap": 0.0
+   },
+   "index": 39.386168640998726,
+   "cleared": true
+  },
+  "1_2": {
+   "stage": 1,
+   "diff": 2,
+   "duration": 355.6218541666725,
+   "hits": {
+    "0": 74,
+    "1": 50,
+    "2": 25,
+    "3": 16,
+    "4": 6,
+    "5": 2,
+    "6": 1,
+    "7": 0,
+    "8": 1
+   },
+   "bullets_avg": 81.98639892223511,
+   "bullets_peak": 407,
+   "free_avg": 0.9000740455185124,
+   "tight_share": 0.0004066280370031514,
+   "still_danger": 0.5644126357354393,
+   "still_hits": 74,
+   "traps": 0,
+   "trap_rate": 0.0,
+   "walls": 0,
+   "need": 5,
+   "parts": {
+    "hit": 0.3898605247727265,
+    "bullets": 0.32794559568894044,
+    "narrow": 0.20025853699997825,
+    "still": 1.0,
+    "trap": 0.0
+   },
+   "index": 42.569473042379094,
+   "cleared": true
+  },
+  "1_3": {
+   "stage": 1,
+   "diff": 3,
+   "duration": 369.12560416665997,
+   "hits": {
+    "0": 84,
+    "1": 73,
+    "2": 41,
+    "3": 23,
+    "4": 11,
+    "5": 4,
+    "6": 6,
+    "7": 0,
+    "8": 0
+   },
+   "bullets_avg": 116.51209496590873,
+   "bullets_peak": 469,
+   "free_avg": 0.8612306562871006,
+   "tight_share": 9.49667616334283e-05,
+   "still_danger": 0.7071627436092128,
+   "still_hits": 84,
+   "traps": 0,
+   "trap_rate": 0.0,
+   "walls": 0,
+   "need": 5,
+   "parts": {
+    "hit": 0.47977813922567125,
+    "bullets": 0.4660483798636349,
+    "narrow": 0.27763365418743224,
+    "still": 1.0,
+    "trap": 0.0
+   },
+   "index": 49.335633654601665,
+   "cleared": true
+  },
+  "2_0": {
+   "stage": 2,
+   "diff": 0,
+   "duration": 247.267250000091,
+   "hits": {
+    "0": 51,
+    "1": 26,
+    "2": 16,
+    "3": 8,
+    "4": 10,
+    "5": 8,
+    "6": 10,
+    "7": 8,
+    "8": 6
+   },
+   "bullets_avg": 17.08679783310896,
+   "bullets_peak": 519,
+   "free_avg": 0.9666262241187015,
+   "tight_share": 0.0,
+   "still_danger": 0.6957831325301205,
+   "still_hits": 51,
+   "traps": 11,
+   "trap_rate": 0.6678642968893849,
+   "walls": 0,
+   "need": 9,
+   "parts": {
+    "hit": 0.6260147371785568,
+    "bullets": 0.06834719133243584,
+    "narrow": 0.06674755176259706,
+    "still": 1.0,
+    "trap": 0.1113107161482308
+   },
+   "index": 45.38378186797027,
+   "cleared": true
+  },
+  "2_1": {
+   "stage": 2,
+   "diff": 1,
+   "duration": 246.712187500091,
+   "hits": {
+    "0": 49,
+    "1": 28,
+    "2": 23,
+    "3": 15,
+    "4": 11,
+    "5": 9,
+    "6": 9,
+    "7": 9,
+    "8": 8
+   },
+   "bullets_avg": 19.993576397912648,
+   "bullets_peak": 602,
+   "free_avg": 0.9452048831395804,
+   "tight_share": 0.008776386900087764,
+   "still_danger": 0.7426823940585409,
+   "still_hits": 49,
+   "traps": 16,
+   "trap_rate": 0.9264693375439254,
+   "walls": 0,
+   "need": 9,
+   "parts": {
+    "hit": 0.7034960937665707,
+    "bullets": 0.07997430559165059,
+    "narrow": 0.11836662062092697,
+    "still": 1.0,
+    "trap": 0.1544115562573209
+   },
+   "index": 49.733425840696476,
+   "cleared": false
+  },
+  "2_2": {
+   "stage": 2,
+   "diff": 2,
+   "duration": 246.59393750009,
+   "hits": {
+    "0": 52,
+    "1": 38,
+    "2": 21,
+    "3": 13,
+    "4": 10,
+    "5": 9,
+    "6": 7,
+    "7": 8,
+    "8": 7
+   },
+   "bullets_avg": 32.146166430024664,
+   "bullets_peak": 827,
+   "free_avg": 0.9394085480470366,
+   "tight_share": 0.001906032593157343,
+   "still_danger": 0.7717915024091109,
+   "still_hits": 52,
+   "traps": 12,
+   "trap_rate": 0.7307551322435762,
+   "walls": 0,
+   "need": 9,
+   "parts": {
+    "hit": 0.6609389208611509,
+    "bullets": 0.12858466572009866,
+    "narrow": 0.12308893649908424,
+    "still": 1.0,
+    "trap": 0.12179252204059604
+   },
+   "index": 48.741336166329404,
+   "cleared": true
+  },
+  "2_3": {
+   "stage": 2,
+   "diff": 3,
+   "duration": 387.44716666665204,
+   "hits": {
+    "0": 77,
+    "1": 58,
+    "2": 35,
+    "3": 25,
+    "4": 13,
+    "5": 12,
+    "6": 12,
+    "7": 16,
+    "8": 14
+   },
+   "bullets_avg": 55.796486268742655,
+   "bullets_peak": 467,
+   "free_avg": 0.9130978964993942,
+   "tight_share": 0.0014749262536873156,
+   "still_danger": 0.6467928793444476,
+   "still_hits": 77,
+   "traps": 0,
+   "trap_rate": 0.0,
+   "walls": 0,
+   "need": 9,
+   "parts": {
+    "hit": 0.6945203359461465,
+    "bullets": 0.2231859450749706,
+    "narrow": 0.17527913325489888,
+    "still": 1.0,
+    "trap": 0.0
+   },
+   "index": 51.16158359933767,
+   "cleared": true
+  },
+  "3_0": {
+   "stage": 3,
+   "diff": 0,
+   "duration": 483.2916874998905,
+   "hits": {
+    "0": 42,
+    "1": 59,
+    "2": 34,
+    "3": 18,
+    "4": 15,
+    "5": 6,
+    "6": 5,
+    "7": 6,
+    "8": 9
+   },
+   "bullets_avg": 46.09591159400299,
+   "bullets_peak": 267,
+   "free_avg": 0.9498276258010961,
+   "tight_share": 0.0,
+   "still_danger": 0.2858603937611864,
+   "still_hits": 42,
+   "traps": 0,
+   "trap_rate": 0.0,
+   "walls": 0,
+   "need": 5,
+   "parts": {
+    "hit": 0.4798589013605884,
+    "bullets": 0.18438364637601196,
+    "narrow": 0.10034474839780771,
+    "still": 0.5717207875223728,
+    "trap": 0.0
+   },
+   "index": 33.00212696166439,
+   "cleared": true
+  },
+  "3_1": {
+   "stage": 3,
+   "diff": 1,
+   "duration": 480.1149166665585,
+   "hits": {
+    "0": 68,
+    "1": 67,
+    "2": 35,
+    "3": 24,
+    "4": 17,
+    "5": 9,
+    "6": 12,
+    "7": 8,
+    "8": 12
+   },
+   "bullets_avg": 105.09208560017707,
+   "bullets_peak": 566,
+   "free_avg": 0.9252110172692959,
+   "tight_share": 4.8842434306925856e-05,
+   "still_danger": 0.4411095952705775,
+   "still_hits": 68,
+   "traps": 3,
+   "trap_rate": 0.09282475993896924,
+   "walls": 0,
+   "need": 7,
+   "parts": {
+    "hit": 0.5699149979762017,
+    "bullets": 0.4203683424007083,
+    "narrow": 0.14962680789571514,
+    "still": 0.882219190541155,
+    "trap": 0.015470793323161541
+   },
+   "index": 47.04417796714671,
+   "cleared": true
+  },
+  "3_2": {
+   "stage": 3,
+   "diff": 2,
+   "duration": 474.16124999990245,
+   "hits": {
+    "0": 70,
+    "1": 73,
+    "2": 55,
+    "3": 30,
+    "4": 22,
+    "5": 16,
+    "6": 15,
+    "7": 15,
+    "8": 12
+   },
+   "bullets_avg": 80.80586564119159,
+   "bullets_peak": 557,
+   "free_avg": 0.9250007703047742,
+   "tight_share": 0.0012308298254683307,
+   "still_danger": 0.4768725052829303,
+   "still_hits": 70,
+   "traps": 3,
+   "trap_rate": 0.09514357253192937,
+   "walls": 0,
+   "need": 9,
+   "parts": {
+    "hit": 0.6873674759957477,
+    "bullets": 0.32322346256476636,
+    "narrow": 0.15122928921591985,
+    "still": 0.9537450105658606,
+    "trap": 0.015857262088654896
+   },
+   "index": 51.16427221484481,
+   "cleared": true
+  },
+  "3_3": {
+   "stage": 3,
+   "diff": 3,
+   "duration": 719.401124999701,
+   "hits": {
+    "0": 155,
+    "1": 127,
+    "2": 88,
+    "3": 46,
+    "4": 41,
+    "5": 41,
+    "6": 18,
+    "7": 21,
+    "8": 33
+   },
+   "bullets_avg": 110.74723523539132,
+   "bullets_peak": 1112,
+   "free_avg": 0.8958895250488768,
+   "tight_share": 0.0018221574344023323,
+   "still_danger": 0.5976300875837197,
+   "still_hits": 155,
+   "traps": 31,
+   "trap_rate": 0.6247313333387154,
+   "walls": 0,
+   "need": 9,
+   "parts": {
+    "hit": 0.7594215681381988,
+    "bullets": 0.44298894094156527,
+    "narrow": 0.21004310733664883,
+    "still": 1.0,
+    "trap": 0.10412188888978591
+   },
+   "index": 58.466670034591274,
+   "cleared": true
+  },
+  "4_0": {
+   "stage": 4,
+   "diff": 0,
+   "duration": 691.470166666369,
+   "hits": {
+    "0": 156,
+    "1": 125,
+    "2": 73,
+    "3": 28,
+    "4": 13,
+    "5": 18,
+    "6": 9,
+    "7": 8,
+    "8": 7
+   },
+   "bullets_avg": 46.96136752508836,
+   "bullets_peak": 414,
+   "free_avg": 0.9239774846750662,
+   "tight_share": 1.592686384124102e-05,
+   "still_danger": 0.5774369124195943,
+   "still_hits": 156,
+   "traps": 7,
+   "trap_rate": 0.150957983406279,
+   "walls": 0,
+   "need": 6,
+   "parts": {
+    "hit": 0.4755776713136427,
+    "bullets": 0.18784547010035346,
+    "narrow": 0.15206095751370877,
+    "still": 1.0,
+    "trap": 0.0251596639010465
+   },
+   "index": 42.755716336767435,
+   "cleared": true
+  },
+  "4_1": {
+   "stage": 4,
+   "diff": 1,
+   "duration": 722.0213124996915,
+   "hits": {
+    "0": 166,
+    "1": 138,
+    "2": 94,
+    "3": 39,
+    "4": 25,
+    "5": 9,
+    "6": 9,
+    "7": 9,
+    "8": 7
+   },
+   "bullets_avg": 75.9182761931993,
+   "bullets_peak": 512,
+   "free_avg": 0.8990943880146627,
+   "tight_share": 0.00030942030106595296,
+   "still_danger": 0.6429428708593375,
+   "still_hits": 166,
+   "traps": 4,
+   "trap_rate": 0.08364372391446782,
+   "walls": 0,
+   "need": 5,
+   "parts": {
+    "hit": 0.5069921309470484,
+    "bullets": 0.30367310477279724,
+    "narrow": 0.2021206442717406,
+    "still": 1.0,
+    "trap": 0.013940620652411305
+   },
+   "index": 46.48164024669757,
+   "cleared": true
+  },
+  "4_2": {
+   "stage": 4,
+   "diff": 2,
+   "duration": 761.65616666631,
+   "hits": {
+    "0": 170,
+    "1": 138,
+    "2": 94,
+    "3": 27,
+    "4": 21,
+    "5": 21,
+    "6": 9,
+    "7": 11,
+    "8": 6
+   },
+   "bullets_avg": 73.69324255875046,
+   "bullets_peak": 546,
+   "free_avg": 0.8911204555920976,
+   "tight_share": 0.0018733608092918695,
+   "still_danger": 0.6966124829383298,
+   "still_hits": 170,
+   "traps": 3,
+   "trap_rate": 0.05951542376651462,
+   "walls": 0,
+   "need": 6,
+   "parts": {
+    "hit": 0.4881487946888082,
+    "bullets": 0.2947729702350018,
+    "narrow": 0.21963244962509662,
+    "still": 1.0,
+    "trap": 0.009919237294419103
+   },
+   "index": 45.99864373307943,
+   "cleared": true
+  },
+  "4_3": {
+   "stage": 4,
+   "diff": 3,
+   "duration": 913.9852499995466,
+   "hits": {
+    "0": 190,
+    "1": 172,
+    "2": 117,
+    "3": 63,
+    "4": 46,
+    "5": 28,
+    "6": 19,
+    "7": 19,
+    "8": 19
+   },
+   "bullets_avg": 98.10737342282704,
+   "bullets_peak": 571,
+   "free_avg": 0.8740988946967397,
+   "tight_share": 0.0022483482804531866,
+   "still_danger": 0.660377358490566,
+   "still_hits": 190,
+   "traps": 12,
+   "trap_rate": 0.19691524519433576,
+   "walls": 0,
+   "need": 9,
+   "parts": {
+    "hit": 0.6437528857761884,
+    "bullets": 0.39242949369130814,
+    "narrow": 0.2540505588869737,
+    "still": 1.0,
+    "trap": 0.032819207532389295
+   },
+   "index": 53.82699666059959,
+   "cleared": true
+  }
+ },
+ "overall": {
+  "0": {
+   "mean": 37.86485765949218,
+   "peak": 45.38378186797027
+  },
+  "1": {
+   "mean": 45.67015726130327,
+   "peak": 49.733425840696476
+  },
+  "2": {
+   "mean": 47.03572191887769,
+   "peak": 51.16427221484481
+  },
+  "3": {
+   "mean": 54.09779728257103,
+   "peak": 58.466670034591274
+  }
+ },
+ "overall_game": 46.167133530561046,
+ "spots": [
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 750,
+   "index": 64.37743239105338,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+2.3σ"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 7,
+   "hits_top": 0,
+   "bullets": 333.09354838709675,
+   "free": 0.6541994898491341
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 530,
+   "index": 63.18896000399832,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+2.2σ"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 7,
+   "hits_top": 2,
+   "bullets": 398.2560606060606,
+   "free": 0.6831935843346969
+  },
+  {
+   "stage": 3,
+   "diff": 2,
+   "t": 140,
+   "index": 63.15610501285548,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾",
+    "止まっていると必ず当たる密度",
+    "その面の平均+2.7σ"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 13,
+   "hits_top": 4,
+   "bullets": 199.37771345875544,
+   "free": 0.7721986021876184
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 760,
+   "index": 61.12417587221628,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+2.1σ"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 8,
+   "hits_top": 2,
+   "bullets": 263.0474308300395,
+   "free": 0.6497479521878816
+  },
+  {
+   "stage": 3,
+   "diff": 3,
+   "t": 700,
+   "index": 59.33941872375833,
+   "reasons": [
+    "その面の平均+2.3σ"
+   ],
+   "pats": [],
+   "boss": [
+    "blackswan_a"
+   ],
+   "hits_all": 5,
+   "hits_top": 1,
+   "bullets": 537.3070439360623,
+   "free": 0.6607223344538126
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 770,
+   "index": 58.83813441797808,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+1.9σ"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 9,
+   "hits_top": 1,
+   "bullets": 250.34442595673877,
+   "free": 0.7518566789206267
+  },
+  {
+   "stage": 3,
+   "diff": 1,
+   "t": 140,
+   "index": 58.50434012578864,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+2.8σ"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 6,
+   "hits_top": 1,
+   "bullets": 262.5015625,
+   "free": 0.694187944942716
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 790,
+   "index": 57.65615221249405,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+1.8σ"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 8,
+   "hits_top": 1,
+   "bullets": 327.8136439267887,
+   "free": 0.7292858498600627
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 740,
+   "index": 57.09059295291401,
+   "reasons": [
+    "その面の平均+1.8σ"
+   ],
+   "pats": [
+    "nucleo_core_boss/EnemyShooterComponent:na3_residue_washer"
+   ],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 6,
+   "hits_top": 0,
+   "bullets": 259.6516129032258,
+   "free": 0.6825034828133055
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 810,
+   "index": 56.88915112261144,
+   "reasons": [
+    "その面の平均+1.7σ"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 9,
+   "hits_top": 3,
+   "bullets": 349.28125,
+   "free": 0.7808962219347143
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 780,
+   "index": 56.76455468056918,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+1.7σ"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 7,
+   "hits_top": 1,
+   "bullets": 319.01363636363635,
+   "free": 0.7157348375488024
+  },
+  {
+   "stage": 1,
+   "diff": 3,
+   "t": 50,
+   "index": 56.6543973866533,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+2.0σ"
+   ],
+   "pats": [],
+   "boss": [
+    "midboss_big_enm"
+   ],
+   "hits_all": 6,
+   "hits_top": 1,
+   "bullets": 285.19354838709677,
+   "free": 0.6790792545228568
+  },
+  {
+   "stage": 2,
+   "diff": 2,
+   "t": 100,
+   "index": 55.46688556167057,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+1.9σ"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass_l"
+   ],
+   "hits_all": 10,
+   "hits_top": 3,
+   "bullets": 196.4593023255814,
+   "free": 0.840564628654258
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 540,
+   "index": 55.37296300626436,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+1.6σ"
+   ],
+   "pats": [],
+   "boss": [
+    "hazard_carrier"
+   ],
+   "hits_all": 7,
+   "hits_top": 2,
+   "bullets": 183.578125,
+   "free": 0.7784817015165466
+  },
+  {
+   "stage": 1,
+   "diff": 3,
+   "t": 320,
+   "index": 54.40565720926387,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+1.8σ"
+   ],
+   "pats": [
+    "BOSS_TANK/EnemyShooterComponent:a1_rampage"
+   ],
+   "boss": [
+    "BOSS_TANK"
+   ],
+   "hits_all": 8,
+   "hits_top": 1,
+   "bullets": 352.7483870967742,
+   "free": 0.8065252364350698
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 240,
+   "index": 54.028280622501676,
+   "reasons": [
+    "その面の平均+1.5σ"
+   ],
+   "pats": [
+    "tank_kai_boss/EnemyShooterComponent:a1_shell_bloom",
+    "tank_kai_boss/EnemyShooterComponent:s4_turncoat_diamond"
+   ],
+   "boss": [
+    "tank_kai_boss"
+   ],
+   "hits_all": 9,
+   "hits_top": 3,
+   "bullets": 132.03206997084547,
+   "free": 0.7396495910772282
+  },
+  {
+   "stage": 1,
+   "diff": 3,
+   "t": 310,
+   "index": 52.27363654229371,
+   "reasons": [
+    "その面の平均+1.6σ"
+   ],
+   "pats": [
+    "BOSS_TANK/EnemyShooterComponent:a1_rampage"
+   ],
+   "boss": [
+    "BOSS_TANK"
+   ],
+   "hits_all": 7,
+   "hits_top": 0,
+   "bullets": 351.76935483870966,
+   "free": 0.8233674197759904
+  },
+  {
+   "stage": 3,
+   "diff": 3,
+   "t": 780,
+   "index": 51.73975359477821,
+   "reasons": [
+    "その面の平均+1.8σ"
+   ],
+   "pats": [],
+   "boss": [
+    "blackswan_a"
+   ],
+   "hits_all": 1,
+   "hits_top": 1,
+   "bullets": 515.9611268939394,
+   "free": 0.6804644934638783
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 550,
+   "index": 51.17242833478581,
+   "reasons": [
+    "止まっていると必ず当たる密度"
+   ],
+   "pats": [],
+   "boss": [
+    "hazard_carrier"
+   ],
+   "hits_all": 9,
+   "hits_top": 3,
+   "bullets": 173.18125,
+   "free": 0.8085861666303544
+  },
+  {
+   "stage": 1,
+   "diff": 2,
+   "t": 60,
+   "index": 50.09698409232249,
+   "reasons": [
+    "その面の平均+2.2σ"
+   ],
+   "pats": [],
+   "boss": [
+    "midboss_big_swarm"
+   ],
+   "hits_all": 6,
+   "hits_top": 1,
+   "bullets": 185.21451612903226,
+   "free": 0.7487238309243881
+  },
+  {
+   "stage": 4,
+   "diff": 2,
+   "t": 590,
+   "index": 49.33368746333001,
+   "reasons": [
+    "その面の平均+1.9σ"
+   ],
+   "pats": [
+    "nucleo_core_boss/EnemyShooterComponent:fin_spider_web",
+    "nucleo_core_boss/EnemyShooterComponent:fin_hydra",
+    "nucleo_core_boss/EnemyShooterComponent:fin_residue_terraces"
+   ],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 5,
+   "hits_top": 0,
+   "bullets": 193.40483870967742,
+   "free": 0.7519072054376522
+  },
+  {
+   "stage": 3,
+   "diff": 0,
+   "t": 140,
+   "index": 49.06070070996526,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+3.0σ"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 4,
+   "hits_top": 0,
+   "bullets": 203.8640625,
+   "free": 0.7251119093342019
+  },
+  {
+   "stage": 4,
+   "diff": 1,
+   "t": 730,
+   "index": 48.647482575743446,
+   "reasons": [
+    "その面の平均+1.8σ"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 4,
+   "hits_top": 0,
+   "bullets": 295.5344892825002,
+   "free": 0.8046462689397472
+  },
+  {
+   "stage": 4,
+   "diff": 1,
+   "t": 720,
+   "index": 48.49207923274588,
+   "reasons": [
+    "その面の平均+1.8σ"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 5,
+   "hits_top": 0,
+   "bullets": 295.84561891515995,
+   "free": 0.8449896858480197
+  },
+  {
+   "stage": 2,
+   "diff": 1,
+   "t": 100,
+   "index": 48.3863482030365,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾",
+    "逃げ道なし 4 回",
+    "その面の平均+1.8σ"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass_l"
+   ],
+   "hits_all": 8,
+   "hits_top": 4,
+   "bullets": 71.0054794520548,
+   "free": 0.9385161807688363
+  },
+  {
+   "stage": 1,
+   "diff": 1,
+   "t": 60,
+   "index": 48.31310423941953,
+   "reasons": [
+    "止まっていると必ず当たる密度",
+    "その面の平均+2.6σ"
+   ],
+   "pats": [],
+   "boss": [
+    "midboss_big_swarm"
+   ],
+   "hits_all": 5,
+   "hits_top": 0,
+   "bullets": 152.1671875,
+   "free": 0.7032735011490555
+  },
+  {
+   "stage": 4,
+   "diff": 1,
+   "t": 750,
+   "index": 48.268054036982676,
+   "reasons": [
+    "その面の平均+1.8σ"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 4,
+   "hits_top": 0,
+   "bullets": 235.2671875,
+   "free": 0.7920327636587664
+  },
+  {
+   "stage": 3,
+   "diff": 2,
+   "t": 420,
+   "index": 48.14977399662595,
+   "reasons": [
+    "その面の平均+1.5σ"
+   ],
+   "pats": [
+    "blackswan_kai_parts/EnemyShooterComponent:5wayShot"
+   ],
+   "boss": [
+    "blackswan_kai_parts"
+   ],
+   "hits_all": 6,
+   "hits_top": 1,
+   "bullets": 325.15640599001665,
+   "free": 0.8900056500843513
+  },
+  {
+   "stage": 3,
+   "diff": 3,
+   "t": 720,
+   "index": 48.06769241482871,
+   "reasons": [
+    "その面の平均+1.5σ"
+   ],
+   "pats": [],
+   "boss": [
+    "blackswan_a"
+   ],
+   "hits_all": 6,
+   "hits_top": 2,
+   "bullets": 79.82058414464534,
+   "free": 0.8051264959749606
+  },
+  {
+   "stage": 2,
+   "diff": 3,
+   "t": 200,
+   "index": 47.71387082116985,
+   "reasons": [
+    "その面の平均+1.9σ"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 9,
+   "hits_top": 3,
+   "bullets": 133.7635605006954,
+   "free": 0.8359235702217968
+  },
+  {
+   "stage": 3,
+   "diff": 3,
+   "t": 670,
+   "index": 47.456065057090115,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾",
+    "逃げ道なし 4 回"
+   ],
+   "pats": [],
+   "boss": [
+    "blackswan_a"
+   ],
+   "hits_all": 9,
+   "hits_top": 4,
+   "bullets": 301.78859527121,
+   "free": 0.8404584393658431
+  },
+  {
+   "stage": 4,
+   "diff": 2,
+   "t": 670,
+   "index": 47.423380651335364,
+   "reasons": [
+    "その面の平均+1.7σ"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 5,
+   "hits_top": 1,
+   "bullets": 172.984375,
+   "free": 0.7709069166524228
+  },
+  {
+   "stage": 3,
+   "diff": 2,
+   "t": 130,
+   "index": 47.38995830964448,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 11,
+   "hits_top": 4,
+   "bullets": 88.90271816881258,
+   "free": 0.9121467861787736
+  },
+  {
+   "stage": 1,
+   "diff": 2,
+   "t": 50,
+   "index": 47.140972592424596,
+   "reasons": [
+    "その面の平均+1.9σ"
+   ],
+   "pats": [],
+   "boss": [
+    "midboss_big_swarm"
+   ],
+   "hits_all": 4,
+   "hits_top": 0,
+   "bullets": 203.48447204968943,
+   "free": 0.7736746787612617
+  },
+  {
+   "stage": 3,
+   "diff": 3,
+   "t": 200,
+   "index": 46.913014179008684,
+   "reasons": [
+    "上級〜超人が10秒で 5 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "black_swans",
+    "hazard_carrier"
+   ],
+   "hits_all": 14,
+   "hits_top": 5,
+   "bullets": 42.91933240611961,
+   "free": 0.901970310800629
+  },
+  {
+   "stage": 4,
+   "diff": 2,
+   "t": 570,
+   "index": 46.88012406889692,
+   "reasons": [
+    "その面の平均+1.6σ"
+   ],
+   "pats": [
+    "nucleo_core_boss/EnemyShooterComponent:ex_h_footprint"
+   ],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 4,
+   "hits_top": 2,
+   "bullets": 210.25645161290322,
+   "free": 0.7727915902622804
+  },
+  {
+   "stage": 4,
+   "diff": 1,
+   "t": 740,
+   "index": 46.77650742035571,
+   "reasons": [
+    "その面の平均+1.6σ"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 2,
+   "hits_top": 0,
+   "bullets": 274.37700491643164,
+   "free": 0.7785039811577739
+  },
+  {
+   "stage": 1,
+   "diff": 3,
+   "t": 330,
+   "index": 46.526668250812634,
+   "reasons": [
+    "止まっていると必ず当たる密度"
+   ],
+   "pats": [],
+   "boss": [
+    "BOSS_TANK"
+   ],
+   "hits_all": 3,
+   "hits_top": 0,
+   "bullets": 343.11480865224627,
+   "free": 0.8212082937296842
+  },
+  {
+   "stage": 4,
+   "diff": 2,
+   "t": 680,
+   "index": 45.891352324811535,
+   "reasons": [
+    "止まっていると必ず当たる密度"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 7,
+   "hits_top": 0,
+   "bullets": 154.4121212121212,
+   "free": 0.8406428170422279
+  },
+  {
+   "stage": 1,
+   "diff": 3,
+   "t": 340,
+   "index": 45.32137054142276,
+   "reasons": [
+    "止まっていると必ず当たる密度"
+   ],
+   "pats": [],
+   "boss": [
+    "BOSS_TANK"
+   ],
+   "hits_all": 3,
+   "hits_top": 0,
+   "bullets": 279.20179948586116,
+   "free": 0.8513407364644311
+  },
+  {
+   "stage": 2,
+   "diff": 3,
+   "t": 150,
+   "index": 45.26941625760138,
+   "reasons": [
+    "その面の平均+1.6σ"
+   ],
+   "pats": [
+    "train_express/Gun_m_top:a2_split_aim",
+    "train_express/Gun_m_top:a2_shotgun_accel"
+   ],
+   "boss": [
+    "train_express"
+   ],
+   "hits_all": 4,
+   "hits_top": 0,
+   "bullets": 111.11451612903225,
+   "free": 0.7001814657927298
+  },
+  {
+   "stage": 2,
+   "diff": 0,
+   "t": 100,
+   "index": 44.610819224184525,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass_l"
+   ],
+   "hits_all": 9,
+   "hits_top": 4,
+   "bullets": 60.91511936339523,
+   "free": 0.9292271984404796
+  },
+  {
+   "stage": 2,
+   "diff": 1,
+   "t": 220,
+   "index": 44.51441116097685,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾",
+    "逃げ道なし 6 回"
+   ],
+   "pats": [],
+   "boss": [
+    "train_limited_carry"
+   ],
+   "hits_all": 8,
+   "hits_top": 4,
+   "bullets": 17.066666666666666,
+   "free": 0.9544063876422455
+  },
+  {
+   "stage": 2,
+   "diff": 1,
+   "t": 20,
+   "index": 44.48383124664208,
+   "reasons": [
+    "上級〜超人が10秒で 5 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass"
+   ],
+   "hits_all": 13,
+   "hits_top": 5,
+   "bullets": 1.0294840294840295,
+   "free": 0.9884067782115072
+  },
+  {
+   "stage": 4,
+   "diff": 2,
+   "t": 760,
+   "index": 44.18878486869332,
+   "reasons": [
+    "止まっていると必ず当たる密度"
+   ],
+   "pats": [],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 3,
+   "hits_top": 0,
+   "bullets": 196.3518776077886,
+   "free": 0.8166759060646123
+  },
+  {
+   "stage": 2,
+   "diff": 3,
+   "t": 210,
+   "index": 44.00983409561853,
+   "reasons": [
+    "上級〜超人が10秒で 7 回被弾",
+    "超人でも 2 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "hazard_carrier"
+   ],
+   "hits_all": 11,
+   "hits_top": 7,
+   "bullets": 84.67811158798283,
+   "free": 0.9278129816581777
+  },
+  {
+   "stage": 3,
+   "diff": 3,
+   "t": 20,
+   "index": 43.90385666107621,
+   "reasons": [
+    "上級〜超人が10秒で 6 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "hazard_carrier"
+   ],
+   "hits_all": 12,
+   "hits_top": 6,
+   "bullets": 33.5007072135785,
+   "free": 0.9526546442934625
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 890,
+   "index": 43.90216206725047,
+   "reasons": [
+    "上級〜超人が10秒で 6 回被弾"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 13,
+   "hits_top": 6,
+   "bullets": 27.50771208226221,
+   "free": 0.9176658497754648
+  },
+  {
+   "stage": 2,
+   "diff": 0,
+   "t": 80,
+   "index": 43.81320784428682,
+   "reasons": [
+    "上級〜超人が10秒で 6 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass_l"
+   ],
+   "hits_all": 12,
+   "hits_top": 6,
+   "bullets": 9.216916780354707,
+   "free": 0.9809951790633614
+  },
+  {
+   "stage": 2,
+   "diff": 2,
+   "t": 80,
+   "index": 43.484376337975725,
+   "reasons": [
+    "上級〜超人が10秒で 5 回被弾",
+    "超人でも 2 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass_l"
+   ],
+   "hits_all": 12,
+   "hits_top": 5,
+   "bullets": 5.623748211731044,
+   "free": 0.9838262138682036
+  },
+  {
+   "stage": 4,
+   "diff": 2,
+   "t": 650,
+   "index": 42.55746664755247,
+   "reasons": [
+    "止まっていると必ず当たる密度"
+   ],
+   "pats": [
+    "nucleo_core_boss/EnemyShooterComponent:fin_web_hydra"
+   ],
+   "boss": [
+    "nucleo_core_boss"
+   ],
+   "hits_all": 2,
+   "hits_top": 0,
+   "bullets": 228.9450915141431,
+   "free": 0.8523976377490696
+  },
+  {
+   "stage": 2,
+   "diff": 3,
+   "t": 140,
+   "index": 42.443646423992604,
+   "reasons": [
+    "上級〜超人が10秒で 6 回被弾"
+   ],
+   "pats": [
+    "train_express/Gun_m_top:a2_gate_wall"
+   ],
+   "boss": [
+    "train_express"
+   ],
+   "hits_all": 14,
+   "hits_top": 6,
+   "bullets": 44.213662790697676,
+   "free": 0.853921781657537
+  },
+  {
+   "stage": 2,
+   "diff": 3,
+   "t": 110,
+   "index": 42.36990486460807,
+   "reasons": [
+    "上級〜超人が10秒で 7 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "hazard_carrier"
+   ],
+   "hits_all": 13,
+   "hits_top": 7,
+   "bullets": 31.947214076246333,
+   "free": 0.9626315328325012
+  },
+  {
+   "stage": 1,
+   "diff": 0,
+   "t": 50,
+   "index": 41.918101298078646,
+   "reasons": [
+    "止まっていると必ず当たる密度"
+   ],
+   "pats": [],
+   "boss": [
+    "midboss_big_swarm"
+   ],
+   "hits_all": 3,
+   "hits_top": 0,
+   "bullets": 156.2640625,
+   "free": 0.7958185612980339
+  },
+  {
+   "stage": 2,
+   "diff": 3,
+   "t": 100,
+   "index": 41.86190817936637,
+   "reasons": [
+    "上級〜超人が10秒で 6 回被弾",
+    "超人でも 2 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "hazard_carrier"
+   ],
+   "hits_all": 13,
+   "hits_top": 6,
+   "bullets": 11.419137466307278,
+   "free": 0.9445393350486351
+  },
+  {
+   "stage": 2,
+   "diff": 1,
+   "t": 140,
+   "index": 41.284539820832144,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_limited_carry"
+   ],
+   "hits_all": 10,
+   "hits_top": 4,
+   "bullets": 51.55354659248957,
+   "free": 0.909800157701264
+  },
+  {
+   "stage": 2,
+   "diff": 0,
+   "t": 20,
+   "index": 41.22773607857301,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass"
+   ],
+   "hits_all": 11,
+   "hits_top": 4,
+   "bullets": 0.017467248908296942,
+   "free": 0.9953744655757039
+  },
+  {
+   "stage": 2,
+   "diff": 2,
+   "t": 20,
+   "index": 40.88023408223028,
+   "reasons": [
+    "上級〜超人が10秒で 6 回被弾",
+    "超人でも 2 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass"
+   ],
+   "hits_all": 12,
+   "hits_top": 6,
+   "bullets": 1.1188630490956073,
+   "free": 0.9796724425178864
+  },
+  {
+   "stage": 2,
+   "diff": 1,
+   "t": 80,
+   "index": 39.92254188589099,
+   "reasons": [
+    "上級〜超人が10秒で 5 回被弾",
+    "超人でも 2 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass_l"
+   ],
+   "hits_all": 13,
+   "hits_top": 5,
+   "bullets": 4.551374819102749,
+   "free": 0.9827218484147126
+  },
+  {
+   "stage": 2,
+   "diff": 2,
+   "t": 60,
+   "index": 39.716907178305526,
+   "reasons": [
+    "止まっていると必ず当たる密度"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 3,
+   "hits_top": 0,
+   "bullets": 164.71363636363637,
+   "free": 0.8646775094989019
+  },
+  {
+   "stage": 2,
+   "diff": 3,
+   "t": 240,
+   "index": 39.559377355889865,
+   "reasons": [
+    "上級〜超人が10秒で 8 回被弾",
+    "超人でも 2 回被弾"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 16,
+   "hits_top": 8,
+   "bullets": 18.905759162303664,
+   "free": 0.9227075381795422
+  },
+  {
+   "stage": 4,
+   "diff": 0,
+   "t": 360,
+   "index": 39.32003202401406,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [
+    "blood_swan/EnemyShooterComponent:bsx_crossfire_e",
+    "blood_swan/EnemyShooterComponent:bsx_rampage_e",
+    "blood_swan/EnemyShooterComponent:bsx_bloodlet_e"
+   ],
+   "boss": [
+    "blood_swan"
+   ],
+   "hits_all": 7,
+   "hits_top": 4,
+   "bullets": 39.21279554937413,
+   "free": 0.9375082075385244
+  },
+  {
+   "stage": 3,
+   "diff": 3,
+   "t": 80,
+   "index": 37.92955272239305,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "black_swans"
+   ],
+   "hits_all": 11,
+   "hits_top": 4,
+   "bullets": 32.014084507042256,
+   "free": 0.9131951093880224
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 900,
+   "index": 37.6770478970893,
+   "reasons": [
+    "上級〜超人が10秒で 5 回被弾",
+    "超人でも 2 回被弾"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 11,
+   "hits_top": 5,
+   "bullets": 0.06901217861975643,
+   "free": 0.9592189875073638
+  },
+  {
+   "stage": 3,
+   "diff": 3,
+   "t": 240,
+   "index": 37.29658644868361,
+   "reasons": [
+    "超人でも 2 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "black_swans"
+   ],
+   "hits_all": 6,
+   "hits_top": 3,
+   "bullets": 60.24516129032258,
+   "free": 0.8767030807183936
+  },
+  {
+   "stage": 2,
+   "diff": 2,
+   "t": 40,
+   "index": 36.78352355535323,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass"
+   ],
+   "hits_all": 8,
+   "hits_top": 4,
+   "bullets": 6.759316770186335,
+   "free": 0.888342274541679
+  },
+  {
+   "stage": 3,
+   "diff": 2,
+   "t": 190,
+   "index": 36.68579376152291,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "black_swans"
+   ],
+   "hits_all": 10,
+   "hits_top": 4,
+   "bullets": 26.006060606060608,
+   "free": 0.9095245032812747
+  },
+  {
+   "stage": 3,
+   "diff": 3,
+   "t": 330,
+   "index": 35.768760839646475,
+   "reasons": [
+    "超人でも 2 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "black_swans"
+   ],
+   "hits_all": 7,
+   "hits_top": 2,
+   "bullets": 39.64677419354839,
+   "free": 0.920459473632494
+  },
+  {
+   "stage": 2,
+   "diff": 2,
+   "t": 230,
+   "index": 35.680860097636106,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_limited_carry"
+   ],
+   "hits_all": 9,
+   "hits_top": 4,
+   "bullets": 23.316666666666666,
+   "free": 0.9644995501906761
+  },
+  {
+   "stage": 3,
+   "diff": 3,
+   "t": 1080,
+   "index": 35.0,
+   "reasons": [
+    "止まっていると必ず当たる密度"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 0,
+   "hits_top": 0,
+   "bullets": 934.8376184032477,
+   "free": 1.0
+  },
+  {
+   "stage": 3,
+   "diff": 3,
+   "t": 1130,
+   "index": 35.0,
+   "reasons": [
+    "止まっていると必ず当たる密度"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 0,
+   "hits_top": 0,
+   "bullets": 571.9242219215156,
+   "free": 1.0
+  },
+  {
+   "stage": 2,
+   "diff": 0,
+   "t": 10,
+   "index": 34.67874810479476,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass"
+   ],
+   "hits_all": 6,
+   "hits_top": 4,
+   "bullets": 4.152694610778443,
+   "free": 0.9830103392962988
+  },
+  {
+   "stage": 4,
+   "diff": 3,
+   "t": 400,
+   "index": 34.2807731825943,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [
+    "blood_swan/EnemyShooterComponent:bsx_firework_a"
+   ],
+   "boss": [
+    "blood_swan"
+   ],
+   "hits_all": 7,
+   "hits_top": 4,
+   "bullets": 53.06322795341098,
+   "free": 0.9777838456985922
+  },
+  {
+   "stage": 2,
+   "diff": 1,
+   "t": 40,
+   "index": 33.75065264533323,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass"
+   ],
+   "hits_all": 8,
+   "hits_top": 4,
+   "bullets": 0.0,
+   "free": 0.9479003505333359
+  },
+  {
+   "stage": 4,
+   "diff": 2,
+   "t": 380,
+   "index": 33.66155307196631,
+   "reasons": [
+    "上級〜超人が10秒で 5 回被弾"
+   ],
+   "pats": [
+    "blood_swan/EnemyShooterComponent:bsx_bloodlet_h",
+    "blood_swan/EnemyShooterComponent:bsx_crossfire_h"
+   ],
+   "boss": [
+    "blood_swan"
+   ],
+   "hits_all": 9,
+   "hits_top": 5,
+   "bullets": 21.3875,
+   "free": 0.9550310595644786
+  },
+  {
+   "stage": 4,
+   "diff": 0,
+   "t": 290,
+   "index": 33.113494525553435,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [
+    "blood_swan/EnemyShooterComponent:bsx_bloodlet_e"
+   ],
+   "boss": [
+    "blood_swan"
+   ],
+   "hits_all": 9,
+   "hits_top": 4,
+   "bullets": 18.237936772046588,
+   "free": 0.9744530526575319
+  },
+  {
+   "stage": 3,
+   "diff": 1,
+   "t": 370,
+   "index": 30.947811240060457,
+   "reasons": [
+    "超人でも 2 回被弾"
+   ],
+   "pats": [
+    "blackswan_kai_parts/EnemyShooterComponent:AimedShotgunReverse",
+    "blackswan_kai_parts/EnemyShooterComponent:5wayShot"
+   ],
+   "boss": [
+    "blackswan_kai_parts"
+   ],
+   "hits_all": 7,
+   "hits_top": 3,
+   "bullets": 40.4671875,
+   "free": 0.9672138335818219
+  },
+  {
+   "stage": 3,
+   "diff": 2,
+   "t": 80,
+   "index": 30.07969983077451,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "black_swans"
+   ],
+   "hits_all": 9,
+   "hits_top": 4,
+   "bullets": 18.975683890577507,
+   "free": 0.9422583677288412
+  },
+  {
+   "stage": 2,
+   "diff": 3,
+   "t": 400,
+   "index": 29.866711772665766,
+   "reasons": [
+    "止まっていると必ず当たる密度"
+   ],
+   "pats": [],
+   "boss": [],
+   "hits_all": 0,
+   "hits_top": 0,
+   "bullets": 164.4451962110961,
+   "free": 1.0
+  },
+  {
+   "stage": 2,
+   "diff": 0,
+   "t": 30,
+   "index": 29.53893906411046,
+   "reasons": [
+    "上級〜超人が10秒で 4 回被弾"
+   ],
+   "pats": [],
+   "boss": [
+    "train_laser_pass"
+   ],
+   "hits_all": 6,
+   "hits_top": 4,
+   "bullets": 1.8214285714285714,
+   "free": 0.9830086662543813
+  }
+ ],
+ "checks": [
+  "ステージ2: HARD(49) が NORMAL(50) より易しい",
+  "ステージ4: HARD(46) が NORMAL(46) より易しい",
+  "EASY: ステージ3(33) がステージ2(45) より易しい",
+  "HARD: ステージ4(46) がステージ3(51) より易しい",
+  "ANOTHER: ステージ4(54) がステージ3(58) より易しい"
+ ]
+}

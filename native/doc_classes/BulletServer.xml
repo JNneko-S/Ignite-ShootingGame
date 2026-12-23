@@ -27,6 +27,12 @@
 				いま飛んでいる弾の数を返します(全部の種類の合計)。
 			</description>
 		</method>
+		<method name="get_positions" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<description>
+				飛んでいる弾の位置を全部返します。自機の近くに弾がどれだけあるかを調べる部品(ピンチの表示など)が使います。
+			</description>
+		</method>
 		<method name="register_type">
 			<return type="int" />
 			<param index="0" name="texture" type="Texture2D" />
@@ -54,6 +60,20 @@
 				グレイズになる距離(ピクセル)を変えます。自機のグレイズ判定の半径が変わるゲーム(低速移動や難易度で変わる)では、その半径に合わせて毎フレーム呼んでください。最初は 18 です。
 			</description>
 		</method>
+		<method name="set_hit_active">
+			<return type="void" />
+			<param index="0" name="active" type="bool" />
+			<description>
+				自機との当たり判定([signal player_hit])を取る/取らないを切り替えます。[code]false[/code] のあいだは、自機と重なっても弾を消さずに素通りさせます(無敵中・死亡中・イグナイト中に使います)。最初は [code]true[/code] です。
+			</description>
+		</method>
+		<method name="set_launch_easing">
+			<return type="void" />
+			<param index="0" name="enabled" type="bool" />
+			<description>
+				撃ち出した直後に、弾が勢いよく飛び出す動きをするかを決めます。[code]true[/code] のときは、出てすぐは 1.7 倍の速さで、0.25 秒かけて普通の速さに落ち着きます(弾幕が「バッ」と広がります)。最初は [code]true[/code] です。
+			</description>
+		</method>
 		<method name="set_player_position">
 			<return type="void" />
 			<param index="0" name="position" type="Vector2" />
@@ -79,7 +99,10 @@
 			<return type="void" />
 			<param index="0" name="rect" type="Rect2" />
 			<description>
-				画面に見えている範囲を教えます。[method set_reveal_grace] が、弾がいつ画面に入ったかを知るのに使います。教えるまでは、全部の弾が見えている扱いです。
+				画面に見えている範囲を教えます(カメラが動くなら、毎フレーム教えてください)。次の2つに使われます。
+				- 弾が画面から出たら消す(絵が完全に出てから消えるので、端で急に消えません)。画面の外で生まれて、画面から 700px 離れた弾も消えます。
+				- [method set_reveal_grace] が、弾がいつ画面に入ったかを知る。
+				教えるまでは、全部の弾が見えている扱いで、弾は決まった四角(-16, -16 から 368 x 480)を出ると消えます。
 			</description>
 		</method>
 		<method name="spawn">
@@ -87,9 +110,18 @@
 			<param index="0" name="position" type="Vector2" />
 			<param index="1" name="velocity" type="Vector2" />
 			<param index="2" name="type" type="int" />
+			<param index="3" name="source_id" type="int" default="0" />
 			<description>
 				弾を1発出します。[param position] は出す位置、[param velocity] は1秒あたりに進む量です。[param type] は [method register_type] が返した番号です。
+				絵は上向きが基準で、進む向き([param velocity] の向き)に合わせて回って描かれます(速さ 0 の弾は回りません)。
 				同時に出せる数(5000発)を超えたときと、登録されていない種類のときは、何も出ません。
+				[param source_id] は撃った敵の instance id です(0 なら覚えません)。倒した敵の弾を焼くときに、ノードの弾へ引き継がれます。
+			</description>
+		</method>
+		<method name="take_all">
+			<return type="Array" />
+			<description>
+				飛んでいる弾を全部取り出して、サーバーからは消します。弾1発ごとの [Dictionary] の配列で、キーは [code]position[/code]([Vector2])、[code]velocity[/code]([Vector2])、[code]type[/code]([int]。[method register_type] の番号)、[code]age[/code]([float]。生まれてからの秒数)、[code]grazed[/code]([bool]。グレイズ済みか)、[code]source_id[/code]([int]。撃った敵の instance id)です。弾を別のもの(ノードの弾など)に変身させるときに使います。
 			</description>
 		</method>
 	</methods>

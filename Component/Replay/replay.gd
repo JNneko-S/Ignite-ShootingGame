@@ -297,7 +297,7 @@ func _check_values(frame : int) -> PackedInt64Array:
 			var p := (node as Node2D).global_position
 			enemies += roundi(p.x * 10.0) * 7 + roundi(p.y * 10.0) * 13
 	return PackedInt64Array([frame, _last_score, _last_kills, roundi(pos.x * 100.0), roundi(pos.y * 100.0),
-		tree.get_node_count_in_group(&"enemy_bullet"), enemies])
+		BulletServerHost.count_in(tree), enemies])
 
 func _close_segment() -> void:
 	if mode != Mode.RECORDING or _segment < 0:

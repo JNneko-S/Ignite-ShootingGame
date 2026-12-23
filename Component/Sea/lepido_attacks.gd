@@ -59,6 +59,7 @@ var _running : bool = false
 var _big_next : bool = false
 
 func _ready() -> void:
+	BulletServerHost.require_nodes(get_tree()) # 弾に触る仕掛けがいつも動くので、C++ の弾にしない
 	_enemy = get_parent() as Enemy
 	if _enemy == null:
 		return

@@ -86,4 +86,9 @@ func _danger() -> bool:
 			count += 1
 			if count > danger_bullets:
 				return true
+	for at in BulletServerHost.positions_in(get_tree()): # C++ の弾
+		if at.distance_squared_to(player.global_position) <= r2:
+			count += 1
+			if count > danger_bullets:
+				return true
 	return false

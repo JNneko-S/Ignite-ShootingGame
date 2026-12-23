@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Texture2D" uid="uid://xi2hkm5aebav" path="res://Assets/Full Shmup Asset Pack/New Massive Ship Boss/Boss_Strip8.png" id="body_tex"]
+[ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
+[ext_resource type="Script" path="res://Component/Boss/cave_gear_bits.gd" id="gear"]
+[ext_resource type="Texture2D" uid="uid://dgpqd35yvg5js" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/pp_1.png" id="bit_tex"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Cave/cv_gear_main.tres" id="gear_main"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Cave/cv_gear_needle.tres" id="gear_needle"]
+
+[sub_resource type="RectangleShape2D" id="body_shape"]
+size = Vector2(250, 120)
+
+[node name="CaveTrialBoss" instance=ExtResource("base")]
+pattern = null
+
+[node name="Sprite2D" parent="." index="0"]
+visible = false
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+position = Vector2(0, -10)
+shape = SubResource("body_shape")
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 1000000
+hp = 1000000
+
+[node name="Body" type="Sprite2D" parent="." index="9"]
+z_index = 1
+texture_filter = 1
+texture = ExtResource("body_tex")
+flip_h = true
+flip_v = true
+hframes = 8
+
+[node name="TextureCycle" type="Node" parent="Body" index="0"]
+script = ExtResource("cycle")
+
+[node name="GearBits" type="Node2D" parent="." index="10" node_paths=PackedStringArray("main_shooter")]
+z_index = 1
+script = ExtResource("gear")
+main_shooter = NodePath("../EnemyShooterComponent")
+main_pattern = ExtResource("gear_main")
+bit_pattern = ExtResource("gear_needle")
+bit_texture = ExtResource("bit_tex")

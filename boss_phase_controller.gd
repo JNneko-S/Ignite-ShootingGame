@@ -312,7 +312,7 @@ func _interlude(phase : BossPhase) -> void:
 	_set_boss_silent(true)
 	# 残っている弾が抜けるのを、少しだけ待つ(雑魚と弾幕を重ねない)
 	var waited := 0.0
-	while waited < 2.5 and get_tree().get_nodes_in_group("enemy_bullet").size() > 12:
+	while waited < 2.5 and BulletServerHost.count_in(get_tree()) > 12:
 		await get_tree().create_timer(0.1, false).timeout
 		waited += 0.1
 		if not _interlude_alive(index):

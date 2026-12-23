@@ -218,6 +218,8 @@ func _enter_tree() -> void:
 			DifficultyTuning.level += 1
 	# 隠し難易度 ANOTHER: 弾幕は HARD を元に、ハザードランクで強くなる
 	HazardRank.active = RunConfig.has_selection and RunConfig.difficulty == RunConfig.ANOTHER
+	# ステージ×難易度の調整(難易度調査でそろえた指数)。二周目は対象外
+	DifficultyTuning.set_stage_calib(scene_file_path.get_file().get_basename(), DifficultyTuning.chosen(), RunConfig.loop >= 2)
 	# プラクティス: ステージは最後まで進んでもクリアにしない。ミッションを進める部品(PracticeDirector)を置く
 	if _PracticeRun.active and runner:
 		runner.auto_finish = false
@@ -261,6 +263,9 @@ func _swap_player_ship() -> void:
 	fresh.owner = self
 	player = fresh
 
+## C++ の弾の入れ物(BulletServer を持つ)
+var _bullet_host : BulletServerHost
+
 func _ready() -> void:
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as Player
@@ -300,6 +305,13 @@ func _ready() -> void:
 		return
 	# イグナイトのレベルが見て分かるオーラ(Lv0 では出ない)
 	IgniteLevelAura.attach(player, ignite)
+	# C++ の弾(BulletServer)の入れ物を置いて、自機につなぐ
+	if BulletServerHost.enabled: # スイッチが OFF のときは、ホストを作らない(ノードを足すだけでも、物理の順番が変わるため)
+		_bullet_host = BulletServerHost.new()
+		add_child(_bullet_host)
+		player.connect_bullet_server(_bullet_host.server)
+		if score_system:
+			_bullet_host.server.grazed.connect(func(at : Vector2, _density : int) -> void: score_system.add_points(score_system.graze_points, at))
 
 	player.graze_radius_scale = _by_difficulty(graze_radius_scales)
 	player.graze_hit.connect(_on_player_graze_hit)
@@ -515,6 +527,7 @@ func _on_player_respawned() -> void:
 			pass
 	# 復活の瞬間に残っている敵弾を消して、しばらく撃たせない
 	get_tree().call_group("enemy_bullet", "queue_free")
+	BulletServerHost.clear_in(get_tree())
 	EnemyShooter.hold_fire(respawn_ceasefire_time)
 
 ## イグナイトのレベル(体力)が to_level より低ければ、to_level まで戻す(回復アイテム)。戻したら true
@@ -569,6 +582,11 @@ func _play_ignite_sound(stream : AudioStream, pitch : float, volume_db : float) 
 func _on_ignite_requested(full : bool) -> void:
 	if player.ignite_blocked():
 		return # 演出中は使えない
+	# 発動できてもできなくても、先に C++ の弾をノードの弾にする(できなければ0.5秒後に戻る。発動すればずっとノードの弾)
+	var bullet_host := BulletServerHost.find(get_tree())
+	if bullet_host:
+		bullet_host.set_nodes_only(true)
+		bullet_host.set_nodes_only(false)
 	if player.is_igniting or ignite.level < 1:
 		if debug_ignite:
 			print("[Ignite] 発動できません: 発動中=%s / レベル=%d" % [player.is_igniting, ignite.level])
@@ -730,6 +748,7 @@ func cancel_bullets_of(enemy : Enemy) -> void:
 	var id := enemy.get_instance_id()
 	var from := enemy.global_position
 	var level := _max_levels if _max_levels > 0 else 1
+	BulletServerHost.hatch_all_in(get_tree()) # C++ の弾も、撃った敵がわかるまま、ノードの弾にして焼く
 	for node in get_tree().get_nodes_in_group("enemy_bullet"):
 		var bullet := node as EnemyBullet
 		if bullet == null or bullet.source_id != id or not bullet.is_normal():

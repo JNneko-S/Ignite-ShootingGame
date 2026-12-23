@@ -68,7 +68,7 @@ func _extinguish(out : float) -> void:
 	dust.emitting = false
 	dust.one_shot = true
 	dust.explosiveness = 0.55
-	dust.amount = 22
+	dust.amount = maxi(6, roundi(22.0 * MirrorFx.light_scale())) # 光の出どころが多いほど、粉を減らす(眩しさ対策)
 	dust.lifetime = out * 1.2
 	dust.local_coords = false
 	dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
@@ -132,7 +132,7 @@ func _scatter_embers() -> void:
 	embers.emitting = false
 	embers.one_shot = true
 	embers.explosiveness = 0.95
-	embers.amount = 16
+	embers.amount = maxi(5, roundi(16.0 * MirrorFx.light_scale()))
 	embers.lifetime = 0.8
 	embers.local_coords = false
 	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE

@@ -303,6 +303,7 @@ func _on_hurtbox_recieved_damage(damage : int) -> void:
 
 ## 被弾した瞬間に、自機の周りの敵弾を消す(続けて当たりにくくする)
 func _clear_nearby_bullets() -> void:
+	BulletServerHost.hatch_all_in(get_tree())
 	for node in get_tree().get_nodes_in_group("enemy_bullet"):
 		var bullet := node as EnemyBullet
 		if bullet and bullet.global_position.distance_to(global_position) <= hit_clear_radius:

@@ -511,6 +511,7 @@ func _drop_vanish_item() -> void:
 static func vanish_all(tree : SceneTree, from : Vector2, spread_time : float = 0.35, to_items : bool = false) -> void:
 	if tree == null:
 		return
+	BulletServerHost.hatch_all_in(tree) # C++ の弾も、消える弾に含める
 	var bullets := tree.get_nodes_in_group("enemy_bullet")
 	var far := 1.0
 	for node in bullets:

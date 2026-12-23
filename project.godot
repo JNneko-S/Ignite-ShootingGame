@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Ignite"
-config/version="0.9Beta"
+config/version="0.98"
 run/main_scene="uid://bwyu1auys3uxw"
 config/features=PackedStringArray("4.8", "Forward Plus")
 run/max_fps=60

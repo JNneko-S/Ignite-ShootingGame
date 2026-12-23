@@ -45,6 +45,7 @@ var _map_w : int = 0
 var _map_h : int = 0
 
 func _ready() -> void:
+	BulletServerHost.require_nodes.call_deferred(get_tree()) # 氷海ステージは開始時からノードの弾で統一する
 	add_to_group("sea_ice_ground")
 	z_as_relative = false
 	z_index = -10

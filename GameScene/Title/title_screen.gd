@@ -310,7 +310,7 @@ func _on_union_closed() -> void:
 func _open_panel(panel : TitlePanel) -> void:
 	_state = Phase.PANEL
 	SoundManager.play(confirm_sound)
-	create_tween().tween_property(_menu, "modulate:a", 0.25, 0.12)
+	create_tween().tween_property(_menu, "modulate:a", 0.0, 0.12)
 	panel.open()
 
 func _on_panel_closed() -> void:

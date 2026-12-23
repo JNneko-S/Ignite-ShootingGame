@@ -27,6 +27,7 @@ static func end(tree : SceneTree, convert_bullets : bool = false) -> void:
 ## 画面の敵弾を、全部スコアアイテムに変える(弾は光って消え、その場にアイテムが出て、自機へ吸い寄せられる)
 static func bullets_to_items(tree : SceneTree) -> void:
 	var score_system := tree.get_first_node_in_group("score_system") as ScoreSystem
+	BulletServerHost.hatch_all_in(tree)
 	for node in tree.get_nodes_in_group("enemy_bullet"):
 		var bullet := node as EnemyBullet
 		if bullet == null or not bullet.is_normal():

@@ -1,0 +1,167 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e2"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="e3"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="e4"]
+
+[sub_resource type="Resource" id="st3"]
+script = ExtResource("e4")
+duration = 0.75
+target_speed = 462.0
+speed_trans = 0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.1313
+shot_count = 4
+interval = 0.198
+pause = 1.0647
+aim_at_player = false
+bullet_count = 16
+spread_angle = 360.0
+base_angle = 11.25
+rotate_per_shot = -1.4
+spawn_radius = 26.0
+bullet_speed = 310.8
+motion = Array[ExtResource("e4")]([SubResource("st3")])
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.0313
+shot_count = 5
+interval = 0.198
+pause = 0.5647
+aim_at_player = false
+bullet_count = 16
+spread_angle = 360.0
+rotate_per_shot = -1.4
+spawn_radius = 26.0
+bullet_speed = 273.0
+with_patterns = Array[ExtResource("e1")]([SubResource("p2")])
+
+[sub_resource type="Resource" id="st6"]
+script = ExtResource("e4")
+duration = 0.75
+target_speed = 369.6
+speed_trans = 0
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.1647
+shot_count = 3
+interval = 0.2647
+pause = 1.3313
+aim_at_player = false
+bullet_count = 12
+spread_angle = 360.0
+base_angle = 15.0
+rotate_per_shot = -1.4
+spawn_radius = 26.0
+bullet_speed = 248.6
+motion = Array[ExtResource("e4")]([SubResource("st6")])
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.0313
+shot_count = 4
+interval = 0.2647
+pause = 0.798
+aim_at_player = false
+bullet_count = 12
+spread_angle = 360.0
+rotate_per_shot = -1.4
+spawn_radius = 26.0
+bullet_speed = 218.4
+with_patterns = Array[ExtResource("e1")]([SubResource("p5")])
+
+[sub_resource type="Resource" id="st9"]
+script = ExtResource("e4")
+duration = 0.75
+target_speed = 585.2
+speed_trans = 0
+
+[sub_resource type="Resource" id="p8"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.098
+another_made = true
+shot_count = 5
+interval = 0.1313
+pause = 0.8313
+aim_at_player = false
+bullet_count = 20
+spread_angle = 360.0
+base_angle = 9.0
+rotate_per_shot = -1.4
+spawn_radius = 26.0
+bullet_speed = 393.7
+motion = Array[ExtResource("e4")]([SubResource("st9")])
+
+[sub_resource type="Resource" id="p7"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.0313
+another_made = true
+shot_count = 6
+interval = 0.1313
+pause = 0.3647
+aim_at_player = false
+bullet_count = 20
+spread_angle = 360.0
+rotate_per_shot = -1.4
+spawn_radius = 26.0
+bullet_speed = 345.8
+with_patterns = Array[ExtResource("e1")]([SubResource("p8")])
+
+[sub_resource type="Resource" id="st11"]
+script = ExtResource("e4")
+duration = 0.75
+target_speed = 523.6
+speed_trans = 0
+
+[sub_resource type="Resource" id="p10"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.098
+shot_count = 5
+interval = 0.148
+pause = 0.948
+aim_at_player = false
+bullet_count = 18
+spread_angle = 360.0
+base_angle = 10.0
+rotate_per_shot = -1.4
+spawn_radius = 26.0
+bullet_speed = 352.2
+motion = Array[ExtResource("e4")]([SubResource("st11")])
+
+[resource]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+normal_version = SubResource("p1")
+easy_version = SubResource("p4")
+another_version = SubResource("p7")
+skip_auto_tuning = true
+start_delay = 0.0313
+shot_count = 6
+interval = 0.148
+pause = 0.4647
+aim_at_player = false
+bullet_count = 18
+spread_angle = 360.0
+rotate_per_shot = -1.4
+spawn_radius = 26.0
+bullet_speed = 309.4
+with_patterns = Array[ExtResource("e1")]([SubResource("p10")])

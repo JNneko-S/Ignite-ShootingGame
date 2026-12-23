@@ -56,6 +56,8 @@ signal counter_requested
 @export var charge_times : Array[float] = [0.35, 0.9, 1.5]
 @export var charge_powers : Array[float] = [2.0, 2.5, 3.0]
 @export var charge_sizes : Array[float] = [1.6, 2.1, 2.7]
+## MAXイグナイトで使ったレベル(Lv1〜Lv5 の順)ごとの、チャージショットの威力の倍率。低いレベルの MAXイグナイトを、ほかの機体に近い強さにする
+@export var charge_level_scales : Array[float] = [1.3, 1.3, 1.4, 1.3, 1.1]
 
 @export_group("VESPA: カウンターの跳ね返し")
 ## カウンターでイグナイトが出たとき、跳ね返す弾(反射弾)の威力の倍率。ANOTHER ではこちら。ふつうのイグナイトでは変わらない
@@ -478,7 +480,7 @@ func _fire_charge_shot(stage : int) -> void:
 	# そのレベル相当のショット(スナイパーの1回分: 威力の倍率 × 続けて撃つ数)に、段階の倍率を掛ける
 	var level := clampi(_charge_level, 0, 5)
 	var volley := sniper_damage * _at(sniper_power_scales, level, 1.0) * maxf(_at(sniper_bursts, level, 1.0), 1.0)
-	var damage := volley * power
+	var damage := volley * power * _at(charge_level_scales, clampi(level, 1, 5) - 1, 1.0)
 	SoundManager.play_on_channel(&"player_shot", shot_sound, 0.55 - 0.05 * stage, 2.0)
 	var bullet := _fire_sniper(global_position + muzzle_offset, Vector2.UP, damage, false, size)
 	if bullet == null:

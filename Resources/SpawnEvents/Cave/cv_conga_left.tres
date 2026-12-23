@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SpawnEvent" format=3]
+
+[ext_resource type="Script" uid="uid://bg0fl5dymji4x" path="res://spawn_event.gd" id="1"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Cave/conga_ship.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+enemy_scene = ExtResource("2")
+count = 22
+interval = 0.1167
+mirror_x = false

@@ -294,7 +294,9 @@ func _shoot(p : ShotPattern, angle : float, from : Vector2) -> void:
 	if _form == 2:
 		k *= FORM3_SLOW[_level]
 	_quicken(p, maxf(k, 0.1))
-	EnemyShooter.spawn_bullets(p, 0, angle, from, get_tree().current_scene, p.bullet_scene)
+	EnemyShooter.force_nodes = true # 出した弾のノードを、あとで受け取って動かすことがある(C++ の弾にしない)
+	EnemyShooter.spawn_bullets(DifficultyTuning.calibrated_copy(p), 0, angle, from, get_tree().current_scene, p.bullet_scene)
+	EnemyShooter.force_nodes = false
 
 ## 弾幕を k 倍速にする: 速さは k 倍、加速は k² 倍、時間は 1/k 倍(同じ軌道を速くたどる)。作ったばかりの弾幕に1回だけかける
 func _quicken(p : ShotPattern, k : float) -> void:
@@ -564,6 +566,9 @@ func _exact(scene : PackedScene, speed : float, accel := 0.0) -> ShotPattern:
 func _start_form3() -> void:
 	_waves.clear()
 	_arms.clear()
+	_cycle = 0
+	_rage = -1
+	_since_rage = RAGE_EVERY - RAGE_FIRST
 	_sway = [_new_sway(5.0, 6.0, 1.0, 1.8), _new_sway(7.0, 8.0, 0.8, 1.2)]
 
 ## 本体の小刻みな揺れ(1軸ぶん)
@@ -595,8 +600,20 @@ func _run_form3() -> void:
 	_follow = 1.0
 	_target = at + Vector2(_sway_step(_sway[0], at.x - home.x, 50.0 * SRC_SCALE),
 			_sway_step(_sway[1], at.y - home.y, 34.0))
-	# 歯車(3-1) → 火蜂の洗濯機 → レーザー格子 → 櫛の螺旋(3-2) をくり返す
-	var time := (_frame - 60) % (GEAR_LENGTH + BEE_LENGTH + GRID_LENGTH + COMB_LENGTH)
+	if _rage >= 0:
+		_run_rage(_rage, at, view)
+		_rage += 1
+		if _rage >= RAGE_LENGTH:
+			_rage = -1
+			_since_rage = 0
+		return
+	# 歯車(3-1) → 火蜂の洗濯機 → レーザー格子 → 櫛の螺旋(3-2) をくり返す。攻撃の切れ目で、ときどき発狂(壁の針)が割り込む
+	var time := _cycle % (GEAR_LENGTH + BEE_LENGTH + GRID_LENGTH + COMB_LENGTH)
+	if _since_rage >= RAGE_EVERY and time in [0, GEAR_LENGTH, GEAR_LENGTH + BEE_LENGTH, GEAR_LENGTH + BEE_LENGTH + GRID_LENGTH]:
+		_rage = 0
+		return
+	_cycle += 1
+	_since_rage += 1
 	if time < GEAR_LENGTH:
 		if time == 0:
 			_waves.clear()
@@ -732,10 +749,13 @@ var _beams : Array[Dictionary] = []
 var _bee_angle : float = 0.0
 
 ## 足した攻撃の弾は、書いた速さのまま撃つ(形態ごとの速さの倍率をかけない)
-func _shoot_raw(p : ShotPattern, angle : float, from : Vector2) -> void:
+## nodes: オフなら、軽い C++ の弾にしてよい(出した弾を、あとで動かさないとき)
+func _shoot_raw(p : ShotPattern, angle : float, from : Vector2, nodes := true) -> void:
 	if EnemyShooter.is_holding_fire():
 		return
-	EnemyShooter.spawn_bullets(p, 0, angle, from, get_tree().current_scene, p.bullet_scene)
+	EnemyShooter.force_nodes = nodes # 出した弾のノードを、あとで受け取って動かすことがある(C++ の弾にしない)
+	EnemyShooter.spawn_bullets(DifficultyTuning.calibrated_copy(p), 0, angle, from, get_tree().current_scene, p.bullet_scene)
+	EnemyShooter.force_nodes = false
 
 ## ウィップ弾: 本体から offset の位置から、side の側に振りかぶって、自機へ振り下ろす
 func _crack_whip(offset : Vector2, side : float) -> void:
@@ -889,6 +909,84 @@ func _run_grid(time : int, view : Rect2) -> void:
 	if time == 70 or time == 160 or time == 270:
 		var side := 1.0 if time == 160 else -1.0
 		_crack_whip(Vector2(side * 105.0, 5.0), side)
+
+# ---------------------------------------------------------------- 第3形態の発狂: 壁の針
+
+## 左右の壁から針の列が何段も伸び、本体から青い棒の扇と桃の散弾が降る(怒首領蜂大復活のザツザ風。元は tools/gen/cave_dfk.py の side_walls)。
+## 最初の発狂までと、発狂が終わってから次までの、ほかの攻撃を撃った時間(F)。次の攻撃の切れ目で始まる
+const RAGE_FIRST := 700
+const RAGE_EVERY := 1500
+## 予告(波動と、壁ぎわの赤い帯) → 撃つ → 弾が抜けるのを待つ(F)
+const RAGE_WARN := 70
+const RAGE_FIRE := 450
+const RAGE_LENGTH := RAGE_WARN + RAGE_FIRE + 90
+const RAGE_NEEDLE := preload("res://GameScene/Bullet/E_Indigo_Slow.tscn")
+const RAGE_BAR := preload("res://GameScene/Bullet/E_Blue_Cian.tscn")
+const RAGE_PINK := preload("res://GameScene/Bullet/E_Magenta_Aim.tscn")
+## 難易度の配列は EASY / NORMAL / HARD / ANOTHER の順。速さの倍率、壁の段の数・1列の弾の数・撃つ間隔(F)
+const RAGE_SPEED : Array[float] = [0.6, 0.75, 0.85, 0.95]
+const RAGE_LANES : Array[int] = [5, 7, 9, 11]
+const RAGE_LINE : Array[int] = [3, 4, 5, 5]
+const RAGE_WALL_EVERY : Array[int] = [110, 84, 72, 64]
+## 青い棒の扇: 棒の本数・1本の弾の数・間隔(F)。桃の散弾: 1回の弾の数・間隔(F)
+const RAGE_BARS : Array[int] = [4, 6, 7, 8]
+const RAGE_BAR_BULLETS : Array[int] = [3, 4, 5, 5]
+const RAGE_BAR_EVERY : Array[int] = [30, 20, 16, 13]
+const RAGE_PINK_COUNT : Array[int] = [1, 2, 2, 3]
+const RAGE_PINK_EVERY : Array[int] = [14, 9, 7, 5]
+## 自機がこの距離(px)より近い壁の段は、針を出さない(目の前に湧いて当たらないように)
+const RAGE_SAFE := 45.0
+
+## 第3形態の攻撃の進み・発狂の進み(-1 なら発狂していない)・前の発狂からの時間(F)
+var _cycle : int = 0
+var _rage : int = -1
+var _since_rage : int = 0
+
+## 発狂の弾。speed は難易度の倍率をかける前の速さ(px/秒)
+func _rage_shot(scene : PackedScene, speed : float) -> ShotPattern:
+	return _pattern(scene, speed * RAGE_SPEED[_level] / SPEEDS[_level])
+
+func _run_rage(time : int, at : Vector2, view : Rect2) -> void:
+	if time == 0:
+		_waves.clear()
+		_arms.clear()
+		_carriers.clear()
+		_whips.clear()
+		EnemyBullet.vanish_all(get_tree(), at, 0.35, true)
+		_DoomWave.spawn(_boss)
+		for x : float in [view.position.x + 20.0, view.end.x - 20.0]:
+			LaneWarning.spawn(_boss, x, 40.0, false, RAGE_WARN / 60.0)
+		return
+	var fire := time - RAGE_WARN
+	if fire < 0 or fire >= RAGE_FIRE:
+		return
+	# 左右の壁の針: 右は半拍遅れて、互い違いに伸びる
+	var every := RAGE_WALL_EVERY[_level]
+	var player := _player()
+	for side : float in [-1.0, 1.0]:
+		var wall_time := fire - (27 if side > 0.0 else 0)
+		if wall_time < 0 or wall_time % every != 0 or wall_time / every >= 6:
+			continue
+		var x := view.position.x + 2.0 if side < 0.0 else view.end.x - 2.0
+		for k in RAGE_LANES[_level]:
+			var from := Vector2(x, view.position.y + view.size.y * lerpf(0.06, 0.98, k / float(RAGE_LANES[_level] - 1)))
+			if player and player.global_position.distance_to(from) < RAGE_SAFE:
+				continue
+			var needle := _rage_shot(RAGE_NEEDLE, 302.0)
+			needle.line_count = RAGE_LINE[_level]
+			needle.line_speed_ratio = 0.05
+			_shoot_raw(needle, PI / 2.0 + side * deg_to_rad(84.0), from, false)
+	if fire % RAGE_BAR_EVERY[_level] == 0:
+		var swing := 9.0 * sin(TAU * (fire / RAGE_BAR_EVERY[_level]) / 18.0)
+		for k in RAGE_BARS[_level]:
+			var bar := _rage_shot(RAGE_BAR, 308.0)
+			bar.bullet_count = RAGE_BAR_BULLETS[_level]
+			bar.parallel_spacing = 11.0
+			_shoot_raw(bar, PI / 2.0 + deg_to_rad(lerpf(-70.0, 70.0, k / float(RAGE_BARS[_level] - 1)) + swing), at, false)
+	if fire % RAGE_PINK_EVERY[_level] == 0:
+		for i in RAGE_PINK_COUNT[_level]:
+			var pink := _rage_shot(RAGE_PINK, 269.0 * _rng.randf_range(0.85, 1.15))
+			_shoot_raw(pink, PI / 2.0 + deg_to_rad(_rng.randf_range(-47.0, 47.0)), at, false)
 
 # ---------------------------------------------------------------- 十字レーザーのビット
 

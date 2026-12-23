@@ -50,6 +50,8 @@ func _on_pattern_started(_pattern : ShotPattern) -> void:
 func _can_fire() -> bool:
 	if not is_inside_tree() or _boss.hp_component.hp <= 0 or _main.suppressed or EnemyShooter.is_holding_fire():
 		return false
+	if _boss.get_meta(&"tank_special", false):
+		return false # 戦車の専用攻撃(TankSpecialAttacks)には重ねない
 	return CameraView.visible_rect(_boss).has_point(_boss.global_position)
 
 func _fire_aimed(level : int) -> void:
@@ -73,7 +75,7 @@ func _fire_aimed(level : int) -> void:
 			if player == null:
 				return
 			aim = (player.global_position - origin).angle()
-		EnemyShooter.spawn_bullets(pattern, i, aim, origin, get_tree().current_scene, AIM_BULLET,
+		EnemyShooter.spawn_bullets(DifficultyTuning.calibrated_copy(pattern), i, aim, origin, get_tree().current_scene, AIM_BULLET,
 				false, deg_to_rad(WHIP_DEG * i * side))
 
 func _fire_ring(level : int) -> void:
@@ -98,4 +100,4 @@ func _fire_ring(level : int) -> void:
 	pattern.bullet_speed = 175.0
 	pattern.spawn_radius = 24.0
 	pattern.motion = [stop, wait, go] as Array[BulletStep]
-	EnemyShooter.spawn_bullets(pattern, 0, PI * 0.5, _boss.global_position, get_tree().current_scene, RING_BULLET)
+	EnemyShooter.spawn_bullets(DifficultyTuning.calibrated_copy(pattern), 0, PI * 0.5, _boss.global_position, get_tree().current_scene, RING_BULLET)

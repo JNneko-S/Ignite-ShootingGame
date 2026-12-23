@@ -3,7 +3,7 @@ class_name Hitbox
 
 @export var damage : int = 0 : set = _set_damage , get = _get_damage
 
-@onready var collision_shape: CollisionShape2D = $CollisionShape2D
+@onready var collision_shape: CollisionShape2D = get_node_or_null("CollisionShape2D") as CollisionShape2D
 
 @export var is_active : bool = true :
 	set(value):

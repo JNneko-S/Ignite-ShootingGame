@@ -371,7 +371,8 @@ func _physics_process(delta: float) -> void:
 	is_focusing = InputMap.has_action("UI_Focus") and Input.is_action_pressed("UI_Focus")
 	graze_area.focusing = is_focusing
 	graze_area.active = not is_invincible() # 無敵中(復活直後・イグナイト後)と、死亡中はグレイズしない
-
+	_sync_bullet_server()
+	
 	_update_ignite_input(delta)
 
 	var dir := move_input()
@@ -759,11 +760,55 @@ func _on_grazed(bullet : Area2D, density : int) -> void:
 	grazed.emit(graze_count)
 	graze_hit.emit(bullet.global_position, density)
 	grazed_bullet.emit(bullet)
+	_graze_feedback()
+
+## グレイズした手応え(エフェクトと音)
+func _graze_feedback() -> void:
 	graze_effect.emitting = true
 	var now := GameClock.msec()
 	if now - _last_graze_sound_msec >= int(graze_sound_interval * 1000.0):
 		_last_graze_sound_msec = now
-		SoundManager.play_on_channel(&"player_graze", graze_sound, randf_range(0.95, 1.05)) # 高さを少しばらして、続けて鳴っても単調にしない
+		SoundManager.play_on_channel(&"player_graze", graze_sound, randf_range(0.95, 1.05))
+
+# ---------------------------------------------------------------- C++ の弾(BulletServer)との連携
+
+var bullet_server : BulletServer
+## C++ の弾に当たったときの、弾の進む向き(被弾の向きの演出に使う)
+var _server_hit_dir : Vector2 = Vector2.ZERO
+
+## BulletServer をつなぐ(置いたところが、呼ぶ)
+func connect_bullet_server(server : BulletServer) -> void:
+	bullet_server = server
+	server.grazed.connect(_on_server_grazed)
+	server.player_hit.connect(_on_server_hit)
+	var shape := get_node_or_null("Hurtbox/CollisionShape2D") as CollisionShape2D
+	if shape and shape.shape is CircleShape2D:
+		server.set_player_radius((shape.shape as CircleShape2D).radius)
+
+## 毎フレーム、自機の状態を BulletServer に教える
+func _sync_bullet_server() -> void:
+	if not is_instance_valid(bullet_server):
+		return
+	bullet_server.set_player_position(global_position)
+	bullet_server.set_graze_radius(graze_area.current_radius())
+	bullet_server.set_graze_active(graze_area.active)
+	if bullet_server.has_method(&"set_hit_active"):
+		bullet_server.set_hit_active(_is_alive and not is_igniting and not is_invincible() and not no_damage() and not _kurai_pending)
+	bullet_server.set_view_rect(CameraView.visible_rect(self))
+	# 画面外から入ったばかりの弾を守るのは、カメラが動いたときだけ(ignores_hit と同じ条件)
+	var grace := reveal_grace_msec / 1000.0 if StageCamera.moved_recently(self, reveal_grace_msec) else 0.0
+	bullet_server.set_reveal_grace(grace)
+
+func _on_server_grazed(position : Vector2, density : int) -> void:
+	last_graze_black = false # 黒い弾は、まだ C++ の弾にしない
+	graze_count += 1
+	grazed.emit(graze_count)
+	graze_hit.emit(position, density)
+	_graze_feedback()
+
+func _on_server_hit(_position : Vector2, velocity : Vector2) -> void:
+	_server_hit_dir = velocity.normalized()
+	_on_hurtbox_recieved_damage(1) # 敵弾のダメージは 1(enemy_bullet.tscn の damage)
 
 # ---------------------------------------------------------------- 被弾・死亡・復活
 
@@ -851,6 +896,7 @@ var _hit_shot : Dictionary = {}
 
 ## Hurtbox が、当たった瞬間に呼ぶ(弾はこのあとすぐ消える。喰らいイグナイトの受付で被弾が遅れても、見せられるように覚える)
 func remember_hit(hitbox : Hitbox) -> void:
+	_server_hit_dir = Vector2.ZERO
 	if is_invincible() or no_damage() or _kurai_pending:
 		return
 	_HitCauseMarker.discard(_hit_shot)
@@ -878,6 +924,8 @@ func _flash_hit() -> void:
 
 ## 被弾した弾が進んでいた向き(炎を飛ばす向き)。弾でなければ、当たったものから自機への向き
 func _hit_direction() -> Vector2:
+	if _server_hit_dir != Vector2.ZERO:
+		return _server_hit_dir
 	var hurtbox := get_node_or_null("Hurtbox") as Hurtbox
 	var hitbox : Hitbox = hurtbox.last_hitbox if hurtbox else null
 	if not is_instance_valid(hitbox):
@@ -905,6 +953,8 @@ func die() -> void:
 	else:
 		lose_options(options_lost_on_death)
 	if clear_bullets_on_death:
+		if is_instance_valid(bullet_server):
+			bullet_server.clear_bullets()
 		get_tree().call_group("enemy_bullet", "queue_free")
 	if lives <= 0:
 		game_over.emit()
@@ -984,6 +1034,10 @@ func set_igniting(on : bool) -> void:
 	if on and not _is_alive:
 		return
 	is_igniting = on
+	# イグナイト中は、跳ね返し・弾消しがノードの弾に触れるので、C++ の弾を全部ノードの弾にする(終わったら、少しして戻る)
+	var bullet_host := BulletServerHost.find(get_tree())
+	if bullet_host:
+		bullet_host.set_nodes_only(on)
 	ignite_toggled.emit(on)
 
 ## ボタン入力。単押し(1.5秒未満で離す)は1レベル、長押しは1.5秒たった時点で全レベルを要求する

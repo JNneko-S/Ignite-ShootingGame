@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
+[ext_resource type="Script" path="res://stage_data.gd" id="stage_script"]
+[ext_resource type="Script" path="res://tools/cave_barrage_view.gd" id="view"]
+
+[sub_resource type="Resource" id="empty_stage"]
+script = ExtResource("stage_script")
+stage_name = "弾幕の確認"
+
+[node name="CaveBarrageStage" instance=ExtResource("base")]
+show_ignite_hint = false
+show_easy_guide = false
+
+[node name="StageRunner" parent="." index="2"]
+stage = SubResource("empty_stage")
+auto_finish = false
+
+[node name="CaveBarrageView" type="Node" parent="."]
+script = ExtResource("view")

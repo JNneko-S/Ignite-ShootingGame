@@ -75,9 +75,9 @@ script = ExtResource("1_7uoxh")
 player = NodePath("Player")
 ui = NodePath("UI")
 lives_label = NodePath("UI/CanvasLayer/Label2")
-start_levels = Array[int]([3, 2, 1])
-graze_per_levels = Array[float]([10.0, 15.0, 20.0])
-graze_radius_scales = Array[float]([1.1, 1.0, 0.8])
+start_levels = Array[int]([3, 3, 1])
+graze_per_levels = Array[float]([10.0, 12.0, 20.0])
+graze_radius_scales = Array[float]([1.1, 1.08, 0.8])
 
 [node name="Node2D" type="Node2D" parent="." unique_id=740174183]
 z_index = 1

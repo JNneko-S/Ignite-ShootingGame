@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/cave_barrage_view.gd" id="1"]
+
+[node name="CaveBarrageView" type="Node"]
+script = ExtResource("1")
+is_launcher = true

@@ -318,18 +318,18 @@ func _make_row(m : Dictionary) -> Control:
 	row.base_color = (Color(0.92, 0.85, 0.95) if row.dark else INK) if unlocked else DIM
 	# 推奨レート(難しさの目安。色はレートの高さ)
 	var rec := _Rating.recommended(m["key"])
-	var rec_label := _label("%.1f" % rec, FONT_EN, 8, _Rating.color_of(rec))
-	rec_label.position = Vector2(200, 6)
-	rec_label.size = Vector2(28, 12)
+	var rec_label := _label("%.1f" % rec, FONT_EN, 10, _Rating.color_of(rec))
+	rec_label.position = Vector2(194, 5)
+	rec_label.size = Vector2(34, 14)
 	rec_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(rec_label)
 	row.rec = rec
 	row.rec_label = rec_label
 	row.rec_color = _Rating.color_of(rec) if unlocked else DIM
 	row.unlocked = unlocked
-	var state := _label("", FONT_EN, 8, INK)
-	state.position = Vector2(234, 6)
-	state.size = Vector2(66, 12)
+	var state := _label("", FONT_EN, 9, INK)
+	state.position = Vector2(230, 5)
+	state.size = Vector2(70, 14)
 	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(state)
 	row.state_label = state

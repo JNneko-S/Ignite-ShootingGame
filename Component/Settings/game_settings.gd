@@ -379,7 +379,7 @@ func _physics_process(_delta : float) -> void:
 	# ほかの部品(デバッグのスローなど)が速さを変えていたら、手を出さない
 	if not is_equal_approx(Engine.time_scale, _applied_scale):
 		return
-	var bullets := get_tree().get_node_count_in_group(&"enemy_bullet")
+	var bullets := BulletServerHost.count_in(get_tree())
 	var t := clampf(float(bullets - SLOW_START_BULLETS) / float(SLOW_FULL_BULLETS - SLOW_START_BULLETS), 0.0, 1.0)
 	var target := lerpf(1.0, SLOW_MIN_SCALE, t)
 	_applied_scale = snappedf(lerpf(_applied_scale, target, 0.1), 0.01)

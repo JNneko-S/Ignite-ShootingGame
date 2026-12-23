@@ -106,6 +106,7 @@ var _time : float = 0.0
 var last_pockets : Array[Vector2] = []
 
 func _ready() -> void:
+	BulletServerHost.require_nodes(get_tree()) # 弾に触る仕掛けがいつも動くので、C++ の弾にしない
 	_enemy = get_parent() as Enemy
 	if _enemy == null:
 		return

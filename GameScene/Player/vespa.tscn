@@ -56,7 +56,7 @@ counter_sound = NodePath("CounterSound")
 hit_invincible_time = 1.5
 max_ignite_time_scale = 0.5
 max_ignite_power_scale = 1.0
-max_ignite_level_power_scales = Array[float]([0.8, 0.8, 0.8, 1.0, 3.36])
+max_ignite_level_power_scales = Array[float]([1.05, 1.1, 1.6, 1.3, 3.36])
 max_ignite_full_focus_power = false
 max_ignite_laser = false
 

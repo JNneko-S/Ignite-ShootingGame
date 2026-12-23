@@ -37,6 +37,7 @@ var _sprite : Polygon2D
 var _spark_wait : float = 0.0
 
 func _ready() -> void:
+	BulletServerHost.require_nodes(get_tree()) # 弾に触る仕掛けがいつも動くので、C++ の弾にしない
 	add_to_group("ice_block")
 	if thaw_core:
 		add_to_group("thaw_core")

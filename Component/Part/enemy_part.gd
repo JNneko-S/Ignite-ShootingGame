@@ -143,9 +143,12 @@ func _on_damage(damage : float, _knockback_dir : Vector2 = Vector2.ZERO) -> void
 	if body and damage_to_body > 0.0:
 		body.hp_component.apply_damage(ceili(damage * damage_to_body))
 	if not _breakable:
-		_flash(Color(1.15, 1.15, 1.25)) # 壊せないあいだは、弱く光るだけ(弾を弾いている)
-		if is_instance_valid(_phase_barrier):
-			_phase_barrier.ripple() # 守っているバリアが、一瞬見える
+		if defeat:
+			_deflect(defeat) # 段階バリアで弾いたときも、火花と音で「今は壊せない」と伝える
+		else:
+			_flash(Color(1.15, 1.15, 1.25))
+			if is_instance_valid(_phase_barrier):
+				_phase_barrier.ripple() # 守っているバリアが、一瞬見える
 		return
 	hp -= ceili(damage)
 	if hp <= 0:

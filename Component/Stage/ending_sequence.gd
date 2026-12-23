@@ -264,6 +264,7 @@ func _disaster(finale : NucleoFinale) -> void:
 		if node is StageBGM:
 			(node as StageBGM)._kill_fade()
 			(node as StageBGM).stop()
+	BulletServerHost.hatch_all_in(tree)
 	tree.call_group("enemy_bullet", "vanish", 0.2)
 	if gm:
 		gm._lock_ignite()
@@ -524,6 +525,7 @@ func _pickup() -> void:
 			var fade := (node as Node2D).create_tween()
 			fade.tween_property(node, "modulate:a", 0.0, 0.6)
 			fade.tween_callback(node.queue_free)
+	BulletServerHost.hatch_all_in(tree)
 	tree.call_group("enemy_bullet", "vanish", 0.2)
 	EnemyShooter.hold_fire(60.0)
 	# 警報が止む
@@ -747,6 +749,7 @@ func _on_union_lost(union : Enemy) -> void:
 	_union_over = true
 	var tree := get_tree()
 	EnemyShooter.hold_fire(60.0)
+	BulletServerHost.hatch_all_in(tree)
 	tree.call_group("enemy_bullet", "vanish", 0.2)
 	if is_instance_valid(union) and not union._is_dead:
 		var hp := union.get_node_or_null("HPComponent") as HPComponent
@@ -771,6 +774,7 @@ func _on_union_lost(union : Enemy) -> void:
 func _union_departs(union : Enemy) -> void:
 	var tree := get_tree()
 	EnemyShooter.hold_fire(60.0)
+	BulletServerHost.hatch_all_in(tree)
 	tree.call_group("enemy_bullet", "vanish", 0.3)
 	HudFader.cinematic(tree, true, 0.8)
 	if is_instance_valid(_player):

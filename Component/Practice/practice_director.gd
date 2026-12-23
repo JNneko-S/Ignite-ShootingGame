@@ -379,6 +379,7 @@ func _finish(text : String, color : Color, sub : String = "") -> void:
 		lines.append("RATE  %.2f → %.2f" % [_rate_before, rate_after])
 	var tree := get_tree()
 	EnemyShooter.hold_fire(30.0)
+	BulletServerHost.hatch_all_in(tree)
 	tree.call_group("enemy_bullet", "vanish", 0.2)
 	if is_instance_valid(_gm.player):
 		_gm.player.start_invincibility(10.0)

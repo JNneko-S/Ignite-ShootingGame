@@ -115,3 +115,13 @@ BASTION だけの値（`bastion.tscn`）:
 - Ignite Tap Power Scale: 1.48（単押しは「ふつうの火力 × これ」。効果時間は他の機体と同じ 1Lv = 約1秒。前は 3 秒だった）
 - MAXイグナイト: Ignite Pellet Dps（出したレベルの火力）910 / 1165 / 1575 / 2480 / 2600、Max Ignite Level Power Scales は全部 1.0
 - 子機: Option Shot Power 2.0（前 2.63）、Max Option Shot Power 0.34（前 0.71）、Missile Power 1.43（前 2.2）
+
+## 2026-12-22 VESPA の MAXイグナイト Lv1〜Lv5 を強化
+
+低いレベルが PHOENIX / BASTION より弱かった(Lv3 は Lv2 より DPS が下がっていた)ので、`vespa_player.gd` の `charge_level_scales`(使ったレベルごとのチャージショットの威力。1.3 / 1.3 / 1.4 / 1.3 / 1.1)と、`vespa.tscn` の Max Ignite Level Power Scales(1.05 / 1.1 / 1.6 / 1.3 / 3.36)を上げた。`dps_probe.tscn -- vespa` の実測(子機なし・SHOT UP 0)。
+
+| 溜め撃ち | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
+|---|---:|---:|---:|---:|---:|
+| 強化前 | 480 (264) | 596 (626) | 490 (760) | 1350 (2768) | 4147 (10575) ※測り直し前 |
+| 強化後 | 600 (340) | 818 (872) | 1044 (1635) | 1785 (3688) | 4006 (10283) |
+| 低速 | 667 (378) | 898 (958) | 1100 (1723) | 1910 (3947) | 4258 (10929) |

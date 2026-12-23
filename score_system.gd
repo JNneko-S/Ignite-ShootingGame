@@ -408,6 +408,8 @@ func _nearest_bullet_closeness() -> float:
 		var distance : float = center.distance_to(bullet.global_position)
 		if distance < nearest:
 			nearest = distance
+	for at in BulletServerHost.positions_in(get_tree()): # C++ の弾
+		nearest = minf(nearest, center.distance_to(at))
 	if nearest >= reach:
 		return -1.0
 	return clampf((reach - nearest) / maxf(reach - hit_distance, 1.0), 0.0, 1.0)

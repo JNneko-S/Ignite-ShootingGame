@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e2"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.5
+shot_count = 90
+interval = 0.098
+aim_at_player = false
+bullet_count = 3
+spread_angle = 95.0
+angle_wave_amplitude = 12.0
+angle_wave_shots = 35
+random_angle = 20.0
+random_speed_ratio = 0.3
+random_seed = 7
+bullet_speed = 184.8
+pause = 1.2
+muzzle_offsets = Array[Vector2]([Vector2(28.0, 0.0)])
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.5
+shot_count = 67
+interval = 0.1313
+aim_at_player = false
+bullet_count = 2
+spread_angle = 95.0
+angle_wave_amplitude = 12.0
+angle_wave_shots = 26
+random_angle = 20.0
+random_speed_ratio = 0.3
+random_seed = 7
+bullet_speed = 147.8
+pause = 1.2
+muzzle_offsets = Array[Vector2]([Vector2(28.0, 0.0)])
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.5
+another_made = true
+shot_count = 135
+interval = 0.0647
+aim_at_player = false
+bullet_count = 4
+spread_angle = 95.0
+angle_wave_amplitude = 12.0
+angle_wave_shots = 52
+random_angle = 20.0
+random_speed_ratio = 0.3
+random_seed = 7
+bullet_speed = 234.1
+pause = 1.2
+muzzle_offsets = Array[Vector2]([Vector2(28.0, 0.0)])
+
+[resource]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+normal_version = SubResource("p1")
+easy_version = SubResource("p2")
+another_version = SubResource("p3")
+skip_auto_tuning = true
+start_delay = 0.5
+shot_count = 108
+interval = 0.0813
+aim_at_player = false
+bullet_count = 4
+spread_angle = 95.0
+angle_wave_amplitude = 12.0
+angle_wave_shots = 42
+random_angle = 20.0
+random_speed_ratio = 0.3
+random_seed = 7
+bullet_speed = 209.4
+pause = 1.2
+muzzle_offsets = Array[Vector2]([Vector2(28.0, 0.0)])

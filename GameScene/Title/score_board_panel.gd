@@ -174,7 +174,7 @@ func _result_color(entry : Dictionary) -> Color:
 		return Color(0.15, 0.62, 0.3) # アシストを使ったクリアは緑
 	match ScoreBoard.result_of(entry):
 		ScoreBoard.CLEAR:
-			return Color(0.86, 0.62, 0.0)
+			return Color(0.68, 0.45, 0.0)
 		ScoreBoard.ALL_CLEAR:
 			return Color(0.85, 0.08, 0.05)
 	return ink_color

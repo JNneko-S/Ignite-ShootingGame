@@ -357,6 +357,7 @@ func _land_impact(rect : Rect2) -> void:
 	if camera:
 		camera.shake(13.0, 0.45)
 	_BlackWave.spawn(tree, Vector2(_enemy.global_position.x, rect.end.y), 320.0, 0.5, 36.0)
+	BulletServerHost.hatch_all_in(tree)
 	for node in tree.get_nodes_in_group("enemy_bullet"):
 		if node is EnemyBullet and node.is_normal() and rect.grow(20.0).has_point(node.global_position):
 			(node as EnemyBullet).kick(Vector2(0.0, -land_push), 0.22)

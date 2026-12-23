@@ -29,11 +29,11 @@ const _RunState := preload("res://Component/Settings/run_state.gd")
 @export_group("難易度(EASY, NORMAL, HARD の順)")
 @export var difficulty_names : Array[String] = ["EASY", "NORMAL", "HARD"]
 ## 説明の欄の、見出しの下に出る短い説明
-@export var difficulty_subtitles : Array[String] = ["はじめての人向け", "慣れた人向け", "上級者向け"]
+@export var difficulty_subtitles : Array[String] = ["はじめての人向け", "標準・STG初見でも突破可能", "上級者向け"]
 ## 説明の欄に出す説明
 @export var difficulty_texts : Array[String] = [
 	"敵は多いが、どれも脆く、弾もまばらだ。撃てば撃つほど落ちていく。\nただし放っておいた敵は怒り、弾幕の嵐を呼ぶ。赤い印から撃ち落とせ。\n何もSTGを知らないルーキーなら、ここからスタートしよう。",
-	"群れで押し寄せる敵を、倒す順番を見極めて撃ち落とせ。\n弾は多いが、動き回れば当たらない。放っておくと嵐になる。\n様々なSTGを通って訓練された君に向けての挑戦状だ。",
+	"群れで押し寄せる敵を、ショットとイグナイトで焼き払え。\n弾をかすめてゲージを溜め、攻めに使えば道が開ける。\nSTGが初めてでも、遊びながら攻略を掴める標準難易度だ。",
 	"グレイズでゲージを溜め、イグナイトで焼き払う。\nゲージは溜まりやすく、焼いた弾は高く売れる。厚い弾幕こそ稼ぎ場だ。\n行き先は地獄、地獄帰りの切符は用意されていない。",
 ]
 ## 旧難易度(↑↑↓↓←→←→BA で出る、作り直す前の EASY / NORMAL / HARD)の説明
@@ -121,6 +121,9 @@ var _ship_guide : ShipGuide
 var _escape_down : bool = false
 var _assist_label : Label
 var _assist_key_down : bool = false
+## 機体説明の操作行(ショット・低速・長押し)を本文から分けて見やすく出す
+var _desc_spec : Label
+var _desc_sep : ColorRect
 
 func _ready() -> void:
 	# 隠し機体は、解禁するまで並べない。解禁したばかりの機体は、お披露目の演出のあとに並べる
@@ -150,6 +153,7 @@ func _ready() -> void:
 	if ships.is_empty():
 		push_warning("ShipSelect: Ships に機体がありません")
 	_build_assist()
+	_build_desc_spec()
 	_ship_guide = ShipGuide.new()
 	$UI.add_child(_ship_guide)
 	_build_another_backdrop()
@@ -325,11 +329,58 @@ func _build_assist() -> void:
 	settings.outline_size = 3
 	settings.outline_color = Color(1.0, 1.0, 1.0, 0.9)
 	_assist_label.label_settings = settings
-	_assist_label.position = Vector2(4.0, 0.0)
+	_assist_label.position = Vector2(4.0, 2.0)
 	_assist_label.size = Vector2(328.0, 12.0)
 	_assist_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_ui_root.add_child(_assist_label)
 	_update_assist_label()
+
+## 機体の操作行(ショット・イグナイト長押し)を本文から分けて見せる欄を作る
+func _build_desc_spec() -> void:
+	var panel := _desc_text.get_parent()
+	_desc_sep = ColorRect.new()
+	_desc_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_desc_sep.color = Color(0.8, 0.14, 0.06, 0.35)
+	_desc_sep.size = Vector2(_desc_text.size.x, 1.0)
+	_desc_sep.visible = false
+	panel.add_child(_desc_sep)
+	_desc_spec = Label.new()
+	_desc_spec.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_desc_spec.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var ls := _desc_text.label_settings.duplicate() as LabelSettings
+	ls.font_color = Color(0.62, 0.14, 0.08, 1.0)
+	_desc_spec.label_settings = ls
+	_desc_spec.size = Vector2(_desc_text.size.x, 32.0)
+	_desc_spec.visible = false
+	panel.add_child(_desc_spec)
+
+func _set_ship_description(raw : String) -> void:
+	var lore : PackedStringArray = []
+	var specs : PackedStringArray = []
+	for line in raw.split("\n"):
+		if line.begins_with("ショット:") or line.begins_with("イグナイト"):
+			specs.append(line)
+		else:
+			lore.append(line)
+	_desc_text.text = "\n".join(lore)
+	if specs.is_empty():
+		_clear_desc_spec()
+		return
+	var spec_lines := specs.size()
+	var spec_h := 13.0 * spec_lines + 4.0
+	var spec_y := _hint.position.y - spec_h - 3.0
+	_desc_sep.position = Vector2(_desc_text.position.x, spec_y - 4.0)
+	_desc_sep.visible = true
+	_desc_spec.position = Vector2(_desc_text.position.x, spec_y)
+	_desc_spec.size = Vector2(_desc_text.size.x, spec_h)
+	_desc_spec.text = "\n".join(specs)
+	_desc_spec.visible = true
+
+func _clear_desc_spec() -> void:
+	if _desc_sep:
+		_desc_sep.visible = false
+	if _desc_spec:
+		_desc_spec.visible = false
 
 ## 右上に、オンのアシスト(なければ開き方)を出す。1つも解禁していなければ何も出さない
 func _update_assist_label() -> void:
@@ -402,7 +453,7 @@ func _show_ship(animate : bool, direction : int = 1) -> void:
 	_ship_index.text = "%d / %d" % [_ship_index_value + 1, ships.size()]
 	_desc_title.text = ship.ship_name
 	_desc_sub.text = ship.subtitle
-	_desc_text.text = ship.description
+	_set_ship_description(ship.description)
 	if _preview_fire and not animate:
 		_preview_fire.configure(ship) # 最初に出たときも、その機体の撃ち方にする
 	if animate:
@@ -473,6 +524,7 @@ func _change_difficulty(direction : int) -> void:
 	_show_difficulty()
 
 func _show_difficulty() -> void:
+	_clear_desc_spec()
 	_hint.text = _assist_hint("L/R: SELECT   SHOT: LAUNCH   IGNITE: BACK")
 	if _difficulty == ANOTHER:
 		_board.set_text("< %s >" % another_name, false)

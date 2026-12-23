@@ -94,7 +94,7 @@ func wait_bullets_clear(token : int) -> void:
 		return
 	var waited := 0.0
 	while running(token) and waited < wait_clear_max:
-		if get_tree().get_nodes_in_group("enemy_bullet").size() <= clear_bullet_count:
+		if BulletServerHost.count_in(get_tree()) <= clear_bullet_count:
 			return
 		await wait(0.1)
 		waited += 0.1

@@ -1,0 +1,10 @@
+ok stage=3 diff=1 bot=2 195s cpu=48% running=4
+ok stage=3 diff=1 bot=1 245s cpu=47% running=4
+ok stage=3 diff=1 bot=0 275s cpu=47% running=4
+ok stage=3 diff=1 bot=3 325s cpu=44% running=4
+ok stage=3 diff=1 bot=4 325s cpu=49% running=4
+ok stage=3 diff=1 bot=5 225s cpu=39% running=3
+ok stage=3 diff=1 bot=6 215s cpu=34% running=2
+ok stage=3 diff=1 bot=7 250s cpu=28% running=1
+ok stage=3 diff=1 bot=8 295s cpu=19% running=0
+done 9 ok / 9

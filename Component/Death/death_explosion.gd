@@ -129,6 +129,7 @@ func _play_big_body(body : Node2D) -> void:
 		if is_boss or is_midboss:
 			EnemyBullet.vanish_all(get_tree(), body.global_position, 0.35, true) # ボスの弾幕は、スコアアイテムになる
 		else:
+			BulletServerHost.hatch_all_in(get_tree())
 			get_tree().call_group("enemy_bullet", "burn") # 画面の敵弾は燃えて消える
 	if drift != Vector2.ZERO:
 		# 力尽きて、連鎖爆発のあいだ流されていく

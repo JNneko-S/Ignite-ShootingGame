@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e2"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.3
+shot_count = 70
+interval = 0.0647
+pause = 1.1
+aim_at_player = false
+bullet_count = 4
+spread_angle = 360.0
+random_angle = 180.0
+random_speed_ratio = 0.42
+random_seed = 21
+spawn_radius = 16.0
+bullet_speed = 144.0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.3
+shot_count = 70
+interval = 0.0647
+pause = 1.1
+aim_at_player = false
+bullet_count = 2
+spread_angle = 360.0
+random_angle = 180.0
+random_speed_ratio = 0.42
+random_seed = 21
+spawn_radius = 16.0
+bullet_speed = 115.2
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.3
+another_made = true
+shot_count = 70
+interval = 0.0647
+pause = 1.1
+aim_at_player = false
+bullet_count = 6
+spread_angle = 360.0
+random_angle = 180.0
+random_speed_ratio = 0.42
+random_seed = 21
+spawn_radius = 16.0
+bullet_speed = 182.4
+
+[resource]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+normal_version = SubResource("p1")
+easy_version = SubResource("p2")
+another_version = SubResource("p3")
+skip_auto_tuning = true
+start_delay = 0.3
+shot_count = 70
+interval = 0.0647
+pause = 1.1
+aim_at_player = false
+bullet_count = 5
+spread_angle = 360.0
+random_angle = 180.0
+random_speed_ratio = 0.42
+random_seed = 21
+spawn_radius = 16.0
+bullet_speed = 163.2

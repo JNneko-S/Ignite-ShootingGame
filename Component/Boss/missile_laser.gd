@@ -62,6 +62,7 @@ func _ready() -> void:
 	_hitbox.damage = 1
 	_hitbox.damage_source_type = Hitbox.DamageSourceType.Enemy
 	var shape := CollisionShape2D.new()
+	shape.name = "CollisionShape2D"
 	var circle := CircleShape2D.new()
 	circle.radius = 8.0
 	shape.shape = circle
