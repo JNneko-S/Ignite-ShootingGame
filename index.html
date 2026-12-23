@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ja" data-view="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>焼赫 IGNITE</title>
+<meta name="claude:search" content="縦スクロールシューティングゲーム「焼赫 IGNITE」の紹介ページ。お知らせ、ゲームの特徴、スクリーンショット、三つの機体、四つのステージ、ゲーム情報を載せ、遊び方と攻略のガイドも読める。タイトル画面の絵をあしらい、黒い帯にドット絵のゲーム画面を並べた日本語のサイトで、白い紙に墨と朱の明るい表示と、黒地に朱の暗い表示を切り替えられる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/guide.css">
+<script>
+/* 最初の描画の前に、#hash から表示(TOP か GUIDE)を決める。一覧は、ページ末尾の script も使う */
+window.IGNITE_GUIDE_IDS = "guide controls ships ignite max-ignite score rank rate practice replay difficulty dodge stages loops achievements faq secrets".split(" ");
+(function () {
+  var id = "", theme = "";
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+  document.documentElement.setAttribute("data-view", window.IGNITE_GUIDE_IDS.indexOf(id) > -1 ? "guide" : "top");
+  /* 明るい・暗い表示: 保存した選択があればそれ、なければ OS の設定 */
+  try { theme = localStorage.getItem("ignite-theme") || ""; } catch (e) {}
+  if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", theme);
+})();
+</script>
+</head>
+<body>
+
+<header class="site-head" id="site-head">
+  <div class="bar">
+    <a class="brand" href="#top" aria-label="焼赫 IGNITE トップへ"><b>焼赫</b><span>IGNITE</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="gnav">MENU</button>
+    <ul class="gnav" id="gnav">
+      <li><a href="#news">NEWS</a></li>
+      <li><a href="#about">ABOUT</a></li>
+      <li><a href="#screen">SCREEN</a></li>
+      <li><a href="#system">SYSTEM</a></li>
+      <li><a href="#machine">MACHINE</a></li>
+      <li><a href="#stage">STAGE</a></li>
+      <li><a href="#info">INFO</a></li>
+      <li class="to-guide"><a href="#guide">GUIDE 攻略</a></li>
+      <li class="to-play"><a href="play.html">PLAY WEB版</a></li>
+    </ul>
+    <button class="theme-btn" type="button" aria-pressed="false" aria-label="暗い表示(ダークモード)" title="暗い表示(ダークモード)">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.4M12 19.8v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M1.8 12h2.4M19.8 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ================================================================ TOP -->
+<main class="view view-top" id="view-top">
+
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="kicker">縦スクロールシューティング</p>
+        <h1 class="tagline" id="hero-title"><span class="sr-only">焼赫 IGNITE </span><span>かすめて、</span><span><em>焼</em>いて、</span><span>撃ち返せ。</span></h1>
+        <p class="lead">弾をかすめるほど、ゲージが溜まる。ゲージは、体力でもある。危険のすぐそばにこそ、生き延びる道がある。</p>
+        <div class="cta">
+          <a class="btn primary" href="play.html">Web版を遊ぶ (無料)</a>
+          <a class="btn" href="#about">ゲームの特徴</a>
+          <a class="btn" href="#guide">攻略ガイド</a>
+        </div>
+        <dl class="hero-meta">
+          <div><dt>VERSION</dt><dd>0.98 / web v1</dd></div>
+          <div><dt>STATUS</dt><dd>開発中・Web体験版公開中</dd></div>
+          <div><dt>CONTROLS</dt><dd>キーボード / ゲームパッド</dd></div>
+        </dl>
+      </div>
+      <div class="hero-art" role="img" aria-label="タイトル画面。街の線画と黒い墨の円を背に、朱の「焼赫 IGNITE」のロゴが立つ。">
+        <img class="city" src="title/city.png" alt="" width="768" height="1024">
+        <img class="ring ring-pink" src="title/ring_pink.png" alt="" width="768" height="1024">
+        <img class="ring ring-orange" src="title/ring_orange.png" alt="" width="768" height="1024">
+        <img class="logo" src="title/logo.png" alt="" width="768" height="1024">
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="play" aria-labelledby="play-t" style="padding-bottom:0">
+    <div class="wrap">
+      <header class="sec-head"><h2 class="sec-title" id="play-t">WEB DEMO</h2><span class="sec-ja">ブラウザで遊ぶ</span></header>
+      <div class="play-card">
+        <div>
+          <ul class="play-badges">
+            <li class="accent">web v1</li>
+            <li>ステージ 1〜2</li>
+            <li>機体: PHOENIX</li>
+            <li>インストール不要</li>
+          </ul>
+          <h3>今すぐブラウザで『焼赫 IGNITE』を体験</h3>
+          <p class="play-desc">ダウンロード不要で、ステージ 1「渡牙 -基地-」とステージ 2「The Genius of the Ruined Track」を PHOENIX で遊べる Web 体験版です。キーボード・ゲームパッド両対応。</p>
+          <div class="play-actions">
+            <a class="btn primary" href="play.html">Web版をプレイする ▶</a>
+            <a class="btn" href="#controls">操作方法を見る</a>
+          </div>
+          <p class="play-note">※ 初回起動時にゲームデータの読み込みに数秒かかります（PC ブラウザ推奨）。ステージ 3 以降・他機体・プラクティス・リプレイはダウンロード版に収録しています。</p>
+        </div>
+        <dl class="play-specs">
+          <div><dt>VERSION</dt><dd>web v1</dd></div>
+          <div><dt>STAGES</dt><dd>STAGE 1 〜 STAGE 2（2面クリアまで）</dd></div>
+          <div><dt>MACHINE</dt><dd>PHOENIX（不死鳥初号機）</dd></div>
+          <div><dt>DIFFICULTY</dt><dd>EASY / NORMAL / HARD</dd></div>
+          <div><dt>MODES</dt><dd>本編 / スコアボード / オプション</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="news" aria-labelledby="news-t">
+    <div class="wrap">
+      <header class="sec-head"><h2 class="sec-title" id="news-t">NEWS</h2><span class="sec-ja">お知らせ</span></header>
+      <ul class="news">
+        <li>
+          <time datetime="2026-12-24">2026.12.24</time><span class="tag add">公開</span>
+          <div class="news-body"><h3>Web 体験版 (web v1) を公開しました</h3><p>ブラウザ上でそのまま遊べる Web 体験版を公開しました。PHOENIX でステージ 1〜2 を EASY / NORMAL / HARD の 3 難易度でプレイできます。<a href="play.html">プレイページへ</a></p></div>
+        </li>
+        <li>
+          <time datetime="2026-12-23">2026.12.23</time><span class="tag">調整</span>
+          <div class="news-body"><h3>難易度のバランスを見直しました</h3><p>ステージ 1 から 4 まで、EASY、NORMAL、HARD の順に手応えが上がるよう、弾の数と速さをそろえました。NORMAL と HARD の差を広げ、ステージ 2 の追尾レーザーは遅くしています(EASY ほどゆっくり動きます)。</p></div>
+        </li>
+        <li>
+          <time datetime="2026-12-23">2026.12.23</time><span class="tag">調整</span>
+          <div class="news-body"><h3>VESPA の MAXイグナイトを強化しました</h3><p>低いレベルで使った MAXイグナイトが弱かったので、チャージショットの威力を上げました。Lv3 が Lv2 より弱くなる問題も直しています。</p></div>
+        </li>
+        <li>
+          <time datetime="2026-12-17">2026.12.17</time><span class="tag fix">修正</span>
+          <div class="news-body"><h3>動作を軽くしました</h3><p>自機との当たり判定とグレイズの処理を軽くしました。あわせて、ブラックスワンの砲台の修正と、ブラッドスワンの調整を行いました。</p></div>
+        </li>
+        <li>
+          <time datetime="2026-12-16">2026.12.16</time><span class="tag">更新</span>
+          <div class="news-body"><h3>ver 0.98 と攻略ガイドの更新</h3><p>ステージの一部を改良し、回復アイテムの落ちる量を増やしました。戦車が倒せなくなる不具合も直しています。攻略ガイドも最新の内容にしました。</p></div>
+        </li>
+        <li>
+          <time datetime="2026-12-03">2026.12.03</time><span class="tag add">追加</span>
+          <div class="news-body"><h3>リプレイ機能を追加しました</h3><p>出撃から終わりまでのプレイを、毎フレームのボタン入力として記録して見返せます。10 個の枠に保存でき、ファイルで人に渡すこともできます。</p></div>
+        </li>
+        <li>
+          <time datetime="2026-11-27">2026.11.27</time><span class="tag add">追加</span>
+          <div class="news-body"><h3>プラクティスを追加しました</h3><p>遊んだ道中の区間、ボスの形態、カウンター大技を、ミッションとして単独で練習できます。</p></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="tape" aria-hidden="true"><p>IGNITE ／ 焼赫 ／ IGNITE ／ 焼赫 ／ IGNITE ／ 焼赫 ／ IGNITE ／ 焼赫</p></div>
+
+  <section class="sec band-ink" id="about" aria-labelledby="about-t">
+    <div class="wrap">
+      <header class="sec-head"><h2 class="sec-title" id="about-t">ABOUT</h2><span class="sec-ja">焼赫とは</span></header>
+      <div class="about-copy">
+        <p>『焼赫 IGNITE』は、縦スクロールのシューティングゲームです。弾を遠くから避けるだけでなく、すれすれまで近づいて「かすめる」ほど、有利になります。</p>
+        <p>かすめて溜めた「イグナイト」のゲージは、そのまま体力です。ゲージを使えば自機のまわりが燃え、弾は焼かれてスコアアイテムに変わります。動いて残した炎の跡は鏡になり、敵の弾を撃ち返します。</p>
+        <p>ボスの大技で飛んでくる巨大な弾も、返して当てれば、大きな一撃に変わります。</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <svg viewBox="0 0 280 170" role="img" aria-label="自機のまわりの円をかすめて通る弾。かすめるほど、下のゲージが伸びる図">
+            <circle cx="140" cy="108" r="34" fill="none" stroke="#f3e9df" stroke-opacity=".5" stroke-dasharray="3 4"/>
+            <g fill="#ff8a1f" stroke="#ffd9a8" stroke-width="1">
+              <circle cx="104" cy="16" r="6"/><circle cx="104" cy="48" r="6"/><circle cx="104" cy="80" r="6"/>
+              <circle cx="176" cy="30" r="6"/><circle cx="176" cy="62" r="6"/><circle cx="176" cy="94" r="6"/>
+            </g>
+            <g fill="#ffd24a" stroke="#fff3c4" stroke-width="1"><circle cx="104" cy="112" r="6"/><circle cx="176" cy="126" r="6"/></g>
+            <g stroke="#ffd24a" stroke-width="2" stroke-linecap="round" fill="none">
+              <path d="M113 106 l6 -5"/><path d="M113 118 l6 5"/><path d="M167 120 l-6 -5"/><path d="M167 132 l-6 5"/>
+            </g>
+            <polygon points="140,94 150,108 140,122 130,108" fill="#f3e9df"/><circle cx="140" cy="108" r="3" fill="#cc240f"/>
+            <rect x="40" y="154" width="200" height="8" fill="none" stroke="#f3e9df" stroke-opacity=".4"/>
+            <rect x="40" y="154" width="124" height="8" fill="#ff8a1f"/>
+          </svg>
+          <p class="en">01 GRAZE</p>
+          <h3>かすめる</h3>
+          <p>弾に当たらない距離まで近づくと、ゲージが溜まります。まわりの弾が多いほど、溜まりやすくなります。</p>
+        </article>
+        <article class="step">
+          <svg viewBox="0 0 280 170" role="img" aria-label="自機のまわりの輪に入った弾が、金色のスコアアイテムに変わる図">
+            <circle cx="140" cy="88" r="62" fill="#ff8a1f" fill-opacity=".1" stroke="#ff8a1f" stroke-opacity=".4"/>
+            <circle cx="140" cy="88" r="54" fill="none" stroke="#ff8a1f" stroke-width="3"/>
+            <g fill="#ff8a1f" stroke="#ffd9a8" stroke-width="1">
+              <circle cx="36" cy="26" r="6"/><circle cx="82" cy="12" r="6"/><circle cx="196" cy="12" r="6"/><circle cx="244" cy="30" r="6"/><circle cx="246" cy="126" r="6"/><circle cx="34" cy="132" r="6"/>
+            </g>
+            <g fill="#ffd24a" stroke="#fff3c4" stroke-width="1">
+              <polygon points="110,58 116,64 110,70 104,64"/><polygon points="166,54 172,60 166,66 160,60"/><polygon points="184,92 190,98 184,104 178,98"/><polygon points="156,122 162,128 156,134 150,128"/><polygon points="106,104 112,110 106,116 100,110"/>
+            </g>
+            <polygon points="140,74 150,88 140,102 130,88" fill="#f3e9df"/><circle cx="140" cy="88" r="3" fill="#cc240f"/>
+          </svg>
+          <p class="en">02 IGNITE</p>
+          <h3>焼く</h3>
+          <p>ボタンひとつで発動します。止まっているあいだ、まわりの輪に入った弾が燃えて、スコアアイテムになります。</p>
+        </article>
+        <article class="step">
+          <svg viewBox="0 0 280 170" role="img" aria-label="自機が動いて残した跡が鏡になり、上から来た弾が別の向きへ返る図">
+            <defs>
+              <linearGradient id="trail" gradientUnits="userSpaceOnUse" x1="52" y1="146" x2="206" y2="72"><stop offset="0" stop-color="#ff8a1f" stop-opacity="0"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient>
+              <marker id="arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#f3e9df"/></marker>
+            </defs>
+            <line x1="52" y1="146" x2="206" y2="72" stroke="url(#trail)" stroke-width="6" stroke-linecap="round"/>
+            <g fill="none" stroke="#f3e9df" stroke-opacity=".6" stroke-dasharray="3 4">
+              <path d="M112 14 V110" marker-end="url(#arr)"/><path d="M160 6 V88" marker-end="url(#arr)"/>
+              <path d="M110 114 L60 76" marker-end="url(#arr)"/><path d="M158 91 L108 53" marker-end="url(#arr)"/>
+            </g>
+            <g fill="#ff8a1f" stroke="#ffd9a8" stroke-width="1"><circle cx="112" cy="38" r="6"/><circle cx="160" cy="30" r="6"/></g>
+            <g fill="#ffe9b0" stroke="#ff8a1f" stroke-width="2"><circle cx="82" cy="92" r="6"/><circle cx="130" cy="69" r="6"/></g>
+            <polygon points="206,58 216,72 206,86 196,72" fill="#f3e9df"/><circle cx="206" cy="72" r="3" fill="#cc240f"/>
+          </svg>
+          <p class="en">03 REFLECT</p>
+          <h3>返す</h3>
+          <p>動くと、通った跡が鏡になります。弾は跡を引いた向きに返り、敵に当たります。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band-ink band-ink2" id="screen" aria-labelledby="screen-t">
+    <div class="wrap">
+      <header class="sec-head"><h2 class="sec-title" id="screen-t">SCREEN</h2><span class="sec-ja">ゲーム画面</span></header>
+      <div class="shots-bar">
+        <p>実際のプレイ画面です。横にスクロールできます。</p>
+        <div class="shots-ctl">
+          <button class="icon-btn" type="button" data-shots="-1" aria-label="前の画面へ">←</button>
+          <button class="icon-btn" type="button" data-shots="1" aria-label="次の画面へ">→</button>
+        </div>
+      </div>
+      <div class="shots" id="shots" tabindex="0" role="region" aria-label="スクリーンショット">
+        <figure class="shot"><img src="shots/s1_warning.png" alt="ステージ 1 のボス戦の前に、赤い WARNING の帯とボスの名前「殲滅戦車 ディステス」が出る画面" width="672" height="896"><figcaption><b>STAGE 1 WARNING</b>ボスの前には WARNING と、ボスの名前が出ます。</figcaption></figure>
+        <figure class="shot"><img src="shots/s1_ignite.png" alt="自機のまわりに燃える輪が広がり、太いレーザーが上のボスの戦車と紫の弾を焼いている画面" width="672" height="896" loading="lazy"><figcaption><b>STAGE 1 MAX IGNITE</b>長押しの MAXイグナイトで、太いレーザーが弾幕ごとボスを貫きます。</figcaption></figure>
+        <figure class="shot"><img src="shots/s1_wreck.png" alt="撃破された暗緑色の戦車の上に、金色のスコアアイテムが集まって出ている画面" width="672" height="896" loading="lazy"><figcaption><b>STAGE 1 SCORE ITEM</b>敵を倒した点は、アイテムになって落ちます。拾ってはじめて点が入り、落とさず拾い続けると倍率が上がります。</figcaption></figure>
+        <figure class="shot"><img src="shots/s2_burn.png" alt="ステージ 2 の列車のボス戦で、自機のまわりに紫の輪が広がり、「11 BURN!」と出る画面" width="672" height="896" loading="lazy"><figcaption><b>STAGE 2 BURN</b>輪に入って燃えた弾の数が、BURN! で出ます。</figcaption></figure>
+        <figure class="shot"><img src="shots/s3_barrage.png" alt="空の上で、ボスの放つ色とりどりの弾が画面いっぱいに広がり、「10 BURN!」と出る画面" width="672" height="896" loading="lazy"><figcaption><b>STAGE 3 BARRAGE</b>空中戦のボス「ブラックスワン -改-」。壁のような弾幕を焼いて抜けます。</figcaption></figure>
+        <figure class="shot"><img src="shots/s3_levelmax.png" alt="ボスが黒い煙を上げている空の上で、「LEVEL MAX!!」の文字が出る画面" width="672" height="896" loading="lazy"><figcaption><b>STAGE 3 LEVEL MAX</b>ゲージが最大まで溜まると、LEVEL MAX!! が出ます。</figcaption></figure>
+        <figure class="shot"><img src="shots/s4_burn.png" alt="ステージ 4 のボスの前で、橙の輪が弾を焼いて「28 BURN!」と出る画面" width="672" height="896" loading="lazy"><figcaption><b>STAGE 4 BURN</b>敵の中枢へ。弾の数も増えますが、焼ける数も増えます。</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="system" aria-labelledby="system-t">
+    <div class="wrap">
+      <header class="sec-head"><h2 class="sec-title" id="system-t">SYSTEM</h2><span class="sec-ja">ゲームの仕組み</span></header>
+      <div class="feat-grid">
+        <article class="feat">
+          <p class="en">GAUGE</p>
+          <h3>ゲージが、体力。</h3>
+          <p>イグナイトのゲージは体力を兼ねています。Lv0 から Lv5(MAX)まで。被弾するとレベルが 1 つ下がり、Lv0 で被弾すると撃墜です。グレイズで溜めるほど、打たれ強くなります。</p>
+          <div class="viz lv-strip" aria-label="レベル Lv0 から MAX"><div style="--l:0">Lv0</div><div style="--l:1">Lv1</div><div style="--l:2">Lv2</div><div style="--l:3">Lv3</div><div style="--l:4">Lv4</div><div style="--l:5">MAX</div></div>
+        </article>
+        <article class="feat">
+          <p class="en">IGNITE</p>
+          <h3>単押しと、長押し。</h3>
+          <p>単押しは、レベル 1 つを使って小さく発動します。長押しは、持っているレベルを全部使う MAXイグナイト。使ったレベル 1 つにつき 1 秒、機体ごとに違う技が出ます。</p>
+          <div class="viz kbtns"><div class="kbtn"><b>TAP</b><span>単押し</span><i>レベル 1 つで小さく</i></div><div class="kbtn hold"><b>HOLD</b><span>長押し(1 秒)</span><i>全部使って MAX</i></div></div>
+        </article>
+        <article class="feat">
+          <p class="en">COUNTER</p>
+          <h3>ボスの大技を、返す。</h3>
+          <p>ボスの大技で飛んでくる巨大な弾は、イグナイトで返して当てると、ボスの体力を大きく削れます。金色に脈打つ輪が目印です。</p>
+          <div class="viz"><p class="break">COUNTER BREAK!</p></div>
+        </article>
+        <article class="feat">
+          <p class="en">RANK</p>
+          <h3>ランクは、腕前で決まる。</h3>
+          <p>リザルトの判子は、スコアではなく技術点で決まります。ノーミス、ノーダメージ、グレイズ、イグナイトの 4 つで、イグナイトは使うほど点が増えます。</p>
+          <div class="viz stamps" aria-label="ランク S から D"><span>S</span><span>A</span><span>B</span><span>C</span><span>D</span></div>
+        </article>
+        <article class="feat">
+          <p class="en">PRACTICE</p>
+          <h3>苦手を、取り出して練習。</h3>
+          <p>遊んだ道中の区間、ボスの形態、カウンター大技が、ミッションとして解禁されます。ボスの形態は 20 秒から 5 分まで耐久でき、始める前に弾幕を下見できます。</p>
+          <ul class="viz mission"><li><b>道中</b><span>約 30 秒の区間</span></li><li><b>ボスの形態</b><span>20 秒から 5 分の耐久</span></li><li><b>カウンター大技</b><span>終わるまで生き残る</span></li></ul>
+        </article>
+        <article class="feat">
+          <p class="en">RECORD</p>
+          <h3>残して、見返して、競う。</h3>
+          <p>プレイはリプレイとして保存でき、スコアボードと実績に成果が残ります。腕前の目安のレートは GREEN から RAINBOW まで。はじめての出撃には、操作のチュートリアルがあります。</p>
+          <div class="viz tiers" aria-label="レートの段階"><span class="t1">GREEN</span><span class="t2">BLUE</span><span class="t3">RED</span><span class="t4">COPPER</span><span class="t5">SILVER</span><span class="t6">GOLD</span><span class="t7">PLATINUM</span><span class="t8">RAINBOW</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band-ember" id="machine" aria-labelledby="machine-t">
+    <div class="wrap">
+      <header class="sec-head"><h2 class="sec-title" id="machine-t">MACHINE</h2><span class="sec-ja">機体</span></header>
+      <p class="sec-lead">三機とも、敵の弾を燃やして跳ね返す「イグナイト」を積んだ、不死鳥シリーズの機体です。長押しの MAXイグナイトは、機体ごとにまったく違う技になります。</p>
+      <div class="machines">
+        <article class="machine">
+          <div class="art"><img src="img/phoenix.png" alt="PHOENIX の機体。炎の翼を広げた赤い機体" style="height:200px"></div>
+          <h3>PHOENIX</h3>
+          <p class="sub">炎の翼をもつ試作機</p>
+          <p>極秘に作られた不死鳥初号機。イグナイトを初めて積んだ機体で、撃墜性能に特化しています。</p>
+          <dl><dt>SHOT</dt><dd>前方 3 連射</dd><dt>低速</dt><dd>ロックショット(敵を狙って撃つ)</dd><dt>MAX</dt><dd>イグナイトレーザー。押しているあいだ、炎のレーザーを撃ち続ける</dd></dl>
+        </article>
+        <article class="machine bastion">
+          <div class="art"><img src="img/bastion.png" alt="BASTION の機体。青い結晶を抱いた、黒く厚い装甲の機体" style="height:192px"></div>
+          <h3>BASTION</h3>
+          <p class="sub">打たれ強く、痛みを力に変える守りの機体</p>
+          <p>不死鳥弐号機。無敵時間と射程は短いものの、イグナイトと回避に特化しています。</p>
+          <dl><dt>SHOT</dt><dd>近距離ショットガン</dd><dt>低速</dt><dd>子機が斜めにミサイルを撃つ</dd><dt>MAX</dt><dd>反射バリア。触れた弾を全部はね返し、レーザーも止める</dd><dt>特長</dt><dd>跳ね返した弾が 2 倍の威力。グレイズ範囲が 1.2 倍</dd></dl>
+        </article>
+        <article class="machine vespa">
+          <div class="art"><img class="smooth" src="img/vespa.png" alt="VESPA の機体。紫の刃のような翼をもつ、銀と紫の機体" style="height:210px"></div>
+          <h3>VESPA</h3>
+          <p class="sub">弾をかすめて狙撃し、当たる瞬間に返すカウンターの機体</p>
+          <p>不死鳥三号機。カウンター性能に特化しています。</p>
+          <dl><dt>SHOT</dt><dd>左右のバルカン</dd><dt>低速</dt><dd>貫通するスナイパー</dd><dt>MAX</dt><dd>スナイパーチャージショット。3 段階まで溜めて撃つ</dd><dt>特長</dt><dd>弾が当たる瞬間にイグナイトを押すと、被弾を無効にして、ゲージを使わずに反撃する</dd></dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="stage" aria-labelledby="stage-t">
+    <div class="wrap">
+      <header class="sec-head"><h2 class="sec-title" id="stage-t">STAGE</h2><span class="sec-ja">ステージ</span></header>
+      <p class="sec-lead">敵の基地から、中枢へ。地上の戦車隊、線路を走る兵器列車、空を覆う黒い編隊、そして最奥の最終兵器へ進みます。ステージの始まりには名前が、ボスの前には WARNING が出ます。</p>
+      <div class="stage-list">
+        <article class="stage-row">
+          <p class="stage-no"><small>STAGE</small>1</p>
+          <div class="stage-text"><h3>渡牙 -基地-</h3><p>地上を進む戦車の大部隊との戦い。弾は自機狙いが中心なので、ここでグレイズと小さな避けに慣れましょう。</p></div>
+          <div class="bosses">
+            <figure class="bo"><div class="pic"><img src="img/s1_midboss.png" alt="分離砲台 スコーピオン"></div><figcaption><b>スコーピオン</b>中ボス</figcaption></figure>
+            <figure class="bo final"><div class="pic"><img src="img/s1_boss.png" alt="殲滅戦車 ディステス"></div><figcaption><b>殲滅戦車 ディステス</b>ボス</figcaption></figure>
+          </div>
+        </article>
+        <article class="stage-row">
+          <p class="stage-no"><small>STAGE</small>2</p>
+          <div class="stage-text"><h3>The Genius of the Ruined Track</h3><p>兵器を積んだ輸送列車を、線路に沿って追いかけます。途中で急行と快速がレーザーを撃ちながら通過し、最後の特急がボスです。</p></div>
+          <div class="bosses">
+            <figure class="bo"><div class="pic"><img src="img/s2_express.png" alt="兵器輸送列車カメルス 急行"></div><figcaption><b>カメルス</b>急行</figcaption></figure>
+            <figure class="bo"><div class="pic"><img src="img/s2_rapid.png" alt="兵器輸送列車リソウィキア 快速"></div><figcaption><b>リソウィキア</b>快速</figcaption></figure>
+            <figure class="bo final"><div class="pic"><img src="img/s2_limited.png" alt="殺戮兵器輸送列車バクリアー 特急"></div><figcaption><b>バクリアー</b>特急・ボス</figcaption></figure>
+          </div>
+        </article>
+        <article class="stage-row">
+          <p class="stage-no"><small>STAGE</small>3</p>
+          <div class="stage-text"><h3>大空を穿つ黒丸</h3><p>編隊を組んで襲ってくる黒い戦闘機の部隊との空中戦。爆撃機と対空砲が道をふさぎ、後半は左右から宙返りやループで飛び込む編隊を落としていきます。</p></div>
+          <div class="bosses">
+            <figure class="bo"><div class="pic"><img src="img/s3_swans.png" alt="ブラックスワンズ"></div><figcaption><b>ブラックスワンズ</b>中ボス</figcaption></figure>
+            <figure class="bo final"><div class="pic"><img src="img/s3_kai.png" alt="ブラックスワン 改"></div><figcaption><b>ブラックスワン -改-</b>ボス</figcaption></figure>
+          </div>
+        </article>
+        <article class="stage-row">
+          <p class="stage-no"><small>STAGE</small>4</p>
+          <div class="stage-text"><h3>流牙 -決戦-</h3><p>敵の中枢へ。新型の敵が総力をあげて突撃してきます。一番奥のコアで、最終兵器が待っています。</p></div>
+          <div class="bosses">
+            <figure class="bo"><div class="pic"><img src="img/s4_tank_kai.png" alt="ディナステス"></div><figcaption><b>ディナステス</b>ボス</figcaption></figure>
+            <figure class="bo"><div class="pic"><img src="img/s4_blood_swan.png" alt="ブラッドスワン"></div><figcaption><b>ブラッドスワン</b>中ボス</figcaption></figure>
+            <figure class="bo"><div class="pic"><img src="img/s4_guard.png" alt="中枢防衛艦アメガプテラ"></div><figcaption><b>アメガプテラ</b>中ボス</figcaption></figure>
+            <figure class="bo final"><div class="pic"><img src="img/s4_nucleo.png" alt="最終兵器 ヌクレオアスピス"></div><figcaption><b>ヌクレオアスピス</b>最終兵器</figcaption></figure>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="info" aria-labelledby="info-t" style="padding-top:0">
+    <div class="wrap">
+      <header class="sec-head"><h2 class="sec-title" id="info-t">INFO</h2><span class="sec-ja">ゲーム情報</span></header>
+      <dl class="info">
+        <div><dt>TITLE</dt><dd>焼赫 IGNITE</dd></div>
+        <div><dt>GENRE</dt><dd>縦スクロールシューティング</dd></div>
+        <div><dt>PLAYERS</dt><dd>1 人</dd></div>
+        <div><dt>MACHINES</dt><dd>3 機(PHOENIX / BASTION / VESPA)</dd></div>
+        <div><dt>STAGES</dt><dd>4 ステージ</dd></div>
+        <div><dt>DIFFICULTY</dt><dd>EASY / NORMAL / HARD</dd></div>
+        <div><dt>MODES</dt><dd>ゲーム / プラクティス / リプレイ / スコアボード / 実績</dd></div>
+        <div><dt>CONTROLS</dt><dd>キーボード / ゲームパッド</dd></div>
+        <div><dt>SCREEN</dt><dd>336 × 448 ドット(縦画面)</dd></div>
+        <div><dt>ENGINE</dt><dd>Godot Engine 4.8</dd></div>
+        <div><dt>VERSION</dt><dd>0.98(開発中)</dd></div>
+        <div><dt>WEB DEMO</dt><dd><a href="play.html">web v1 をブラウザで遊ぶ</a>（ステージ 1〜2 / PHOENIX）</dd></div>
+        <div><dt>UPDATED</dt><dd>2026.12.24</dd></div>
+      </dl>
+      <p class="info-note">内容は開発中のバージョンにもとづいており、調整で変わることがあります。クレジットは、ゲーム内のスタッフロールに載せています。</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================================================================ GUIDE -->
+<div class="view view-guide guide" id="guide">
+  <header class="guide-head">
+    <div class="wrap">
+      <p class="kicker">GAME GUIDE</p>
+      <h1>攻略ガイド</h1>
+      <p>縦スクロールシューティング「焼赫 IGNITE」の遊び方と攻略のまとめです。敵の弾をかすめてゲージを溜め、イグナイトで弾を焼き払い、跳ね返して戦います。隠し要素は、ネタバレ欄を開いたときだけ読めるようにしてあります。</p>
+      <a class="btn" href="#top">← TOP へ戻る</a>
+    </div>
+  </header>
+  <div class="frame wrap">
+    <nav class="toc" aria-label="目次">
+      <div class="label">目次</div>
+      <ol>
+        <li><a href="#controls">操作</a></li>
+        <li><a href="#ships">機体</a></li>
+        <li><a href="#ignite">イグナイト</a></li>
+        <li><a href="#max-ignite">MAXイグナイト</a></li>
+        <li><a href="#score">スコア</a></li>
+        <li><a href="#rank">ランク</a></li>
+        <li><a href="#rate">レート</a></li>
+        <li><a href="#practice">プラクティス</a></li>
+        <li><a href="#replay">リプレイ</a></li>
+        <li><a href="#difficulty">難易度</a></li>
+        <li><a href="#dodge">避け方の基本</a></li>
+        <li><a href="#stages">ステージ攻略</a></li>
+        <li><a href="#loops">周回と記録</a></li>
+        <li><a href="#achievements">実績</a></li>
+        <li><a href="#faq">Q&amp;A</a></li>
+        <li><a href="#secrets">隠し要素</a></li>
+      </ol>
+    </nav>
+    <div class="guide-body">
+      <section id="controls">
+            <h2>操作</h2>
+            <div class="keys">
+              <div class="key"><b>移動</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 十字ボタン・左スティック</span></div>
+              <div class="key"><b>ショット</b><span><kbd>Space</kbd> / A・RB ボタン</span></div>
+              <div class="key"><b>低速移動</b><span><kbd>Shift</kbd> / X・LB ボタン。機体ごとに攻撃も変わる</span></div>
+              <div class="key"><b>イグナイト</b><span><kbd>E</kbd> / B・Y ボタン。単押しと長押しで効果が違う</span></div>
+              <div class="key"><b>ポーズ</b><span><kbd>Esc</kbd> / START ボタン</span></div>
+            </div>
+            <p>ポーズ画面からは、再開・ステージのやり直し・機体選択へ戻る・リタイアが選べます。ノーコンティニューでリタイアしたときだけ、スコアボードに記録を残すか選べます。プラクティス中のポーズは、再開(RESUME)・同じ設定でやり直し(RETRY)・一覧へ戻る(MISSION LIST)になります。</p>
+            <ul class="plain">
+              <li><b>ステージのやり直し(RETRY)</b>はコンティニューと同じ扱いです。使ったプレイは、ノーコンティニューのクリア<span class="glitch">・二周目・隠しボス</span>の対象外になります。</li>
+              <li>オプションの <b>COUNTDOWN</b> が ON(はじめは ON)なら、再開するとき「3・2・1」と数えてから動き出します。数えているあいだにポーズのボタンを押すと、メニューへ戻ります。</li>
+              <li>再開したとき、決定に使ったショットのボタンを押しっぱなしでも、すぐには撃ちません。一度離すか押し直すと撃てます。</li>
+            </ul>
+
+            <h3>チュートリアル</h3>
+            <p>はじめて出撃すると(どの難易度でも)、母艦を離れたあとに雲の上で操作チュートリアルが始まります。ポーズのボタンでスキップできます。セーブデータを削除すると、もう一度出ます。移動、ショット、グレイズ、イグナイトで焼く、跡を鏡にして返す、MAXイグナイトまでを実際に試し、最後にピンチのしのぎ方と稼ぎ方を読みます。</p>
+          </section>
+
+          <section id="ships">
+            <h2>機体</h2>
+            <p>機体は3種類。どれも敵弾を燃やして跳ね返す「イグナイト」を積んだ、不死鳥シリーズの機体です。長押しの MAXイグナイトは、機体ごとにまったく違う技になります(<a href="#max-ignite">MAXイグナイト</a>)。</p>
+            <div class="ships">
+              <article class="ship">
+                <div class="art"><img src="img/phoenix.png" alt="PHOENIX の機体"></div>
+                <h3>PHOENIX</h3>
+                <div class="sub">炎の翼をもつ試作機</div>
+                <p>極秘に作られた不死鳥初号機。イグナイトを初めて積んだ機体で、撃墜性能に特化しています。</p>
+                <dl>
+                  <dt>ショット</dt><dd>前方3連射</dd>
+                  <dt>低速移動</dt><dd>ロックショット(敵を狙って撃つ)</dd>
+                  <dt>MAX</dt><dd>イグナイトレーザー</dd>
+                </dl>
+              </article>
+              <article class="ship">
+                <div class="art"><img src="img/bastion.png" alt="BASTION の機体"></div>
+                <h3>BASTION</h3>
+                <div class="sub">打たれ強く、痛みを力に変える守りの機体</div>
+                <p>不死鳥弐号機。無敵時間と射程は短いものの、イグナイトと回避に特化しています。</p>
+                <dl>
+                  <dt>ショット</dt><dd>近距離ショットガン</dd>
+                  <dt>低速移動</dt><dd>子機が斜めにミサイルを撃つ。左に入れると右上へ、右に入れると左上へ</dd>
+                  <dt>特長</dt><dd>跳ね返した弾が 2 倍の威力。グレイズ範囲 1.2 倍。火力は PHOENIX の約 1.4 倍</dd>
+                  <dt>長押し</dt><dd>イグナイトを長押しで出すと、効果中は消費したレベルのショットガンを撃てる(ゲージが 0 になっても)</dd>
+                  <dt>MAX</dt><dd>反射バリア</dd>
+                </dl>
+              </article>
+              <article class="ship">
+                <div class="art"><img src="img/vespa.png" alt="VESPA の機体"></div>
+                <h3>VESPA</h3>
+                <div class="sub">弾をかすめて狙撃し、当たる瞬間に返すカウンターの機体</div>
+                <p>不死鳥三号機。カウンター性能に特化した機体です。</p>
+                <dl>
+                  <dt>ショット</dt><dd>左右のバルカン</dd>
+                  <dt>低速移動</dt><dd>貫通するスナイパー</dd>
+                  <dt>特長</dt><dd>弾が当たる瞬間にイグナイトを押すと、被弾を無効にして、ゲージを使わずに反撃する</dd>
+                  <dt>MAX</dt><dd>スナイパーチャージショット</dd>
+                </dl>
+              </article>
+            </div>
+          </section>
+
+          <section id="ignite">
+            <h2>イグナイト</h2>
+            <p class="lede">このゲームの中心になるシステムです。イグナイトのゲージは<span class="mark">体力も兼ねています</span>。</p>
+
+            <h3>ゲージとレベル</h3>
+            <div class="levels" aria-label="レベル Lv0 から Lv5">
+              <div style="--l:0">Lv0</div><div style="--l:1">Lv1</div><div style="--l:2">Lv2</div><div style="--l:3">Lv3</div><div style="--l:4">Lv4</div><div style="--l:5">MAX</div>
+            </div>
+            <p class="levels-note">Lv0 〜 Lv5(MAX)。Lv5 なら 5 回まで被弾に耐えられます。画面の「IGNITE Lv」の数字は、レベルごとに色が変わります(0 灰・1 水色・2 緑・3 黄・4 橙・5 赤)。MAXイグナイト中は、横に「HOLD Lv5」のような印が点滅します。イグナイトの効果中は、ゲージの上に<b>残り時間が金色の帯</b>で出て、右から縮んでいきます(残り 1 秒を切ると点滅)。</p>
+            <ul class="plain">
+              <li>敵の弾を<b>かすめる(グレイズ)</b>とゲージが溜まります。まわりの弾が多いほど、溜まりやすくなります。</li>
+              <li><b>被弾するとレベルが 1 つ下がります</b>。Lv0 で被弾すると撃墜されます。</li>
+              <li>上のレベルほど、次に上がるまでに多くのグレイズが必要です(Lv n に上がるには、Lv1 の n 倍)。</li>
+              <li>被弾したとき、ゲージを取り戻すアイテムが散らばります。</li>
+              <li>レベルが上がると、効果音で知らせます。</li>
+            </ul>
+
+            <h3>発動のしかた</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>操作</th><th>消費</th><th>効果</th></tr></thead>
+              <tbody>
+                <tr><td class="k">単押し</td><td>レベル 1 つ</td><td>小さく発動。すぐ出せる</td></tr>
+                <tr><td class="k">長押し(1 秒)</td><td>持っているレベル全部</td><td><b>MAXイグナイト</b>。消費したレベル 1 つにつき 1 秒、ずっとイグナイト状態になり、機体ごとの技が出る。Lv5 で出すとショットが 1 段階強くなる(被弾で失う)</td></tr>
+              </tbody>
+            </table></div>
+
+            <h3>発動中に起きること</h3>
+            <ul class="plain">
+              <li><b>止まると焼く</b>: 止まっているあいだは、自機のまわりの円に入った敵弾が燃えて消え、その場にスコアアイテムが残ります。単押しのイグナイトは、焼いた弾が多いほど効果の時間が少し延びます。</li>
+              <li><b>動くと鏡</b>: 動いているあいだは、通った跡に残る火が「鏡」になります。このとき円で焼くのは、自機のすぐそばの弾だけです。</li>
+              <li><b>レーザーを止める</b>: まわりの円と跡の火は、敵のレーザーも止めます。</li>
+              <li><b>イグナイト倍率</b>: 発動中に倒した敵の点が、消費したレベルに応じて最大 5 倍になります。</li>
+              <li><b>連鎖倍率</b>: 1 回の発動中に敵を倒すたび、イグナイト倍率がさらに 5% ずつ上がります(最大 2 倍。発動が終わると戻る)。</li>
+              <li><b>払い戻し</b>: 弾を焼いたり鏡で返したりすると、ゲージが少し戻ります(その発動で使ったゲージの 4 割まで)。</li>
+              <li><b>回復アイテム</b>: イグナイト中や返した弾で敵を倒すと、ゲージを取り戻すアイテムが落ちます。雑魚列車は、全車両を壊したときにまとめて落とし、残したまま走り去られると何も落ちません。</li>
+              <li><b>弾をアイテムに</b>: イグナイト中に雑魚や小ボスを倒すと、その敵が撃った弾が全部スコアアイテムになります。</li>
+              <li>時間切れで終わると、少しのあいだ無敵になります。発動中はグレイズでゲージが増えません。</li>
+            </ul>
+
+            <h3>鏡の返し方</h3>
+            <p>弾が返る向きは、<b>跡を引いた向き</b>で決まります。弾が当たった角度には左右されません。</p>
+            <ul class="plain">
+              <li><b>横に動く</b>: 横向きの鏡になり、弾は当たった側へ垂直に返ります。上から来た弾は、上へ返ります。</li>
+              <li><b>縦に動きながら左右に寄る</b>: 弾はどちら側から当たっても、寄った側へ返ります。</li>
+              <li><b>ショットを跡に通す</b>: 敵を貫通する火の弾になります。イグナイトが切れても、跡が残っているあいだは使えます。</li>
+            </ul>
+
+            <div class="callout">
+              <p><b>カウンター弾</b>: ボスの大技で飛んでくる巨大な弾は、イグナイトで返して当てると、ボスの体力を大きく削れます(「COUNTER BREAK!」)。カウンター弾には、金色に脈打つ輪と、まわりを回る白い印が付いています。</p>
+              <p><b>イグナイトのチャンス</b>: おとりの雑魚が出てきたら、弾を返して倒すチャンスです。</p>
+            </div>
+          </section>
+
+          <section id="max-ignite">
+            <h2>MAXイグナイト</h2>
+            <p>イグナイトのボタンを長押しして、持っているレベルを全部使うと MAXイグナイトになります。使ったレベル 1 つにつき 1 秒、ずっとイグナイト状態のまま、機体ごとの技が出ます。焼却の範囲は一度大きく広がりますが、Lv4 以上で出しても Lv4 と同じ大きさまでです。</p>
+            <div class="maxig">
+              <article>
+                <h4>PHOENIX</h4>
+                <div class="what">イグナイトレーザー</div>
+                <ul>
+                  <li>撃つボタンを押しているあいだ、フレアのような炎のレーザーを撃つ</li>
+                  <li>使ったレベルが高いほど太い(Lv1 は細く、Lv5 はかなり太い)</li>
+                  <li>触れた敵弾をかき消し、敵のレーザーを相殺する</li>
+                  <li>ショットと子機の威力が 1.1 倍。低速移動でも威力が下がらない</li>
+                </ul>
+              </article>
+              <article>
+                <h4>BASTION</h4>
+                <div class="what">反射バリア</div>
+                <ul>
+                  <li>前方に三日月のバリアを押し出して広げる</li>
+                  <li>バリアに触れた敵弾は全部はね返り、敵のレーザーも止まる</li>
+                  <li>ショットガンの射程が 1.5 倍(威力は同じ)。弾がミサイルになり、当たると大爆発する</li>
+                  <li>子機が自機のまわりを回ってから、正面に並ぶ</li>
+                </ul>
+              </article>
+              <article>
+                <h4>VESPA</h4>
+                <div class="what">スナイパーチャージショット</div>
+                <ul>
+                  <li>MAXイグナイトの時間は、ほかの機体の半分</li>
+                  <li>撃つボタンを押し続けると溜まり、離すと撃つ(低速移動は関係ない)</li>
+                  <li>溜めは 3 段階。ふつうの色 → 青 → 赤で、威力はそのレベルのスナイパー 1 回分の 2 倍 / 2.5 倍 / 3 倍</li>
+                  <li>溜めている途中で MAXイグナイトが切れても、離すまで溜めは続く</li>
+                </ul>
+              </article>
+            </div>
+          </section>
+
+          <section id="dodge">
+            <h2>避け方の基本</h2>
+            <p>弾幕は、弾の動き方ごとに避け方の型があります。どのステージでも同じ型が組み合わさって出てくるので、まずはこの 6 つを覚えておくと楽になります。図の朱の点が弾、墨の点が自機です。</p>
+            <div class="dodge">
+              <article>
+                <svg viewBox="0 0 260 110" role="img" aria-label="自機狙いの弾を小さく横にずらして避ける図">
+                  <circle class="b" cx="130" cy="16" r="5"/><circle class="b" cx="130" cy="38" r="5"/><circle class="b" cx="130" cy="60" r="5"/>
+                  <path class="l" d="M130 92 L156 92"/><circle class="p" cx="160" cy="92" r="7"/>
+                </svg>
+                <h3>自機狙い: ちょん避け</h3>
+                <p>撃たれた瞬間の自機の位置へまっすぐ飛んできます。大きく逃げず、低速移動で少しだけ横にずらすのが基本。次の弾は、さっきと反対へ少し戻ると、端に追い詰められません。</p>
+              </article>
+              <article>
+                <svg viewBox="0 0 260 110" role="img" aria-label="全方位に広がる弾のすき間に入る図">
+                  <g transform="translate(130 46)"><circle class="b" cx="0" cy="-34" r="5"/><circle class="b" cx="30" cy="-17" r="5"/><circle class="b" cx="30" cy="17" r="5"/><circle class="b" cx="0" cy="34" r="5"/><circle class="b" cx="-30" cy="17" r="5"/><circle class="b" cx="-30" cy="-17" r="5"/></g>
+                  <path class="l" d="M110 104 L114 72"/><circle class="p" cx="114" cy="70" r="7"/>
+                </svg>
+                <h3>リング・渦巻き: すき間に入る</h3>
+                <p>全方位に広がる弾は、広がるほどすき間が大きくなります。敵から離れて、広がったすき間に入りましょう。渦巻きは、回る向きと一緒にゆっくり回り込むと、すき間に居続けられます。</p>
+              </article>
+              <article>
+                <svg viewBox="0 0 260 110" role="img" aria-label="回転の向きが入れ替わる洗濯機弾幕の図">
+                  <path class="l" d="M130 30 C 170 40, 190 70, 200 100"/><path class="l" d="M130 30 C 90 40, 70 70, 60 100"/>
+                  <circle class="b" cx="160" cy="44" r="5"/><circle class="b" cx="183" cy="70" r="5"/><circle class="b" cx="100" cy="44" r="5"/><circle class="b" cx="77" cy="70" r="5"/>
+                  <circle class="p" cx="130" cy="94" r="7"/>
+                </svg>
+                <h3>洗濯機: 折り返しを待つ</h3>
+                <p>腕の回る向きが、行ったり来たりします。腕を追いかけるより、折り返す位置の手前で待ち、腕が戻っていく後ろへ入るのが楽です。</p>
+              </article>
+              <article>
+                <svg viewBox="0 0 260 110" role="img" aria-label="上から降る弾の列のすき間を抜ける図">
+                  <g><circle class="b" cx="40" cy="30" r="5"/><circle class="b" cx="70" cy="30" r="5"/><circle class="b" cx="100" cy="30" r="5"/><circle class="b" cx="190" cy="30" r="5"/><circle class="b" cx="220" cy="30" r="5"/></g>
+                  <path class="l" d="M145 92 L145 40"/><circle class="p" cx="145" cy="94" r="7"/>
+                </svg>
+                <h3>すだれ・壁: すき間を先に見る</h3>
+                <p>上から列で降ってくる弾は、すき間の位置を早めに見て、先に移動しておきます。すき間がない壁は、イグナイトで焼いて穴をあけるのが正解です。</p>
+              </article>
+              <article>
+                <svg viewBox="0 0 260 110" role="img" aria-label="割れる弾から離れておく図">
+                  <circle class="b" cx="130" cy="34" r="9"/>
+                  <circle class="b" cx="108" cy="22" r="4"/><circle class="b" cx="152" cy="22" r="4"/><circle class="b" cx="104" cy="48" r="4"/><circle class="b" cx="156" cy="48" r="4"/>
+                  <path class="l" d="M130 96 L196 96"/><circle class="p" cx="200" cy="96" r="7"/>
+                </svg>
+                <h3>分裂弾・花火: 割れる前に離れる</h3>
+                <p>大きめの弾が途中で割れて広がります。近くで割れると避ける時間がないので、割れる前に距離をとり、広がった破片のすき間へ入ります。</p>
+              </article>
+              <article>
+                <svg viewBox="0 0 260 110" role="img" aria-label="回転する輪の形の立体弾幕の図">
+                  <ellipse class="l" cx="130" cy="44" rx="56" ry="18"/>
+                  <circle class="b" cx="74" cy="44" r="4"/><circle class="b" cx="186" cy="44" r="4"/><circle class="b" cx="130" cy="62" r="6.5"/><circle class="b" cx="130" cy="26" r="3"/>
+                  <circle class="p" cx="130" cy="96" r="7"/>
+                </svg>
+                <h3>立体弾幕: 輪の形を読む</h3>
+                <p>弾が回る輪になって飛んできます。手前の弾は大きく明るく、奥の弾は小さく暗く見えますが、どれも当たります。輪がつぶれて細くなる瞬間に、輪の外側へ抜けましょう。</p>
+              </article>
+            </div>
+            <div class="callout">
+              <p><b>イグナイトは保険</b>: 避けきれないと思ったら、単押しでまわりを焼くのが一番安全です。Lv0 のときは被弾がそのまま撃墜なので、グレイズでまず Lv1 まで戻すことを優先しましょう。</p>
+            </div>
+          </section>
+
+          <section id="stages">
+            <h2>ステージ攻略</h2>
+            <p>全 4 ステージ。ステージの始まりには、画面の左下に「STAGE 1 : 渡牙 -基地-」のようにステージ名が出ます。ボスの前には WARNING が出て、ボスの名前が表示されます。ボスの体力が減ると形態が変わり、守られていた部位のバリアが剥がれ落ちて、壊せるようになります。ボスには名前の付いたカウンター大技があり、プラクティスで個別に練習できます。</p>
+            <div class="stages">
+              <div class="stage">
+                <div class="no"><small>STAGE</small>1</div>
+                <div>
+                  <h3>渡牙 -基地-</h3>
+                  <p>地上を進む戦車の大部隊との戦い。弾は自機狙いが中心なので、ここで「ちょん避け」とグレイズに慣れましょう。</p>
+                  <div class="boss-row">
+                    <figure class="boss"><div class="pic"><img src="img/s1_midboss.png" alt="分離砲台"></div><figcaption><b>分離砲台 スコーピオン</b>中ボス</figcaption></figure>
+                    <figure class="boss final"><div class="pic"><img src="img/s1_boss.png" alt="殲滅戦車 ディステス"></div><figcaption><b>殲滅戦車 ディステス</b>ボス / 大技「凍結 -フローズン・カウンター-」</figcaption></figure>
+                  </div>
+                  <ul class="tips">
+                    <li><b>道中</b><span>戦車は撃ってくる前に倒すのが一番。弾の列が並ぶ場所は、列に沿って動くとグレイズを稼げます。すき間のない弾の壁は、イグナイトで焼いて抜けます。</span></li>
+                    <li><b>装甲戦闘機</b><span>固い戦闘機は、扇の弾が開いて一度止まり、一拍おいて自機へ加速します。止まったのを見てから横へずれましょう。ほかのステージにも出ます。</span></li>
+                    <li><b>打ち返し</b><span>HARD 以上では、一部の戦闘機をショットで倒すと、自機を狙う弾の塊を打ち返します。イグナイトや返した弾で倒せば打ち返しません。</span></li>
+                    <li><b>中ボス</b><span>地面の壊れた砲台の上に陣取る大型の砲台です。前半は渦巻きと自機狙い、体力が半分を切ると、左右からのらせん弾が加わって激しくなります。途中で戦闘機の群れが斜めに飛び抜けるので、イグナイトの鏡で返すとまとめて当てられます。</span></li>
+                    <li><b>ディステス</b><span>途中の地面に止まっているのが見え、あとで画面の下からドリフトしながら突っ込んできます。一点に集まってくる弾は、集まる場所から離れておけば当たりません。止まってから狙い直す弾は、止まった瞬間に横へずらす。体力が減ると暴走して、洗濯機や左右からのリングが激しくなります。副砲は壊せて、実績にもなります。</span></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="stage">
+                <div class="no"><small>STAGE</small>2</div>
+                <div>
+                  <h3>The Genius of the Ruined Track</h3>
+                  <p>兵器を積んだ輸送列車を、線路に沿って追いかけます。途中で急行と快速がレーザーを撃ちながら通過し、最後の特急がボスです。</p>
+                  <div class="boss-row">
+                    <figure class="boss"><div class="pic"><img src="img/s2_rapid.png" alt="兵器輸送列車リソウィキア 快速"></div><figcaption><b>兵器輸送列車リソウィキア[快速]</b>通過する列車(後半・左)</figcaption></figure>
+                    <figure class="boss"><div class="pic"><img src="img/s2_express.png" alt="兵器輸送列車カメルス 急行"></div><figcaption><b>兵器輸送列車カメルス[急行]</b>通過する列車(前半・右)</figcaption></figure>
+                    <figure class="boss final"><div class="pic"><img src="img/s2_limited.png" alt="殺戮兵器輸送列車バクリアー 特急"></div><figcaption><b>殺戮兵器輸送列車バクリアー[特急]</b>ボス / 大技「蟻地獄 -アリジゴク-」</figcaption></figure>
+                  </div>
+                  <ul class="tips">
+                    <li><b>道中</b><span>雑魚の弾は少なく単純で、レーザーを避けながら落としていきます。雑魚列車は全車両を壊すと回復アイテムが落ちます。</span></li>
+                    <li><b>稼ぎ</b><span>おとりの敵と、遅くて間隔の広い 3way が出る区間があります。かすってゲージを溜め、おとりをイグナイトで倒す時間です。</span></li>
+                    <li><b>通過する列車</b><span>倒さなくても走り去りますが、砲台をショットで壊しておくと、ボス戦でもその砲台は壊れたままになり、レーザーが減ります。レーザーはイグナイトでも止められます。</span></li>
+                    <li><b>列車のボス</b><span>援護の列車がいるあいだは、砲台にバリアが張られて弾をはじきます。先に援護を倒しましょう。形態によって、止まってから狙う輪や針の束、回る弾を撃ちます。第二・第三形態の一番上の車両は、ランダムな向きへレーザーを撃ちます。第三形態の左右のレーザーは画面端寄りから絞り込まれるので、内側に入っておきましょう。</span></li>
+                    <li><b>ANOTHER・二周目</b><span><span class="glitch">道中の構成が違い、急行と快速は中ボスとして立ちはだかります。</span></span></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="stage">
+                <div class="no"><small>STAGE</small>3</div>
+                <div>
+                  <h3>大空を穿つ黒丸</h3>
+                  <p>編隊を組んで襲ってくる黒い戦闘機の部隊との空中戦。爆撃機と対空砲が道をふさぎ、後半は左右から宙返りやループで飛び込んでくる編隊を、動き回って落としていきます。</p>
+                  <div class="boss-row">
+                    <figure class="boss"><div class="pic"><img src="img/s3_swans.png" alt="ブラックスワンズ"></div><figcaption><b>ブラックスワンズ</b>中ボス(編隊)</figcaption></figure>
+                    <figure class="boss final"><div class="pic"><img src="img/s3_kai.png" alt="ブラックスワン 改"></div><figcaption><b>ブラックスワン -改-</b>ボス / 大技「大砂嵐 -サンドストーム-」</figcaption></figure>
+                  </div>
+                  <ul class="tips">
+                    <li><b>道中</b><span>爆撃機は弾を置いていったり、割れる弾を落としたりします。通った跡に残る弾に注意。EASY・NORMAL は、狭い 5way の自機狙いと遅い 3way が中心です。</span></li>
+                    <li><b>ブラックスワンズ</b><span>何機かで交差する弾と、左右に揺れる紫のワインダーを撃ちます。翼の砲台は壊せて、壊すとその側の攻撃が止まります。体力が減ると補給機が飛んできて、砲台を直して強くしていきます。</span></li>
+                    <li><b>ブラックスワン -改-</b><span>左右に揺れる弾の壁(ワインダー)は、揺れに合わせて動かず、すき間の真ん中で待つ。第三形態に入ると補給機がくっついて、壊した砲台が強くなって戻ります。影になって突進してくるので、予告の位置から離れましょう。</span></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="stage">
+                <div class="no"><small>STAGE</small>4</div>
+                <div>
+                  <h3>流牙 -決戦-</h3>
+                  <p>敵の中枢へ。新型の敵が総力をあげて突撃してきます。一番奥のコアで、最終兵器が待っています。</p>
+                  <div class="boss-row">
+                    <figure class="boss"><div class="pic"><img src="img/s4_tank_kai.png" alt="ディナステス"></div><figcaption><b>ディナステス</b>前半のボス</figcaption></figure>
+                    <figure class="boss"><div class="pic"><img src="img/s4_blood_swan.png" alt="ブラッドスワン"></div><figcaption><b>ブラッドスワン</b>中ボス</figcaption></figure>
+                    <figure class="boss"><div class="pic"><img src="img/s4_guard.png" alt="中枢防衛艦アメガプテラ"></div><figcaption><b>中枢防衛艦アメガプテラ</b>中ボス</figcaption></figure>
+                    <figure class="boss final"><div class="pic"><img src="img/s4_nucleo.png" alt="最終兵器 ヌクレオアスピス"></div><figcaption><b>最終兵器 ヌクレオアスピス</b>ラスボス / 大技「超巨大弾 -ギガ・コア-」「九頭竜 -ヒュドラ-」</figcaption></figure>
+                  </div>
+                  <ul class="tips">
+                    <li><b>道中</b><span>戦闘機・爆撃機・ガンシップ・戦車の新型が出てきます。蜂の群れは数で押してくるので、イグナイトでまとめて焼くと楽です。小型の戦車は自機を狙った紫の弾を縦一列に撃つので(EASY・NORMAL は 3 発、HARD は 4 発)、小さく横へずれます。</span></li>
+                    <li><b>ディナステス</b><span>花火(割れる弾)と洗濯機を撃ちます。花火は割れる前に離れ、洗濯機は折り返しを待ちましょう。</span></li>
+                    <li><b>アメガプテラ</b><span>中枢を守る大型艦。撃墜されると、地上へ墜ちていきます。</span></li>
+                    <li><b>ヌクレオアスピス</b><span>画面からはみ出すほどの巨体。形態ごとに、雪の結晶と炎 → 吹雪と火山 → 猛吹雪と地獄、と弾幕が激しくなります。第二形態では、蛇のようにうねる弾幕と一緒に、ミサイルレーザーが飛んできます。ミサイルはうねりながら自機の方へ回り込み、赤く点滅してから爆発して、自機の方向へレーザーを伸ばします。点滅を見たら、ミサイルと自機を結ぶ線から外れましょう。エンジンのバリアは形態が変わるたびに剥がれ落ち、第三形態で壊せるようになります。大技の超巨大弾は、割れる直前に縮んで光を吸い込み(凝縮)、爆発して割れます。縮み始めたら離れる合図です。</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="score">
+            <h2>スコア</h2>
+            <p>敵を倒した点は、その場では入らず<b>スコアアイテム</b>になって落ちます。拾ってはじめて点が入ります。</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>項目</th><th>点数・しくみ</th></tr></thead>
+              <tbody>
+                <tr><td class="k">撃破</td><td>雑魚 100 / 中型 300 / 砲台 400 / 中ボス 1000 × グレイズ倍率 × イグナイト倍率</td></tr>
+                <tr><td class="k">グレイズ</td><td>1 発 10 点。弾がかなり近く(14px 以内)まで来たら 20 点</td></tr>
+                <tr><td class="k">焼いた弾</td><td>アイテムになり、少しとどまってから自動で回収(10 点 × 消費したレベル)</td></tr>
+                <tr><td class="k">反射弾</td><td>敵に当たるたびに、その場に 100 点のアイテムが出る</td></tr>
+                <tr><td class="k">連続取得</td><td>アイテムを画面の下へ落とさずに拾い続けると、1 個ごとに倍率が 0.01 上がる(最大 3.0)。1 個でも落とすと 1.0 に戻る</td></tr>
+                <tr><td class="k">グレイズ倍率</td><td>1.0〜2.0。弾をかすめられる距離で敵を倒すと上がる。被弾で下がり、撃墜でリセット</td></tr>
+                <tr><td class="k">近距離撃破</td><td>ショットで近づいて(96px 以内)倒すと +50 点と 1.2 倍。イグナイト中なら 1.5 倍。近いほど自機のショットも強くなる</td></tr>
+                <tr><td class="k">イグナイト撃破</td><td>発動中に倒すと、消費したレベルに応じて 1.5 / 2.0 / 3.0 / 4.0 / 5.0 倍。さらに、その発動中に倒した数 1 体につき +5%(連鎖。最大 2 倍)</td></tr>
+                <tr><td class="k">ボス</td><td>20000 × (ボス到達までの時間 − ボス戦の時間) × 残機。勲章になって出る</td></tr>
+                <tr><td class="k">エクステンド</td><td>スコアが <span class="num">10,000,000</span> 点を超えるごとに残機 +1</td></tr>
+              </tbody>
+            </table></div>
+
+            <h3>ステージクリアのボーナス</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ボーナス</th><th>点数</th><th>条件</th></tr></thead>
+              <tbody>
+                <tr><td class="k">NO MISS</td><td class="r num">1,000,000</td><td>そのステージで一度も撃墜されない</td></tr>
+                <tr><td class="k">GRAZE</td><td class="r num">1,000 × 回数</td><td>そのステージでグレイズした回数</td></tr>
+                <tr><td class="k">GAUGE</td><td class="r num">200,000 × レベル</td><td>クリアしたときのゲージ(小数まで数える。最大 Lv5.0)</td></tr>
+                <tr><td class="k">IGNITE</td><td class="r num">20,000 × 回数</td><td>そのステージでイグナイトを使った回数</td></tr>
+              </tbody>
+            </table></div>
+
+            <h3>リザルト画面</h3>
+            <p>ステージをクリアしたとき(STAGE n CLEAR)と、最終面をクリアして雲の上へ抜けたとき(ゲームクリア)に、リザルト画面が出ます。4 秒かけて、次の順に表示されます。表示の途中で <kbd>Space</kbd> を押すと、全部が一度に表示されます。全部出たあとにもう一度押すか、10 秒たつと、次へ進みます。</p>
+            <div class="result-flow">
+              <div><b>BONUS</b><span>最終面のクリアボーナスを 1 行ずつ数え上げ</span></div>
+              <div><b>RECORD</b><span>撃破数・DAMAGE MISS(被弾の回数)・イグナイト回数・タイム・合計タイム。ステージクリアでは、被弾とイグナイトはそのステージの回数</span></div>
+              <div><b>SCORE</b><span>最終スコアとハイスコア。更新すると NEW RECORD!</span></div>
+              <div><b>RANK</b><span>技術点で決まるランク(S〜D)を判子で。ステージクリアはそのステージ、ゲームクリアは全ステージの平均(<a href="#rank">ランク</a>)</span></div>
+            </div>
+          </section>
+
+          <section id="rank">
+            <h2>ランク</h2>
+            <p>リザルト画面の判子(RANK)と、スコアボードの評価(S〜D)は、<b>技術点</b>で決まります。スコアは関係ありません。</p>
+            <h3>技術点(100 点満点・ステージごと)</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>内訳</th><th>配点</th><th>決まり方</th></tr></thead>
+              <tbody>
+                <tr><td class="k">ノーミス</td><td class="num">35</td><td>撃墜 1 回につき −12</td></tr>
+                <tr><td class="k">ノーダメージ</td><td class="num">25</td><td>被弾 1 回につき −5(EASY は −3)</td></tr>
+                <tr><td class="k">グレイズ</td><td class="num">25</td><td>そのステージのグレイズ回数。満点の目安は EASY 120 / NORMAL 250 / HARD 400<span class="glitch"> / ANOTHER 500</span></td></tr>
+                <tr><td class="k">イグナイト</td><td class="num">15</td><td><b>使うほど増える</b>。EASY は 1 回、NORMAL は 1.5 回、HARD は 2 回で半分の 7.5 点。そのあとも使うたびに少しずつ増える</td></tr>
+              </tbody>
+            </table></div>
+            <h3>ランクの境目</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>難易度</th><th>S</th><th>A</th><th>B</th><th>C</th></tr></thead>
+              <tbody>
+                <tr><td class="k">EASY</td><td class="num">70〜</td><td class="num">55〜</td><td class="num">40〜</td><td class="num">25〜</td></tr>
+                <tr><td class="k">NORMAL</td><td class="num">85〜</td><td class="num">70〜</td><td class="num">55〜</td><td class="num">35〜</td></tr>
+                <tr><td class="k">HARD</td><td class="num">88〜</td><td class="num">72〜</td><td class="num">57〜</td><td class="num">38〜</td></tr>
+                <tr><td class="k"><span class="glitch">ANOTHER</span></td><td class="num">90〜</td><td class="num">75〜</td><td class="num">60〜</td><td class="num">40〜</td></tr>
+              </tbody>
+            </table></div>
+            <p>届かなければ D。EASY は甘めで、ミスなし・被弾 3 回以内でイグナイトを少し使えば S が取れます。</p>
+            <ul class="plain">
+              <li><b>ステージクリアのランク</b>: そのステージだけの技術点。</li>
+              <li><b>ゲームクリアのランク・スコアボードの評価</b>: 遊んだステージの技術点の平均。</li>
+            </ul>
+          </section>
+
+          <section id="rate">
+            <h2>レート</h2>
+            <p>レートは 2 種類あります。腕前の目安になる「ゲームレート」と、プラクティスの達成度を表す「プラクティスレート」です。どちらも段階が上がった瞬間に「RANK UP!」の演出が出ます(ゲームレートはタイトルに戻ったとき)。</p>
+
+            <h3>レートの段階</h3>
+            <p>ゲームレートとプラクティスレートは、0〜16 の数字と、次の色の段階で表されます。</p>
+            <div class="tiers" aria-label="レートの段階">
+              <span class="t1">GREEN 〜3.0</span><span class="t2">BLUE 〜5.0</span><span class="t3">RED 〜7.0</span><span class="t4">COPPER 〜9.0</span><span class="t5">SILVER 〜10.0</span><span class="t6">GOLD 〜11.0</span><span class="t7">PLATINUM 〜13.0</span><span class="t8">RAINBOW 13.1〜</span>
+            </div>
+
+            <h3>ゲームレート</h3>
+            <p>直近 15 回のプレイと、スコアの上位 15 回のプレイの「プレイのレート」の平均です。プレイのレートは、難易度<span class="glitch">・周回</span>で決まる基準の値に、到達ステージ(1 面進むごとに +0.5、クリアで +3.0)と<a href="#rank">技術点</a>を掛け合わせて出します。スコアは使いません。</p>
+            <p>ゲームレートは基本的に下がりません。オプションの <b>RATE DOWN</b> を ON にすると、直近 15 回のうち 5 回以上が今のレートより低いときに下がります。</p>
+
+            <h3>プラクティスレート</h3>
+            <p>プラクティスのミッションをどれだけ埋めたかで、少しずつ上がります。難しいミッションほど重く数えます。PRACTICE+ のクリアは CLEAR と同じ、ASSIST のクリアは半分だけ数えます。虹(RAINBOW)に届くには、<span class="glitch">一周目の全難易度・二周目の EASY〜HARD・二周目 ANOTHER の STAGE 1</span> を全部埋める必要があり、16.0 は全部のミッションを埋めたときだけです。</p>
+          </section>
+
+          <section id="practice">
+            <h2>プラクティス</h2>
+            <p>タイトル画面の START で → を押すと、プラクティスの一覧に切り替わります。ふつうのプレイで出会った道中・ボスの形態・大技が、ミッションとして解禁されていきます。</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ミッション</th><th>内容</th><th>成功</th></tr></thead>
+              <tbody>
+                <tr><td class="k">道中</td><td>ステージの区間(約 30 秒ずつ)を遊ぶ</td><td>区間の終わりまで生き残る</td></tr>
+                <tr><td class="k">ボスの形態</td><td>ボスの形態を、本番と同じ行動のまま耐久する。ボスは倒れず、砲台を全部壊しても少しして直る</td><td>選んだ秒数を生き残る</td></tr>
+                <tr><td class="k">カウンター大技</td><td>ボスの大技をすぐに始める</td><td>大技が終わるまで生き残る(固定の時間)</td></tr>
+                <tr><td class="k"><span class="glitch">UNION</span></td><td><span class="glitch">条件を満たすと解禁される、裏ボスの形態と大技</span></td><td>同上</td></tr>
+              </tbody>
+            </table></div>
+            <ul class="plain">
+              <li><b>生き残る秒数</b>: ボスの形態は、はじめは <b>2 分</b>です。20 秒・30 秒・1〜5 分と「耐久」から選び直せます(前に選んだ秒数を覚えています)。耐久はやられるまで続き、生き残った秒数が記録になります(2 分以上でクリア)。</li>
+              <li><b>固定の時間</b>: カウンター大技は、大技の長さで「固定(14秒)」のように決まっています<span class="glitch">(UNION の形態は 固定(3分))</span>。左右で、それより短い時間(5 秒〜)に変えて、苦手な所だけ練習することもできます。短くしたときは「クリアにならない」と出て、生き残っても TIME UP で終わり、クリアにもレートにも数えません。</li>
+              <li>一覧で、名前が長いミッションは「…」で切れて見えます。選んでいる行は、少し待つと名前が横に流れて全部読めます。</li>
+              <li><b>残機</b>: 増やして挑むと、クリアは ASSIST(緑)になります。</li>
+              <li><b>プラクティス＋</b>: イグナイトなしで挑みます。クリアは PLUS CLEAR(赤)です。</li>
+              <li>一覧で低速移動のボタン(<kbd>Shift</kbd> / X・LB)を押すと、遊び方の説明が 4 ページで開きます。始める前の設定画面では、選んでいる項目の説明が下に出ます。</li>
+              <li>一覧には、ミッションごとの推奨レートが出ます。今のレートで手が届きそうなミッションには「TRY!」が付きます。</li>
+              <li><b>下見</b>: 始める前の設定画面の下に小さな画面があり、弾幕を実際に撃って見せます(道中は除く)。ボスの形態は、その形態の攻撃を 1 つずつ 6 秒ごとに順番に流し、左に「2 / 9」のような番号と攻撃の名前が出ます。大技は、大技の弾幕をまとめて撃ちます。</li>
+              <li>ポーズからは、同じ設定でのやり直し(RETRY)と、一覧へ戻る(MISSION LIST)が選べます。一覧に戻ると、選んでいたミッションが真ん中に来ます。</li>
+              <li><span class="glitch">UNION のミッションは、解禁条件を満たしているときだけ一覧に出ます。条件は隠し要素の「裏ボスと B エンド」にまとめています。</span></li>
+            </ul>
+          </section>
+
+          <section id="replay">
+            <h2>リプレイ</h2>
+            <p>出撃してからゲームが終わるまでのプレイを、そのまま記録して見返せます。タイトル画面の <b>REPLAY</b> から開きます(保存したリプレイがあるときだけ選べます)。</p>
+            <h3>残しかた</h3>
+            <ul class="plain">
+              <li>プレイが終わってタイトルに戻ると、「残しますか？」と聞かれます。10 個の枠から選んで保存します(すでにある枠は上書き)。「保存しない」かイグナイトのボタンで、残さずに閉じます。</li>
+              <li>記録は、ゲームオーバーからのコンティニュー・ポーズの RETRY・タイトルへ戻る、のどれかで終わります。そこまでが 1 本のリプレイです。</li>
+              <li>デバッグ機能を使ったプレイは記録しません。</li>
+            </ul>
+            <h3>一覧</h3>
+            <p>一覧には、日付・機体・難易度・到達ステージ・スコアが並びます。難易度は色分け(EASY 緑 / NORMAL 黄 / HARD 赤<span class="glitch"> / ANOTHER 紅</span>)、機体はその機体のイグナイトの色です。下には、選んだリプレイの撃破・ミスと、ステージごとのスコア・撃破・ミスの表、達成した印(ノーミス<span class="glitch">・二周目突入・隠しボス撃破</span>など)が出ます。入りきらない文字は、選んでいると横に流れます。</p>
+            <h3>再生中の操作</h3>
+            <div class="keys">
+              <div class="key"><b>早送り</b><span>ショットのボタンを押しているあいだ 4 倍速</span></div>
+              <div class="key"><b>戻す・送る</b><span>左右で 10 秒ずつ。下のシークバーはマウスでクリック・ドラッグしても飛べる</span></div>
+              <div class="key"><b>表示を消す</b><span>イグナイトのボタンで、REPLAY の表示とシークバーを消す・出す</span></div>
+              <div class="key"><b>やめる</b><span>ポーズ・キャンセルのボタンでタイトルへ</span></div>
+            </div>
+            <div class="callout">
+              <p><b>リプレイの共有</b>: リプレイは映像ではなく、毎フレームのボタン入力の記録です。ファイル(<code>.rpy</code>)を渡せば、ほかの人のゲームでも再生できます。置き場所は <code>%APPDATA%\Godot\app_userdata\Ignite\replays</code>、名前は <code>slot01.rpy</code>〜<code>slot10.rpy</code> にします。</p>
+              <p>ただし、<b>同じバージョンのゲーム</b>で見る必要があります。調整でゲームの中身が変わると、途中から動きがずれます。fps を固定せずに記録したリプレイは、一覧に注意書きが出て、同じ流れになるとは限りません。</p>
+            </div>
+          </section>
+
+          <section id="difficulty">
+            <h2>難易度</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>難易度</th><th>向いている人</th><th>開始レベル</th><th>Lv1 までのグレイズ</th><th>グレイズ範囲</th></tr></thead>
+              <tbody>
+                <tr><td class="k">EASY</td><td>はじめての人</td><td class="num">Lv5</td><td class="num">12</td><td class="num">1.5 倍</td></tr>
+                <tr><td class="k">NORMAL</td><td>慣れた人</td><td class="num">Lv3</td><td class="num">16</td><td class="num">1.25 倍</td></tr>
+                <tr><td class="k">HARD</td><td>上級者</td><td class="num">Lv0</td><td class="num">20</td><td class="num">1.0 倍</td></tr>
+              </tbody>
+            </table></div>
+            <p>撃墜されると、開始レベルに戻って復活します。続けてゲームオーバーになると、やり直すときに難易度が 1 つ下がることがあります。</p>
+            <p>このほかに隠し難易度があります(<a href="#secrets">隠し要素</a>)。</p>
+          </section>
+
+
+          <section id="loops">
+            <h2>周回と記録</h2>
+            <ul class="plain">
+              <li><span class="glitch"><b>二周目(Another Round)</b>: 一周目をノーコンティニューでクリアすると、エンディングのあと二周目に入ります。弾幕・雑魚の隊列が作り直されています。</span></li>
+              <li><b>結果</b>: スコアボードには FAILED / CLEAR(一周目クリア・黄色)<span class="glitch">/ ALL CLEAR(二周目クリア・赤)</span>で記録されます。</li>
+              <li><b>スコアボード</b>: 過去 20 回のプレイを、新しい順・スコア順で並べられます。日時・機体・到達ステージ・ミス・被弾・グレイズ・イグナイト回数・プレイ時間・プレイのレート・技術点・評価を確認できます。スコアの上位 15 回は、古くなっても残ります。</li>
+              <li>デバッグ機能を使ったプレイと、プラクティスは、スコアにも実績にも残りません。</li>
+              <li><b>セーブデータの削除</b>: オプションの <b>DELETE DATA</b> で、実績・プラクティス・チュートリアルの進み具合・スコア・リプレイを消せます。3 回確認します。音量やキー設定などのオプションは残ります。消した記録は戻せません。</li>
+            </ul>
+          </section>
+
+          <section id="achievements">
+            <h2>実績</h2>
+            <p>タイトル画面の実績一覧で確認できます。隠し実績は、名前だけが見えていて、条件は解除するまで「？？？」と表示されます。</p>
+            <div class="ach">
+              <div><b>点火</b><span>イグナイトを初めて発動する</span></div>
+              <div><b>全開放</b><span>Lv5 のイグナイトを長押しで全て解き放つ</span></div>
+              <div><b>初陣</b><span>ステージ1 をクリアする</span></div>
+              <div><b>線路の果て</b><span>ステージ2 をクリアする</span></div>
+              <div><b>黒鳥を越えて</b><span>ステージ3 をクリアする</span></div>
+              <div><b>中枢突破</b><span>ラストステージをクリアする</span></div>
+              <div><b>無傷の帰還</b><span>一度もミスせずにステージをクリアする</span></div>
+              <div><b>紙一重</b><span>1 つのステージで 1000 回グレイズする</span></div>
+              <div><b>一千万</b><span>スコア 10,000,000 点に到達する</span></div>
+              <div><b>三千万</b><span>スコア 30,000,000 点に到達する</span></div>
+              <div><b>地獄帰り</b><span>HARD でラストステージをクリアする</span></div>
+              <div><b>ルーキーはもう居ない！</b><span>EASY をノーコンティニューでクリアする</span></div>
+              <div><b>極秘任務完了</b><span>NORMAL をノーコンティニューでクリアする</span></div>
+              <div><b>エキサイト</b><span>HARD をノーコンティニューでクリアする</span></div>
+              <div><b>イグナイトオンリーヴェスパ</b><span>VESPA で、ショットを敵に当てずにクリアする</span></div>
+              <div><b>イグナイトオンリーバスティオン</b><span>BASTION で、ショットを敵に当てずにクリアする</span></div>
+              <div><b>イグナイトオンリーフェニックス</b><span>PHOENIX で、ショットを敵に当てずにクリアする</span></div>
+              <div><b>今日はボスだけでいいよ</b><span>雑魚を1体も倒さずに、ステージのボスを倒してクリアする</span></div>
+              <div><b>伏兵、見つかる</b><span>タンクの副砲を破壊する</span></div>
+              <div><b>ワンモアチャレンジ</b><span>ボス戦で撃墜される</span></div>
+              <div><b>NORMAL ROUND CLEAR</b><span>一周目をクリアする</span></div>
+              <div><b>パーフェクトイグナイト</b><span>一回のイグナイトで、敵を 10 体以上倒す</span></div>
+              <div><b>MAX・ザ・フェニックス</b><span>Lv MAX になってから、一度も被弾せずに 5 分以上生き残る</span></div>
+              <div><b>不死鳥、起死回生。</b><span>一度のゲームで、Lv0 から Lv MAX まで戻した回数が 10 回以上になる</span></div>
+              <div><b>焔の一閃</b><span>PHOENIX のレーザーで敵のレーザーを打ち消しつつ、ボスにとどめを刺す</span></div>
+              <div><b>鏡の城</b><span>BASTION の反射バリア 1 回で、敵の弾を 100 発以上はね返す</span></div>
+              <div><b>三段目の一撃</b><span>VESPA の赤(3 段目)のチャージショット 1 発で、敵を 5 体以上倒す</span></div>
+              <div><b>完全地力主義</b><span>子機を一度も取らずに、NORMAL 以上で一周をノーミスでクリアする</span></div>
+              <div><b>クリスタルは砕けない</b><span>一周を、一度も被弾せず(ノーダメージ・ノーミス)にクリアする</span></div>
+            </div>
+            <p style="margin-top:1rem">隠し実績は <a href="#secrets">隠し要素</a> のネタバレ欄にまとめています。</p>
+          </section>
+
+          <section id="faq">
+            <h2>Q&amp;A</h2>
+            <div class="faq-group">遊び方</div>
+            <div class="faq">
+              <details>
+                <summary><span class="q">Q</span><span>体力のゲージが見当たりません。</span></summary>
+                <div class="a"><div><p>イグナイトのゲージが体力を兼ねています。被弾するとレベルが 1 つ下がり、Lv0 で被弾すると撃墜です。グレイズでゲージを溜めるほど、打たれ強くなります。</p></div></div>
+              </details>
+              <details>
+                <summary><span class="q">Q</span><span>単押しと長押し、どちらを使えばいいですか？</span></summary>
+                <div class="a"><div><p>危ない場面をしのぐなら単押し(レベル 1 つ)。ゲージが溜まっていて、ボスを一気に削りたいときや弾幕を押し切りたいときは長押しの MAXイグナイトです。MAXイグナイトはゲージを全部使うので、そのあとの被弾には注意しましょう。</p></div></div>
+              </details>
+              <details>
+                <summary><span class="q">Q</span><span>MAXイグナイトのレーザーが出ません(PHOENIX)。</span></summary>
+                <div class="a"><div><p>イグナイトレーザーは、撃つボタンを押しているあいだだけ出ます。MAXイグナイト中はショットを押しっぱなしにしてください。</p></div></div>
+              </details>
+              <details>
+                <summary><span class="q">Q</span><span>VESPA のチャージショットは低速移動中しか使えませんか？</span></summary>
+                <div class="a"><div><p>いいえ。MAXイグナイト中に撃つボタンを押し続ければ、低速移動に関係なく溜まります。溜まる前に離すと、ふつうのスナイパーが出ます。</p></div></div>
+              </details>
+              <details>
+                <summary><span class="q">Q</span><span>ボスの部位に弾がはじかれます。</span></summary>
+                <div class="a"><div><p>バリアで守られています。援護の列車のバリアは援護を倒すと解け、形態で守られた部位(ヌクレオのエンジンなど)は、形態が進むとバリアが剥がれて壊せるようになります。バリアの膜は少しすると見えなくなりますが、弾が当たると一瞬光って見えます。</p></div></div>
+              </details>
+            </div>
+
+            <div class="faq-group">スコアと記録</div>
+            <div class="faq">
+              <details>
+                <summary><span class="q">Q</span><span>敵を倒したのに点が増えません。</span></summary>
+                <div class="a"><div><p>撃破の点はスコアアイテムになって落ちます。拾うと点が入ります。画面の下へ落とすと点が入らないうえ、連続取得の倍率も 1.0 に戻ります。</p></div></div>
+              </details>
+              <details>
+                <summary><span class="q">Q</span><span>効率よくスコアを稼ぐには？</span></summary>
+                <div class="a"><div><p>近づいて倒す(近距離撃破とグレイズ倍率)、イグナイト中に倒す(最大 5 倍)、アイテムを落とさず拾い続ける(最大 3 倍)の 3 つを重ねるのが基本です。ステージの終わりにはゲージのボーナス(1 レベル 200,000 点)が入るので、ゲージを残してクリアするのも効きます。</p></div></div>
+              </details>
+              <details>
+                <summary><span class="q">Q</span><span>リザルト画面を早く飛ばしたい。</span></summary>
+                <div class="a"><div><p>リザルト画面のあいだに <kbd>Space</kbd>(決定・ショットのボタンでも可)を押すと、1回目は表示の途中でも全部が出ます。全部出たあとにもう一度押すと、次へ進みます。何もしなくても 10 秒で進みます。</p></div></div>
+              </details>
+              <details>
+                <summary><span class="q">Q</span><span>スコアは高いのにランクが低いです。</span></summary>
+                <div class="a"><div><p>ランクはスコアではなく、技術点(ノーミス・ノーダメージ・グレイズ・イグナイト)で決まります。被弾を減らし、グレイズを稼ぎ、イグナイトを積極的に使うと上がります。</p></div></div>
+              </details>
+              <details>
+                <summary><span class="q">Q</span><span>イグナイトを使うとランクが下がりますか？</span></summary>
+                <div class="a"><div><p>下がりません。イグナイトは使うほど技術点が増えます。</p></div></div>
+              </details>
+              <details>
+                <summary><span class="q">Q</span><span>プラクティスで遊んだ記録はスコアボードに残りますか？</span></summary>
+                <div class="a"><div><p>残りません。プラクティスの成果は、ミッションのクリアとプラクティスレートに反映されます。</p></div></div>
+              </details>
+              <details>
+                <summary><span class="q">Q</span><span>プラクティスのミッションが増えません。</span></summary>
+                <div class="a"><div><p>ミッションは、ふつうのプレイでその難易度<span class="glitch">・周回</span>のボスの攻撃を受けたり、道中の区間をミスせずに抜けたりすると解禁されます。デバッグ機能を使ったプレイでは解禁されません。</p></div></div>
+              </details>
+            </div>
+
+            <div class="faq-group">難易度と周回</div>
+            <div class="faq">
+              <details>
+                <summary><span class="q">Q</span><span><span class="glitch">二周目に入れません。</span></span></summary>
+                <div class="a"><div class="glitch"><p>二周目は、一周目を<b>ノーコンティニュー</b>でクリアしたときだけ始まります。コンティニューしてクリアすると、エンディングのあとタイトルへ戻ります。</p></div></div>
+              </details>
+              <details>
+                <summary><span class="q">Q</span><span>難易度が勝手に下がりました。</span></summary>
+                <div class="a"><div><p>続けてゲームオーバーになると、やり直すときに難易度が 1 つ下がることがあります。機体選択で選び直せます。</p></div></div>
+              </details>
+            </div>
+          </section>
+
+          <section id="secrets">
+            <h2>隠し要素</h2>
+            <p>ここから先はネタバレです。見たいものだけ開いてください。</p>
+
+            <details class="spoil">
+              <summary><span class="glitch">隠し難易度 ANOTHER</span> <em>ネタバレ</em></summary>
+              <div class="inner glitch">
+                <p>HARD をもとに、遊び方に応じて敵が強くなっていく難易度です。次のどれかで解禁されます。</p>
+                <ul class="plain">
+                  <li>NORMAL の二周目を、ノーコンティニューかつ RATE A 以上でクリアする</li>
+                  <li>HARD をノーコンティニューでクリアする(一周目の最終面をクリアした時点)</li>
+                  <li>RATE A 以上を合計 5 回取り、実績を 8 個以上解除している</li>
+                </ul>
+                <p>解禁後、機体選択で HARD を選んだ状態で<span class="mark">右を何回も押す</span>と、画面が赤と黒になり ANOTHER が出ます。</p>
+                <h3>ハザードランク</h3>
+                <p>開始レベルは Lv1 です。ANOTHER では「ハザードランク」(0〜800)が上がるほど、敵が硬く、弾幕が激しくなります。ボス・中ボスと戦っているあいだは、グレイズでゲージが溜まりにくくなります。</p>
+                <ul class="plain">
+                  <li>上がる: 時間(20 秒ごと)、ショットを撃ち続ける、イグナイト(単発 +2 / 全開放 +4)、撃破、パワーアップアイテム</li>
+                  <li>下がる: 撃墜(残機が少ないほど大きく下がる)</li>
+                  <li>ボス・中ボスは最初から ANOTHER 用の弾幕。ランク 650 から BLACK ANOTHER 用の弾幕になります。</li>
+                  <li>雑魚はランク 250 から ANOTHER 用の弾幕になります。雑魚の強さは HARD より少し上くらいまでで、難しさはボス戦が中心です。</li>
+                  <li>ANOTHER の二周目は、雑魚が最初から ANOTHER 用の弾幕になります。ボス・中ボスが BLACK ANOTHER 用になるかは、二周目もランクで決まります。</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="spoil">
+              <summary><span class="glitch">裏ボスと B エンド</span> <em>ネタバレ</em></summary>
+              <div class="inner glitch">
+                <div class="union-art"><img src="img/union.png" alt="裏ボス UNION。黒い太陽をまとった球体"></div>
+                <p>最終兵器ヌクレオを倒したとき、条件を満たしていると、母艦に回収される瞬間に裏ボス <b>UNION</b> が現れます。黒い太陽をまとった球体で、母艦を何度も食い荒らしてから襲いかかってきます。</p>
+                <h3>出現条件</h3>
+                <ul class="plain">
+                  <li><b>二周目(Another Round)</b>であること(一周目は、条件を満たしても必ず A エンド)</li>
+                  <li>ポーズの <b>RETRY</b>(ステージのやり直し)を使っていないこと</li>
+                  <li>難易度が <b>HARD か ANOTHER</b>(EASY・NORMAL は必ず A エンド)</li>
+                  <li>その周で、<b>イグナイトを使って中ボス・ボスを 2 体以上</b>倒している(発動中に倒すか、返した弾でとどめを刺す。倒したヌクレオも数える)</li>
+                  <li>次の 5 つのうち <b>2 つ以上</b>を達成している
+                    <div class="table-wrap"><table>
+                      <thead><tr><th></th><th>条件</th></tr></thead>
+                      <tbody>
+                        <tr><td class="num">1</td><td>その周で、イグナイトを全開放した回数が 10 回以上</td></tr>
+                        <tr><td class="num">2</td><td>その周の被弾が 3 回以下</td></tr>
+                        <tr><td class="num">3</td><td>難易度が ANOTHER</td></tr>
+                        <tr><td class="num">4</td><td>一周目をノーミス(撃墜なし)で進めている</td></tr>
+                        <tr><td class="num">5</td><td>イグナイトを使わずに、ショットだけでクリアしたステージが 2 つある(一周目と二周目を通して数える。ステージのボスを倒すか、ステージをクリアした時点で数える)</td></tr>
+                      </tbody>
+                    </table></div>
+                  </li>
+                </ul>
+                <h3>UNION の攻撃</h3>
+                <ul class="plain">
+                  <li><b>第一形態</b>: 黒い大玉から、ソフラン(後ろほど速い)で飛び出す鎖のすだれ。口を下へ開けて画面を突き抜ける急降下。黒と紫の織り交ぜ弾幕。</li>
+                  <li><b>第二形態</b>: 八つ首の大蛇、青と紫の二重の洗濯機弾幕、リズムに合わせた瞬間移動。</li>
+                  <li><b>第三形態(暴走)</b>: 急降下の跡に青いエネルギー弾が V 字に並び、それぞれが自機狙いの 5 列弾を撃つ。画面の下に突き当たると、画面の弾幕が押し上げられる。</li>
+                  <li><b>最後の大技「終焉の産声」</b>: 赤い巨大な火球は、ショットで壊せます。壊せないと、八つ首の大蛇と自機狙いの花火になって破裂します。イグナイトで返して当てるとボスを大きく削れ、大技のあいだに焼いた弾の数だけ、最後にスコアアイテムが降ってきます。</li>
+                </ul>
+                <h3>UNION 攻略のコツ</h3>
+                <ul class="tips">
+                  <li><b>黒い弾</b><span>この戦いの黒い弾は、焼くことも返すこともできません。イグナイトの炎と押し合い、炎が消えると上にはじかれてから落ちてきます。なぜ炎を拒むのかは、謎に包まれています。</span></li>
+                  <li><b>鎖のすだれ</b><span>後から出る鎖ほど速く、先に出た鎖に追いつきます。鎖は出始めたときの自機の位置を狙うので、出始めを見てから横へずれ、そのあと大きく動かないこと。</span></li>
+                  <li><b>急降下</b><span>青い縦の予告線が出た列にだけ突っ込んできます。予告が出たら、その列から離れるだけで本体は避けられます。残るのは波動の黒い弾です。</span></li>
+                  <li><b>突き当たりの衝撃</b><span>画面の下に突き当たった瞬間、画面の弾が少し上へ押し上げられます。自機の上にある弾が近づいてくるので、衝撃の直前は真上に弾を置かないように。</span></li>
+                  <li><b>V 字のエネルギー弾</b><span>並んだ青い弾は、ばらばらのタイミングで 1 回だけ撃って消えます。撃つ直前にふくらんで光るので、それを合図に横へずらす。</span></li>
+                  <li><b>洗濯機</b><span>青と紫の腕が逆向きに揺れて、網目になります。揺れが折り返す瞬間に網目が広がるので、そこで次の目へ移ります。</span></li>
+                  <li><b>終焉の産声</b><span>赤い火球はショットを集中させて壊すのが基本。壊しきれないものは、破裂する前にイグナイトで返して、ボスに当てましょう。</span></li>
+                </ul>
+                <p>負けてもゲームオーバーにはならず、A エンドとしてクリア扱いになります。倒すと B エンドです。</p>
+                <h3>プラクティスの UNION の解禁条件</h3>
+                <p>HARD と ANOTHER で条件が違います。全部満たすと、その難易度の UNION のミッションが出ます。「二周目までクリアする」の条件は、その難易度の二周目に入ったことがあるときだけ見えます。</p>
+                <div class="table-wrap"><table>
+                  <thead><tr><th>難易度</th><th>条件</th></tr></thead>
+                  <tbody>
+                    <tr><td class="k">HARD</td><td>RATE B を 3 回以上か RATE A を 1 回以上取る / HARD を二周目までクリアする / 「イグナイトを使ってボスを 2 回倒す」か「NORMAL 以上を二周目までクリアする」のどちらか</td></tr>
+                    <tr><td class="k">ANOTHER</td><td>実績を 20 個以上解除する / RATE A を 3 回以上か RATE S を 1 回以上取る / ANOTHER を二周目までクリアする / 「イグナイトだけでゲームをクリアする」か「各機体で NORMAL 以上をクリアする」のどちらか</td></tr>
+                  </tbody>
+                </table></div>
+              </div>
+            </details>
+
+            <details class="spoil">
+              <summary><span class="glitch">隠し実績</span> <em>ネタバレ</em></summary>
+              <div class="inner glitch">
+                <div class="ach">
+                  <div><b>アナザースペシャル</b><span>ANOTHER をクリアする</span></div>
+                  <div><b>アナザーディメンション</b><span>ANOTHER をノーコンティニューでクリアする</span></div>
+                  <div><b>リミットブレイク</b><span>ANOTHER で条件を満たして、BLACK ANOTHER に突入する</span></div>
+                  <div><b>目覚める災厄</b><span>隠しボスに出会う</span></div>
+                  <div><b>共鳴</b><span>隠しボスを倒す</span></div>
+                  <div><b>ANOTHER ROUND CLEAR</b><span>二周目をクリアする</span></div>
+                  <div><b>congratulation!</b><span>隠しボスを倒して、二周目をクリアする</span></div>
+                  <div><b>もうひとつの結末</b><span>B エンドを見る</span></div>
+                  <div><b>大往生</b><span>二周目をノーダメージで進み、隠しボスを撃破する</span></div>
+                </div>
+                <p style="margin-top:0.8rem">このほかに、名前も条件も見えない実績があります。自分で探してみてください。</p>
+              </div>
+            </details>
+          </section>
+    </div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <a class="brand" href="#top" aria-label="トップへ戻る"><b>焼赫</b><span>IGNITE</span></a>
+      <ul>
+        <li><a href="#news">NEWS</a></li><li><a href="#about">ABOUT</a></li><li><a href="#screen">SCREEN</a></li><li><a href="#system">SYSTEM</a></li><li><a href="#machine">MACHINE</a></li><li><a href="#stage">STAGE</a></li><li><a href="#info">INFO</a></li><li><a href="#guide">GUIDE</a></li><li><a href="play.html">PLAY WEB版</a></li>
+      </ul>
+    </div>
+    <p>焼赫 IGNITE ・ ver 0.98 / web v1 ・ 2026.12.24 更新。内容はゲームの現在の作りにもとづいています。調整で数値が変わることがあります。</p>
+  </div>
+</footer>
+
+<script>
+/* 焼赫 IGNITE
+   ・表示の切り替え: URL の #hash が GUIDE の節なら GUIDE、それ以外は TOP を見せる
+   ・スマホのメニュー、スクリーンショットの送り
+   ・(末尾に)攻略ガイドのネタバレ文字 */
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const GUIDE = new Set(window.IGNITE_GUIDE_IDS || []);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const head = document.getElementById("site-head");
+  const menuBtn = head.querySelector(".menu-btn");
+  const guideLink = head.querySelector(".to-guide a");
+
+  const hashId = () => {
+    try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; }
+  };
+
+  // ---- メニュー(狭い画面)
+  const closeMenu = () => {
+    head.removeAttribute("data-open");
+    menuBtn.setAttribute("aria-expanded", "false");
+  };
+  menuBtn.addEventListener("click", () => {
+    const open = head.toggleAttribute("data-open");
+    menuBtn.setAttribute("aria-expanded", String(open));
+  });
+  head.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+
+  // ---- 明るい表示と暗い表示。選んだら覚える(保存できない環境では、このページを開いている間だけ)
+  const themeBtn = head.querySelector(".theme-btn");
+  const THEME_KEY = "ignite-theme";
+  const savedTheme = () => {
+    try { const v = localStorage.getItem(THEME_KEY); return v === "light" || v === "dark" ? v : null; } catch (e) { return null; }
+  };
+  const applyTheme = (t) => {
+    root.setAttribute("data-theme", t);
+    themeBtn.setAttribute("aria-pressed", String(t === "dark"));
+  };
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  themeBtn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* 保存できなくても、表示は切り替わっている */ }
+  });
+  // 選んでいない間は、OS の設定が変わったらついていく
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    if (!savedTheme()) applyTheme(e.matches ? "dark" : "light");
+  });
+
+  // ---- TOP と GUIDE の切り替え
+  // 見えている節への移動は、ブラウザが自分でスクロールする。
+  // 隠れていた側の節へ移るときだけ、表示を替えてから自分でスクロールする。
+  function route(first) {
+    const id = hashId();
+    const view = GUIDE.has(id) ? "guide" : "top";
+    const changed = root.getAttribute("data-view") !== view;
+    root.setAttribute("data-view", view);
+    if (view === "guide") guideLink.setAttribute("aria-current", "page");
+    else guideLink.removeAttribute("aria-current");
+    if (!changed && !first) return;
+    const target = id ? document.getElementById(id) : null;
+    requestAnimationFrame(() => {
+      if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
+      else if (changed) scrollTo({ top: 0, behavior: "instant" });
+    });
+  }
+  addEventListener("hashchange", () => route(false));
+  route(true);
+
+  // ---- スクリーンショットの送り
+  const shots = document.getElementById("shots");
+  if (shots) {
+    const step = () => {
+      const card = shots.querySelector(".shot");
+      const gap = parseFloat(getComputedStyle(shots).columnGap) || 16;
+      return card.getBoundingClientRect().width + gap;
+    };
+    const move = (dir) => shots.scrollBy({ left: dir * step(), behavior: reduce ? "auto" : "smooth" });
+    document.querySelectorAll("[data-shots]").forEach((b) => b.addEventListener("click", () => move(Number(b.dataset.shots))));
+    shots.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); move(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); move(-1); }
+    });
+  }
+})();
+
+/* ---- ネタバレの文字(攻略ガイドの .glitch)。元のガイドのものをそのまま使う ---- */
+(() => {
+  // 文字の幅が変わると行が揺れて画面がガクガクするので、全角は全角、半角は半角の記号に置き換える
+  const WIDE = Array.from("壊滅罪焔虚無黒燼呪蝕裂焦灰獄禍骸断滲＃％＆＠！？");
+  const NARROW = Array.from("#%&@$!?01ｱｳｸﾀﾅﾇﾈﾐﾑﾒﾓﾗﾜ");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isWide = (c) => c.codePointAt(0) > 0xff && !(c >= "｡" && c <= "ﾟ");
+  const glyph = (c) => { const set = isWide(c) ? WIDE : NARROW; return set[(Math.random() * set.length) | 0]; };
+  const scramble = (s) => Array.from(s, (c) => /\s/.test(c) ? c : glyph(c)).join("");
+  // ちらつきは、一度に全部ではなく、いくつかの文字だけ入れ替える
+  const flicker = (cur, orig) => {
+    const a = Array.from(cur), o = Array.from(orig);
+    if (a.length !== o.length) return scramble(orig);
+    for (let i = 0; i < a.length; i++) if (!/\s/.test(o[i]) && Math.random() < 0.25) a[i] = glyph(o[i]);
+    return a.join("");
+  };
+  const items = [];
+  for (const el of document.querySelectorAll(".glitch")) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.nodeValue.trim()) nodes.push({ n, orig: n.nodeValue });
+    }
+    const item = { el, nodes, revealed: false };
+    nodes.forEach((o) => (o.n.nodeValue = scramble(o.orig)));
+    items.push(item);
+    if (!el.closest("details")) {
+      // 単独のバグ文字: 押すと戻る
+      el.tabIndex = 0;
+      el.setAttribute("role", "button");
+      el.setAttribute("aria-label", "ネタバレ。押すと表示");
+      el.addEventListener("click", () => reveal(item));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(item); }
+      });
+    }
+  }
+  // 開いて読む欄: 開くと、中のバグ文字(見出しも)が戻る
+  for (const d of document.querySelectorAll("details")) {
+    d.addEventListener("toggle", () => {
+      if (d.open) items.filter((i) => i.el.closest("details") === d).forEach(reveal);
+    });
+  }
+  function reveal(item) {
+    if (item.revealed) return;
+    item.revealed = true;
+    const el = item.el;
+    el.removeAttribute("tabindex");
+    el.removeAttribute("role");
+    el.removeAttribute("aria-label");
+    const total = item.nodes.reduce((a, o) => a + o.orig.length, 0);
+    const dur = reduce ? 0 : Math.min(900, 300 + total * 2);
+    const start = performance.now();
+    // 描画が止まっていても必ず戻るように、タイマーで進める
+    const step = () => {
+      const p = dur ? Math.min(1, Math.max(0, (performance.now() - start) / dur)) : 1;
+      for (const o of item.nodes) {
+        const k = Math.floor(o.orig.length * p);
+        o.n.nodeValue = o.orig.slice(0, k) + scramble(o.orig.slice(k));
+      }
+      if (p < 1) setTimeout(step, 30);
+      else el.classList.add("revealed");
+    };
+    step();
+  }
+  // 画面に見えているバグ文字だけ、ちらつかせ続ける(見えていないものは触らない)
+  if (!reduce) {
+    const visible = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
+    });
+    items.forEach((i) => io.observe(i.el));
+    setInterval(() => {
+      if (document.hidden) return;
+      for (const i of items) {
+        if (i.revealed || !visible.has(i.el)) continue;
+        for (const o of i.nodes) o.n.nodeValue = flicker(o.n.nodeValue, o.orig);
+      }
+    }, 180);
+  }
+})();
+</script>
+</body>
+</html>

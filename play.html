@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web版を遊ぶ (web v1) — 焼赫 IGNITE</title>
+<meta name="description" content="縦スクロールシューティングゲーム「焼赫 IGNITE」Web体験版 (web v1)。ステージ1〜2をPHOENIXでブラウザ上でプレイできます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>
+(function () {
+  var theme = "";
+  try { theme = localStorage.getItem("ignite-theme") || ""; } catch (e) {}
+  if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", theme);
+})();
+</script>
+</head>
+<body>
+
+<header class="site-head" id="site-head">
+  <div class="bar">
+    <a class="brand" href="index.html#top" aria-label="焼赫 IGNITE トップへ"><b>焼赫</b><span>IGNITE</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="gnav">MENU</button>
+    <ul class="gnav" id="gnav">
+      <li><a href="index.html#top">TOP</a></li>
+      <li><a href="index.html#about">ABOUT</a></li>
+      <li><a href="index.html#machine">MACHINE</a></li>
+      <li><a href="index.html#stage">STAGE</a></li>
+      <li class="to-guide"><a href="index.html#guide">GUIDE 攻略</a></li>
+      <li class="to-play"><a href="play.html" aria-current="page">PLAY WEB版</a></li>
+    </ul>
+    <button class="theme-btn" type="button" aria-pressed="false" aria-label="暗い表示(ダークモード)" title="暗い表示(ダークモード)">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.4M12 19.8v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M1.8 12h2.4M19.8 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="play-main">
+  <div class="wrap">
+    <div class="play-head">
+      <h1>焼赫 IGNITE <span class="play-ver">web v1</span></h1>
+      <div class="play-tools">
+        <button class="btn small" type="button" id="focus-btn">ゲーム画面にフォーカス</button>
+        <button class="btn small" type="button" id="fs-btn">全画面表示</button>
+        <a class="btn small" href="game/index.html" target="_blank" rel="noopener">別タブで開く</a>
+      </div>
+    </div>
+
+    <div class="play-shell">
+      <div class="play-stage" id="play-stage">
+        <iframe id="game-frame" src="game/index.html" title="焼赫 IGNITE Web版 (web v1)" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+      </div>
+
+      <aside class="play-side" aria-label="操作方法とWeb版のご案内">
+        <section class="play-box">
+          <h2>CONTROLS / 操作方法</h2>
+          <ul class="play-keys">
+            <li><b>移動</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 矢印・パッド</span></li>
+            <li><b>ショット・決定</b><span><kbd>Space</kbd> / <kbd>Enter</kbd></span></li>
+            <li><b>低速移動</b><span><kbd>Shift</kbd>（ロックショット）</span></li>
+            <li><b>イグナイト</b><span><kbd>E</kbd>（長押しで MAX）</span></li>
+            <li><b>ポーズ</b><span><kbd>Esc</kbd></span></li>
+          </ul>
+          <p style="margin-top:0.75rem">キーが反応しないときは、ゲーム画面をクリックしてください。キー配置はタイトルの <b>OPTION → KEY CONFIG</b> から変更できます。</p>
+        </section>
+
+        <section class="play-box">
+          <h2>WEB VERSION (web v1)</h2>
+          <p>Web 体験版では <b>PHOENIX</b> で <b>ステージ 1〜2</b>（EASY / NORMAL / HARD）をプレイできます。</p>
+          <p>ステージ 3〜4・他機体（BASTION / VESPA）・プラクティス・リプレイ・二周目以降はダウンロード版でお楽しみください。</p>
+          <div class="play-links">
+            <a class="btn small" href="index.html#guide">攻略ガイド</a>
+            <a class="btn small" href="index.html#top">TOP へ戻る</a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <a class="brand" href="index.html#top" aria-label="トップへ戻る"><b>焼赫</b><span>IGNITE</span></a>
+      <ul>
+        <li><a href="index.html#top">TOP</a></li>
+        <li><a href="index.html#about">ABOUT</a></li>
+        <li><a href="index.html#machine">MACHINE</a></li>
+        <li><a href="index.html#stage">STAGE</a></li>
+        <li><a href="index.html#guide">GUIDE</a></li>
+        <li><a href="play.html">PLAY WEB版</a></li>
+      </ul>
+    </div>
+    <p>焼赫 IGNITE ・ web v1（Web 体験版）</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const head = document.getElementById("site-head");
+  const menuBtn = head.querySelector(".menu-btn");
+  const closeMenu = () => { head.removeAttribute("data-open"); menuBtn.setAttribute("aria-expanded", "false"); };
+  menuBtn.addEventListener("click", () => {
+    const open = head.toggleAttribute("data-open");
+    menuBtn.setAttribute("aria-expanded", String(open));
+  });
+  head.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+
+  // テーマ切替
+  const themeBtn = head.querySelector(".theme-btn");
+  const THEME_KEY = "ignite-theme";
+  const applyTheme = (t) => {
+    root.setAttribute("data-theme", t);
+    themeBtn.setAttribute("aria-pressed", String(t === "dark"));
+  };
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  themeBtn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  });
+
+  // ゲーム画面へのフォーカス・全画面表示
+  const stage = document.getElementById("play-stage");
+  const frame = document.getElementById("game-frame");
+  const focusGame = () => {
+    try { frame.focus(); frame.contentWindow && frame.contentWindow.focus(); } catch (e) {}
+  };
+  document.getElementById("focus-btn").addEventListener("click", focusGame);
+  frame.addEventListener("load", focusGame);
+  document.getElementById("fs-btn").addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (stage.requestFullscreen) stage.requestFullscreen();
+  });
+  // ゲーム中に Space や矢印キーでページ全体がスクロールしないように抑止
+  addEventListener("keydown", (e) => {
+    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && document.activeElement === frame) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
+</body>
+</html>
