@@ -1,6 +1,14 @@
 /* 焼赫 IGNITE — Editorial / Arcade Manual Aesthetic
-   和紙(紙面)・墨・朱の3色 + 縦書き + 極細罫線 + 等幅計器表記。
+   和紙(紙面)・墨・朱の3色 + 縦書き + 極細罫線 + ゲーム本編の滴る明朝 & アーケード計器書体。
    カード箱の乱発や均等3列テンプレを排し、非対称な紙面構成と余白の緩急で組む。 */
+
+@font-face {
+  font-family: "ShitataruMincho";
+  src: url("../fonts/shitataru-mincho.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --paper: #f3eee4;
@@ -32,9 +40,10 @@
   --hero-art-mask: none;
   --grid-line: rgba(22, 17, 15, 0.06);
   --sub-bright: 0.85;
-  --display: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
-  --body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --display: "ShitataruMincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --body: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --mono: "Chakra Petch", "DotGothic16", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --pixel: "DotGothic16", "Chakra Petch", monospace;
   --head-h: 56px;
   --wrap: 1180px;
   color-scheme: light;
@@ -248,7 +257,7 @@ html[data-view="guide"] .view-top { display: none; }
 .cta { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 2.4rem; }
 .hero-spec {
   display: flex; flex-wrap: wrap; gap: 0.6rem 1.8rem; margin: 0; padding: 1rem 0 0;
-  border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 0.74rem; color: var(--ink-soft);
+  border-top: 1px solid var(--rule); font-family: var(--pixel); font-size: 0.78rem; letter-spacing: 0.08em; color: var(--ink-soft);
 }
 .hero-spec span b { color: var(--ink); font-weight: 700; margin-left: 0.35rem; }
 
@@ -705,8 +714,8 @@ html[data-view="guide"] .view-top { display: none; }
 .play-keys b { font-family: var(--display); font-weight: 800; flex: none; }
 .play-keys span { text-align: right; color: var(--ink-soft); }
 .play-keys kbd {
-  display: inline-block; padding: 0.04rem 0.36rem; margin-inline: 1px;
-  font-family: var(--mono); font-size: 0.74rem; font-weight: 700;
+  display: inline-block; padding: 0.04rem 0.38rem; margin-inline: 1px;
+  font-family: var(--pixel); font-size: 0.76rem; font-weight: 400; letter-spacing: 0.06em;
   background: var(--sheet); color: var(--ink); border: 1px solid var(--rule-strong);
 }
 .play-block p { margin: 0 0 0.55rem; font-size: 0.85rem; color: var(--ink-soft); line-height: 1.75; }
