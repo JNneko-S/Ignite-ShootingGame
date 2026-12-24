@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Web版を遊ぶ (web v1) — 焼赫 IGNITE</title>
-<meta name="description" content="縦スクロールシューティングゲーム「焼赫 IGNITE」Web体験版 (web v1)。ステージ1〜2をPHOENIXでブラウザ上でプレイできます。">
+<title>Web版 (web v1) — 焼赫 IGNITE</title>
+<meta name="description" content="縦スクロールシューティングゲーム「焼赫 IGNITE」Web体験版 (web v1)。ステージ 1・2 を PHOENIX で遊べます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Shippori+Mincho+B1:wght@500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="css/site.css">
 <script>
 (function () {
@@ -26,12 +26,11 @@
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="gnav">MENU</button>
     <ul class="gnav" id="gnav">
       <li><a href="index.html#top">TOP</a></li>
-      <li><a href="index.html#about">ABOUT</a></li>
+      <li><a href="index.html#system">SYSTEM</a></li>
       <li><a href="index.html#machine">MACHINE</a></li>
-      <li><a href="index.html#stage">STAGE</a></li>
       <li><a href="index.html#download">DOWNLOAD</a></li>
-      <li class="to-guide"><a href="index.html#guide">GUIDE 攻略</a></li>
-      <li class="to-play"><a href="play.html" aria-current="page">PLAY WEB版</a></li>
+      <li class="to-guide"><a href="index.html#guide">攻略ガイド</a></li>
+      <li class="to-play"><a href="play.html" aria-current="page">WEB版を遊ぶ</a></li>
     </ul>
     <button class="theme-btn" type="button" aria-pressed="false" aria-label="暗い表示(ダークモード)" title="暗い表示(ダークモード)">
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -43,10 +42,10 @@
 <main class="play-main">
   <div class="wrap">
     <div class="play-head">
-      <h1>焼赫 IGNITE <span class="play-ver">web v1</span></h1>
+      <h1>焼赫 IGNITE <span class="play-ver">WEB DEMO / web v1</span></h1>
       <div class="play-tools">
-        <button class="btn small" type="button" id="focus-btn">ゲーム画面にフォーカス</button>
-        <button class="btn small" type="button" id="fs-btn">全画面表示</button>
+        <button class="btn small" type="button" id="focus-btn">画面にフォーカス</button>
+        <button class="btn small" type="button" id="fs-btn">全画面</button>
         <a class="btn small" href="game/index.html" target="_blank" rel="noopener">別タブで開く</a>
       </div>
     </div>
@@ -56,34 +55,36 @@
         <iframe id="game-frame" src="game/index.html" title="焼赫 IGNITE Web版 (web v1)" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
       </div>
 
-      <aside class="play-side" aria-label="操作方法とWeb版のご案内">
-        <section class="play-box">
-          <h2>CONTROLS / 操作方法</h2>
+      <aside class="play-side" aria-label="操作方法と収録範囲">
+        <section class="play-block">
+          <h2>INSTRUCTION / 操作</h2>
           <ul class="play-keys">
             <li><b>移動</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 矢印・パッド</span></li>
             <li><b>ショット・決定</b><span><kbd>Space</kbd> / <kbd>Enter</kbd></span></li>
-            <li><b>低速移動</b><span><kbd>Shift</kbd>（ロックショット）</span></li>
+            <li><b>低速移動</b><span><kbd>Shift</kbd></span></li>
             <li><b>イグナイト</b><span><kbd>E</kbd>（長押しで MAX）</span></li>
             <li><b>ポーズ</b><span><kbd>Esc</kbd></span></li>
           </ul>
-          <p style="margin-top:0.75rem">キーが反応しないときは、ゲーム画面をクリックしてください。キー配置はタイトルの <b>OPTION → KEY CONFIG</b> から変更できます。</p>
+          <p style="margin-top:0.7rem">操作が効かないときは画面をクリックしてください。キー配置は <b>OPTION → KEY CONFIG</b> で変えられます。</p>
         </section>
 
-        <section class="play-box">
-          <h2>WEB VERSION (web v1)</h2>
-          <p>Web 体験版では <b>PHOENIX</b> で <b>ステージ 1〜2</b>（EASY / NORMAL / HARD）をプレイできます。</p>
-          <p>ステージ 3〜4・他機体（BASTION / VESPA）・プラクティス・リプレイ・二周目以降はダウンロード版（itch.io）でお楽しみください。</p>
+        <section class="play-block">
+          <h2>SCOPE / 収録範囲</h2>
+          <p>ステージ 1・2 を <b>PHOENIX</b> で遊べます（EASY / NORMAL / HARD）。</p>
+          <p>ステージ 3・4、他機体（BASTION / VESPA）、プラクティス、リプレイ、二周目は Windows 版に収録しています。</p>
           <div class="play-links">
-            <a class="btn primary small" href="https://jengacats.itch.io/ignite" target="_blank" rel="noopener">ダウンロード (itch.io) ↗</a>
+            <a class="btn primary small" href="https://jengacats.itch.io/ignite" target="_blank" rel="noopener">itch.io で入手 ↗</a>
             <a class="btn small" href="index.html#guide">攻略ガイド</a>
-            <a class="btn small" href="index.html#top">TOP へ戻る</a>
           </div>
         </section>
       </aside>
     </div>
 
-    <section class="play-dl" aria-label="ダウンロード版 (itch.io)">
-      <h2>FULL VERSION / ダウンロード版 (itch.io)</h2>
+    <section class="play-dl" aria-label="Windows 版ダウンロード">
+      <div>
+        <h2>続きは Windows 版で</h2>
+        <p>全 4 ステージ・3 機体・プラクティス・リプレイ・二周目まで収録。itch.io で配布しています。</p>
+      </div>
       <div class="itch-embed">
         <iframe frameborder="0" src="https://itch.io/embed/5454874?bg_color=190000&amp;fg_color=ffd1d1&amp;link_color=eb2020&amp;border_color=ba0000" width="552" height="167"><a href="https://jengacats.itch.io/ignite">焼赫 -Ignite- by ProjectKumori</a></iframe>
       </div>
@@ -98,13 +99,14 @@
       <ul>
         <li><a href="index.html#top">TOP</a></li>
         <li><a href="index.html#about">ABOUT</a></li>
+        <li><a href="index.html#system">SYSTEM</a></li>
         <li><a href="index.html#machine">MACHINE</a></li>
         <li><a href="index.html#stage">STAGE</a></li>
+        <li><a href="index.html#download">DOWNLOAD</a></li>
         <li><a href="index.html#guide">GUIDE</a></li>
-        <li><a href="play.html">PLAY WEB版</a></li>
       </ul>
     </div>
-    <p>焼赫 IGNITE ・ web v1（Web 体験版）</p>
+    <p>焼赫 IGNITE ・ web v1</p>
   </div>
 </footer>
 
@@ -122,7 +124,6 @@
   head.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
 
-  // テーマ切替
   const themeBtn = head.querySelector(".theme-btn");
   const THEME_KEY = "ignite-theme";
   const applyTheme = (t) => {
@@ -136,7 +137,6 @@
     try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
   });
 
-  // ゲーム画面へのフォーカス・全画面表示
   const stage = document.getElementById("play-stage");
   const frame = document.getElementById("game-frame");
   const focusGame = () => {
@@ -148,7 +148,6 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else if (stage.requestFullscreen) stage.requestFullscreen();
   });
-  // ゲーム中に Space や矢印キーでページ全体がスクロールしないように抑止
   addEventListener("keydown", (e) => {
     if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && document.activeElement === frame) {
       e.preventDefault();
