@@ -1198,7 +1198,12 @@ window.IGNITE_GUIDE_IDS = "guide controls ships ignite max-ignite score rank rat
     const items = Array.from(cycleList.querySelectorAll("li"));
     const pick = (li) => {
       items.forEach((el) => el.setAttribute("aria-current", el === li ? "true" : "false"));
-      if (img && li.dataset.shot) img.src = li.dataset.shot;
+      if (img && li.dataset.shot && img.getAttribute("src") !== li.dataset.shot) {
+        img.src = li.dataset.shot;
+        img.classList.remove("is-glitch");
+        void img.offsetWidth;
+        img.classList.add("is-glitch");
+      }
       if (tag && li.dataset.tag) tag.textContent = li.dataset.tag;
       if (cap && li.dataset.cap) cap.textContent = li.dataset.cap;
     };
@@ -1217,7 +1222,15 @@ window.IGNITE_GUIDE_IDS = "guide controls ships ignite max-ignite score rank rat
     const show = (tab) => {
       const id = tab.getAttribute("aria-controls");
       tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
-      panels.forEach((p) => { p.hidden = p.id !== id; });
+      panels.forEach((p) => {
+        const active = p.id === id;
+        p.hidden = !active;
+        if (active) {
+          p.classList.remove("is-glitch");
+          void p.offsetWidth;
+          p.classList.add("is-glitch");
+        }
+      });
     };
     tabs.forEach((tab, idx) => {
       tab.addEventListener("click", () => show(tab));
@@ -1327,5 +1340,6 @@ window.IGNITE_GUIDE_IDS = "guide controls ships ignite max-ignite score rank rat
   }
 })();
 </script>
+<script src="js/ignite_fx.js" defer></script>
 </body>
 </html>

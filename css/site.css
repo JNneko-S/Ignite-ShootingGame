@@ -221,6 +221,7 @@ html[data-view="guide"] .view-top { display: none; }
 /* ---------------------------------------------------------------- ヒーロー(和紙と縦書きの扉ページ) */
 .hero { position: relative; overflow: clip; border-bottom: 1px solid var(--rule); }
 .hero-inner {
+  position: relative; z-index: 1;
   max-width: var(--wrap); margin: 0 auto; padding-inline: 24px;
   display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 520px);
   gap: clamp(1rem, 3vw, 2.8rem); align-items: center;
@@ -294,7 +295,16 @@ html[data-view="guide"] .view-top { display: none; }
 .sec-en {
   font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.26em; color: var(--ink-soft);
 }
-.band-ink { background: var(--band); color: var(--on-ink); }
+.band-ink { position: relative; overflow: hidden; background: var(--band); color: var(--on-ink); }
+.band-ink > .wrap { position: relative; z-index: 1; }
+.fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: block; }
+@keyframes ignite-glitch {
+  0% { filter: contrast(1.4) saturate(1.5) drop-shadow(-3px 0 0 rgba(255, 60, 30, 0.85)) drop-shadow(3px 0 0 rgba(80, 220, 255, 0.7)); transform: translateX(-2px); }
+  45% { filter: contrast(1.2) drop-shadow(2px 0 0 rgba(255, 110, 30, 0.7)); transform: translateX(2px); }
+  100% { filter: none; transform: none; }
+}
+.is-glitch { animation: ignite-glitch 0.18s steps(3) both; }
+@media (prefers-reduced-motion: reduce) { .is-glitch { animation: none; } }
 .band-ink .sec-en { color: var(--on-ink-soft); }
 .band-ink .sec-num { color: var(--flame); }
 .band-ink a { color: #ffab68; }
