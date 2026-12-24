@@ -169,7 +169,7 @@ html[data-view="guide"] .view-top { display: none; }
 .theme-btn .i-sun { display: none; }
 :root[data-theme="dark"] .theme-btn .i-sun { display: block; }
 :root[data-theme="dark"] .theme-btn .i-moon { display: none; }
-@media (max-width: 980px) {
+@media (max-width: 1060px) {
   .theme-btn { order: 1; margin-left: auto; }
   .menu-btn { display: inline-flex; order: 2; margin-left: 0.5rem; }
   .gnav {
@@ -449,3 +449,24 @@ html[data-view="guide"] .view-top { display: none; }
   .play-shell { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .play-side { width: min(560px, 92vw); }
 }
+
+/* ---------------------------------------------------------------- DOWNLOAD (itch.io 埋め込み) */
+.dl-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.6rem 2.2rem; align-items: center;
+  padding: clamp(1.4rem, 3.2vw, 2.2rem); background: var(--sheet);
+  border: 1px solid var(--rule); border-top: 4px solid var(--rule-strong);
+}
+.dl-copy h3 { margin: 0 0 0.6rem; font-family: var(--display); font-weight: 800; font-size: clamp(1.3rem, 2.5vw, 1.75rem); line-height: 1.35; }
+.dl-copy .play-desc { margin: 0 0 1.2rem; color: var(--ink-soft); font-size: 0.94rem; }
+.itch-embed { max-width: 100%; overflow-x: auto; display: flex; justify-content: center; }
+.itch-embed iframe { display: block; max-width: 100%; }
+.play-dl {
+  margin: 2rem auto 0; max-width: 920px; padding: 1.25rem 1.4rem;
+  background: var(--sheet); border: 1px solid var(--rule); border-top: 3px solid var(--vermilion);
+  text-align: center;
+}
+.play-dl h2 {
+  margin: 0 0 0.9rem; font-family: var(--display); font-weight: 800; font-size: 0.92rem; letter-spacing: 0.18em;
+  color: var(--vermilion-ink);
+}
+@media (max-width: 1040px) { .dl-card { grid-template-columns: minmax(0, 1fr); } }
