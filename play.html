@@ -168,11 +168,17 @@
     }
   });
 
-  // Bluetooth などのコントローラー接続状態をヘッダバッジへ表示
+  // Bluetooth などのコントローラー接続状態をヘッダバッジへ表示(Android 指紋センサー等の仮想デバイスは除外)
+  const isRealGamepad = (g) => {
+    if (!g || !g.connected) return false;
+    const id = String(g.id || "");
+    if (/fpc|fingerprint|sensor|gpio|uinput|accelerometer|gyro/i.test(id)) return false;
+    return g.mapping === "standard" || (g.buttons && g.buttons.length >= 12);
+  };
   const syncGamepadStatus = () => {
     let connected = false;
     try {
-      connected = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).some((g) => g && g.connected);
+      connected = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).some(isRealGamepad);
     } catch (e) {}
     if (padStatus) {
       padStatus.textContent = connected ? "コントローラー接続中" : "画面内タッチ操作対応";
