@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://bqla0n7xlm4hl"]
 
-[ext_resource type="AudioStream" uid="uid://cnmp2vxvtobi3" path="res://Assets/Sounds/Music/AS_1685193_冷たい雰囲気のリキッドファンク.mp3" id="6_ww8op"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/BGM/SpecialStage - SELF [ダライアス外伝].mp3" id="6_ww8op"]
 [ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
 [ext_resource type="Script" uid="uid://df2u1s6vci0sy" path="res://Component/Sea/compass_unlock.gd" id="compass_unlock"]
 [ext_resource type="Script" uid="uid://cl4wk5j3vksku" path="res://Component/Sea/sea_darkness.gd" id="darkness"]
 [ext_resource type="Script" uid="uid://d5aodnaavk1i" path="res://Component/Sea/sea_frost.gd" id="frost"]
-[ext_resource type="AudioStream" uid="uid://b46cg4ps01rr5" path="res://Assets/Sounds/Music/Secret/AS_1615220_ピアノ×ブレイクコア.mp3" id="music_stage"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/BGM/SpecialStage - SELF [ダライアス外伝].mp3" id="music_stage"]
 [ext_resource type="Script" uid="uid://swltn5qbai51" path="res://Component/UI/offscreen_arrows.gd" id="offscreen_arrows"]
 [ext_resource type="Script" uid="uid://no2xsxf75hov" path="res://Component/Sea/sea_ice_ground.gd" id="sea_ground"]
 [ext_resource type="Texture2D" uid="uid://cph1ljbpdgefn" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Sea Ice Stage/BG/Stage_Base_strip3.png" id="sea_tex"]
@@ -41,10 +41,14 @@ dead_zone = 0.0
 play_intro = false
 
 [node name="AudioStreamPlayer" parent="." index="12" unique_id=1308156288]
-volume_db = -12.5
+volume_db = -9.5
 stage_music = ExtResource("music_stage")
 boss_music = ExtResource("6_ww8op")
 another_boss_music = ExtResource("6_ww8op")
+fade_out_time = 0.08
+exact_fade_out = true
+stage_music_lead_before_warning = 73.32
+boss_music_start_pos = 73.32
 
 [node name="SeaIceGround" type="Node2D" parent="." index="14" unique_id=38080570]
 position = Vector2(250.4, 0)

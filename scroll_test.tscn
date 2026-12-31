@@ -13,8 +13,8 @@
 [ext_resource type="Texture2D" uid="uid://cx4gd465fu883" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Train Stage/Loop this at the end.png" id="7_sf26y"]
 [ext_resource type="FontFile" uid="uid://dy711ao2u2w0u" path="res://Assets/Fonts/micronian.ttf" id="11_32fuh"]
 [ext_resource type="PackedScene" path="res://GameScene/UI/boss_gauge.tscn" id="14_0u1li"]
-[ext_resource type="AudioStream" uid="uid://ce7p8gonc583" path="res://Assets/Sounds/Music/AS_1240332_勇壮なプログレッシブブレイクス.mp3" id="19_sf26y"]
-[ext_resource type="AudioStream" uid="uid://dhj4htoqrenf0" path="res://Assets/Sounds/Music/AS_951085_ハードコア＆DANCE：EDM【ループ】.mp3" id="20_32fuh"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/BGM/Stage1 - Dodonpachi Dai-Ou-Jou OST- Toa East Asia Stage 1.mp3" id="19_sf26y"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/BGM/Stage1Boss - Dodonpachi Dai-Ou-Jou OST- Takimi Burning Body Boss.mp3" id="20_32fuh"]
 [ext_resource type="FontFile" uid="uid://c6l5nx7okgnhu" path="res://Assets/Fonts/ShitataruMinchoShogo-EB.otf" id="30_mincho"]
 [ext_resource type="Script" uid="uid://b3ktyv1grf8rc" path="res://background_sway.gd" id="bg_sway"]
 [ext_resource type="Script" uid="uid://c2jequcs0skp8" path="res://Component/UI/crystal_lamps.gd" id="crystal_lamps"]
@@ -221,11 +221,12 @@ clear_bullets_on_death = true
 position = Vector2(557, 466)
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1308156288 node_paths=PackedStringArray("stage_runner")]
-volume_db = -18.0
+volume_db = -14.5
 script = ExtResource("stage_bgm")
 stage_runner = NodePath("../StageRunner")
 stage_music = ExtResource("19_sf26y")
 boss_music = ExtResource("20_32fuh")
+another_boss_music = ExtResource("20_32fuh")
 
 [node name="ScoreSystem" type="Node" parent="." unique_id=1659386178]
 script = ExtResource("score_system")

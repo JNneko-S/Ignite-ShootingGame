@@ -55,17 +55,18 @@ func _scaled_damage(hitbox : Hitbox) -> int:
 	var damage := hitbox.damage
 	if hitbox is EnemyBullet and hitbox.damage_source_type == Hitbox.DamageSourceType.Player:
 		# カウンター弾を返して当てた: その敵の最大HPの決まった割合を、一気に削る
+		var owner_enemy := _owner_enemy()
+		var enemy_reflect_scale : float = float(owner_enemy.get_meta(&"reflect_damage_scale", 1.0)) if owner_enemy else 1.0
 		var counter : float = (hitbox as EnemyBullet).counter_hp_ratio
 		if counter > 0.0:
-			var owner_enemy := _owner_enemy()
 			if owner_enemy and owner_enemy.hp_component:
-				var big := roundi(owner_enemy.hp_component.max_hp * counter * HazardRank.reflect_damage_scale(self))
+				var big := roundi(owner_enemy.hp_component.max_hp * counter * HazardRank.reflect_damage_scale(self) * enemy_reflect_scale)
 				_counter_break(owner_enemy, hitbox.global_position, big)
 				owner_enemy.hp_component.counter_pass = true # カウンター大技のあいだのロックも素通り
 				owner_enemy.hp_component.apply_damage(big) # 部位に当たっても、本体を削る
 				return 1
-		# イグナイトの反射弾: ANOTHER のボス・中ボスには、効きにくい(端数は確率で切り上げ)
-		var scale := HazardRank.reflect_damage_scale(self)
+		# イグナイトの反射弾: ANOTHER のボス・中ボスや敵固有の耐性(ディザスター第2形態5割カット等)を適用(端数は確率で切り上げ)
+		var scale := HazardRank.reflect_damage_scale(self) * enemy_reflect_scale
 		if scale < 1.0:
 			var scaled_reflect := damage * scale
 			var whole_reflect := floori(scaled_reflect)

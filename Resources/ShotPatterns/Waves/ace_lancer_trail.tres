@@ -1,29 +1,8 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://0m512t0n2etd"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="e2"]
+[ext_resource type="PackedScene" uid="uid://fbu28tejq1gv" path="res://GameScene/Bullet/E_Pink_Medium.tscn" id="e2"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="e3"]
-
-[sub_resource type="Resource" id="st2"]
-script = ExtResource("e3")
-duration = 0.7
-target_speed = 10.0
-
-[sub_resource type="Resource" id="st3"]
-script = ExtResource("e3")
-duration = 1.1
-target_speed = 105.0
-speed_trans = 4
-speed_ease = 0
-
-[sub_resource type="Resource" id="p1"]
-script = ExtResource("e1")
-bullet_scene = ExtResource("e2")
-bullet_count = 2
-spread_angle = 180.0
-bullet_speed = 12.0
-skip_auto_tuning = true
-motion = Array[ExtResource("e3")]([SubResource("st2"), SubResource("st3")])
 
 [sub_resource type="Resource" id="st5"]
 script = ExtResource("e3")
@@ -40,10 +19,10 @@ speed_ease = 0
 [sub_resource type="Resource" id="p4"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
 bullet_count = 2
 spread_angle = 180.0
 bullet_speed = 12.0
-skip_auto_tuning = true
 motion = Array[ExtResource("e3")]([SubResource("st5"), SubResource("st6")])
 
 [sub_resource type="Resource" id="st7"]
@@ -58,13 +37,34 @@ target_speed = 120.0
 speed_trans = 4
 speed_ease = 0
 
+[sub_resource type="Resource" id="st2"]
+script = ExtResource("e3")
+duration = 0.7
+target_speed = 10.0
+
+[sub_resource type="Resource" id="st3"]
+script = ExtResource("e3")
+duration = 1.1
+target_speed = 105.0
+speed_trans = 4
+speed_ease = 0
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+bullet_count = 2
+spread_angle = 180.0
+bullet_speed = 12.0
+motion = Array[ExtResource("e3")]([SubResource("st2"), SubResource("st3")])
+
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
 normal_version = SubResource("p1")
 easy_version = SubResource("p4")
 bullet_count = 2
 spread_angle = 180.0
 bullet_speed = 12.0
-skip_auto_tuning = true
 motion = Array[ExtResource("e3")]([SubResource("st7"), SubResource("st8")])

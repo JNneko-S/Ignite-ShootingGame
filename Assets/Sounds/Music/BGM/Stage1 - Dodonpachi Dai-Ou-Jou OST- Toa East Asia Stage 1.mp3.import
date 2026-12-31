@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://4jllyb5chqe5"
+path="res://.godot/imported/Stage1 - Dodonpachi Dai-Ou-Jou OST- Toa East Asia Stage 1.mp3-b835849582105054c2df5276a84bfe17.mp3str"
+
+[deps]
+
+source_file="res://Assets/Sounds/Music/BGM/Stage1 - Dodonpachi Dai-Ou-Jou OST- Toa East Asia Stage 1.mp3"
+dest_files=["res://.godot/imported/Stage1 - Dodonpachi Dai-Ou-Jou OST- Toa East Asia Stage 1.mp3-b835849582105054c2df5276a84bfe17.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

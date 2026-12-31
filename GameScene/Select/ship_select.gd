@@ -158,6 +158,7 @@ func _ready() -> void:
 		shutter.material = shutter.material.duplicate()
 	if music:
 		_normal_music = music.stream
+		_music_base_db = music.volume_db
 	_difficulty = default_difficulty
 	if RunConfig.has_selection:
 		_difficulty = clampi(RunConfig.difficulty, 0, difficulty_names.size() - 1)
@@ -174,13 +175,24 @@ func _ready() -> void:
 	_start_music()
 	_boot()
 
-## 選択画面の曲を流す。終わったら、また頭から流す(ループ)
+## 選択画面の曲を流す。終わったら、ビート一致のループ位置へシームレスに戻す
+var _music_base_db : float = -19.0
+var _music_loop_start : float = 0.0
+var _music_loop_end : float = 0.0
+
 func _start_music() -> void:
 	if music == null or music.stream == null:
 		return
+	if "loop" in music.stream:
+		music.stream.loop = true
 	if not music.finished.is_connected(music.play):
 		music.finished.connect(music.play)
-	music.play()
+	music.volume_db = _music_base_db + StageBGM.track_volume_offset(music.stream)
+	var info := StageBGM.loop_info(music.stream)
+	var start_pos := float(info.get("start", 0.0))
+	_music_loop_start = float(info.get("loop_start", 0.0))
+	_music_loop_end = float(info.get("loop_end", 0.0))
+	music.play(start_pos)
 
 ## 選択画面の曲を、別の曲に差し替えて頭から流す(ANOTHER に入った・出たとき)
 func _switch_music(stream : AudioStream) -> void:
@@ -213,6 +225,10 @@ func _boot() -> void:
 
 func _process(delta : float) -> void:
 	_time += delta
+	if _music_loop_end > 0.0 and music and music.playing:
+		var mpos := music.get_playback_position() + AudioServer.get_time_since_last_mix()
+		if mpos >= _music_loop_end:
+			music.seek(_music_loop_start + maxf(mpos - _music_loop_end, 0.0))
 	# 機体がふわふわ浮く
 	_preview.position = _preview_base + Vector2(0.0, sin(_time * 2.0) * 3.0)
 	_icon.position = _icon_base + Vector2(0.0, sin(_time * 2.4 + 1.0) * 1.5)
@@ -717,9 +733,9 @@ func _launch() -> void:
 	for alpha in [0.2, 0.8, 0.1, 0.5, 0.0]:
 		_ui_root.modulate.a = alpha
 		await get_tree().create_timer(0.04).timeout
-	await get_tree().create_timer(0.2).timeout
-	var show_tips := not _WebBuild.is_web() # Web 版はタイトル→START で事前ロード済みなので、出撃時は即シャッターを開く
-	_shutter.change_scene_and_open(stage_scene, show_tips, show_tips) # 出撃のたびに、ロード画面で Tips を読める
+	await get_tree().create_timer(0.04).timeout
+	# 本編リソースはタイトル→セレクト間で事前読み込み済み: ロード画面を一切挟まず即ステージへシームレス移行!
+	_shutter.change_scene_and_open(stage_scene, false, false)
 
 # ---------------------------------------------------------------- 隠し機体のお披露目
 

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cua7yak41xfoe"
+path="res://.godot/imported/Stage4Round2Boss - Ketsui Original Soundtrack_ NO REMORSE TrueLastBoss.mp3-19adfb17b261b306d9603f6c09d27066.mp3str"
+
+[deps]
+
+source_file="res://Assets/Sounds/Music/BGM/Stage4Round2Boss - Ketsui Original Soundtrack_ NO REMORSE TrueLastBoss.mp3"
+dest_files=["res://.godot/imported/Stage4Round2Boss - Ketsui Original Soundtrack_ NO REMORSE TrueLastBoss.mp3-19adfb17b261b306d9603f6c09d27066.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

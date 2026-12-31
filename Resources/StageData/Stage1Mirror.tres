@@ -15,9 +15,18 @@
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_stopgo.tscn" id="e_tank"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Ground/tank_stopgo_fire.tscn" id="e_tank_fire"]
 [ext_resource type="PackedScene" uid="uid://ceihdvylgg85o" path="res://GameScene/Enemy/Ground/turret_ground.tscn" id="e_turret"]
+[ext_resource type="Resource" uid="uid://cnntgxy8r22m3" path="res://Resources/MovePatterns/Waves/fm_cross.tres" id="fm_cross"]
+[ext_resource type="Resource" uid="uid://bpp4jv0p00r7r" path="res://Resources/MovePatterns/Waves/fm_hairpin.tres" id="fm_hairpin"]
+[ext_resource type="Resource" uid="uid://cdyq2c2k6iey6" path="res://Resources/MovePatterns/Waves/fm_loop.tres" id="fm_loop"]
+[ext_resource type="Resource" uid="uid://cyseuv60xopwv" path="res://Resources/MovePatterns/Waves/fm_petal.tres" id="fm_petal"]
+[ext_resource type="Resource" uid="uid://6aqnhc58jkab" path="res://Resources/MovePatterns/Waves/fm_ring.tres" id="fm_ring"]
+[ext_resource type="Resource" uid="uid://d0mq241s6p0bg" path="res://Resources/MovePatterns/Waves/fm_slash.tres" id="fm_slash"]
+[ext_resource type="Resource" uid="uid://cc685bi5pvf2n" path="res://Resources/MovePatterns/Waves/fm_vee_dive.tres" id="fm_vee_dive"]
+[ext_resource type="Resource" uid="uid://driip5xnpre4i" path="res://Resources/MovePatterns/Waves/fm_weave.tres" id="fm_weave"]
+[ext_resource type="Resource" uid="uid://3sj3p6e0mo6i" path="res://Resources/ShotPatterns/IgniteScene/ig_rain.tres" id="ig_rain_shot"]
+[ext_resource type="Resource" uid="uid://pt8v6e8ht6yc" path="res://Resources/MovePatterns/IgniteScene/ig_row_hold.tres" id="ig_row_hold"]
 [ext_resource type="Resource" uid="uid://dwewa216dmpjl" path="res://Resources/StageData/Loop2/Stage1_Loop2.tres" id="l2_second_loop"]
 [ext_resource type="Resource" uid="uid://d30fgjov0kkm7" path="res://Resources/MovePatterns/Stage1/m1_boss_enter.tres" id="m_boss_enter"]
-[ext_resource type="Resource" uid="uid://b75b1cuxb8bha" path="res://Resources/MovePatterns/Stage1/m1_counter_form.tres" id="m_form"]
 [ext_resource type="Resource" uid="uid://dvorcwn7qs45n" path="res://Resources/MovePatterns/Stage1/m1_wall_hold.tres" id="m_wall_hold"]
 [ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="phase_script"]
 [ext_resource type="Script" uid="uid://dt7u5fluwbohj" path="res://prop_event.gd" id="prop_script"]
@@ -31,16 +40,6 @@
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage2/s2m_tank_line.tres" id="s_tank_line"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/Stage1/s1m_turret_ring.tres" id="s_turret_ring"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="wait_script"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/IgniteScene/ig_rain.tres" id="ig_rain_shot"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/IgniteScene/ig_row_hold.tres" id="ig_row_hold"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_slash.tres" id="fm_slash"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_vee_dive.tres" id="fm_vee_dive"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_loop.tres" id="fm_loop"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_cross.tres" id="fm_cross"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_hairpin.tres" id="fm_hairpin"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_petal.tres" id="fm_petal"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_weave.tres" id="fm_weave"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_ring.tres" id="fm_ring"]
 [ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/dodger.tscn" id="wv_dodger"]
 
 [sub_resource type="Resource" id="scroll_start"]
@@ -175,10 +174,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 4
-count_by_difficulty = Array[int]([2, 2, 3, 4])
+interval = 0.0
 formation = 1
 formation_size = Vector2(85, 40)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 4])
 time = 20.5
 
 [sub_resource type="Resource" id="q_a_2"]
@@ -186,20 +185,20 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 4
-count_by_difficulty = Array[int]([2, 2, 3, 4])
+interval = 0.0
 formation = 2
 formation_size = Vector2(85, 40)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 4])
 time = 26.8
 
 [sub_resource type="Resource" id="t_b_0"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(300, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([2, 2, 2, 2])
 time = 59.0
 
@@ -218,10 +217,10 @@ time = 60.7
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(120, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([0, 0, 2, 2])
 time = 63.5
 
@@ -240,10 +239,10 @@ time = 65.2
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(120, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([2, 2, 2, 2])
 time = 66.9
 
@@ -262,10 +261,10 @@ time = 69.5
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(300, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([0, 0, 2, 2])
 time = 71.2
 
@@ -284,10 +283,10 @@ time = 72.9
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(300, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([2, 2, 2, 2])
 time = 74.6
 
@@ -306,10 +305,10 @@ time = 77.5
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(120, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([0, 0, 2, 2])
 time = 79.2
 
@@ -350,10 +349,10 @@ time = 84.9
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(120, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([2, 2, 2, 2])
 time = 86.6
 
@@ -372,10 +371,10 @@ time = 88.3
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(300, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([0, 0, 2, 2])
 time = 91.5
 
@@ -394,10 +393,10 @@ time = 93.2
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(300, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([2, 2, 2, 2])
 time = 94.9
 
@@ -416,10 +415,10 @@ time = 96.6
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(120, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([0, 0, 2, 2])
 time = 98.3
 
@@ -438,10 +437,10 @@ time = 101.5
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(120, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([2, 2, 2, 2])
 time = 103.2
 
@@ -460,10 +459,10 @@ time = 104.9
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(120, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([0, 0, 2, 2])
 time = 106.6
 
@@ -483,10 +482,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 5
-count_by_difficulty = Array[int]([2, 2, 3, 5])
+interval = 0.0
 formation = 1
 formation_size = Vector2(85, 40)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 5])
 time = 62.0
 
 [sub_resource type="Resource" id="q_b_2"]
@@ -494,10 +493,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 5
-count_by_difficulty = Array[int]([2, 2, 3, 5])
+interval = 0.0
 formation = 2
 formation_size = Vector2(85, 40)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 5])
 time = 70.0
 
 [sub_resource type="Resource" id="q_b_3"]
@@ -516,10 +515,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 5
-count_by_difficulty = Array[int]([2, 2, 3, 5])
+interval = 0.0
 formation = 1
 formation_size = Vector2(85, 40)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 5])
 time = 90.0
 
 [sub_resource type="Resource" id="q_b_5"]
@@ -527,10 +526,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 5
-count_by_difficulty = Array[int]([2, 2, 3, 5])
+interval = 0.0
 formation = 2
 formation_size = Vector2(42, 30)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 5])
 time = 100.0
 
 [sub_resource type="Resource" id="h_b_1"]
@@ -566,56 +565,54 @@ time = 98.0
 [sub_resource type="Resource" id="a_b_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_hairpin")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_hairpin")
 count = 6
-interval = 0.3
-count_by_difficulty = Array[int]([4, 6, 6, 6])
-shooting_units = Array[int]([2, 6, 4, 4])
 mirror_pairs = true
+shooting_units = Array[int]([2, 6, 4, 4])
+count_by_difficulty = Array[int]([4, 6, 6, 6])
 time = 60.0
 
 [sub_resource type="Resource" id="a_b_2"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_vee_dive")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-ignite_level_item = true
-move_pattern = ExtResource("fm_vee_dive")
 count = 5
 interval = 0.0
-count_by_difficulty = Array[int]([3, 5, 5, 5])
-shooting_units = Array[int]([2, 5, 4, 4])
 formation = 1
 formation_size = Vector2(62, 34)
+shooting_units = Array[int]([2, 5, 4, 4])
+count_by_difficulty = Array[int]([3, 5, 5, 5])
+ignite_level_item = true
 time = 76.0
 
 [sub_resource type="Resource" id="a_b_3"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_petal")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_petal")
 count = 7
 interval = 0.0
-count_by_difficulty = Array[int]([5, 5, 7, 7])
-shooting_units = Array[int]([2, 5, 4, 4])
 formation = 2
 formation_size = Vector2(58, 26)
+shooting_units = Array[int]([2, 5, 4, 4])
+count_by_difficulty = Array[int]([5, 5, 7, 7])
 time = 88.0
 
 [sub_resource type="Resource" id="a_b_4"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_counter")
+move_pattern = ExtResource("fm_weave")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_weave")
 count = 6
-interval = 0.3
-count_by_difficulty = Array[int]([4, 6, 6, 6])
-shooting_units = Array[int]([2, 6, 4, 4])
 mirror_pairs = true
+shooting_units = Array[int]([2, 6, 4, 4])
+count_by_difficulty = Array[int]([4, 6, 6, 6])
 time = 104.0
 
 [sub_resource type="Resource" id="q_r_1"]
@@ -623,10 +620,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 5
-count_by_difficulty = Array[int]([2, 2, 3, 5])
+interval = 0.0
 formation = 1
 formation_size = Vector2(85, 40)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 5])
 time = 111.0
 
 [sub_resource type="Resource" id="q_r_2"]
@@ -634,10 +631,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 5
-count_by_difficulty = Array[int]([2, 2, 3, 5])
+interval = 0.0
 formation = 2
 formation_size = Vector2(85, 40)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 5])
 time = 113.5
 
 [sub_resource type="Resource" id="q_r_3"]
@@ -645,10 +642,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 5
-count_by_difficulty = Array[int]([2, 2, 3, 5])
+interval = 0.0
 formation = 3
 formation_size = Vector2(85, 0)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 5])
 time = 116.0
 
 [sub_resource type="Resource" id="t_r_1"]
@@ -656,10 +653,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 3
+interval = 0.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(60, 0)
 count_by_difficulty = Array[int]([1, 1, 2, 3])
-interval = 0.0
 time = 112.2
 
 [sub_resource type="Resource" id="t_r_2"]
@@ -667,10 +664,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 3
+interval = 0.0
 offset = Vector2(60, 0)
 offset_step = Vector2(-60, 0)
 count_by_difficulty = Array[int]([1, 1, 2, 3])
-interval = 0.0
 time = 114.8
 
 [sub_resource type="Resource" id="t_r_3"]
@@ -678,24 +675,24 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 count = 3
+interval = 0.0
 offset = Vector2(-150, 0)
 offset_step = Vector2(150, 0)
 count_by_difficulty = Array[int]([1, 1, 2, 3])
-interval = 0.0
 time = 117.5
 
 [sub_resource type="Resource" id="a_r_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_ring")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_ring")
 count = 8
 interval = 0.0
-count_by_difficulty = Array[int]([6, 6, 8, 8])
-shooting_units = Array[int]([2, 6, 4, 4])
 formation = 4
 formation_size = Vector2(84, 84)
+shooting_units = Array[int]([2, 6, 4, 4])
+count_by_difficulty = Array[int]([6, 6, 8, 8])
 time = 115.0
 
 [sub_resource type="Resource" id="ignite_chance_1"]
@@ -724,9 +721,9 @@ time = 53.5
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank_fire")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 9
 interval = 0.5
 offset = Vector2(-165, 0)
-count = 9
 count_by_difficulty = Array[int]([4, 6, 9, 9])
 time = 97.0
 
@@ -734,32 +731,32 @@ time = 97.0
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank_fire")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 9
 interval = 0.5
 offset = Vector2(165, 0)
-count = 9
 count_by_difficulty = Array[int]([4, 6, 9, 9])
 time = 97.0
 
 [sub_resource type="Resource" id="cf_A"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_counter")
+move_pattern = ExtResource("fm_petal")
 hp_override = 60
 power_drop_chance = 0.0
-move_pattern = ExtResource("fm_petal")
 count = 5
 interval = 0.0
-count_by_difficulty = Array[int]([3, 5, 5, 5])
 formation = 2
 formation_size = Vector2(58, 26)
+count_by_difficulty = Array[int]([3, 5, 5, 5])
 time = 99.0
 
 [sub_resource type="Resource" id="tw_B1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank_fire")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 9
 interval = 0.5
 offset = Vector2(-125, 0)
-count = 9
 count_by_difficulty = Array[int]([4, 6, 9, 9])
 time = 106.0
 
@@ -767,86 +764,85 @@ time = 106.0
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank_fire")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 9
 interval = 0.5
 offset = Vector2(125, 0)
-count = 9
 count_by_difficulty = Array[int]([4, 6, 9, 9])
 time = 106.0
 
 [sub_resource type="Resource" id="cf_B"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_counter")
+move_pattern = ExtResource("fm_hairpin")
 hp_override = 60
 power_drop_chance = 0.0
-move_pattern = ExtResource("fm_hairpin")
 count = 6
-interval = 0.3
-count_by_difficulty = Array[int]([4, 4, 6, 6])
 mirror_pairs = true
+count_by_difficulty = Array[int]([4, 4, 6, 6])
 time = 108.0
 
 [sub_resource type="Resource" id="cf_r1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_counter")
+move_pattern = ExtResource("fm_slash")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 60
 power_drop_chance = 0.0
-move_pattern = ExtResource("fm_slash")
 count = 4
 interval = 0.0
-count_by_difficulty = Array[int]([2, 4, 4, 4])
-shooting_units = Array[int]([1, 2, 2, 2])
 mirror_pairs = true
 formation = 3
 formation_size = Vector2(62, 28)
+shooting_units = Array[int]([1, 2, 2, 2])
+count_by_difficulty = Array[int]([2, 4, 4, 4])
 time = 35.5
 
 [sub_resource type="Resource" id="cf_r2"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_counter")
+move_pattern = ExtResource("fm_slash")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 60
 power_drop_chance = 0.0
-move_pattern = ExtResource("fm_slash")
 count = 4
 interval = 0.0
-count_by_difficulty = Array[int]([2, 4, 4, 4])
-shooting_units = Array[int]([1, 2, 2, 2])
 mirror_pairs = true
 formation = 3
 formation_size = Vector2(62, 28)
+shooting_units = Array[int]([1, 2, 2, 2])
+count_by_difficulty = Array[int]([2, 4, 4, 4])
 time = 38.0
 
 [sub_resource type="Resource" id="cf_r3"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_counter")
+move_pattern = ExtResource("fm_slash")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 60
 power_drop_chance = 0.0
-move_pattern = ExtResource("fm_slash")
 count = 4
 interval = 0.0
-count_by_difficulty = Array[int]([2, 4, 4, 4])
-shooting_units = Array[int]([1, 2, 2, 2])
 mirror_pairs = true
 formation = 3
 formation_size = Vector2(62, 28)
+shooting_units = Array[int]([1, 2, 2, 2])
+count_by_difficulty = Array[int]([2, 4, 4, 4])
 time = 72.0
 
 [sub_resource type="Resource" id="cf_r4"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_counter")
+move_pattern = ExtResource("fm_slash")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 60
 power_drop_chance = 0.0
-move_pattern = ExtResource("fm_slash")
 count = 4
 interval = 0.0
-count_by_difficulty = Array[int]([2, 4, 4, 4])
-shooting_units = Array[int]([1, 2, 2, 2])
 mirror_pairs = true
 formation = 3
 formation_size = Vector2(62, 28)
+shooting_units = Array[int]([1, 2, 2, 2])
+count_by_difficulty = Array[int]([2, 4, 4, 4])
 time = 86.0
 
 [sub_resource type="Resource" id="pk_3a"]
@@ -854,10 +850,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(-150, 0)
 offset_step = Vector2(-56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 22.3
 
@@ -866,10 +862,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(150, 0)
 offset_step = Vector2(56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 22.3
 
@@ -878,10 +874,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(-56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 24.1
 
@@ -890,10 +886,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(60, 0)
 offset_step = Vector2(56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 24.1
 
@@ -902,10 +898,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(-105, 0)
 offset_step = Vector2(-56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 28.6
 
@@ -914,10 +910,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(105, 0)
 offset_step = Vector2(56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 28.6
 
@@ -926,25 +922,25 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(-90, 0)
 offset_step = Vector2(-56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 32.2
 
 [sub_resource type="Resource" id="a_open_2"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_vee_dive")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_vee_dive")
 count = 5
 interval = 0.0
-count_by_difficulty = Array[int]([3, 5, 5, 5])
-shooting_units = Array[int]([2, 5, 4, 4])
 formation = 1
 formation_size = Vector2(62, 34)
+shooting_units = Array[int]([2, 5, 4, 4])
+count_by_difficulty = Array[int]([3, 5, 5, 5])
 time = 42.5
 
 [sub_resource type="Resource" id="a_a_1"]
@@ -959,39 +955,39 @@ time = 43.5
 [sub_resource type="Resource" id="a_a_2"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_loop")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_loop")
 count = 6
 interval = 0.27
-count_by_difficulty = Array[int]([4, 6, 6, 6])
-shooting_units = Array[int]([2, 6, 4, 4])
 mirror_pairs = true
+shooting_units = Array[int]([2, 6, 4, 4])
+count_by_difficulty = Array[int]([4, 6, 6, 6])
 time = 45.5
 
 [sub_resource type="Resource" id="a_a_3"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_cross")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_cross")
 count = 5
 interval = 0.32
-count_by_difficulty = Array[int]([3, 4, 5, 5])
 shooting_units = Array[int]([2, 4, 3, 3])
+count_by_difficulty = Array[int]([3, 4, 5, 5])
 time = 48.8
 
 [sub_resource type="Resource" id="a_a_4"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_cross")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_cross")
 count = 5
 interval = 0.32
-count_by_difficulty = Array[int]([3, 4, 5, 5])
-shooting_units = Array[int]([2, 4, 3, 3])
 mirror_x = true
+shooting_units = Array[int]([2, 4, 3, 3])
+count_by_difficulty = Array[int]([3, 4, 5, 5])
 time = 48.8
 
 [sub_resource type="Resource" id="t_a_3"]
@@ -1009,10 +1005,10 @@ time = 21.6
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(110, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([2, 2, 2, 2])
 time = 22.3
 
@@ -1031,10 +1027,10 @@ time = 24.0
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(300, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([0, 0, 2, 2])
 time = 25.0
 
@@ -1053,10 +1049,10 @@ time = 26.3
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(300, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([2, 2, 2, 2])
 time = 27.7
 
@@ -1075,10 +1071,10 @@ time = 29.7
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(110, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([0, 0, 2, 2])
 time = 29.5
 
@@ -1097,10 +1093,10 @@ time = 32.1
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_tank")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
+count = 2
+interval = 0.0
 formation = 3
 formation_size = Vector2(300, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([2, 2, 2, 2])
 time = 31.3
 
@@ -1132,10 +1128,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(90, 0)
 offset_step = Vector2(56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 32.2
 
@@ -1145,10 +1141,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 5
-count_by_difficulty = Array[int]([2, 3, 4, 5])
+interval = 0.0
 formation = 1
 formation_size = Vector2(90, 36)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 3, 4, 5])
 time = 1.5
 
 [sub_resource type="Resource" id="ek_1b"]
@@ -1157,10 +1153,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 4
-count_by_difficulty = Array[int]([2, 2, 3, 4])
+interval = 0.0
 formation = 1
 formation_size = Vector2(90, 36)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 4])
 time = 2.8
 
 [sub_resource type="Resource" id="ek_2a"]
@@ -1169,10 +1165,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 5
-count_by_difficulty = Array[int]([2, 3, 4, 5])
+interval = 0.0
 formation = 1
 formation_size = Vector2(90, 18)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 3, 4, 5])
 time = 4.1
 
 [sub_resource type="Resource" id="ek_2b"]
@@ -1181,10 +1177,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 4
-count_by_difficulty = Array[int]([2, 2, 3, 4])
+interval = 0.0
 formation = 1
 formation_size = Vector2(90, 18)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 4])
 time = 5.4
 
 [sub_resource type="Resource" id="ek_3a"]
@@ -1193,10 +1189,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 5
-count_by_difficulty = Array[int]([2, 3, 4, 5])
+interval = 0.0
 formation = 3
 formation_size = Vector2(90, 0)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 3, 4, 5])
 time = 6.7
 
 [sub_resource type="Resource" id="ek_3b"]
@@ -1205,10 +1201,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 4
-count_by_difficulty = Array[int]([2, 2, 3, 4])
+interval = 0.0
 formation = 3
 formation_size = Vector2(90, 0)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 4])
 time = 8.0
 
 [sub_resource type="Resource" id="ek_4a"]
@@ -1217,10 +1213,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 5
-count_by_difficulty = Array[int]([2, 3, 4, 5])
+interval = 0.0
 formation = 2
 formation_size = Vector2(90, 18)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 3, 4, 5])
 time = 9.3
 
 [sub_resource type="Resource" id="ek_4b"]
@@ -1229,10 +1225,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 4
-count_by_difficulty = Array[int]([2, 2, 3, 4])
+interval = 0.0
 formation = 2
 formation_size = Vector2(90, 18)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 4])
 time = 10.6
 
 [sub_resource type="Resource" id="ek_5a"]
@@ -1241,10 +1237,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 5
-count_by_difficulty = Array[int]([2, 3, 4, 5])
+interval = 0.0
 formation = 2
 formation_size = Vector2(90, 36)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 3, 4, 5])
 time = 11.9
 
 [sub_resource type="Resource" id="ek_5b"]
@@ -1253,10 +1249,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 4
-count_by_difficulty = Array[int]([2, 2, 3, 4])
+interval = 0.0
 formation = 2
 formation_size = Vector2(90, 36)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 4])
 time = 13.2
 
 [sub_resource type="Resource" id="ek_6a"]
@@ -1265,10 +1261,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 5
-count_by_difficulty = Array[int]([2, 3, 4, 5])
+interval = 0.0
 formation = 2
 formation_size = Vector2(90, 18)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 3, 4, 5])
 time = 14.5
 
 [sub_resource type="Resource" id="ek_6b"]
@@ -1277,10 +1273,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 4
-count_by_difficulty = Array[int]([2, 2, 3, 4])
+interval = 0.0
 formation = 2
 formation_size = Vector2(90, 18)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 4])
 time = 15.8
 
 [sub_resource type="Resource" id="ek_7a"]
@@ -1289,10 +1285,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 5
-count_by_difficulty = Array[int]([2, 3, 4, 5])
+interval = 0.0
 formation = 3
 formation_size = Vector2(90, 0)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 3, 4, 5])
 time = 17.1
 
 [sub_resource type="Resource" id="ek_7b"]
@@ -1301,10 +1297,10 @@ enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
 count = 4
-count_by_difficulty = Array[int]([2, 2, 3, 4])
+interval = 0.0
 formation = 3
 formation_size = Vector2(90, 0)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 2, 3, 4])
 time = 18.4
 
 [sub_resource type="Resource" id="pk_13a"]
@@ -1312,10 +1308,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(-105, 0)
 offset_step = Vector2(-56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 23.2
 
@@ -1324,10 +1320,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(105, 0)
 offset_step = Vector2(56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 23.2
 
@@ -1336,10 +1332,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(-60, 0)
 offset_step = Vector2(-56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 27.7
 
@@ -1348,10 +1344,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(60, 0)
 offset_step = Vector2(56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 27.7
 
@@ -1360,10 +1356,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(-150, 0)
 offset_step = Vector2(-56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 29.5
 
@@ -1372,10 +1368,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_tank_line")])
 power_drop_chance = 0.0
+count = 2
+interval = 0.0
 offset = Vector2(150, 0)
 offset_step = Vector2(56, 0)
-interval = 0.0
-count = 2
 count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 29.5
 
@@ -1466,7 +1462,6 @@ time = 33.1
 [sub_resource type="Resource" id="wv_01"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("wv_dodger")
-count = 1
 interval = 0.35
 count_by_difficulty = Array[int]([1, 1, 1, 1])
 time = 68.6
@@ -1490,9 +1485,7 @@ enemy_scene = ExtResource("e_ignite_bait")
 move_pattern = ExtResource("ig_row_hold")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("ig_rain_shot")])
 tag = "ignite_scene"
-count = 1
 interval = 0.0
-offset = Vector2(0, 0)
 count_by_difficulty = Array[int]([0, 1, 1, 1])
 time = 78.6
 

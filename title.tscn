@@ -127,11 +127,11 @@ mouse_filter = 2
 
 [node name="Label" type="Label" parent="Menu" unique_id=643233873]
 layout_mode = 0
-offset_left = 186.0
+offset_left = 106.0
 offset_top = -295.0
-offset_right = 238.0
+offset_right = 235.0
 offset_bottom = -277.0
-text = "v0.98"
+text = "v0.99 AKEOME"
 label_settings = SubResource("LabelSettings_jhy2k")
 
 [node name="Bar" type="ColorRect" parent="Menu" unique_id=1500000002]
@@ -304,4 +304,4 @@ pitch_scale = 0.6
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1500000015]
 stream = ExtResource("12_upcoo")
-volume_db = -19.0
+volume_db = -15.5

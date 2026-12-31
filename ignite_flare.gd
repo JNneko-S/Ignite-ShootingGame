@@ -50,6 +50,7 @@ func _ready() -> void:
 	add_child.call_deferred(shape_node)
 	area_entered.connect(_on_area_entered)
 	add_to_group("beam_blocker") # 跡の火は、敵のレーザーも止める(BeamShooter が block_distance で長さを切る)
+	add_to_group("ignite_flare") # イグナイトの軌跡が残っているか判定する用(ディザスター第3形態バリア等)
 
 	# 見た目: 機体の色の、小さな焔のかたまり + 進行方向に沿う鏡面ライン
 	_flame = IgniteFlame.new()

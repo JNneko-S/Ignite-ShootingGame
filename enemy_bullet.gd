@@ -655,9 +655,9 @@ func _physics_process(delta : float) -> void:
 		BulletState.IGNITED:
 			_move_ignited(delta)
 
-## イグナイトで返せない(焼けない)弾か
+## イグナイトで返せない(焼けない)弾か(黒い弾はどのステージ・周回でも常に跳ね返せない)
 func is_unreflectable() -> bool:
-	return clash_with_ignite and (clash_active or force_clash)
+	return clash_with_ignite
 
 func is_clashing() -> bool:
 	return _clashing

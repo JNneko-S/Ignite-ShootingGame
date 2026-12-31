@@ -35,11 +35,11 @@ const GAPS : Array[float] = [1.75, 1.4, 1.15, 1.0]
 const FORM3_SLOW : Array[float] = [0.82, 0.9, 0.95, 1.0]
 const BIT_LINE : Array[float] = [0.55, 0.7, 0.85, 1.0]
 
-## 最初の攻撃と同時に頭から流す戦闘曲(空なら、ステージの曲のまま)。継ぎ目なくループする(取り込み設定のループ位置)。
+## 最初の攻撃と同時に頭から流す戦闘曲(空なら、ステージの曲のまま)。継ぎ目なくループする。
 ## 体力は、始まって 0:46 で第2形態、1:07 で第3形態になる量にしてある(登場してから曲が始まるまでは、体力は減らない)
-@export var battle_music : AudioStream = preload("res://Assets/Sounds/Music/disaster_fm_loop.wav")
-## 戦闘曲の音量の上乗せ(dB)。ステージの曲の音量(-18dB)に足す。+6 で、およそ2倍の大きさ
-@export var battle_music_volume_db : float = 2.0
+@export var battle_music : AudioStream = preload("res://Assets/Sounds/Music/BGM/Stage4Round2Boss - Ketsui Original Soundtrack_ NO REMORSE TrueLastBoss.mp3")
+## 戦闘曲の追加音量補正(dB)。StageBGM.TRACK_VOLUME_DB で補正済みなので通常は 0.0
+@export var battle_music_volume_db : float = 0.0
 ## 戦いが始まってから、この秒数で自爆する。その前の Fade Out Time 秒で、曲をフェードアウトする
 @export var self_destruct_time : float = 233.0
 @export var fade_out_time : float = 5.0
@@ -124,19 +124,29 @@ var _guarding : bool = false
 func _ready() -> void:
 	_rng.seed = 20261208
 	_boss = get_parent() as Enemy
+	if _boss:
+		_boss.set_meta(&"reflect_damage_scale", 1.0)
 	_level = 3 if HazardRank.active else clampi(DifficultyTuning.chosen_level, 0, 2)
 
-## ステージのBGMのプレイヤーで、戦闘曲を頭から流す
+## ステージのBGMのプレイヤーで、戦闘曲を頭から流す(すでに EndingSequence 側で同じ曲が鳴っていれば被せずそのまま続行!)
 func _play_battle_music() -> void:
 	# デバッグなどで途中の形態から始めたときは、時間もそこから数える
 	var form := _controller.current_phase() if _controller else 0
 	_music_time = FORM_TIMES[clampi(form, 0, 2)]
 	if battle_music == null or not is_inside_tree():
 		return
-	for bgm in _bgm_players():
-		bgm._kill_fade()
-		bgm._play_music(battle_music)
-		bgm.volume_db = bgm._base_volume + battle_music_volume_db
+	var players := _bgm_players()
+	if players.is_empty():
+		return
+	var primary := players[0]
+	for i in range(1, players.size()):
+		players[i]._kill_fade()
+		players[i].stop()
+	if primary.playing and primary.stream != null and primary.stream.resource_path == battle_music.resource_path:
+		return # 登場時にすでに NO REMORSE が鳴っているので頭からやり直したり被せたりしない!
+	primary.play_special_music(battle_music)
+	if not is_zero_approx(battle_music_volume_db):
+		primary.volume_db += battle_music_volume_db
 
 func _bgm_players() -> Array[StageBGM]:
 	var list : Array[StageBGM] = []
@@ -203,7 +213,7 @@ func _tick() -> void:
 	if form != _form:
 		_enter_form(form)
 	_form_frame += 1
-	_set_guard(_form == 2 and _player() != null and _player().get("is_igniting") == true)
+	_set_guard(_should_guard_form3())
 	# 形態が変わった直後は、少し間をあける(最初の形態は、曲の頭からすぐ撃つ)
 	if _form_frame > (60 if _form > 0 else 0):
 		_frame += 1
@@ -222,6 +232,9 @@ func _enter_form(form : int) -> void:
 	_remove_clones()
 	_clear_arrange()
 	_next_attack(0)
+	# 第2形態はイグナイトによる反射弾ダメージを5割カット
+	if _boss:
+		_boss.set_meta(&"reflect_damage_scale", 0.5 if form == 1 else 1.0)
 	var view := CameraView.visible_rect(_boss)
 	_follow = 0.05
 	match form:
@@ -232,6 +245,22 @@ func _enter_form(form : int) -> void:
 		_:
 			_DoomWave.spawn(_boss) # 第3形態: 波動が出て、画面が一瞬揺れて歪む
 			_start_form3()
+
+## 第3形態のバリア条件: イグナイト中、またはイグナイトの軌跡(IgniteFlare)が全て消えるまで張り続ける
+func _should_guard_form3() -> bool:
+	if _form != 2:
+		return false
+	var p := _player()
+	if p != null:
+		if p.get("is_igniting") == true:
+			return true
+		var aura := p.get("ignite_aura") as IgniteAura
+		if aura and aura.has_active_trails():
+			return true
+	for node in get_tree().get_nodes_in_group("ignite_flare"):
+		if node is IgniteFlare and not (node as IgniteFlare)._gone:
+			return true
+	return false
 
 func _next_attack(index : int) -> void:
 	_attack = index

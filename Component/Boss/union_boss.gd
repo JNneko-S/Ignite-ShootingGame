@@ -141,6 +141,7 @@ func _ready() -> void:
 	_enemy = get_parent() as Enemy
 	if _enemy == null:
 		return
+	_enemy.set_meta(&"reflect_damage_scale", 0.5) # Union に対するイグナイト反射弾は常に5割カット
 	_view = _enemy.get_node_or_null("UnionView")
 	_aura = _enemy.get_node_or_null("UnionAura") as Node2D
 	_aura_front = _enemy.get_node_or_null("UnionAuraFront") as Node2D
@@ -700,6 +701,14 @@ func _on_phase_started(index : int) -> void:
 func _on_died(_e : Enemy) -> void:
 	_fighting = false
 	_set_main_silent(true)
+	var tree := get_tree()
+	# Union を倒した瞬間にBGMを即座に止める
+	if tree and tree.current_scene:
+		for node in tree.current_scene.find_children("*", "AudioStreamPlayer", true, false):
+			if node is StageBGM or node is MusicClock or node.is_in_group(&"bgm"):
+				if node is StageBGM:
+					(node as StageBGM)._kill_fade()
+				(node as AudioStreamPlayer).stop()
 	if _view:
 		_view.play(&"RageEnd", 0.1)
 		_view.queue(&"Close")
@@ -707,7 +716,6 @@ func _on_died(_e : Enemy) -> void:
 		if aura:
 			var fade : Tween = aura.create_tween()
 			fade.tween_property(aura, "modulate:a", 0.0, 2.0)
-	var tree := get_tree()
 	for i in 4:
 		if not is_instance_valid(_enemy):
 			return

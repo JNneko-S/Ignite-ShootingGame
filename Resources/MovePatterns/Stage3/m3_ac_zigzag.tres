@@ -7,6 +7,7 @@
 script = ExtResource("2")
 target = Vector2(390, 120)
 wait_after = 0.1
+path = null
 x_trans = 1
 y_trans = 1
 
@@ -14,6 +15,7 @@ y_trans = 1
 script = ExtResource("2")
 target = Vector2(90, 220)
 wait_after = 0.1
+path = null
 x_trans = 1
 y_trans = 1
 
@@ -21,6 +23,7 @@ y_trans = 1
 script = ExtResource("2")
 target = Vector2(390, 290)
 wait_after = 0.3
+path = null
 x_trans = 1
 y_trans = 1
 
@@ -28,6 +31,7 @@ y_trans = 1
 script = ExtResource("2")
 target = Vector2(560, 170)
 duration = 0.9
+path = null
 x_trans = 4
 x_ease = 0
 y_trans = 1

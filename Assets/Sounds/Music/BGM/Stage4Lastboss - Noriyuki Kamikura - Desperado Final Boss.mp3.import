@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://75eq0sisd1mk"
+path="res://.godot/imported/Stage4Lastboss - Noriyuki Kamikura - Desperado Final Boss.mp3-75fcdcf20c199ed264e8684a27e71d96.mp3str"
+
+[deps]
+
+source_file="res://Assets/Sounds/Music/BGM/Stage4Lastboss - Noriyuki Kamikura - Desperado Final Boss.mp3"
+dest_files=["res://.godot/imported/Stage4Lastboss - Noriyuki Kamikura - Desperado Final Boss.mp3-75fcdcf20c199ed264e8684a27e71d96.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

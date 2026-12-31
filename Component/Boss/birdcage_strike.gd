@@ -29,8 +29,9 @@ var _bird_strike_popped : bool = false
 var _wave_done : int = 0
 
 const TOTAL_DUR := 5.0
-const LOCK_TIME := 0.55
-const SHRINK_START := 2.65
+const LOCK_TIME := 0.70
+const SHRINK_START := 2.90
+const CAGE_ARM_TIME := 0.45 # ボスから飛来して鳥籠を組む間は当たり判定を遅らせて理不尽被弾を防ぐ
 
 func _ready() -> void:
 	_boss = get_parent() as Enemy
@@ -86,8 +87,8 @@ func _begin() -> void:
 		clampf(ppos.x, view.position.x + 116.0, view.end.x - 116.0),
 		clampf(ppos.y - 16.0, view.position.y + 230.0, view.end.y - 108.0)
 	)
-	_radius_x = [118.0, 108.0, 100.0, 94.0][_tier()]
-	_radius_y = [104.0, 96.0, 88.0, 82.0][_tier()]
+	_radius_x = [128.0, 118.0, 108.0, 100.0][_tier()]
+	_radius_y = [112.0, 104.0, 96.0, 88.0][_tier()]
 
 func _physics_process(delta : float) -> void:
 	if not _active:
@@ -98,33 +99,28 @@ func _physics_process(delta : float) -> void:
 
 	_t += delta
 
-	# 0.55s: 鳥籠のピンク残留格子＋紫大玉の支柱を一斉構築!
+	# 0.70s: 鳥籠のピンク残留格子＋紫大玉の支柱をボス本体から展開!
 	if _wave_done == 0 and _t >= LOCK_TIME:
 		_wave_done = 1
 		_build_birdcage()
 		var cam := StageCamera.of(_boss)
 		if cam:
-			cam.shake(5.5, 0.25)
+			cam.shake(4.5, 0.22)
 
-	# 0.90s: 第1波 — 左右肩から鳥籠をX字に切り裂く紅蓮の交差翼撃!
-	if _wave_done == 1 and _t >= 0.92:
+	# 1.25s: 第1波 — 左右肩から鳥籠をX字に切り裂く紅蓮の交差翼撃!
+	if _wave_done == 1 and _t >= 1.25:
 		_wave_done = 2
 		_fire_cross_feathers()
 
-	# 1.80s: 第2波 — 鳥籠内部へ苛烈に叩き込む収束羽槍(桃赤)＋青羽スラッシュ!
-	if _wave_done == 2 and _t >= 1.82:
+	# 2.20s: 第2波 — 鳥籠内部へ叩き込む収束羽槍(桃赤)＋青羽スラッシュ!
+	if _wave_done == 2 and _t >= 2.20:
 		_wave_done = 3
 		_fire_cage_lances()
 
-	# 2.75s: 第3波 — 鳥籠収縮開始＋V字バードストライク翼撃波(イグナイトで籠を破って抜けろ!)
-	if _wave_done == 3 and _t >= 2.75:
+	# 3.15s: 第3波 — 鳥籠収縮開始＋V字バードストライク翼撃波(イグナイトで籠を破って抜けろ!)
+	if _wave_done == 3 and _t >= 3.15:
 		_wave_done = 4
 		_fire_birdstrike_dive()
-
-	# 3.60s: 追撃の交差翼撃(まだ籠の中にいる自機へダメ押し!)
-	if _wave_done == 4 and _t >= 3.60:
-		_wave_done = 5
-		_fire_cross_feathers()
 
 	# 鳥籠の弾の位置を保持(後半はジワジワ収縮! イグナイトで反射・焼却された弾は即解放＆突破カウント!)
 	var shrink := 1.0
@@ -146,9 +142,17 @@ func _physics_process(delta : float) -> void:
 			d["broken"] = true
 			_note_bar_broken()
 			continue
+		if not bool(d["armed"]):
+			var arm_u := clampf((_t - LOCK_TIME) / CAGE_ARM_TIME, 0.0, 1.0)
+			b.modulate.a = lerpf(0.35, 1.0, arm_u)
+			if arm_u >= 1.0:
+				d["armed"] = true
+				b.monitoring = true
+				b.monitorable = true
+				b.modulate.a = 1.0
 		var ang : float = float(d["ang"])
 		var target := _center + Vector2(cos(ang) * _radius_x * shrink, sin(ang) * _radius_y * shrink)
-		b.global_position = b.global_position.lerp(target, 1.0 - exp(-14.0 * delta))
+		b.global_position = b.global_position.lerp(target, 1.0 - exp(-9.5 * delta))
 
 	if _t >= TOTAL_DUR:
 		_release_cage()
@@ -163,7 +167,7 @@ func _note_bar_broken() -> void:
 
 func _build_birdcage() -> void:
 	var tier := _tier()
-	var bar_count : int = [20, 24, 28, 32][tier]
+	var bar_count : int = [16, 20, 24, 28][tier]
 	var post_step : int = maxi(bar_count / 6, 3)
 	for i in bar_count:
 		var ang := TAU * float(i) / float(bar_count) - PI * 0.5
@@ -171,28 +175,30 @@ func _build_birdcage() -> void:
 		# 真上(i==1,2)の2本だけ通常ショットでも割れる「弱点バー」にして詰み防止＆戦略性アップ!
 		var is_weak : bool = (i == 1 or i == bar_count - 1)
 		var scene := TEX_PURPLE if is_post else TEX_PINK
-		var b := _spawn_bullet(scene, _boss.global_position, Vector2.from_angle(ang), 0.0, 1.35 if is_post else 1.0)
+		var b := _spawn_bullet(scene, _boss.global_position, Vector2.from_angle(ang), 0.0, 1.3 if is_post else 1.0)
 		if b == null:
 			continue
-		# ボス側から一気に降りてきて自機の周囲に鳥籠を組む初期位置(少し外側から締まる!)
-		b.global_position = _center + Vector2(cos(ang) * (_radius_x + 56.0), sin(ang) * (_radius_y + 56.0))
+		# いきなり自機の周囲に湧かず、ボス本体から鳥籠位置へ飛来しながら展開する(飛来中は当たり判定オフ＆半透明!)
+		b.global_position = _boss.global_position + Vector2(cos(ang) * 28.0, sin(ang) * 20.0)
+		b.monitoring = false
+		b.monitorable = false
+		b.modulate.a = 0.35
 		if is_weak and b.has_method("make_breakable"):
-			b.make_breakable([18, 26, 34, 42][tier])
-		_cage_bars.append({"b": b, "ang": ang, "post": is_post, "broken": false})
+			b.make_breakable([16, 24, 30, 38][tier])
+		_cage_bars.append({"b": b, "ang": ang, "post": is_post, "broken": false, "armed": false})
 
-## 第1波・第4波: ボスの左右翼から鳥籠をX字に切り裂く紅蓮の交差翼撃!
+## 第1波: ボスの左右翼から鳥籠をX字に切り裂く紅蓮の交差翼撃!
 func _fire_cross_feathers() -> void:
 	var tier := _tier()
-	var ways : int = [4, 5, 6, 7][tier]
-	var spd : float = [165.0, 190.0, 215.0, 240.0][tier]
+	var ways : int = [3, 4, 5, 6][tier]
+	var spd : float = [145.0, 165.0, 185.0, 210.0][tier]
 	for side : float in [-1.0, 1.0]:
 		var origin := _boss.global_position + Vector2(88.0 * side, 22.0)
 		var base := (_center - origin).angle()
-		for k in 2:
-			for i in ways:
-				var frac := (float(i) / maxf(float(ways - 1), 1.0)) - 0.5
-				var ang := base + deg_to_rad(frac * 44.0 + side * float(k) * 5.0)
-				_spawn_bullet(TEX_FLAMY, origin, Vector2.from_angle(ang), spd * (1.0 + 0.16 * k), 1.0)
+		for i in ways:
+			var frac := (float(i) / maxf(float(ways - 1), 1.0)) - 0.5
+			var ang := base + deg_to_rad(frac * 46.0)
+			_spawn_bullet(TEX_FLAMY, origin, Vector2.from_angle(ang), spd, 1.0)
 
 ## 第2波: 鳥籠の中へ叩き込む自機狙い羽槍＋左右側面からの青羽スラッシュ!
 func _fire_cage_lances() -> void:
@@ -201,21 +207,21 @@ func _fire_cage_lances() -> void:
 	var aim_pos := player.global_position if player else _center
 	var origin := _boss.global_position + Vector2(0.0, 32.0)
 	var base := (aim_pos - origin).angle()
-	var ways : int = [3, 5, 5, 7][tier]
-	var spd : float = [190.0, 220.0, 250.0, 280.0][tier]
-	for layer in 3:
+	var ways : int = [3, 3, 5, 5][tier]
+	var spd : float = [165.0, 190.0, 215.0, 240.0][tier]
+	for layer in 2:
 		for i in ways:
 			var frac := (float(i) / maxf(float(ways - 1), 1.0)) - 0.5
-			var ang := base + deg_to_rad(frac * 38.0)
+			var ang := base + deg_to_rad(frac * 40.0)
 			_spawn_bullet(TEX_MAGENTA, origin, Vector2.from_angle(ang), spd * (0.86 + 0.14 * layer), 1.0)
 	# 左右から鳥籠を横切る青羽(グレイズ源にもなる!)
-	var b_cnt : int = [4, 5, 6, 8][tier]
+	var b_cnt : int = [3, 4, 5, 6][tier]
 	for side : float in [-1.0, 1.0]:
 		var side_orig := _boss.global_position + Vector2(140.0 * side, 48.0)
 		var s_base := (_center - side_orig).angle()
 		for i in b_cnt:
 			var frac := (float(i) / maxf(float(b_cnt - 1), 1.0)) - 0.5
-			_spawn_bullet(TEX_BLUE, side_orig, Vector2.from_angle(s_base + deg_to_rad(frac * 54.0)), 145.0 + 18.0 * tier, 1.0)
+			_spawn_bullet(TEX_BLUE, side_orig, Vector2.from_angle(s_base + deg_to_rad(frac * 54.0)), 130.0 + 15.0 * tier, 1.0)
 
 ## 第3波: 翼を広げた鳥が突き抜けるV字フォーメーション波(バードストライク!)
 func _fire_birdstrike_dive() -> void:

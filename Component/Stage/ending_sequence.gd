@@ -61,7 +61,9 @@ const DEATH_CRY_SOUND : AudioStream = preload("res://Assets/Sounds/UnionScene/AS
 ## タイトル画面(ゲームクリアのあと)
 @export_file("*.tscn") var title_scene : String = "res://title.tscn"
 ## 裏ボス Union 戦の曲
-@export var union_music : AudioStream = preload("res://Assets/Sounds/Music/終焉の目覚め.mp3")
+@export var union_music : AudioStream = preload("res://Assets/Sounds/Music/BGM/Union - Manabu Namiki - Zatsuza Secret.mp3")
+## 二周目真ボス ネクサニア・ディザスター戦の曲(登場時に再生、StageBGM側で +4dB 補正＋無空白ループ)
+@export var disaster_music : AudioStream = preload("res://Assets/Sounds/Music/BGM/Stage4Round2Boss - Ketsui Original Soundtrack_ NO REMORSE TrueLastBoss.mp3")
 
 var _runner : StageRunner
 var _player : Player
@@ -207,6 +209,17 @@ func _disaster(finale : NucleoFinale) -> void:
 		_shaft.follow = boss # ディザスターが動くと、背景も少し動く
 	if boss == null:
 		return
+	# ディザスターが出てきた瞬間に専用曲(他のBGMを確実に止めて単独再生・無空白ループ)を鳴らす
+	if disaster_music:
+		var started := false
+		for node in tree.current_scene.find_children("*", "StageBGM", true, false):
+			var bgm := node as StageBGM
+			if not started:
+				started = true
+				bgm.play_special_music(disaster_music)
+			else:
+				bgm._kill_fade()
+				bgm.stop()
 	var died := [false]
 	boss.died.connect(func(_e : Enemy) -> void:
 		_bullets_to_score() # 爆発が弾を消すより先に、アイテムに変える
@@ -655,13 +668,13 @@ func _b_end_event(mothership : Node2D) -> void:
 	var uview := union.get_node_or_null("UnionView")
 	var height := mothership.global_position.y + 10.0
 	union.global_position = Vector2(view.position.x - 240.0, height)
-	_darken_sky(2.4) # Union が来る: 空が暗く、禍々しくなる
+	_darken_sky(0.9) # Union が来る: 空が一気に暗く、禍々しくなる
 	# 一瞬の静けさ: 母艦が赤く明滅する
-	var flicker := create_tween().set_loops(4)
-	flicker.tween_property(mothership, "modulate", Color(2.0, 0.3, 0.3), 0.06)
-	flicker.tween_property(mothership, "modulate", Color.WHITE, 0.06)
-	await tree.create_timer(0.6, false).timeout
-	# 1. 横向きになって、残像を引きながら、横から何度も突っ込んで、母艦を食い荒らす(最後のひと噛みで、母艦は砕けて墜ちる)
+	var flicker := create_tween().set_loops(2)
+	flicker.tween_property(mothership, "modulate", Color(2.0, 0.3, 0.3), 0.04)
+	flicker.tween_property(mothership, "modulate", Color.WHITE, 0.04)
+	await tree.create_timer(0.18, false).timeout
+	# 1. 横向きになって、残像を引きながら超高速で何度も突っ込み、母艦を一瞬で食い荒らす(最後のひと噛みで母艦が砕け散る)
 	var bites := [
 		[-1.0, 0.0, 0.0], # [来る側(-1 = 左から), 入る高さのずれ, 出る高さのずれ]
 		[1.0, -26.0, -10.0],
@@ -680,28 +693,28 @@ func _b_end_event(mothership : Node2D) -> void:
 		maw_glow.queue_free()
 	if is_instance_valid(_intro):
 		_intro.z_index = -1 # 雲の空を Union の後ろへ(ステージの背景と同じ高さ。あとから足したので、地面よりは手前)
-	await tree.create_timer(0.45, false).timeout
-	# 2. 正面を向き直し、口を閉じて、弧を描いて戻ってきて、画面の上の真ん中で止まる
+	await tree.create_timer(0.10, false).timeout
+	# 2. 正面を向き直し、口を閉じて素早く弧を描いて画面の上の真ん中で止まる
 	var home := Vector2(view.get_center().x, view.position.y + view.size.y * 0.24)
 	var from := Vector2(view.end.x + 200.0, view.position.y + view.size.y * 0.55)
 	var bend := Vector2(view.end.x - view.size.x * 0.05, view.position.y - view.size.y * 0.15)
 	union.global_position = from
 	if uview:
 		uview.set_facing(-90.0)
-		uview.set_facing(0.0, 1.2)
-		uview.play(&"Close", 0.2)
+		uview.set_facing(0.0, 0.45)
+		uview.play(&"Close", 0.12)
 	var arc := create_tween()
 	arc.tween_method(func(t : float) -> void:
 		if is_instance_valid(union):
-			union.global_position = from.lerp(bend, t).lerp(bend.lerp(home, t), t), 0.0, 1.0, 1.8)\
+			union.global_position = from.lerp(bend, t).lerp(bend.lerp(home, t), t), 0.0, 1.0, 0.55)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await arc.finished
-	# 3. 黒い WARNING
+	# 3. 黒い WARNING(破壊の勢いのまま手短に出す)
 	await _black_warning()
-	# 4. 口を開いて、叫ぶ
+	# 4. 通常速度に戻って口を開き、叫ぶ → 叫び終わった瞬間に曲が流れて即戦闘!
 	await _roar(union, uview)
 	get_tree().call_group("boss_gauge", "release_intro")
-	HudFader.cinematic(tree, false, 0.6)
+	HudFader.cinematic(tree, false, 0.22)
 	# 5. 裏ボス戦。負けたら(残機が尽きたら)、ゲームオーバーにせず A エンドで終える
 	var gm := get_tree().current_scene as GameManager
 	if gm:
@@ -710,6 +723,11 @@ func _b_end_event(mothership : Node2D) -> void:
 		if not _union_over:
 			_union_over = true
 			PauseMenu.union_mode = false
+			for node in tree.current_scene.find_children("*", "AudioStreamPlayer", true, false):
+				if node is StageBGM or node is MusicClock or node.is_in_group(&"bgm"):
+					if node is StageBGM:
+						(node as StageBGM)._kill_fade()
+					(node as AudioStreamPlayer).stop()
 			union_battle_over.emit(true), CONNECT_ONE_SHOT)
 	_start_union_fight(union, ub, home)
 	var won : bool = await union_battle_over
@@ -1042,11 +1060,11 @@ func _union_bite(union : Enemy, uview : Node, mothership : Node2D, view : Rect2,
 	var travel := (finish - start).normalized()
 	var maw := _maw_glow(union)
 	maw.position = travel * 42.0
-	var time := 1.15 if final else 0.9
+	var time := 0.30 if final else 0.22 # 破壊行動を超高速化!
 	var t := 0.0
 	var bitten := false
 	var ghost_wait := 0.0
-	var snap_wait := 0.1
+	var snap_wait := 0.05
 	while t < time and is_instance_valid(union):
 		var delta := get_process_delta_time()
 		t += delta
@@ -1059,7 +1077,7 @@ func _union_bite(union : Enemy, uview : Node, mothership : Node2D, view : Rect2,
 			elif e < 0.5:
 				uview.set_jaw(1.0, lerpf(0.75, 0.0, (e - 0.42) / 0.08)) # 噛む
 			else:
-				uview.set_jaw(1.0, 0.32 * absf(sin(t * 26.0))) # 噛み砕きながら去る
+				uview.set_jaw(1.0, 0.32 * absf(sin(t * 48.0))) # 噛み砕きながら去る
 			maw.modulate.a = clampf(uview.jaw().y / 0.75, 0.0, 1.0)
 		if not bitten and e >= 0.5:
 			bitten = true
@@ -1068,9 +1086,9 @@ func _union_bite(union : Enemy, uview : Node, mothership : Node2D, view : Rect2,
 		ghost_wait -= delta
 		snap_wait -= delta
 		if ghost_wait <= 0.0:
-			ghost_wait = 0.03
+			ghost_wait = 0.015
 			if snap_wait <= 0.0 and uview:
-				snap_wait = 0.1
+				snap_wait = 0.05
 				ghost = uview.snapshot()
 			_spawn_ghost(ghost, ghost_scale, union.global_position)
 		await tree.process_frame
@@ -1131,19 +1149,19 @@ func _bite_hit(mothership : Node2D, at : Vector2, travel : Vector2, final : bool
 		for cable in _cables:
 			cable.visible = false
 		_cables.clear()
-	HitStop.apply(tree, 0.08 if not final else 0.15)
+	HitStop.apply(tree, 0.03 if not final else 0.06)
 	if not final:
-		_play_sfx(BITE_SOUNDS[count % BITE_SOUNDS.size()], randf_range(0.85, 1.0), -2.0) # 金属を噛み砕く音
+		_play_sfx(BITE_SOUNDS[count % BITE_SOUNDS.size()], randf_range(0.95, 1.15), -2.0) # 金属を噛み砕く音
 	var camera := StageCamera.of(get_tree().current_scene)
 	if camera:
-		camera.shake(9.0 if not final else 15.0, 0.35)
+		camera.shake(9.0 if not final else 15.0, 0.22)
 	var ship := mothership.global_position
 	for i in 3:
 		Explosion.spawn(tree, Explosion.EXPLOSIVE if i == 0 else Explosion.ZAKO,
 			ship.lerp(at, 0.5) + Vector2(randf_range(-60.0, 60.0), randf_range(-22.0, 22.0)), randf_range(1.0, 1.7))
 	_spray_fragments(ship.lerp(at, 0.4), travel, 70 if final else 26, 1.5 if final else 1.0)
 	if final:
-		ScreenFlash.play(tree, 0.5)
+		ScreenFlash.play(tree, 0.35)
 		_spray_fragments(ship, Vector2.UP, 40, 1.2) # 砕けた破片が、四方へ
 		_spray_fragments(ship, Vector2.DOWN, 30, 1.0)
 		_destroy_mothership(mothership)
@@ -1151,12 +1169,12 @@ func _bite_hit(mothership : Node2D, at : Vector2, travel : Vector2, final : bool
 	# 噛まれた勢いで、母艦が押されて傾き、赤く光ってから黒ずむ
 	var dark := clampf(1.0 - 0.13 * count, 0.4, 1.0)
 	var jolt := mothership.create_tween()
-	jolt.tween_property(mothership, "global_position", ship + travel * 16.0, 0.05)
-	jolt.parallel().tween_property(mothership, "rotation_degrees", randf_range(-7.0, 7.0), 0.05)
-	jolt.parallel().tween_property(mothership, "modulate", Color(2.0, 0.4, 0.35), 0.05)
-	jolt.tween_property(mothership, "global_position", ship, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	jolt.parallel().tween_property(mothership, "rotation_degrees", randf_range(-3.0, 3.0) * count, 0.35)
-	jolt.parallel().tween_property(mothership, "modulate", Color(dark, dark * 0.9, dark * 0.9), 0.35)
+	jolt.tween_property(mothership, "global_position", ship + travel * 16.0, 0.03)
+	jolt.parallel().tween_property(mothership, "rotation_degrees", randf_range(-7.0, 7.0), 0.03)
+	jolt.parallel().tween_property(mothership, "modulate", Color(2.0, 0.4, 0.35), 0.03)
+	jolt.tween_property(mothership, "global_position", ship, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	jolt.parallel().tween_property(mothership, "rotation_degrees", randf_range(-3.0, 3.0) * count, 0.12)
+	jolt.parallel().tween_property(mothership, "modulate", Color(dark, dark * 0.9, dark * 0.9), 0.12)
 
 ## 母艦の破片: 金属の欠片(と、焼けた欠片)が、dir の向きへ広がって飛び、回りながら落ちて消える
 func _spray_fragments(at : Vector2, dir : Vector2, count : int, power : float) -> void:
@@ -1192,32 +1210,32 @@ func _destroy_mothership(mothership : Node2D) -> void:
 	for cable in _cables:
 		cable.visible = false
 	_cables.clear()
-	ScreenFlash.play(tree, 1.0)
-	HitStop.apply(tree, 0.15)
-	_play_sfx(MOTHERSHIP_BLAST_SOUND, 0.9, 4.0) # ドーン…と、長く響く爆発
-	_play_sfx(ROAR_SOUNDS[1], 0.7, -2.0)
+	ScreenFlash.play(tree, 0.65)
+	HitStop.apply(tree, 0.06)
+	_play_sfx(MOTHERSHIP_BLAST_SOUND, 0.95, 4.0) # ドーン…と、長く響く爆発
+	_play_sfx(ROAR_SOUNDS[1], 0.75, -2.0)
 	var camera := StageCamera.of(get_tree().current_scene)
 	if camera:
-		camera.shake(14.0, 1.2)
+		camera.shake(14.0, 0.75)
 	var at := mothership.global_position
 	Explosion.spawn(tree, Explosion.WAVE, at, 2.6)
 	for i in 6:
 		Explosion.spawn(tree, Explosion.EXPLOSIVE, at + Vector2(randf_range(-90.0, 90.0), randf_range(-30.0, 30.0)), randf_range(1.2, 2.0))
 	var fall := create_tween().set_parallel(true)
-	fall.tween_property(mothership, "global_position", at + Vector2(-40.0, 520.0), 2.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	fall.tween_property(mothership, "rotation_degrees", -28.0, 2.6)
-	fall.tween_property(mothership, "modulate", Color(0.35, 0.2, 0.2, 0.0), 2.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.tween_property(mothership, "global_position", at + Vector2(-40.0, 520.0), 0.95).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.tween_property(mothership, "rotation_degrees", -28.0, 0.95)
+	fall.tween_property(mothership, "modulate", Color(0.35, 0.2, 0.2, 0.0), 0.95).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	fall.chain().tween_callback(mothership.hide)
 	_mothership_blasts(mothership)
 
 func _mothership_blasts(mothership : Node2D) -> void:
 	var tree := get_tree()
-	for i in 14:
+	for i in 12:
 		if not is_instance_valid(mothership) or not mothership.visible:
 			return
 		var at := mothership.global_position + Vector2(randf_range(-110.0, 110.0), randf_range(-40.0, 40.0))
 		Explosion.spawn(tree, Explosion.EXPLOSIVE if randf() < 0.6 else Explosion.ZAKO, at, randf_range(0.9, 1.6))
-		await tree.create_timer(0.16, false).timeout
+		await tree.create_timer(0.06, false).timeout
 
 ## 黒い WARNING(いつもの WARNING を、黒と深紅の色にして出す)
 func _black_warning() -> void:
@@ -1228,13 +1246,13 @@ func _black_warning() -> void:
 	warning.flood_colors = [Color(0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0), Color(0.6, 0.0, 0.1), Color(0.3, 0.0, 0.3)]
 	warning.clear_bullets = false
 	warning.glitch = true # 裏ボスの WARNING は、ノイズとグリッチで壊れる
-	warning.duration = 4.0
+	warning.duration = 1.8
 	get_tree().current_scene.add_child(warning)
 	warning.show_warning("WARNING")
 	await warning.finished
 	warning.queue_free()
 
-## 口を開いて叫ぶ: 画面が揺れ、黒い波動が何度も広がる
+## 口を開いて叫ぶ: 通常速度で画面が揺れ、黒い波動が何度も広がる → 叫び終わりと同時に即戦闘へ!
 func _roar(union : Enemy, uview : Node) -> void:
 	var tree := get_tree()
 	if uview:
@@ -1260,11 +1278,10 @@ func _roar(union : Enemy, uview : Node) -> void:
 		await tree.create_timer(0.38, false).timeout
 	pulse.kill()
 	var clear := create_tween()
-	clear.tween_property(dark, "color:a", 0.0, 0.5)
+	clear.tween_property(dark, "color:a", 0.0, 0.25)
 	clear.tween_callback(dark.queue_free)
 	if uview:
-		uview.play(&"Close", 0.1) # 叫び終わったら、口を閉じる
-	await tree.create_timer(0.4, false).timeout
+		uview.play(&"Close", 0.08) # 叫び終わったらすぐ口を閉じて曲＆戦闘開始!
 
 ## 効果音を1回鳴らす(鳴り終わったら消える)
 func _play_sfx(stream : AudioStream, pitch : float = 1.0, volume_db : float = 0.0, bus : StringName = &"SFX") -> void:
@@ -1316,10 +1333,15 @@ func _start_union_fight(union : Enemy, ub : Node, home : Vector2) -> void:
 		_player.start_invincibility(2.0)
 	EnemyShooter.release_fire()
 	_cloud_speed = 1.4
+	var started_u := false
 	for node in get_tree().current_scene.find_children("*", "StageBGM", true, false):
 		var bgm := node as StageBGM
-		bgm._kill_fade()
-		bgm._play_music(union_music)
+		if not started_u:
+			started_u = true
+			bgm.play_special_music(union_music)
+		else:
+			bgm._kill_fade()
+			bgm.stop()
 	if ub:
 		ub.begin_fight(home)
 

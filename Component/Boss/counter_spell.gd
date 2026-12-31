@@ -141,7 +141,11 @@ func _start() -> void:
 	var tree := get_tree()
 	EnemyBullet.vanish_all(tree, _enemy.global_position, 0.35, true)
 	_announce()
-	# いつもの攻撃と動きを止める
+	# いつもの攻撃と動きを止める(ワインダー等の予告線 AimWarning も即消去)
+	if tree.current_scene:
+		for node in tree.current_scene.find_children("*", "", true, false):
+			if node is AimWarning:
+				node.queue_free()
 	for node in _enemy.find_children("*", "", true, false):
 		if node is EnemyShooter:
 			(node as EnemyShooter).suppressed = true

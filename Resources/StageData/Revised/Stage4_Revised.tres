@@ -18,6 +18,17 @@
 [ext_resource type="PackedScene" uid="uid://cf0ql8fhc05x5" path="res://GameScene/Enemy/Stage4/tank_small_kai.tscn" id="e_tank"]
 [ext_resource type="PackedScene" uid="uid://by8cgmg8rtmu6" path="res://GameScene/Enemy/Stage4/turret_ground_kai.tscn" id="e_turret"]
 [ext_resource type="PackedScene" uid="uid://ba6hxb0k6bqb6" path="res://GameScene/Enemy/Stage4/conveyor_wagon.tscn" id="e_wagon"]
+[ext_resource type="Resource" uid="uid://cnntgxy8r22m3" path="res://Resources/MovePatterns/Waves/fm_cross.tres" id="fm_cross"]
+[ext_resource type="Resource" uid="uid://bpp4jv0p00r7r" path="res://Resources/MovePatterns/Waves/fm_hairpin.tres" id="fm_hairpin"]
+[ext_resource type="Resource" uid="uid://cdyq2c2k6iey6" path="res://Resources/MovePatterns/Waves/fm_loop.tres" id="fm_loop"]
+[ext_resource type="Resource" uid="uid://cyseuv60xopwv" path="res://Resources/MovePatterns/Waves/fm_petal.tres" id="fm_petal"]
+[ext_resource type="Resource" uid="uid://6aqnhc58jkab" path="res://Resources/MovePatterns/Waves/fm_ring.tres" id="fm_ring"]
+[ext_resource type="Resource" uid="uid://cc685bi5pvf2n" path="res://Resources/MovePatterns/Waves/fm_vee_dive.tres" id="fm_vee_dive"]
+[ext_resource type="Resource" uid="uid://driip5xnpre4i" path="res://Resources/MovePatterns/Waves/fm_weave.tres" id="fm_weave"]
+[ext_resource type="Resource" uid="uid://bxl6kkc4mg7a8" path="res://Resources/MovePatterns/IgniteScene/ig_edge_hold.tres" id="ig_edge_hold"]
+[ext_resource type="Resource" uid="uid://3sj3p6e0mo6i" path="res://Resources/ShotPatterns/IgniteScene/ig_rain.tres" id="ig_rain_shot"]
+[ext_resource type="Resource" uid="uid://pt8v6e8ht6yc" path="res://Resources/MovePatterns/IgniteScene/ig_row_hold.tres" id="ig_row_hold"]
+[ext_resource type="Resource" uid="uid://cwx7tsnhnxpfg" path="res://Resources/ShotPatterns/IgniteScene/ig_side.tres" id="ig_side_shot"]
 [ext_resource type="Resource" uid="uid://tnqqdf13wx5b" path="res://Resources/ShotPatterns/Loop2/z_ground_e.tres" id="l1_z_ground_e"]
 [ext_resource type="Resource" uid="uid://bmm5w6acgsq6h" path="res://Resources/ShotPatterns/Loop2/z_ground_h.tres" id="l1_z_ground_h"]
 [ext_resource type="Resource" uid="uid://b52wdrpnbn88j" path="res://Resources/ShotPatterns/Loop2/z_ground_n.tres" id="l1_z_ground_n"]
@@ -27,12 +38,7 @@
 [ext_resource type="PackedScene" uid="uid://bccsq2vwkq04o" path="res://GameScene/Enemy/Zako/forbidden.tscn" id="rv_forbidden"]
 [ext_resource type="Resource" uid="uid://r21m361ilbpk" path="res://Resources/ShotPatterns/Revised/rv_n_chon.tres" id="rv_n_chon"]
 [ext_resource type="Resource" uid="uid://dkcf8ej7iuxpf" path="res://Resources/ShotPatterns/Revised/rv_n_crescent.tres" id="rv_n_crescent"]
-[ext_resource type="Resource" uid="uid://k2tm6mtcyvcr" path="res://Resources/MovePatterns/Revised/rv_arc_side.tres" id="rv_rv_arc_side"]
-[ext_resource type="Resource" uid="uid://dmmhq8axli3qf" path="res://Resources/MovePatterns/Revised/rv_dive_return.tres" id="rv_rv_dive_return"]
-[ext_resource type="Resource" uid="uid://djuke3y61nk0e" path="res://Resources/MovePatterns/Revised/rv_drop_hold.tres" id="rv_rv_drop_hold"]
 [ext_resource type="Resource" uid="uid://dkgaognimgnwh" path="res://Resources/MovePatterns/Revised/rv_forbidden_drift.tres" id="rv_rv_forbidden_drift"]
-[ext_resource type="Resource" uid="uid://dx7jo04gedeyv" path="res://Resources/MovePatterns/Revised/rv_slant.tres" id="rv_rv_slant"]
-[ext_resource type="Resource" uid="uid://dhwtr4r4hfnh3" path="res://Resources/MovePatterns/Revised/rv_snake.tres" id="rv_rv_snake"]
 [ext_resource type="Script" uid="uid://c7qacixncjyv6" path="res://Component/Stage/shadow_swans_event.gd" id="shadow_swans_script"]
 [ext_resource type="Script" uid="uid://cgl7xdqixqksh" path="res://Component/Stage/shadow_swan_event.gd" id="shadow_swan_script"]
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
@@ -42,6 +48,9 @@
 [ext_resource type="Resource" uid="uid://b5agy3akuoish" path="res://Resources/ShotPatterns/Stage4/s1_aim_3way_kai.tres" id="s_aim_3way"]
 [ext_resource type="Resource" uid="uid://csl1ekg7qyell" path="res://Resources/ShotPatterns/Stage4/s1_ignite_wall_kai.tres" id="s_ignite_wall"]
 [ext_resource type="Script" uid="uid://depy2j673fkg5" path="res://wait_clear_event.gd" id="wait_script"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/dash_lancer.tscn" id="wv_dash_lancer"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/dodger.tscn" id="wv_dodger"]
+[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/mirror_dancer.tscn" id="wv_mirror_dancer"]
 [ext_resource type="PackedScene" uid="uid://dbm5kugjduepd" path="res://GameScene/Enemy/Stage4/bomber_kai.tscn" id="x4_1"]
 [ext_resource type="PackedScene" uid="uid://bnmo2egu4uccn" path="res://GameScene/Enemy/Stage4/tank_lane_right_kai.tscn" id="x4_5"]
 [ext_resource type="PackedScene" uid="uid://dw6uohn704oam" path="res://GameScene/Enemy/Stage4/tank_lane_left_kai.tscn" id="x4_6"]
@@ -58,21 +67,6 @@
 [ext_resource type="Resource" uid="uid://byalnpdisln0b" path="res://Resources/ShotPatterns/Stage3/s3_rise_aim.tres" id="z_p_rise"]
 [ext_resource type="PackedScene" uid="uid://d4hddbsrkxu0f" path="res://GameScene/Enemy/Stage4/bee_queen.tscn" id="z_queen"]
 [ext_resource type="PackedScene" uid="uid://mf5h0upboeea" path="res://GameScene/Enemy/Sky/strike_gunship.tscn" id="z_strike"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/IgniteScene/ig_rain.tres" id="ig_rain_shot"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/IgniteScene/ig_row_hold.tres" id="ig_row_hold"]
-[ext_resource type="Resource" path="res://Resources/ShotPatterns/IgniteScene/ig_side.tres" id="ig_side_shot"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/IgniteScene/ig_edge_hold.tres" id="ig_edge_hold"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_weave.tres" id="fm_weave"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_petal.tres" id="fm_petal"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_loop.tres" id="fm_loop"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_vee_dive.tres" id="fm_vee_dive"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_hairpin.tres" id="fm_hairpin"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_cross.tres" id="fm_cross"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_ring.tres" id="fm_ring"]
-[ext_resource type="Resource" path="res://Resources/MovePatterns/Waves/fm_slash.tres" id="fm_slash"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/mirror_dancer.tscn" id="wv_mirror_dancer"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/dodger.tscn" id="wv_dodger"]
-[ext_resource type="PackedScene" path="res://GameScene/Enemy/Zako/dash_lancer.tscn" id="wv_dash_lancer"]
 
 [sub_resource type="Resource" id="a_open_1"]
 script = ExtResource("spawn_script")
@@ -101,23 +95,22 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 5
-count_by_difficulty = Array[int]([4, 5])
+interval = 0.0
 formation = 1
 formation_size = Vector2(60, 30)
-interval = 0.0
+count_by_difficulty = Array[int]([4, 5])
 time = 5.5
 
 [sub_resource type="Resource" id="a_open_2"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_weave")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_n_chon"), ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_weave")
 count = 6
-interval = 0.3
-count_by_difficulty = Array[int]([6, 6, 6, 6])
-shooting_units = Array[int]([5, 6, 4, 4])
 mirror_pairs = true
+shooting_units = Array[int]([5, 6, 4, 4])
+count_by_difficulty = Array[int]([6, 6, 6, 6])
 time = 7.65
 
 [sub_resource type="Resource" id="g_down_3"]
@@ -160,10 +153,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 5
-count_by_difficulty = Array[int]([4, 5])
+interval = 0.0
 formation = 2
 formation_size = Vector2(60, 30)
-interval = 0.0
+count_by_difficulty = Array[int]([4, 5])
 time = 16.5
 
 [sub_resource type="Resource" id="g_down_6"]
@@ -180,15 +173,15 @@ time = 20.5
 [sub_resource type="Resource" id="a_a_2"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_petal")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_n_crescent"), ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_petal")
 count = 5
 interval = 0.0
-count_by_difficulty = Array[int]([5, 5, 5, 5])
-shooting_units = Array[int]([5, 5, 4, 4])
 formation = 2
 formation_size = Vector2(58, 26)
+shooting_units = Array[int]([5, 5, 4, 4])
+count_by_difficulty = Array[int]([5, 5, 5, 5])
 time = 20.82
 
 [sub_resource type="Resource" id="g_down_7"]
@@ -196,10 +189,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_squad")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 6
-count_by_difficulty = Array[int]([5, 6])
+interval = 0.0
 formation = 1
 formation_size = Vector2(64, 24)
-interval = 0.0
+count_by_difficulty = Array[int]([5, 6])
 time = 24.5
 
 [sub_resource type="Resource" id="gunship_2_c"]
@@ -212,14 +205,14 @@ time = 24.65
 [sub_resource type="Resource" id="a_a_3"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_loop")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_loop")
 count = 6
 interval = 0.27
-count_by_difficulty = Array[int]([6, 6, 6, 6])
-shooting_units = Array[int]([5, 6, 4, 4])
 mirror_pairs = true
+shooting_units = Array[int]([5, 6, 4, 4])
+count_by_difficulty = Array[int]([6, 6, 6, 6])
 time = 28.05
 
 [sub_resource type="Resource" id="g_lane_0"]
@@ -250,15 +243,15 @@ time = 36.55
 [sub_resource type="Resource" id="a_a_4"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_vee_dive")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_n_chon"), ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_vee_dive")
 count = 7
 interval = 0.0
-count_by_difficulty = Array[int]([5, 7, 5, 5])
-shooting_units = Array[int]([5, 6, 4, 4])
 formation = 1
 formation_size = Vector2(62, 34)
+shooting_units = Array[int]([5, 6, 4, 4])
+count_by_difficulty = Array[int]([5, 7, 5, 5])
 time = 38.25
 
 [sub_resource type="Resource" id="g_lane_2"]
@@ -282,14 +275,13 @@ time = 46.92
 [sub_resource type="Resource" id="a_b_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_hairpin")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_n_crescent"), ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_hairpin")
 count = 8
-interval = 0.3
-count_by_difficulty = Array[int]([8, 8, 8, 8])
-shooting_units = Array[int]([7, 8, 5, 5])
 mirror_pairs = true
+shooting_units = Array[int]([7, 8, 5, 5])
+count_by_difficulty = Array[int]([8, 8, 8, 8])
 time = 51.0
 
 [sub_resource type="Resource" id="g_lane_4"]
@@ -337,15 +329,14 @@ time = 62.9
 [sub_resource type="Resource" id="a_b_2"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_weave")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-ignite_level_item = true
-move_pattern = ExtResource("fm_weave")
 count = 8
-interval = 0.3
-count_by_difficulty = Array[int]([8, 8, 8, 8])
-shooting_units = Array[int]([7, 8, 5, 5])
 mirror_pairs = true
+shooting_units = Array[int]([7, 8, 5, 5])
+count_by_difficulty = Array[int]([8, 8, 8, 8])
+ignite_level_item = true
 time = 64.6
 
 [sub_resource type="Resource" id="a_bomber_2"]
@@ -361,13 +352,13 @@ time = 70.0
 [sub_resource type="Resource" id="a_b_3"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_cross")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_n_chon"), ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_cross")
 count = 4
 interval = 0.32
-count_by_difficulty = Array[int]([4, 4, 4, 4])
 shooting_units = Array[int]([4, 4, 3, 3])
+count_by_difficulty = Array[int]([4, 4, 4, 4])
 time = 74.8
 
 [sub_resource type="Resource" id="gunship_5_r"]
@@ -391,28 +382,27 @@ time = 84.0
 [sub_resource type="Resource" id="a_b_4"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_ring")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_n_crescent"), ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_ring")
 count = 8
 interval = 0.0
-count_by_difficulty = Array[int]([8, 8, 8, 8])
-shooting_units = Array[int]([5, 6, 4, 4])
 formation = 4
 formation_size = Vector2(84, 84)
+shooting_units = Array[int]([5, 6, 4, 4])
+count_by_difficulty = Array[int]([8, 8, 8, 8])
 time = 88.4
 
 [sub_resource type="Resource" id="a_r_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_weave")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_weave")
 count = 10
-interval = 0.3
-count_by_difficulty = Array[int]([8, 10, 8, 8])
-shooting_units = Array[int]([8, 9, 6, 6])
 mirror_pairs = true
+shooting_units = Array[int]([8, 9, 6, 6])
+count_by_difficulty = Array[int]([8, 10, 8, 8])
 time = 97.75
 
 [sub_resource type="Resource" id="s4_warning"]
@@ -645,15 +635,15 @@ time = 128.5
 [sub_resource type="Resource" id="c_rise_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("z_formation")
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_n_chon"), ExtResource("z_p_rise")])
-ignite_level_item = true
 move_pattern = ExtResource("fm_vee_dive")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_n_chon"), ExtResource("z_p_rise")])
 count = 3
 interval = 0.0
-count_by_difficulty = Array[int]([3, 3, 3, 3])
-shooting_units = Array[int]([3, 3, 2, 2])
 formation = 1
 formation_size = Vector2(62, 34)
+shooting_units = Array[int]([3, 3, 2, 2])
+count_by_difficulty = Array[int]([3, 3, 3, 3])
+ignite_level_item = true
 time = 131.0
 
 [sub_resource type="Resource" id="c_flak_1"]
@@ -662,8 +652,8 @@ enemy_scene = ExtResource("z_flak")
 interval = 0.0
 offset = Vector2(-120, 0)
 offset_step = Vector2(240, 0)
-mini_boss = true
 count_by_difficulty = Array[int]([0, 0, 0, 1])
+mini_boss = true
 time = 133.0
 
 [sub_resource type="Resource" id="c_side_1"]
@@ -828,13 +818,13 @@ time = 175.0
 [sub_resource type="Resource" id="e_rise_1"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("z_formation")
-shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_n_crescent"), ExtResource("z_p_rise")])
 move_pattern = ExtResource("fm_loop")
+shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_n_crescent"), ExtResource("z_p_rise")])
 count = 4
 interval = 0.27
-count_by_difficulty = Array[int]([4, 4, 4, 4])
-shooting_units = Array[int]([3, 3, 2, 2])
 mirror_pairs = true
+shooting_units = Array[int]([3, 3, 2, 2])
+count_by_difficulty = Array[int]([4, 4, 4, 4])
 time = 178.0
 
 [sub_resource type="Resource" id="e_heavy_1"]
@@ -1001,10 +991,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked_small")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 4
-count_by_difficulty = Array[int]([3, 4])
+interval = 0.0
 formation = 2
 formation_size = Vector2(90, 20)
-interval = 0.0
+count_by_difficulty = Array[int]([3, 4])
 time = 26.0
 
 [sub_resource type="Resource" id="p_park_4"]
@@ -1019,10 +1009,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked_small")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 3
-count_by_difficulty = Array[int]([2, 3])
+interval = 0.0
 formation = 2
 formation_size = Vector2(110, 20)
-interval = 0.0
+count_by_difficulty = Array[int]([2, 3])
 time = 60.4
 
 [sub_resource type="Resource" id="p_park_6"]
@@ -1036,10 +1026,10 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_parked_small")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("l1_z_ground_e"), ExtResource("l1_z_ground_n"), ExtResource("l1_z_ground_h")])
 count = 4
-count_by_difficulty = Array[int]([3, 4])
+interval = 0.0
 formation = 1
 formation_size = Vector2(90, 20)
-interval = 0.0
+count_by_difficulty = Array[int]([3, 4])
 time = 80.0
 
 [sub_resource type="Resource" id="p_park_8"]
@@ -1199,7 +1189,6 @@ time = 86.0
 [sub_resource type="Resource" id="wv_01"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("wv_mirror_dancer")
-count = 1
 interval = 0.35
 count_by_difficulty = Array[int]([1, 1, 1, 1])
 time = 30.4
@@ -1209,28 +1198,27 @@ script = ExtResource("spawn_script")
 enemy_scene = ExtResource("wv_dodger")
 count = 2
 interval = 0.35
-count_by_difficulty = Array[int]([1, 1, 2, 2])
 formation = 3
 formation_size = Vector2(120, 0)
+count_by_difficulty = Array[int]([1, 1, 2, 2])
 time = 57.4
 
 [sub_resource type="Resource" id="wv_03"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("e_formation")
+move_pattern = ExtResource("fm_cross")
 shot_patterns = Array[ExtResource("shot_script")]([ExtResource("rv_n_chon"), ExtResource("s_aim_3way")])
 hp_override = 80
-move_pattern = ExtResource("fm_cross")
 count = 4
 interval = 0.32
-count_by_difficulty = Array[int]([4, 4, 4, 4])
-shooting_units = Array[int]([4, 4, 3, 3])
 mirror_x = true
+shooting_units = Array[int]([4, 4, 3, 3])
+count_by_difficulty = Array[int]([4, 4, 4, 4])
 time = 74.8
 
 [sub_resource type="Resource" id="wv_04"]
 script = ExtResource("spawn_script")
 enemy_scene = ExtResource("wv_dash_lancer")
-count = 1
 interval = 0.35
 count_by_difficulty = Array[int]([1, 1, 1, 1])
 time = 81.4

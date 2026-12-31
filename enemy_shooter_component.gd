@@ -760,6 +760,15 @@ func _wait_with_warning(pattern : ShotPattern, seconds : float, generation : int
 	if warn <= 0.0:
 		await _wait(seconds)
 		return
+	# カウンター大技中はワインダー等の予告線を出さない
+	var p := get_parent()
+	while p:
+		if p is Enemy:
+			if bool(p.get_meta(&"counter_spell", false)):
+				await _wait(seconds)
+				return
+			break
+		p = p.get_parent()
 	await _wait(maxf(seconds - warn, 0.0))
 	if generation != _generation or not is_inside_tree():
 		return

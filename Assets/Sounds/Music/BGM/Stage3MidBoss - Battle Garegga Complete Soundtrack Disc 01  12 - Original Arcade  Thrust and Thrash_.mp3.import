@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b7hn7hrvla6kv"
+path="res://.godot/imported/Stage3MidBoss - Battle Garegga Complete Soundtrack Disc 01  12 - Original Arcade  Thrust and Thrash_.mp3-dea87554a4bfd68a6e820da8be7c63ad.mp3str"
+
+[deps]
+
+source_file="res://Assets/Sounds/Music/BGM/Stage3MidBoss - Battle Garegga Complete Soundtrack Disc 01  12 - Original Arcade  Thrust and Thrash_.mp3"
+dest_files=["res://.godot/imported/Stage3MidBoss - Battle Garegga Complete Soundtrack Disc 01  12 - Original Arcade  Thrust and Thrash_.mp3-dea87554a4bfd68a6e820da8be7c63ad.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

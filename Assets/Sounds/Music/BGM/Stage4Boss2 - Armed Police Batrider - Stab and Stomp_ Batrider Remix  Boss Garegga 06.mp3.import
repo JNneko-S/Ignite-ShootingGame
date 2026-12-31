@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://iokh6uw5e5yw"
+path="res://.godot/imported/Stage4Boss2 - Armed Police Batrider - Stab and Stomp_ Batrider Remix  Boss Garegga 06.mp3-43d2d746f3d663e8ea6adbb50674c8f0.mp3str"
+
+[deps]
+
+source_file="res://Assets/Sounds/Music/BGM/Stage4Boss2 - Armed Police Batrider - Stab and Stomp_ Batrider Remix  Boss Garegga 06.mp3"
+dest_files=["res://.godot/imported/Stage4Boss2 - Armed Police Batrider - Stab and Stomp_ Batrider Remix  Boss Garegga 06.mp3-43d2d746f3d663e8ea6adbb50674c8f0.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -7,6 +7,7 @@
 script = ExtResource("2")
 target = Vector2(560, 700)
 duration = 2.6
+path = null
 
 [resource]
 script = ExtResource("1")

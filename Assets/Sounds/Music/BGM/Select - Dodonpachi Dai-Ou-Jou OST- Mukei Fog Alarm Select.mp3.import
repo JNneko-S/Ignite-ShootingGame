@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://8qfnjyonna37"
+path="res://.godot/imported/Select - Dodonpachi Dai-Ou-Jou OST- Mukei Fog Alarm Select.mp3-b672fe6518190e9c73240855ac927406.mp3str"
+
+[deps]
+
+source_file="res://Assets/Sounds/Music/BGM/Select - Dodonpachi Dai-Ou-Jou OST- Mukei Fog Alarm Select.mp3"
+dest_files=["res://.godot/imported/Select - Dodonpachi Dai-Ou-Jou OST- Mukei Fog Alarm Select.mp3-b672fe6518190e9c73240855ac927406.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dbctbiyy2bkc4"
+path="res://.godot/imported/Stage3 - Battle Garegga Complete Soundtrack Disc 01  10 - Original Arcade  Marginal Consciousness.mp3-ca6dd166e16673b71f773800d06407a2.mp3str"
+
+[deps]
+
+source_file="res://Assets/Sounds/Music/BGM/Stage3 - Battle Garegga Complete Soundtrack Disc 01  10 - Original Arcade  Marginal Consciousness.mp3"
+dest_files=["res://.godot/imported/Stage3 - Battle Garegga Complete Soundtrack Disc 01  10 - Original Arcade  Marginal Consciousness.mp3-ca6dd166e16673b71f773800d06407a2.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -381,9 +381,9 @@ func _leave(after : Callable) -> void:
 	await tween.finished
 	after.call()
 
-## 機体選択へ進む(Web 版の初回のみ、ロード画面を挟んで全リソース・シェーダー・パーティクルを事前準備する)
+## 機体選択へ進む(タイトル→セレクトのあいだに本編の全リソースを事前読み込みし、セレクト→1面はロード無しでシームレスに繋ぐ!)
 func _go_ship_select() -> void:
-	if _WebBuild.is_web() and (not _Preload.is_warm() or not _WebWarmup.is_done()):
+	if not _Preload.is_warm() or not _WebWarmup.is_done():
 		var loading = load("res://GameScene/UI/loading_overlay.gd")
 		await loading.run(get_tree(), false, true, true)
 	SceneSwitcher.change(ship_select_scene)

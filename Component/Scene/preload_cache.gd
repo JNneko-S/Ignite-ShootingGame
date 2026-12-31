@@ -11,12 +11,14 @@ const _WebBuild := preload("res://Component/Settings/web_build.gd")
 ##   PreloadCache.begin()        … 読み込む順番を作る(ROOTS から依存をたどり、依存されるものから先に)
 ##   PreloadCache.step(usec)     … 決めた時間だけ読み込みを進め、進み具合(0〜1)を返す
 
-## ここから依存をたどって、全部読み込む
+## ここから依存をたどって、全部読み込む(タイトル→機体選択のあいだに本編の全ステージ・演出・BGMを一括プリロード)
 const ROOTS : Array[String] = [
+	"res://GameScene/Select/ship_select.tscn",
 	"res://stage1.tscn",
 	"res://stage2.tscn",
 	"res://stage3.tscn",
 	"res://stage4.tscn",
+	"res://stage_sea_ice.tscn",
 	"res://GameScene/Enemy/SECRET/union_boss.tscn", # 裏ボス(エンディングで、名前で読み込む)
 	"res://GameScene/Ending/staff_roll.tscn",
 ]

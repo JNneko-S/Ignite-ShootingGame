@@ -12,7 +12,7 @@
 [ext_resource type="AudioStream" uid="uid://81et5uvnfcpp" path="res://Assets/Sounds/Rockon/AS_119891_コックピットなどの細かい電子音_10.mp3" id="10_beep"]
 [ext_resource type="PackedScene" path="res://GameScene/UI/shutter.tscn" id="13_shutter_scene"]
 [ext_resource type="AudioStream" uid="uid://drqvi48px8sp1" path="res://Assets/Sounds/Explosive/AS_1474525_爆発01-1（短）.mp3" id="14_spark"]
-[ext_resource type="AudioStream" uid="uid://bhh1h78p6hl0b" path="res://Assets/Sounds/Music/AS_1026032_SF系、メニュー画面向けエレクトロニカ.mp3" id="15_music"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/BGM/Select - Dodonpachi Dai-Ou-Jou OST- Mukei Fog Alarm Select.mp3" id="15_music"]
 [ext_resource type="Script" uid="uid://cwoy01a6k3y8" path="res://GameScene/Select/ship_preview_fire.gd" id="16_fire"]
 [ext_resource type="AudioStream" uid="uid://igj6xlxfmqfl" path="res://Assets/Sounds/Warn/AS_1672827__アラーム＿警告＿音.mp3" id="17_an_alarm"]
 [ext_resource type="AudioStream" uid="uid://bogedhf8wfhaw" path="res://Assets/Sounds/UI/AS_868154_しっくりくるゲーム操作音02_選択.mp3" id="18_ui_select"]
@@ -253,7 +253,7 @@ pitch_scale = 1.6
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1076512167]
 stream = ExtResource("15_music")
-volume_db = -19.0
+volume_db = -15.5
 
 [node name="AnotherAlarm" type="AudioStreamPlayer" parent="." unique_id=1311520401]
 stream = ExtResource("17_an_alarm")

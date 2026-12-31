@@ -2,8 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
 [ext_resource type="Texture2D" uid="uid://cx4gd465fu883" path="res://Assets/Full Shmup Asset Pack/Backgrounds/Train Stage/Loop this at the end.png" id="loop_tex"]
-[ext_resource type="AudioStream" uid="uid://tilreq1lql48" path="res://Assets/Sounds/Music/AS_112585_ＦＭ音源、ＳＴＧ、ＲＰＧ向け.mp3" id="music_boss2"]
-[ext_resource type="AudioStream" uid="uid://dmef5q8lbeq61" path="res://Assets/Sounds/Music/AS_111999_ＦＭ音源、ＳＴＧ、ＲＰＧ向け.mp3" id="music_stage2"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/BGM/Stage2Boss - Ketsui Original Soundtrack_ DARKENED Boss.mp3" id="music_boss2"]
+[ext_resource type="AudioStream" path="res://Assets/Sounds/Music/BGM/Stage2 - Ketsui Original Soundtrack_ SUBURB - Armored Green Stage2.mp3" id="music_stage2"]
 [ext_resource type="Script" uid="uid://swltn5qbai51" path="res://Component/UI/offscreen_arrows.gd" id="offscreen_arrows"]
 [ext_resource type="Script" uid="uid://fnsdhndbfxei" path="res://Component/Rail/rail_ground.gd" id="rail_ground"]
 [ext_resource type="Script" uid="uid://dtxcymmtlpyyp" path="res://Component/Rail/speed_lines.gd" id="speed_lines"]
@@ -39,6 +39,7 @@ play_intro = false
 [node name="AudioStreamPlayer" parent="." index="11" unique_id=1308156288]
 stage_music = ExtResource("music_stage2")
 boss_music = ExtResource("music_boss2")
+another_boss_music = ExtResource("music_boss2")
 
 [node name="RailGround" type="Sprite2D" parent="." index="14" unique_id=1750000001]
 z_index = -10

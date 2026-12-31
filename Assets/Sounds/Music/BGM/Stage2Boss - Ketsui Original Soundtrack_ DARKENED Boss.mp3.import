@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dhsnhp67245ya"
+path="res://.godot/imported/Stage2Boss - Ketsui Original Soundtrack_ DARKENED Boss.mp3-860461e083e0ebd8f8c1027a92e3ec3d.mp3str"
+
+[deps]
+
+source_file="res://Assets/Sounds/Music/BGM/Stage2Boss - Ketsui Original Soundtrack_ DARKENED Boss.mp3"
+dest_files=["res://.godot/imported/Stage2Boss - Ketsui Original Soundtrack_ DARKENED Boss.mp3-860461e083e0ebd8f8c1027a92e3ec3d.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

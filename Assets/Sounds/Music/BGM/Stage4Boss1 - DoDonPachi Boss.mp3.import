@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b674c66gn44a0"
+path="res://.godot/imported/Stage4Boss1 - DoDonPachi Boss.mp3-e4b22163a8eddc501072bd23ba7b79ae.mp3str"
+
+[deps]
+
+source_file="res://Assets/Sounds/Music/BGM/Stage4Boss1 - DoDonPachi Boss.mp3"
+dest_files=["res://.godot/imported/Stage4Boss1 - DoDonPachi Boss.mp3-e4b22163a8eddc501072bd23ba7b79ae.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

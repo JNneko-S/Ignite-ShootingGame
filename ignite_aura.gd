@@ -336,6 +336,13 @@ func _pull_zako_bullets(delta : float) -> void:
 			continue
 		bullet.global_position.x += signf(dx) * minf(PULL_SPEED * delta, absf(dx))
 
+## イグナイトの軌跡(跡の火)が1つでも画面に残っているか(完全に消えきるまで true)
+func has_active_trails() -> bool:
+	for flare in _flares:
+		if is_instance_valid(flare) and not flare._gone:
+			return true
+	return false
+
 func _spawn_flare() -> void:
 	var flare := IgniteFlare.new()
 	flare.setup(params, collision_mask, flare_radius_base + flare_radius_per_level * _level, flare_life, chain_window)
