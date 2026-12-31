@@ -112,10 +112,11 @@ func _zako() -> Array[Enemy]:
 		out.append(e)
 	return out
 
+## ボス・中ボス・小ボスか、イグナイトの場面の敵がいるか(1つずつ見せたいので、重ねない)
 func _boss_present() -> bool:
 	for node in get_tree().get_nodes_in_group("enemy"):
 		var e := node as Enemy
-		if e and not e._is_dead and (e.is_midboss or e.boss_reach_time >= 0.0 or e.has_meta(&"mini_boss")):
+		if e and not e._is_dead and (e.is_midboss or e.boss_reach_time >= 0.0 or e.has_meta(&"mini_boss") or e.has_meta(&"ignite_scene")):
 			return true
 	return false
 

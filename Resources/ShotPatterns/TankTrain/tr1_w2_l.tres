@@ -1,0 +1,162 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Spiky_Split.tscn" id="e2"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="e3"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="e4"]
+
+[sub_resource type="Resource" id="st2"]
+script = ExtResource("e3")
+duration = 0.55
+target_speed = 197.4
+angular_velocity = -128.0
+
+[sub_resource type="Resource" id="st3"]
+script = ExtResource("e3")
+duration = 0.65
+target_speed = 130.2
+angular_velocity = -112.0
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e4")
+aim_at_player = false
+bullet_count = 8
+spread_angle = 360.0
+bullet_speed = 189.0
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.2313
+shot_count = 3
+interval = 0.6313
+pause = 1.1647
+aim_at_player = false
+base_angle = 134.0
+bullet_count = 2
+spread_angle = 16.0
+bullet_speed = 252.0
+split_time = 1.18
+split_follow_direction = false
+motion = Array[ExtResource("e3")]([SubResource("st2"), SubResource("st3")])
+split_pattern = SubResource("p4")
+
+[sub_resource type="Resource" id="st6"]
+script = ExtResource("e3")
+duration = 0.55
+target_speed = 157.9
+angular_velocity = -128.0
+
+[sub_resource type="Resource" id="st7"]
+script = ExtResource("e3")
+duration = 0.65
+target_speed = 104.2
+angular_velocity = -112.0
+
+[sub_resource type="Resource" id="p8"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e4")
+aim_at_player = false
+bullet_count = 6
+spread_angle = 360.0
+bullet_speed = 151.2
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.2313
+shot_count = 2
+interval = 0.798
+pause = 2.0313
+aim_at_player = false
+base_angle = 134.0
+bullet_count = 1
+spread_angle = 16.0
+bullet_speed = 201.6
+split_time = 1.18
+split_follow_direction = false
+motion = Array[ExtResource("e3")]([SubResource("st6"), SubResource("st7")])
+split_pattern = SubResource("p8")
+
+[sub_resource type="Resource" id="st10"]
+script = ExtResource("e3")
+duration = 0.55
+target_speed = 250.0
+angular_velocity = -128.0
+
+[sub_resource type="Resource" id="st11"]
+script = ExtResource("e3")
+duration = 0.65
+target_speed = 164.9
+angular_velocity = -112.0
+
+[sub_resource type="Resource" id="p12"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e4")
+aim_at_player = false
+bullet_count = 12
+spread_angle = 360.0
+bullet_speed = 239.4
+
+[sub_resource type="Resource" id="p9"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.2313
+another_made = true
+shot_count = 4
+interval = 0.398
+pause = 0.7313
+aim_at_player = false
+base_angle = 134.0
+bullet_count = 3
+spread_angle = 16.0
+bullet_speed = 319.2
+split_time = 1.18
+split_follow_direction = false
+motion = Array[ExtResource("e3")]([SubResource("st10"), SubResource("st11")])
+split_pattern = SubResource("p12")
+
+[sub_resource type="Resource" id="st13"]
+script = ExtResource("e3")
+duration = 0.55
+target_speed = 223.7
+angular_velocity = -128.0
+
+[sub_resource type="Resource" id="st14"]
+script = ExtResource("e3")
+duration = 0.65
+target_speed = 147.6
+angular_velocity = -112.0
+
+[sub_resource type="Resource" id="p15"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e4")
+aim_at_player = false
+bullet_count = 10
+spread_angle = 360.0
+bullet_speed = 214.2
+
+[resource]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+normal_version = SubResource("p1")
+easy_version = SubResource("p5")
+another_version = SubResource("p9")
+skip_auto_tuning = true
+start_delay = 0.2313
+shot_count = 3
+interval = 0.498
+pause = 1.1647
+aim_at_player = false
+base_angle = 134.0
+bullet_count = 2
+spread_angle = 16.0
+bullet_speed = 285.6
+split_time = 1.18
+split_follow_direction = false
+motion = Array[ExtResource("e3")]([SubResource("st13"), SubResource("st14")])
+split_pattern = SubResource("p15")

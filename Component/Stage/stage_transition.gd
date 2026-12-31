@@ -3,6 +3,8 @@ class_name StageTransition
 ## (新しく足したクラスは、エディタがクラス名を覚える前でも動くように、ファイルを直接読み込んで使う)
 const _CloudOverlay := preload("res://Component/Stage/cloud_overlay.gd")
 const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
+const _WebBuild := preload("res://Component/Settings/web_build.gd")
+const _WebDemoOutro := preload("res://GameScene/Ending/web_demo_outro.gd")
 ## ステージとステージをつなぐ部品。ステージのシーンに置く。
 ##
 ## このステージをクリアしたとき(Next Stage を設定してあれば):
@@ -67,9 +69,16 @@ func _ready() -> void:
 	_arrive.call_deferred()
 	_connect.call_deferred()
 
+## Web 版の最終ステージ(ステージ2)か
+func _is_web_final_stage() -> bool:
+	if not _WebBuild.is_web():
+		return false
+	var scene := get_tree().current_scene
+	return scene != null and scene.scene_file_path == _WebBuild.LAST_STAGE_PATH
+
 ## 次に進むシーン: 隠しステージの出現条件を満たしていれば隠しステージ、そうでなければ Next Stage
 func _next_target() -> String:
-	if secret_stage != "" and RunConfig.timeout_retreats >= SECRET_RETREATS_NEEDED and ResourceLoader.exists(secret_stage):
+	if not _WebBuild.is_web() and secret_stage != "" and RunConfig.timeout_retreats >= SECRET_RETREATS_NEEDED and ResourceLoader.exists(secret_stage):
 		RunConfig.secret_stage_scene = secret_stage # エンドBの条件: ここをクリアしたら、隠しステージを通ったことになる
 		return secret_stage
 	return next_stage
@@ -104,6 +113,9 @@ func _record_final_clear() -> void:
 # ---------------------------------------------------------------- 出ていく
 
 func _on_stage_cleared() -> void:
+	if _is_web_final_stage():
+		await _finish_web_demo()
+		return
 	var scene := get_tree().current_scene
 	if scene and RunConfig.secret_stage_scene != "" and scene.scene_file_path == RunConfig.secret_stage_scene:
 		RunConfig.secret_stage_passed = true # 隠しステージを通り抜けた(エンドBの条件)
@@ -178,6 +190,22 @@ func _arrive() -> void:
 	if not is_inside_tree():
 		return
 	StageCarry.apply(get_tree())
+	# 2・3面の疑似3D開幕を持つステージへ来たときは、引き継ぎ反映直後に疑似3D開幕演出へシームレス移行!
+	var intros := get_tree().current_scene.find_children("*", "StageIntro", true, false)
+	if not intros.is_empty():
+		var si := intros[0] as StageIntro
+		if si and si.play_intro and si.pseudo3d_intro:
+			if is_instance_valid(_fog):
+				_fog.queue_free()
+				_fog = null
+			if is_instance_valid(streaks):
+				streaks.queue_free()
+			if player and is_instance_valid(player):
+				player.global_position = start
+				_unlock_player(player)
+			StageCarry.arriving = false
+			si._play()
+			return
 	await get_tree().create_timer(arrive_hold_time, false).timeout
 	# 霧がちぎれるように消えていき、霧の中から自機が現れる
 	_tween_streaks(streaks, 0.0, dissolve_time, true)
@@ -305,6 +333,53 @@ func _show_stage_result() -> void:
 	var screen := ResultScreen.show_result(tree, data)
 	await screen.finished
 	await screen.close()
+
+## Web 版: ステージ2をクリアしたら、体験版クリアのリザルトを出して記録し、タイトルへ戻る
+func _finish_web_demo() -> void:
+	var tree := get_tree()
+	var player := StageCarry.find_player(tree)
+	if player:
+		_lock_player(player)
+	_fade_music(0.6, true)
+	await tree.create_timer(result_delay, false).timeout
+	if not is_inside_tree():
+		return
+	var score_system := tree.get_first_node_in_group("score_system") as ScoreSystem
+	var gm := tree.current_scene as GameManager
+	var entry := {
+		"hits": ScoreBoard.carried_hits + (gm.hit_count if gm else 0),
+		"bombs": ScoreBoard.carried_bombs + (gm.ignite_activation_count if gm else 0),
+		"kills": ScoreBoard.carried_kills + (score_system.kill_count if score_system else 0),
+		"difficulty": RunConfig.difficulty,
+		"legacy": false,
+		"stages": ScoreBoard.current_stages(tree),
+	}
+	entry["score"] = score_system.score if score_system else 0
+	var data := {
+		"title": "DEMO CLEAR",
+		"score": entry["score"],
+		"hi_score": score_system.hi_score if score_system else 0,
+		"lines": _bonus.get("lines", []),
+		"bonus": _bonus.get("total", 0),
+		"kills": entry["kills"],
+		"misses": entry["hits"],
+		"ignites": entry["bombs"],
+		"grade": ScoreBoard.grade(entry),
+		"difficulty": ScoreBoard.difficulty_name(entry),
+		"ship": RunConfig.ship.ship_name if RunConfig.ship else "",
+		"banner": "WEB VERSION  ·  STAGE 1-2 CLEAR",
+	}
+	var screen := ResultScreen.show_result(tree, data)
+	await screen.finished
+	ScoreBoard.finish_run(tree, ScoreBoard.CLEAR)
+	var outro := _WebDemoOutro.new()
+	outro.layer = 115
+	outro.process_mode = Node.PROCESS_MODE_ALWAYS
+	tree.current_scene.add_child(outro)
+	if is_instance_valid(screen):
+		screen.queue_free()
+	await outro.finished
+	SceneSwitcher.change(_WebBuild.TITLE_SCENE_PATH)
 
 ## ステージの番号(シーンのファイル名 stage3.tscn の 3)。わからなければ空
 func _stage_number() -> String:

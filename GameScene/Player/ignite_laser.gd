@@ -129,16 +129,18 @@ func _update_shape() -> void:
 	_beam.uv = PackedVector2Array([Vector2(0, 0), Vector2(size.x, 0), size, Vector2(0, size.y)])
 	_mat.set_shader_parameter("intensity", _alpha * (1.0 + 0.15 * float(_level >= 4)))
 
-## 光線に触れた敵弾は、燃えて消える
+## 光線に触れた敵弾は、燃えて消える（PHOENIX でもオーラ焼却と同じく払い戻し＆スコアアイテム対象にする）
 func _burn_bullets(muzzle : Vector2, view : Rect2) -> void:
 	var reach := _half_width + 5.0
+	var aura : IgniteAura = player.ignite_aura if is_instance_valid(player) else null
 	for node in get_tree().get_nodes_in_group("enemy_bullet"):
 		var bullet := node as EnemyBullet
 		if bullet == null:
 			continue
 		var p := bullet.global_position
 		if absf(p.x - muzzle.x) <= reach and p.y <= muzzle.y + 4.0 and p.y >= view.position.y - 20.0:
-			bullet.burn()
+			if bullet.burn() and is_instance_valid(aura):
+				aura.burned.emit(p)
 
 ## 光線に重なっている敵の当たり判定(部位も)ごとに、ダメージを与える
 func _damage_enemies(muzzle : Vector2) -> void:

@@ -47,6 +47,8 @@ signal close_killed(at : Vector2)
 ## 今の発動で焼いた弾の数が増えたとき / 発動が終わったとき(「238 BURN!」の表示用)
 signal burn_count_changed(count : int)
 signal burn_finished(count : int)
+## 鏡で跳ね返した弾の数が増えたとき(「18 REFLECT!」の表示用)
+signal reflect_count_changed(count : int)
 
 ## 未設定なら、親(GameManager)・"player"・"stage_runner" グループから探す
 @export var game_manager : GameManager
@@ -179,6 +181,10 @@ var zako_kill_count : int = 0
 var item_chain : int = 0
 ## 今の発動で焼いた弾の数(発動していなければ、直前の発動の数)
 var burn_count : int = 0
+## 鏡で続けて跳ね返した弾の数(一定時間途切れるとリセット)
+var reflect_count : int = 0
+var _last_reflect_msec : int = -100000
+const REFLECT_COMBO_GAP_MSEC : int = 1200
 ## 焼いた弾が落とすスコアアイテムの倍率(数も点も)。GameManager が、ステージ最初のイグナイトだけ大きくする
 var burn_item_scale : int = 1
 var _burning : bool = false
@@ -479,6 +485,15 @@ func spawn_burn_item(at : Vector2, level : int) -> void:
 		burn_count += 1
 		burn_count_changed.emit(burn_count)
 
+## 鏡で弾を1発跳ね返した(HUD の「18 REFLECT!」表示用)
+func on_mirror_reflected() -> void:
+	var now := GameClock.msec()
+	if now - _last_reflect_msec > REFLECT_COMBO_GAP_MSEC:
+		reflect_count = 0
+	_last_reflect_msec = now
+	reflect_count += 1
+	reflect_count_changed.emit(reflect_count)
+
 ## 反射弾が敵に当たった: その場にアイテムが出る(とどまってから、自動で吸い寄せられる)
 func on_reflect_hit(at : Vector2) -> void:
 	if reflect_hit_points <= 0:
@@ -639,15 +654,15 @@ func _on_stage_cleared() -> void:
 
 func _load_hi_score() -> void:
 	var config := ConfigFile.new()
-	if config.load(save_path) == OK:
+	if SaveCrypto.load_config(config, save_path) == OK:
 		hi_score = int(config.get_value("hi_score", save_key, 0))
 
 func save_hi_score() -> void:
 	if DebugTools.used:
 		return # デバッグ機能を使ったプレイは、ハイスコアを保存しない
 	var config := ConfigFile.new()
-	config.load(save_path) # なければ新しく作る
+	SaveCrypto.load_config(config, save_path) # なければ新しく作る
 	if hi_score <= int(config.get_value("hi_score", save_key, 0)):
 		return
 	config.set_value("hi_score", save_key, hi_score)
-	config.save(save_path)
+	SaveCrypto.save_config(config, save_path)

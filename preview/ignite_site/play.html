@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web版 (web v1) — 焼赫 IGNITE</title>
+<meta name="description" content="縦スクロールシューティングゲーム「焼赫 IGNITE」Web体験版 (web v1)。ステージ 1・2 を PHOENIX で遊べます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="fonts/shitataru-mincho.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="game/index.js" as="script">
+<link rel="preload" href="game/index.wasm" as="fetch" crossorigin>
+<link rel="preload" href="game/index.pck" as="fetch" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Chakra+Petch:wght@500;700&family=DotGothic16&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>
+(function () {
+  var theme = "";
+  try { theme = localStorage.getItem("ignite-theme") || ""; } catch (e) {}
+  if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", theme);
+})();
+</script>
+</head>
+<body>
+
+<header class="site-head" id="site-head">
+  <div class="bar">
+    <a class="brand" href="index.html#top" aria-label="焼赫 IGNITE トップへ"><b>焼赫</b><span>IGNITE</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="gnav">MENU</button>
+    <ul class="gnav" id="gnav">
+      <li><a href="index.html#top">TOP</a></li>
+      <li><a href="index.html#system">SYSTEM</a></li>
+      <li><a href="index.html#machine">MACHINE</a></li>
+      <li><a href="index.html#download">DOWNLOAD</a></li>
+      <li class="to-guide"><a href="index.html#guide">攻略ガイド</a></li>
+      <li class="to-play"><a href="play.html" aria-current="page">WEB版を遊ぶ</a></li>
+    </ul>
+    <button class="theme-btn" type="button" aria-pressed="false" aria-label="暗い表示(ダークモード)" title="暗い表示(ダークモード)">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.4M12 19.8v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M1.8 12h2.4M19.8 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="play-main">
+  <div class="wrap">
+    <div class="play-head">
+      <h1>焼赫 IGNITE <span class="play-ver">WEB DEMO / web v1</span></h1>
+      <div class="play-tools">
+        <button class="btn small" type="button" id="focus-btn">画面にフォーカス</button>
+        <button class="btn small" type="button" id="fs-btn">全画面</button>
+        <a class="btn small" href="game/index.html" target="_blank" rel="noopener">別タブで開く</a>
+      </div>
+    </div>
+
+    <div class="play-mobile-tip" id="mobile-tip" role="note">
+      <div class="play-mobile-tip-head">
+        <b>MOBILE / コントローラー接続をおすすめします</b>
+        <span class="pad-status" id="pad-status">画面内タッチ操作対応</span>
+      </div>
+      <p>スマホでもゲーム内のタッチ操作（ドラッグ移動＋画面隅ボタン）で遊べますが、弾幕シューティングのため操作が難しくなります。<strong>Bluetooth コントローラー（Xbox / PlayStation / Switch Pro 等）をスマホに接続してプレイすることをオススメします！</strong>（コントローラー操作時はタッチ UI が自動で消えます）</p>
+    </div>
+
+    <div class="play-shell">
+      <div class="play-stage" id="play-stage">
+        <iframe id="game-frame" src="game/index.html" title="焼赫 IGNITE Web版 (web v1)" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+      </div>
+
+      <aside class="play-side" aria-label="操作方法と収録範囲">
+        <section class="play-block">
+          <h2>INSTRUCTION / 操作</h2>
+          <ul class="play-keys">
+            <li><b>移動</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 矢印・パッド・画面ドラッグ</span></li>
+            <li><b>ショット・決定</b><span><kbd>Space</kbd> / <kbd>Enter</kbd>（スマホは自動ショット）</span></li>
+            <li><b>低速移動</b><span><kbd>Shift</kbd> / 画面左下 SLOW</span></li>
+            <li><b>イグナイト</b><span><kbd>E</kbd> / 画面右下 IGNITE（長押し MAX）</span></li>
+            <li><b>ポーズ</b><span><kbd>Esc</kbd> / 画面上中央 II</span></li>
+          </ul>
+          <p style="margin-top:0.7rem">操作が効かないときは画面をクリックしてください。キー配置は <b>OPTION → KEY CONFIG</b> で変えられます。</p>
+          <p>スマホでは画面のどこでも指でドラッグすると自機が滑らかに動きます。Bluetooth コントローラーやキーボードを使うと、ゲーム内のタッチボタンは自動で非表示になります。</p>
+        </section>
+
+        <section class="play-block">
+          <h2>SCOPE / 収録範囲</h2>
+          <p>ステージ 1・2 を <b>PHOENIX</b> で遊べます（EASY / NORMAL / HARD）。</p>
+          <p>ステージ 3・4、他機体（BASTION / VESPA）、プラクティス、リプレイ、二周目は Windows 版に収録しています。</p>
+          <div class="play-links">
+            <a class="btn primary small" href="https://jengacats.itch.io/ignite" target="_blank" rel="noopener">itch.io で入手 ↗</a>
+            <a class="btn small" href="index.html#guide">攻略ガイド</a>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="play-dl" aria-label="Windows 版ダウンロード">
+      <div>
+        <h2>続きは Windows 版で</h2>
+        <p>全 4 ステージ・3 機体・プラクティス・リプレイ・二周目まで収録。itch.io で配布しています。</p>
+      </div>
+      <div class="itch-embed">
+        <iframe frameborder="0" src="https://itch.io/embed/5454874?bg_color=190000&amp;fg_color=ffd1d1&amp;link_color=eb2020&amp;border_color=ba0000" width="552" height="167"><a href="https://jengacats.itch.io/ignite">焼赫 -Ignite- by ProjectKumori</a></iframe>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <a class="brand" href="index.html#top" aria-label="トップへ戻る"><b>焼赫</b><span>IGNITE</span></a>
+      <ul>
+        <li><a href="index.html#top">TOP</a></li>
+        <li><a href="index.html#about">ABOUT</a></li>
+        <li><a href="index.html#system">SYSTEM</a></li>
+        <li><a href="index.html#machine">MACHINE</a></li>
+        <li><a href="index.html#stage">STAGE</a></li>
+        <li><a href="index.html#download">DOWNLOAD</a></li>
+        <li><a href="index.html#guide">GUIDE</a></li>
+      </ul>
+    </div>
+    <p>焼赫 IGNITE ・ web v1</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const head = document.getElementById("site-head");
+  const menuBtn = head.querySelector(".menu-btn");
+  const closeMenu = () => { head.removeAttribute("data-open"); menuBtn.setAttribute("aria-expanded", "false"); };
+  menuBtn.addEventListener("click", () => {
+    const open = head.toggleAttribute("data-open");
+    menuBtn.setAttribute("aria-expanded", String(open));
+  });
+  head.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+
+  const themeBtn = head.querySelector(".theme-btn");
+  const THEME_KEY = "ignite-theme";
+  const applyTheme = (t) => {
+    root.setAttribute("data-theme", t);
+    themeBtn.setAttribute("aria-pressed", String(t === "dark"));
+  };
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  themeBtn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  });
+
+  const stage = document.getElementById("play-stage");
+  const frame = document.getElementById("game-frame");
+  const padStatus = document.getElementById("pad-status");
+  const focusGame = () => {
+    try { frame.focus(); frame.contentWindow && frame.contentWindow.focus(); } catch (e) {}
+  };
+  document.getElementById("focus-btn").addEventListener("click", focusGame);
+  frame.addEventListener("load", focusGame);
+  document.getElementById("fs-btn").addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (stage.requestFullscreen) stage.requestFullscreen();
+  });
+  addEventListener("keydown", (e) => {
+    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && document.activeElement === frame) {
+      e.preventDefault();
+    }
+  });
+
+  // Bluetooth などのコントローラー接続状態をヘッダバッジへ表示(Android 指紋センサー等の仮想デバイスは除外)
+  const isRealGamepad = (g) => {
+    if (!g || !g.connected) return false;
+    const id = String(g.id || "");
+    if (/fpc|fingerprint|sensor|gpio|uinput|accelerometer|gyro/i.test(id)) return false;
+    return g.mapping === "standard" || (g.buttons && g.buttons.length >= 12);
+  };
+  const syncGamepadStatus = () => {
+    let connected = false;
+    try {
+      connected = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).some(isRealGamepad);
+    } catch (e) {}
+    if (padStatus) {
+      padStatus.textContent = connected ? "コントローラー接続中" : "画面内タッチ操作対応";
+      padStatus.classList.toggle("is-connected", connected);
+    }
+  };
+  addEventListener("gamepadconnected", syncGamepadStatus);
+  addEventListener("gamepaddisconnected", syncGamepadStatus);
+  syncGamepadStatus();
+})();
+</script>
+</body>
+</html>

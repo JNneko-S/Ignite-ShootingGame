@@ -15,6 +15,7 @@ const TIPS := {
 	"level": "炎は[color=#ff8080]体力[/color]でもあり、\n[color=#ffc04d]イグナイト[/color]の使用回数でもある！",
 	"hit": "被弾すれば炎が[color=#ff8080]1個減る[/color]ぞ！",
 	"ignite": "[color=#ffc04d]イグナイト[/color]は一定時間\n敵の弾を跳ね返すことができる！",
+	"reserve": "炎が 0 だと被弾で即撃墜！\n[color=#ffd060]炎を1つ残して[/color]戦うと安全＆高火力！",
 }
 ## 一度出した案内(ゲームを起動しているあいだ覚えておく)
 static var _shown : Dictionary = {}
@@ -41,7 +42,7 @@ var _tween : Tween
 var _home : Vector2
 var _leaving : bool = false
 ## その場で伝えたい案内(出ている案内を引っ込めて、先に出す)
-const URGENT := ["hit", "ignite"]
+const URGENT := ["hit", "ignite", "reserve"]
 
 func _ready() -> void:
 	layer = 26
@@ -50,6 +51,11 @@ func _ready() -> void:
 	if player:
 		player.graze_hit.connect(func(_p, _d): _request("graze"))
 		player.damaged.connect(func(): _request("hit"))
+		player.ignite_toggled.connect(func(on : bool):
+			if not on:
+				var gm := get_parent() as GameManager
+				if gm and gm.ignite and gm.ignite.level == 0:
+					_request("reserve"))
 
 func _build() -> void:
 	_panel = PanelContainer.new()

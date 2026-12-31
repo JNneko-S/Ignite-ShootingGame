@@ -45,8 +45,8 @@ class_name IgniteVisual
 @export var pulse_period : float = 1.6
 
 @export_group("First の点滅(終了間際)")
-## 終了のこの秒数前から点滅する(発動時間がこれより短いときは、最初から点滅)
-@export var blink_time : float = 3.0
+## 終了のこの秒数前から点滅する(短い発動でも開始直後から点滅しないよう、最大で効果時間の 45% まで)
+@export var blink_time : float = 0.8
 ## 点滅で一番薄くなったときの不透明度
 @export_range(0.0, 1.0, 0.05) var blink_min_alpha : float = 0.25
 ## 点滅の速さ(回/秒)。開始時 → 終了時に向けて速くなる
@@ -68,6 +68,7 @@ var _grow : float = 1.0 # 拡大・縮小は IgniteAura が半径で行うので
 var _tweens : Array[Tween] = []
 var _fade_tween : Tween
 var _flame : IgniteFlame
+var _rest_alpha : float = -1.0
 
 func _ready() -> void:
 	for layer_name in ["First", "Second", "Third"]:
@@ -96,8 +97,10 @@ func show_aura(level : int, radius : float, duration : float) -> void:
 	_kill_tweens()
 	if _fade_tween:
 		_fade_tween.kill()
-	# 前回の終了時のフェードや、エディタで設定された透明度が残らないよう、全て戻す
-	modulate = Color(modulate, 1.0)
+	# 初回に IgniteAura が指定した基準の不透明度(例: 0.7)を覚え、終了フェードから戻すときに保つ
+	if _rest_alpha < 0.0:
+		_rest_alpha = modulate.a if modulate.a > 0.05 else 0.72
+	modulate = Color(modulate, _rest_alpha)
 	self_modulate = Color(self_modulate, 1.0)
 	visible = true
 	_scale_factor = 1.0
@@ -194,12 +197,12 @@ func reschedule_blink(time_left : float) -> void:
 func _start_blink(duration : float) -> void:
 	if blink_time <= 0.0 or _layers[0] == null or not _active[0]:
 		return
-	var length := minf(blink_time, duration)
+	var length := minf(blink_time, duration * 0.45)
 	if length <= 0.0:
 		return
 	var t := _track(create_tween())
 	_blink_tween = t
-	t.tween_interval(maxf(duration - blink_time, 0.0))
+	t.tween_interval(maxf(duration - length, 0.0))
 	t.tween_method(_set_blink.bind(length), 0.0, length, length)\
 		.set_trans(Tween.TRANS_LINEAR)
 

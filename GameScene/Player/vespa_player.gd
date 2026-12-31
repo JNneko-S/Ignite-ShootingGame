@@ -264,10 +264,19 @@ func _at(values : Array, index : int, fallback : float = 0.0) -> float:
 func _is_lock_shooting() -> bool:
 	return false
 
+## ショットの段階は使わない(バルカン・スナイパーの強化は、イグナイトのレベルで変わる)
+func uses_shot_stage() -> bool:
+	return false
+
 # ---------------------------------------------------------------- グレイズ
 
 func _on_grazed(bullet : Area2D, density : int) -> void:
 	super._on_grazed(bullet, density)
+	_last_graze_time = _game_time
+
+## C++ の弾(BulletServer)をグレイズしたときも、同じようにグレイズ強化を発動させる
+func _on_server_grazed(position : Vector2, density : int) -> void:
+	super._on_server_grazed(position, density)
 	_last_graze_time = _game_time
 
 # ---------------------------------------------------------------- カウンター
@@ -320,9 +329,9 @@ func _process(_delta : float) -> void:
 				_press_until = now + (pre_window if _has_gauge() else pre_window_lv0)
 				_hold_start = now
 		PressState.PRE:
-			# 当たる前の受付: このあいだに当たればカウンター。過ぎたら普通のイグナイト(押し続けていれば長押し)
+			# 当たる前の受付: このあいだに当たればカウンター。過ぎたら普通のイグナイト(押し続けていれば長押し、ゲージ0なら何もしない)
 			if now >= _press_until:
-				if pressed:
+				if pressed and ignite_available:
 					_press_state = PressState.HOLD
 				else:
 					_press_state = PressState.IDLE
@@ -351,7 +360,7 @@ func _cancel_ignite_hold() -> void:
 	_press_state = PressState.IDLE
 
 func _on_hurtbox_recieved_damage(damage : int) -> void:
-	if is_invincible() or Player.no_damage() or not _is_alive or _pending_hit:
+	if is_igniting or is_invincible() or Player.no_damage() or not _is_alive or _pending_hit:
 		return
 	var dir := _hit_direction()
 	# 当たる少し前に押していた: カウンター

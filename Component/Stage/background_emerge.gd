@@ -75,6 +75,10 @@ func _approach() -> void:
 		rest.override_start_position = false
 		rest.steps.assign(_pattern.steps.slice(1))
 		_enemy.pattern = rest
+		if _enemy.in_formation:
+			await _enemy._wait_after(_pattern.steps[0]) # 隊列は、形を見せてから次の動きへ
+			if not is_instance_valid(_enemy) or _enemy._is_dead:
+				return
 		_enemy._run_pattern()
 	elif _pattern == null or _pattern.steps.is_empty():
 		pass # その場に残る
@@ -173,7 +177,10 @@ func _first_target() -> Vector2:
 			break
 		if step.relative:
 			return start + _enemy._convert_relative(step.target)
-		return _enemy._convert_absolute(step.target)
+		if _enemy.in_formation:
+			_enemy._form_spread = step.spread
+			_enemy._form_turn = deg_to_rad(step.turn)
+		return _enemy._convert_absolute(step.target) + _enemy._form_now()
 	var view := CameraView.visible_rect(_enemy)
 	return Vector2(start.x, view.position.y + view.size.y * 0.25)
 

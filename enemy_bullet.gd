@@ -60,9 +60,10 @@ var _mirror_speed : float = 1.0 # 鏡で返した弾の速さの倍率
 ## 狙いの補正の角度(度。0 なら補正なし)と、今の補正の相手
 var _assist_deg : float = 0.0
 var _assist_target : Node2D
-## 鏡で返した弾の尾
+## 鏡で返した弾の尾(外側の黄金 + 内側の白銀芯)
 var _trail : Line2D
-const MIRROR_TRAIL_POINTS : int = 9
+var _trail_core : Line2D
+const MIRROR_TRAIL_POINTS : int = 10
 ## 狙いの補正で曲がる速さ(度/秒)。曲がる合計は ASSIST_TOTAL_DEG までで、気づかれない程度にする
 const ASSIST_TURN_DEG : float = 12.0
 ## 補正で曲がってよい合計の角度(度)。難易度順 EASY / NORMAL / HARD / ANOTHER(HARD を基準にして、ANOTHER は HARD と同じ)
@@ -168,6 +169,7 @@ func _ready() -> void:
 	_layer_z = z_index
 	damage_source_type = DamageSourceType.Enemy
 	add_to_group("enemy_bullet") # 被弾時・イグナイト終了時の弾消しの対象
+	_apply_eye_care()
 	# 当たったら消える(自機に当たっても、反射弾が敵に当たっても)
 	damage_dealt.connect(_on_damage_dealt)
 	area_entered.connect(_on_area_entered)
@@ -186,6 +188,19 @@ func _ready() -> void:
 		if _revealed_msec == 0:
 			_revealed_msec = GameClock.msec())
 	# 画面の外で撃たれた弾(画面外から撃ってくるボス)は、画面に入らないまま遠くへ行ったら消す
+
+## EYE CARE 設定に応じて、ノード弾の眩しさ・高周波点滅を穏やかに抑える
+func _apply_eye_care() -> void:
+	var soft := GameSettings.eye_care_bullet_softness()
+	if soft <= 0.01:
+		return
+	var spr := get_node_or_null("Sprite2D") as Sprite2D
+	if spr:
+		spr.self_modulate = spr.self_modulate * Color(1.0 - soft * 0.08, 1.0 - soft * 0.12, 1.0 - soft * 0.17, 1.0)
+	if soft >= 0.65:
+		var anim := get_node_or_null("AnimationPlayer") as AnimationPlayer
+		if anim:
+			anim.speed_scale = 0.0 # MAX モードでは高速コマ点滅を停止!
 
 func setup(dir : Vector2, spd : float, dmg : float, acc : float = 0.0) -> void:
 	direction = dir.normalized()
@@ -454,7 +469,7 @@ func is_ignited() -> bool:
 
 ## 焼却: 燃えて消える。成功したら true(スコア加算の判定に使う)
 func burn() -> bool:
-	if _state != BulletState.NORMAL:
+	if _state != BulletState.NORMAL or is_unreflectable():
 		return false
 	_state = BulletState.BURNING
 	burned_total += 1
@@ -765,23 +780,40 @@ func _begin_step(index : int) -> void:
 	direction = Vector2.from_angle(heading)
 	rotation = heading + PI / 2.0
 
-## 鏡で返した弾に、短い尾(トレイル)をつける。飛んでいるのが分かりやすいように
+## 鏡で返した弾に、短い尾(トレイル)をつける。炎(34〜35)より手前に出して、跳ね返った弾が一目で分かるように
 func _start_mirror_trail() -> void:
 	_trail = Line2D.new()
 	_trail.top_level = true # 弾と一緒に動かさず、通った場所に残す
-	_trail.z_index = 4
-	_trail.width = 7.0
+	_trail.z_as_relative = false
+	_trail.z_index = DRAW_Z - 1
+	_trail.width = 8.0
 	_trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	var fade := Gradient.new()
 	fade.set_color(0, Color(1.0, 0.55, 0.15, 0.0))
-	fade.set_color(1, Color(1.0, 0.85, 0.45, 0.9))
+	fade.set_color(1, Color(1.0, 0.88, 0.45, 0.92))
 	_trail.gradient = fade
 	var taper := Curve.new()
 	taper.add_point(Vector2(0.0, 0.1))
 	taper.add_point(Vector2(1.0, 1.0))
 	_trail.width_curve = taper
 	add_child(_trail)
-	add_child(MirrorFx.make_embers(true))
+
+	_trail_core = Line2D.new()
+	_trail_core.top_level = true
+	_trail_core.z_as_relative = false
+	_trail_core.z_index = DRAW_Z - 1
+	_trail_core.width = 2.6
+	_trail_core.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	var core_fade := Gradient.new()
+	core_fade.set_color(0, Color(0.9, 0.97, 1.0, 0.0))
+	core_fade.set_color(1, Color(1.0, 1.0, 0.96, 0.95))
+	_trail_core.gradient = core_fade
+	_trail_core.width_curve = taper
+	add_child(_trail_core)
+
+	var embers := MirrorFx.make_embers(true)
+	if embers != null:
+		add_child(embers)
 	add_child(MirrorFx.make_halo(44.0, 0.85))
 
 func _update_mirror_trail() -> void:
@@ -790,6 +822,10 @@ func _update_mirror_trail() -> void:
 	_trail.add_point(global_position)
 	while _trail.get_point_count() > MIRROR_TRAIL_POINTS:
 		_trail.remove_point(0)
+	if _trail_core:
+		_trail_core.add_point(global_position)
+		while _trail_core.get_point_count() > MIRROR_TRAIL_POINTS:
+			_trail_core.remove_point(0)
 
 ## 狙いの補正: 向いている先の、補正の角度の中にいる、いちばん近い敵(いなければ null)
 func _find_assist_target() -> Node2D:

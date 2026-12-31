@@ -307,6 +307,17 @@ func _drop_ignite_items(enemy : Enemy, levels : float) -> void:
 	drop._drop_ignite(get_tree(), enemy.global_position)
 	drop.free()
 
+## イグナイトの Lv が 1 上がる補給を落とした波(1つの波につき 1個だけ)
+var _level_item_done : Dictionary = {}
+func _drop_level_item(enemy : Enemy, event : SpawnEvent) -> void:
+	if _level_item_done.has(event):
+		return
+	_level_item_done[event] = true
+	var item := (load("res://GameScene/Item/ignite_item_lv.tscn") as PackedScene).instantiate() as Node2D
+	var at := enemy.global_position
+	item.position = at
+	get_tree().current_scene.add_child.call_deferred(item)
+
 func _add_midboss_drop(enemy : Enemy) -> void:
 	if midboss_drop_scene == null:
 		return
@@ -388,8 +399,18 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 		enemy.pattern = event.move_pattern
 	if event.tag != "":
 		enemy.set_meta(&"no_rage", true) # 名前の付いた敵(中ボス・イグナイトのおとりなど)は、作り直した EASY / NORMAL でも「怒らない」
-	enemy.mirror_x = event.mirror_x != (event.alternate_mirror and unit_index % 2 == 1)
+	if event.tag == "ignite_scene":
+		enemy.set_meta(&"ignite_scene", true) # イグナイトの場面のあいだは、「倒してはいけない敵」を紛れ込ませない(ForbiddenDirector)
+	enemy.mirror_x = event.unit_mirrored(unit_index)
 	enemy.path_offset = event.unit_offset(unit_index)
+	enemy.formation_offset = event.formation_offset(unit_index)
+	enemy.in_formation = event.formation != SpawnEvent.Formation.NONE
+	if enemy.mirror_x:
+		enemy.formation_offset.x = -enemy.formation_offset.x
+	if enemy.pattern == null:
+		# 移動パターンで動かない敵(地面の戦車・自機を見て動く敵)は、隊形の位置に出すだけ
+		enemy.path_offset += enemy.formation_offset
+		enemy.formation_offset = Vector2.ZERO
 	enemy.unit_index = unit_index
 	# カメラが横に動くステージ(StageCamera)では、座標は「今の画面」の座標として扱う
 	var view_offset := StageCamera.view_offset(self)
@@ -407,10 +428,20 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 			enemy.path_offset.x += clampf(target.global_position.x - center_x, -event.follow_player_max, event.follow_player_max)
 	if event.ignite_drop_levels > 0.0:
 		enemy.died.connect(_drop_ignite_items.bind(event.ignite_drop_levels))
+	if event.ignite_level_item:
+		enemy.died.connect(_drop_level_item.bind(event))
 	if not event.shot_patterns.is_empty() and not replaced:
 		for node in enemy.find_children("*", "", true, false):
 			if node is EnemyShooter:
 				node.patterns = event.shot_patterns
+	if not event.unit_shoots(unit_index):
+		# 隊列の中の、撃たない機体
+		for node in enemy.find_children("*", "", true, false):
+			if node is EnemyShooter:
+				node.patterns = [] as Array[ShotPattern]
+				node.enabled = false
+			elif node is ItemDrop:
+				node.chance = 0.0 # 機数を増やしたぶん、パワーアップが増えないように
 	if event.hp_override > 0:
 		var hp := enemy.get_node_or_null("HPComponent")
 		if hp:

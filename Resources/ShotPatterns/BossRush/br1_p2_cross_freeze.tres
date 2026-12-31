@@ -1,0 +1,360 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Red_Normal.tscn" id="e2"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e3"]
+[ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="e4"]
+
+[sub_resource type="Resource" id="st3"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 29.4
+
+[sub_resource type="Resource" id="st4"]
+script = ExtResource("e4")
+duration = 0.38
+target_speed = 29.4
+speed_trans = 0
+
+[sub_resource type="Resource" id="st5"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 302.4
+speed_trans = 4
+speed_ease = 0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.3647
+shot_count = 4
+interval = 0.3313
+pause = 1.598
+aim_at_player = false
+base_angle = -46.0
+bullet_count = 4
+parallel_spacing = 17.0
+line_count = 3
+line_speed_ratio = 0.14
+bullet_speed = 235.2
+muzzle_offsets = Array[Vector2]([Vector2(-152.0, 26.0)])
+motion = Array[ExtResource("e4")]([SubResource("st3"), SubResource("st4"), SubResource("st5")])
+
+[sub_resource type="Resource" id="st7"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 29.4
+
+[sub_resource type="Resource" id="st8"]
+script = ExtResource("e4")
+duration = 0.38
+target_speed = 29.4
+speed_trans = 0
+
+[sub_resource type="Resource" id="st9"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 302.4
+speed_trans = 4
+speed_ease = 0
+
+[sub_resource type="Resource" id="p6"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.8647
+shot_count = 4
+interval = 0.3313
+pause = 1.098
+aim_at_player = false
+base_angle = 46.0
+bullet_count = 4
+parallel_spacing = 17.0
+line_count = 3
+line_speed_ratio = 0.14
+bullet_speed = 235.2
+muzzle_offsets = Array[Vector2]([Vector2(152.0, 26.0)])
+motion = Array[ExtResource("e4")]([SubResource("st7"), SubResource("st8"), SubResource("st9")])
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.1647
+shot_count = 14
+interval = 0.1647
+pause = 0.398
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 1
+bullet_speed = 239.4
+muzzle_offsets = Array[Vector2]([Vector2(-132.0, 10.0), Vector2(-44.0, 10.0), Vector2(44.0, 10.0), Vector2(132.0, 10.0)])
+with_patterns = Array[ExtResource("e1")]([SubResource("p2"), SubResource("p6")])
+
+[sub_resource type="Resource" id="st12"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 23.5
+
+[sub_resource type="Resource" id="st13"]
+script = ExtResource("e4")
+duration = 0.38
+target_speed = 23.5
+speed_trans = 0
+
+[sub_resource type="Resource" id="st14"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 241.9
+speed_trans = 4
+speed_ease = 0
+
+[sub_resource type="Resource" id="p11"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.3647
+shot_count = 3
+interval = 0.4313
+pause = 2.1647
+aim_at_player = false
+base_angle = -46.0
+bullet_count = 3
+parallel_spacing = 17.0
+line_count = 2
+line_speed_ratio = 0.14
+bullet_speed = 188.2
+muzzle_offsets = Array[Vector2]([Vector2(-152.0, 26.0)])
+motion = Array[ExtResource("e4")]([SubResource("st12"), SubResource("st13"), SubResource("st14")])
+
+[sub_resource type="Resource" id="st16"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 23.5
+
+[sub_resource type="Resource" id="st17"]
+script = ExtResource("e4")
+duration = 0.38
+target_speed = 23.5
+speed_trans = 0
+
+[sub_resource type="Resource" id="st18"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 241.9
+speed_trans = 4
+speed_ease = 0
+
+[sub_resource type="Resource" id="p15"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.9647
+shot_count = 3
+interval = 0.4313
+pause = 1.5647
+aim_at_player = false
+base_angle = 46.0
+bullet_count = 3
+parallel_spacing = 17.0
+line_count = 2
+line_speed_ratio = 0.14
+bullet_speed = 188.2
+muzzle_offsets = Array[Vector2]([Vector2(152.0, 26.0)])
+motion = Array[ExtResource("e4")]([SubResource("st16"), SubResource("st17"), SubResource("st18")])
+
+[sub_resource type="Resource" id="p10"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.1647
+shot_count = 13
+interval = 0.2147
+pause = 0.448
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 1
+bullet_speed = 191.5
+muzzle_offsets = Array[Vector2]([Vector2(-132.0, 10.0), Vector2(-44.0, 10.0), Vector2(44.0, 10.0), Vector2(132.0, 10.0)])
+with_patterns = Array[ExtResource("e1")]([SubResource("p11"), SubResource("p15")])
+
+[sub_resource type="Resource" id="st21"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 37.2
+
+[sub_resource type="Resource" id="st22"]
+script = ExtResource("e4")
+duration = 0.38
+target_speed = 37.2
+speed_trans = 0
+
+[sub_resource type="Resource" id="st23"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 383.0
+speed_trans = 4
+speed_ease = 0
+
+[sub_resource type="Resource" id="p20"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.3647
+another_made = true
+shot_count = 5
+interval = 0.2313
+pause = 1.0647
+aim_at_player = false
+base_angle = -46.0
+bullet_count = 6
+parallel_spacing = 17.0
+line_count = 4
+line_speed_ratio = 0.14
+bullet_speed = 297.9
+muzzle_offsets = Array[Vector2]([Vector2(-152.0, 26.0)])
+motion = Array[ExtResource("e4")]([SubResource("st21"), SubResource("st22"), SubResource("st23")])
+
+[sub_resource type="Resource" id="st25"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 37.2
+
+[sub_resource type="Resource" id="st26"]
+script = ExtResource("e4")
+duration = 0.38
+target_speed = 37.2
+speed_trans = 0
+
+[sub_resource type="Resource" id="st27"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 383.0
+speed_trans = 4
+speed_ease = 0
+
+[sub_resource type="Resource" id="p24"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.698
+another_made = true
+shot_count = 5
+interval = 0.2313
+pause = 0.7313
+aim_at_player = false
+base_angle = 46.0
+bullet_count = 6
+parallel_spacing = 17.0
+line_count = 4
+line_speed_ratio = 0.14
+bullet_speed = 297.9
+muzzle_offsets = Array[Vector2]([Vector2(152.0, 26.0)])
+motion = Array[ExtResource("e4")]([SubResource("st25"), SubResource("st26"), SubResource("st27")])
+
+[sub_resource type="Resource" id="p19"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.1647
+another_made = true
+shot_count = 14
+interval = 0.1147
+pause = 0.398
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 1
+bullet_speed = 303.2
+muzzle_offsets = Array[Vector2]([Vector2(-132.0, 10.0), Vector2(-44.0, 10.0), Vector2(44.0, 10.0), Vector2(132.0, 10.0)])
+with_patterns = Array[ExtResource("e1")]([SubResource("p20"), SubResource("p24")])
+
+[sub_resource type="Resource" id="st29"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 33.3
+
+[sub_resource type="Resource" id="st30"]
+script = ExtResource("e4")
+duration = 0.38
+target_speed = 33.3
+speed_trans = 0
+
+[sub_resource type="Resource" id="st31"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 342.7
+speed_trans = 4
+speed_ease = 0
+
+[sub_resource type="Resource" id="p28"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.3647
+shot_count = 5
+interval = 0.2647
+pause = 1.198
+aim_at_player = false
+base_angle = -46.0
+bullet_count = 5
+parallel_spacing = 17.0
+line_count = 3
+line_speed_ratio = 0.14
+bullet_speed = 266.6
+muzzle_offsets = Array[Vector2]([Vector2(-152.0, 26.0)])
+motion = Array[ExtResource("e4")]([SubResource("st29"), SubResource("st30"), SubResource("st31")])
+
+[sub_resource type="Resource" id="st33"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 33.3
+
+[sub_resource type="Resource" id="st34"]
+script = ExtResource("e4")
+duration = 0.38
+target_speed = 33.3
+speed_trans = 0
+
+[sub_resource type="Resource" id="st35"]
+script = ExtResource("e4")
+duration = 0.35
+target_speed = 342.7
+speed_trans = 4
+speed_ease = 0
+
+[sub_resource type="Resource" id="p32"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e3")
+skip_auto_tuning = true
+start_delay = 0.7647
+shot_count = 5
+interval = 0.2647
+pause = 0.798
+aim_at_player = false
+base_angle = 46.0
+bullet_count = 5
+parallel_spacing = 17.0
+line_count = 3
+line_speed_ratio = 0.14
+bullet_speed = 266.6
+muzzle_offsets = Array[Vector2]([Vector2(152.0, 26.0)])
+motion = Array[ExtResource("e4")]([SubResource("st33"), SubResource("st34"), SubResource("st35")])
+
+[resource]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+normal_version = SubResource("p1")
+easy_version = SubResource("p10")
+another_version = SubResource("p19")
+skip_auto_tuning = true
+start_delay = 0.1647
+shot_count = 14
+interval = 0.1313
+pause = 0.4647
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 1
+bullet_speed = 271.3
+muzzle_offsets = Array[Vector2]([Vector2(-132.0, 10.0), Vector2(-44.0, 10.0), Vector2(44.0, 10.0), Vector2(132.0, 10.0)])
+with_patterns = Array[ExtResource("e1")]([SubResource("p28"), SubResource("p32")])

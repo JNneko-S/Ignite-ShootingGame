@@ -52,12 +52,12 @@ static var _active : int = 0
 static var _reflect_sound : AudioStreamPlayer
 static var _pierce_sound : AudioStreamPlayer
 
-## 鏡で弾を返した。at は弾の位置、direction は返した向き(音は鳴らさない: 続けて返すと耳につくため。コンボ数だけ数える)
-static func reflect(tree : SceneTree, at : Vector2, direction : Vector2) -> void:
+## 鏡で弾を返した。at は弾の位置、direction は返した向き、tangent は鏡の面の向き(音は鳴らさない: 続けて返すと耳につくため。コンボ数だけ数える)
+static func reflect(tree : SceneTree, at : Vector2, direction : Vector2, tangent : Vector2 = Vector2.ZERO) -> void:
 	var now := GameClock.msec()
 	combo = combo + 1 if now - _last_reflect_msec <= COMBO_GAP_MSEC else 1
 	_last_reflect_msec = now
-	_spawn(tree, at, direction, 1.0)
+	_spawn_reflect(tree, at, direction, tangent)
 
 static var _last_clash_msec : int = -1000
 
@@ -69,9 +69,9 @@ static func clash(tree : SceneTree, at : Vector2) -> void:
 	_last_clash_msec = now
 	_spawn(tree, at, Vector2.from_angle(randf() * TAU), 0.5)
 
-## 自機のショットが、貫通する火の弾に変わった
-static func pierce(tree : SceneTree, at : Vector2) -> void:
-	_spawn(tree, at, Vector2.UP, 0.6)
+## 自機のショットが、貫通する火の弾に変わった(炎の門をくぐった瞬間の専用フラッシュ + 軽い音)
+static func pierce(tree : SceneTree, at : Vector2, direction : Vector2 = Vector2.UP) -> void:
+	_spawn_pierce(tree, at, direction)
 	var now := GameClock.msec()
 	if now - _last_pierce_sound_msec < PIERCE_SOUND_GAP_MSEC:
 		return
@@ -100,7 +100,7 @@ class Melt extends Node2D:
 		MirrorFx._melt_active += 1
 		modulate.a = GameSettings.flash_scale() # 設定のフラッシュに従う
 		z_as_relative = false
-		z_index = 7
+		z_index = 36 # 炎(34〜35)より手前、敵弾(37)より奥
 		if _material == null:
 			_material = CanvasItemMaterial.new()
 			_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -149,6 +149,44 @@ static func _make_sound(path : String, volume_db : float) -> AudioStreamPlayer:
 	player.volume_db = volume_db
 	return player
 
+static var _pierce_fx_active : int = 0
+const MAX_PIERCE_FX : int = 14
+static var _last_pierce_fx_msec : int = -1000
+static var _last_pierce_fx_pos : Vector2 = Vector2.ZERO
+static var _ember_nodes_active : int = 0
+const MAX_EMBER_NODES : int = 24
+
+static func _spawn_reflect(tree : SceneTree, at : Vector2, direction : Vector2, tangent : Vector2) -> void:
+	if tree == null or tree.current_scene == null or _active >= MAX_ACTIVE:
+		return
+	var intensity := GameSettings.flash_scale() * clampf(SPARK_FULL / float(_active + 1), 0.35, 1.0)
+	if intensity < 0.02:
+		return
+	var fx := ReflectFx.new()
+	fx.direction = direction.normalized() if direction.length_squared() > 0.0001 else Vector2.UP
+	fx.tangent = tangent.normalized() if tangent.length_squared() > 0.0001 else fx.direction.orthogonal()
+	fx.intensity = intensity
+	tree.current_scene.add_child.call_deferred(fx)
+	fx.position = at
+
+static func _spawn_pierce(tree : SceneTree, at : Vector2, direction : Vector2) -> void:
+	if tree == null or tree.current_scene == null or _pierce_fx_active >= MAX_PIERCE_FX:
+		return
+	# 平行5発ビームなどが同フレームに同じ場所を通ったときの白飛びを防ぐため、ごく近距離の同時着火は1つにまとめる
+	var now := GameClock.msec()
+	if now - _last_pierce_fx_msec < 35 and at.distance_to(_last_pierce_fx_pos) < 36.0:
+		return
+	_last_pierce_fx_msec = now
+	_last_pierce_fx_pos = at
+	var intensity := GameSettings.flash_scale() * clampf(SPARK_FULL / float(_pierce_fx_active + 1), 0.32, 0.9)
+	if intensity < 0.02:
+		return
+	var fx := PierceGateFx.new()
+	fx.direction = direction.normalized() if direction.length_squared() > 0.0001 else Vector2.UP
+	fx.intensity = intensity
+	tree.current_scene.add_child.call_deferred(fx)
+	fx.position = at
+
 static func _spawn(tree : SceneTree, at : Vector2, direction : Vector2, scale : float) -> void:
 	if tree == null or tree.current_scene == null or _active >= MAX_ACTIVE:
 		return
@@ -163,7 +201,140 @@ static func _spawn(tree : SceneTree, at : Vector2, direction : Vector2, scale : 
 	tree.current_scene.add_child.call_deferred(spark)
 	spark.position = at
 
-## 描画だけの、短い火花
+## 鏡で弾を返した瞬間の専用エフェクト: 鏡面スリット閃光 + 反射方向V字波紋 + 菱形鏡片
+class ReflectFx extends Node2D:
+	const LIFE : float = 0.28
+	const WHITE := Color(1.0, 0.99, 0.92)
+	const SILVER := Color(0.86, 0.96, 1.0)
+	const GOLD := Color(1.0, 0.72, 0.22)
+	static var _material : CanvasItemMaterial
+	var direction : Vector2 = Vector2.UP
+	var tangent : Vector2 = Vector2.RIGHT
+	var intensity : float = 1.0
+	var _age : float = 0.0
+	var _shards : Array = [] # [dir, speed, len, width]
+
+	func _ready() -> void:
+		MirrorFx._active += 1
+		z_as_relative = false
+		z_index = 40 # 敵弾(37〜39)・炎(34〜35)より手前
+		if _material == null:
+			_material = CanvasItemMaterial.new()
+			_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = _material
+		for i in maxi(3, roundi(6.0 * sqrt(intensity))):
+			var d := direction.rotated(randf_range(-0.62, 0.62))
+			_shards.append([d, randf_range(135.0, 260.0), randf_range(9.0, 17.0), randf_range(2.2, 3.8)])
+
+	func _exit_tree() -> void:
+		MirrorFx._active -= 1
+
+	func _process(delta : float) -> void:
+		_age += delta
+		if _age >= LIFE:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := clampf(_age / LIFE, 0.0, 1.0)
+		var out := 1.0 - (1.0 - t) * (1.0 - t)
+		var fade := (1.0 - t) * sqrt(intensity)
+		# 1. 局所の白銀〜黄金フラッシュ
+		var flash := MirrorFx.glow_texture()
+		var flash_size := lerpf(78.0, 28.0, t) * lerpf(0.6, 1.0, intensity)
+		draw_texture_rect(flash, Rect2(-Vector2.ONE * flash_size * 0.5, Vector2.ONE * flash_size), false, Color(1.0, 0.97, 0.85, (1.0 - t * t) * intensity * 0.85))
+		# 2. 鏡面スリット(鏡の面 tangent に沿ってキランッと伸びる鋭い菱形閃光)
+		var slit_t := clampf(t / 0.72, 0.0, 1.0)
+		if slit_t < 1.0:
+			var sf := (1.0 - slit_t) * sqrt(intensity)
+			var slit_len := lerpf(18.0, 44.0, 1.0 - (1.0 - slit_t) * (1.0 - slit_t))
+			var slit_w := lerpf(4.8, 0.8, slit_t)
+			var p_a := tangent * slit_len
+			var p_b := direction * slit_w
+			draw_colored_polygon(PackedVector2Array([p_a, p_b, -p_a, -p_b]), Color(SILVER, 0.85 * sf))
+			draw_colored_polygon(PackedVector2Array([p_a * 0.72, p_b * 0.55, -p_a * 0.72, -p_b * 0.55]), Color(WHITE, sf))
+		# 3. 反射方向への二重V字シェブロン波紋(返った向きが一目で分かる記号)
+		var side := direction.orthogonal()
+		for k in 2:
+			var dt := clampf((t - k * 0.14) / (1.0 - k * 0.14), 0.0, 1.0)
+			if dt <= 0.0 or dt >= 1.0:
+				continue
+			var eo := 1.0 - (1.0 - dt) * (1.0 - dt)
+			var cf := (1.0 - dt) * sqrt(intensity) * (1.0 if k == 0 else 0.72)
+			var tip := direction * lerpf(8.0, 44.0 - k * 8.0, eo)
+			var span := lerpf(11.0, 26.0 - k * 4.0, eo)
+			var back := direction * lerpf(8.0, 14.0, eo)
+			var pts := PackedVector2Array([tip - back - side * span, tip, tip - back + side * span])
+			draw_polyline(pts, Color(GOLD, 0.8 * cf), 3.6 * (1.0 - dt) + 1.2)
+			draw_polyline(pts, Color(WHITE, cf), 1.6 * (1.0 - dt) + 0.6)
+		# 4. 鏡片(菱形スパークが反射方向へ弾け飛ぶ)
+		for s in _shards:
+			var d : Vector2 = s[0]
+			var sd := d.orthogonal()
+			var c := d * float(s[1]) * t * 0.44
+			var hl := float(s[2]) * 0.5 * (1.0 - t * 0.4)
+			var hw := float(s[3]) * 0.5 * (1.0 - t * 0.6)
+			draw_colored_polygon(PackedVector2Array([c + d * hl, c + sd * hw, c - d * hl, c - sd * hw]), Color(GOLD, 0.7 * fade))
+			draw_colored_polygon(PackedVector2Array([c + d * hl * 0.65, c + sd * hw * 0.55, c - d * hl * 0.65, c - sd * hw * 0.55]), Color(WHITE, fade))
+
+## 自機ショットが炎の跡(門)を通過して貫通火炎弾に化けた瞬間の専用エフェクト:
+## 通過点の横長ゲートリング + 進行方向への縦長着火スピア閃光 + 二重炎シェブロン
+class PierceGateFx extends Node2D:
+	const LIFE : float = 0.24
+	const CORE := Color(1.0, 0.98, 0.85)
+	const FIRE := Color(1.0, 0.48, 0.1)
+	const CRIMSON := Color(1.0, 0.16, 0.05)
+	static var _material : CanvasItemMaterial
+	var direction : Vector2 = Vector2.UP
+	var intensity : float = 1.0
+	var _age : float = 0.0
+
+	func _ready() -> void:
+		MirrorFx._pierce_fx_active += 1
+		z_as_relative = false
+		z_index = 40 # 炎(34〜35)より手前
+		if _material == null:
+			_material = CanvasItemMaterial.new()
+			_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = _material
+
+	func _exit_tree() -> void:
+		MirrorFx._pierce_fx_active -= 1
+
+	func _process(delta : float) -> void:
+		_age += delta
+		if _age >= LIFE:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := clampf(_age / LIFE, 0.0, 1.0)
+		var out := 1.0 - (1.0 - t) * (1.0 - t)
+		var fade := (1.0 - t) * sqrt(intensity)
+		var rot := direction.angle() + PI * 0.5
+		# 1. 通過点の横長「炎の門(ゲート)」楕円リング(弾の進路に垂直に開く)
+		draw_set_transform(Vector2.ZERO, rot, Vector2(1.0, 0.38))
+		var rx := lerpf(6.0, 24.0, out)
+		draw_arc(Vector2.ZERO, rx, 0.0, TAU, 24, Color(CRIMSON, 0.8 * fade), 3.6 * (1.0 - t) + 1.0)
+		draw_arc(Vector2.ZERO, rx * 0.82, 0.0, TAU, 24, Color(CORE, 0.95 * fade), 1.6)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# 2. 進行方向へ突き抜ける鋭い着火スピア閃光
+		var side := direction.orthogonal()
+		var spear_fwd := direction * lerpf(14.0, 38.0, out)
+		var spear_back := -direction * lerpf(8.0, 14.0, out)
+		var spear_w := side * lerpf(5.0, 1.2, t)
+		draw_colored_polygon(PackedVector2Array([spear_fwd, spear_w, spear_back, -spear_w]), Color(FIRE, 0.85 * fade))
+		draw_colored_polygon(PackedVector2Array([spear_fwd * 0.85, spear_w * 0.45, spear_back * 0.6, -spear_w * 0.45]), Color(CORE, fade))
+		# 3. 進行方向のアローシェブロン(「貫通弾に進化した」上向き記号)
+		var tip := direction * lerpf(10.0, 34.0, out)
+		var wing := side * lerpf(7.0, 14.0, out)
+		var pts := PackedVector2Array([tip - direction * 9.0 - wing, tip, tip - direction * 9.0 + wing])
+		draw_polyline(pts, Color(FIRE, 0.85 * fade), 2.8)
+		draw_polyline(pts, Color(CORE, fade), 1.2)
+
+## 描画だけの、短い火花(黒い弾の鍔迫り合いなど用)
 class Spark extends Node2D:
 	const LIFE : float = 0.3
 	const CORE := Color(1.0, 0.97, 0.8)
@@ -179,7 +350,7 @@ class Spark extends Node2D:
 	func _ready() -> void:
 		MirrorFx._active += 1
 		z_as_relative = false
-		z_index = 7 # 敵弾(5)より手前
+		z_index = 40 # 敵弾(37〜39)・炎(34〜35)より手前
 		if _material == null:
 			_material = CanvasItemMaterial.new()
 			_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -218,14 +389,17 @@ class Spark extends Node2D:
 			draw_line(from, to, Color(CORE, fade), 2.0)
 			draw_line(from, to, Color(GLOW, 0.6 * fade), 4.0)
 
-## 飛んでいる弾から出続ける、火の粉のパーティクル。弾の子にして使う
+## 飛んでいる弾から出続ける、火の粉のパーティクル。弾の子にして使う(同時数が多いときは軽量化のため null を返す)
 static func make_embers(big : bool = false) -> CPUParticles2D:
-	var p := CPUParticles2D.new()
-	p.z_index = 5
+	if _ember_nodes_active >= MAX_EMBER_NODES:
+		return null
+	var p := TrackedEmbers.new()
+	p.z_as_relative = false
+	p.z_index = 36
 	var k := light_scale() # 光の出どころが多いほど、火の粉を減らす
-	p.amount = maxi(3, roundi((18 if big else 12) * k))
+	p.amount = maxi(3, roundi((16 if big else 10) * k))
 	p.emitting = k > 0.03
-	p.lifetime = 0.38
+	p.lifetime = 0.36
 	p.local_coords = false # 弾が進んでも、火の粉は通った所に残る
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
 	p.emission_sphere_radius = 4.0
@@ -245,6 +419,12 @@ static func make_embers(big : bool = false) -> CPUParticles2D:
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	p.material = mat
 	return p
+
+class TrackedEmbers extends CPUParticles2D:
+	func _enter_tree() -> void:
+		MirrorFx._ember_nodes_active += 1
+	func _exit_tree() -> void:
+		MirrorFx._ember_nodes_active -= 1
 
 static var _glow_texture : GradientTexture2D
 
@@ -309,21 +489,22 @@ static func heat_up(bullet : Node2D) -> void:
 	tw.tween_property(glow, "scale", Vector2.ONE * 34.0 / 64.0, HEAT_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(glow, "modulate", Color(1.0, 0.6, 0.2, 0.0), HEAT_TIME)
 	tw.chain().tween_callback(glow.queue_free)
-	# 加熱の火の粉: 四方へ散って、途中から尾になる(出し続けるのは加熱のあいだだけ)
+	# 加熱の火の粉: 同時数に余裕があるときだけ四方へ散らす(BASTION の散弾連射で重くならないように)
 	var sparks := make_embers(true)
-	sparks.amount = maxi(4, roundi(26.0 * k))
-	sparks.lifetime = 0.5
-	sparks.initial_velocity_min = 60.0
-	sparks.initial_velocity_max = 150.0
-	sparks.scale_amount_min = 0.06
-	sparks.scale_amount_max = 0.14
-	bullet.add_child(sparks)
-	# 火の粉自身の Tween にする: 弾が先に消えたら、Tween も一緒に止まる(SceneTreeTimer + ラムダだと、消えた火の粉を参照してエラーになる)
-	var life := sparks.create_tween()
-	life.tween_interval(HEAT_TIME)
-	life.tween_callback(sparks.set_emitting.bind(false))
-	life.tween_interval(sparks.lifetime + 0.1)
-	life.tween_callback(sparks.queue_free)
+	if sparks != null:
+		sparks.amount = maxi(4, roundi(22.0 * k))
+		sparks.lifetime = 0.45
+		sparks.initial_velocity_min = 60.0
+		sparks.initial_velocity_max = 150.0
+		sparks.scale_amount_min = 0.06
+		sparks.scale_amount_max = 0.14
+		bullet.add_child(sparks)
+		# 火の粉自身の Tween にする: 弾が先に消えたら、Tween も一緒に止まる
+		var life := sparks.create_tween()
+		life.tween_interval(HEAT_TIME)
+		life.tween_callback(sparks.set_emitting.bind(false))
+		life.tween_interval(sparks.lifetime + 0.1)
+		life.tween_callback(sparks.queue_free)
 	# 弾そのものも、白熱から火の色へ冷える
 	var heat := Color(1.7, 0.95, 0.45).lerp(Color(2.6, 2.0, 1.2), k) # 多いときは、白熱の度合いも弱める
 	bullet.modulate = heat

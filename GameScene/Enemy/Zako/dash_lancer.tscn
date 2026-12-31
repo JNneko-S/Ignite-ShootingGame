@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/prp_1.png" id="tex"]
+[ext_resource type="Script" path="res://Component/Enemy/lancer_mover.gd" id="mover"]
+[ext_resource type="Script" uid="uid://dp85fp6w51s3i" path="res://Component/Motion/motion_tilt.gd" id="motion_tilt"]
+[ext_resource type="Script" path="res://Component/Motion/after_image.gd" id="after_image"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/Waves/ace_lancer_trail.tres" id="shot"]
+
+[sub_resource type="RectangleShape2D" id="hurt_shape"]
+size = Vector2(30, 26)
+
+[node name="DashLancer" instance=ExtResource("base")]
+scale = Vector2(1.7, 1.7)
+pattern = null
+
+[node name="Sprite2D" parent="." index="0"]
+texture_filter = 1
+texture = ExtResource("tex")
+hframes = 1
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+position = Vector2(0, 0)
+shape = SubResource("hurt_shape")
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 200
+hp = 200
+
+[node name="EnemyShooterComponent" parent="." index="4"]
+patterns = Array[ExtResource("shot_script")]([])
+
+[node name="MotionTilt" type="Node" parent="." index="9"]
+script = ExtResource("motion_tilt")
+face_mode = 2
+turn_sharpness = 16.0
+
+[node name="AfterImage" type="Node" parent="." index="10"]
+script = ExtResource("after_image")
+
+[node name="Mover" type="Node" parent="." index="11"]
+script = ExtResource("mover")
+trail_pattern = ExtResource("shot")
+stay_time = 5.0

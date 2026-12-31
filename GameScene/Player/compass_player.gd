@@ -205,6 +205,10 @@ func add_option() -> bool:
 	option.damage_scale = 1.0
 	return true
 
+## ショットの段階は使わない
+func uses_shot_stage() -> bool:
+	return false
+
 # ---------------------------------------------------------------- 衝撃波
 
 ## 低速移動のあいだに溜めて、低速をやめた瞬間に撃つ

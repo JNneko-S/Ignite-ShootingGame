@@ -17,6 +17,10 @@ uniform float tongues = 14.0;
 uniform float speed = 1.0;
 // 1 なら、内側も焔で満たす(通った跡に残るフレア)
 uniform float fill = 0.0;
+// 鏡の面(自機が進んだ向き)と強さ(0 = 普通の円、1 = 鏡面ラインを描く)、反射時の閃き(0〜1)
+uniform vec2 mirror_axis = vec2(1.0, 0.0);
+uniform float mirror_strength = 0.0;
+uniform float mirror_flash = 0.0;
 uniform float seed = 0.0;
 // ドットの大きさ(px)と、コマ送りの速さ(コマ/秒)
 uniform float pixel = 2.0;
@@ -95,5 +99,21 @@ void fragment() {
 	else if (heat > 0.36) { col = mid; alpha = 0.95; }
 	else if (heat > 0.2) { col = dark; alpha = 0.8; }
 	else if (heat > 0.1) { col = mid; alpha = 0.16; } // 内側の、うすい熱
+	// 鏡面の記号: 跡の向き(mirror_axis)に沿った白銀〜黄金の鏡面ラインと、走る光沢
+	if (mirror_strength > 0.01) {
+		vec2 ax = normalize(mirror_axis);
+		vec2 nm = vec2(-ax.y, ax.x);
+		float along = dot(p, ax);
+		float perp = abs(dot(p, nm));
+		float span = 1.0 - smoothstep(radius * 1.05, radius * 1.55, abs(along));
+		// 鏡の芯(白銀の細い線) + 表面を走るきらめき
+		float slit = (1.0 - smoothstep(1.0, 2.5 + mirror_flash * 1.6, perp)) * span * mirror_strength;
+		float sheen = pow(0.5 + 0.5 * sin(along * 0.16 - t * 9.0 + seed * 3.0), 4.0);
+		float bevel = (1.0 - smoothstep(2.6, 5.2, perp)) * span * mirror_strength * (0.28 + 0.45 * sheen + 0.6 * mirror_flash);
+		vec3 mirror_col = mix(vec3(1.0, 0.96, 0.82), vec3(0.92, 0.98, 1.0), 0.38 + 0.45 * sheen + 0.3 * mirror_flash);
+		float m_mix = clamp(slit * (0.9 + 0.4 * mirror_flash) + bevel * 0.55, 0.0, 1.0);
+		col = mix(col, mirror_col * (1.1 + 0.45 * mirror_flash), m_mix);
+		alpha = max(alpha, clamp(slit * 0.98 + bevel * 0.7, 0.0, 1.0));
+	}
 	COLOR = vec4(col, alpha) * tint;
 }

@@ -30,7 +30,7 @@ func _physics_process(delta : float) -> void:
 		p.start_invincibility(1.0)
 	if _t > 40.0:
 		var cfg := ConfigFile.new()
-		cfg.load("user://practice_test.cfg")
+		SaveCrypto.load_config(cfg, "user://practice_test.cfg")
 		var keys : PackedStringArray = cfg.get_section_keys("unlocked") if cfg.has_section("unlocked") else PackedStringArray()
 		print("UNLOCKED %d" % keys.size())
 		for k in keys:

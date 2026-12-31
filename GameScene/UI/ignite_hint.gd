@@ -68,7 +68,9 @@ func _process(delta : float) -> void:
 	_label.visible = show
 	if not show:
 		return
-	_label.text = ("B" if _use_pad else "E") + "  IGNITE!"
+	var key := "B" if _use_pad else GameSettings.key_name("UI_Ignite")
+	var action_name := "SONAR!" if player is CompassPlayer else "IGNITE!"
+	_label.text = "%s  %s" % [key, action_name]
 	var at := player.get_global_transform_with_canvas().origin + label_offset
 	_label.position = at - _label.size * 0.5
 	# 目に入るように、小さく弾むように点滅する

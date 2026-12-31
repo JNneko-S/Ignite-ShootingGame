@@ -78,8 +78,9 @@ python -m SCons platform=windows target=template_debug -j8
 ## 残っている確認・不具合
 
 - Bastion のナーフ(単押しイグナイトと長押し Lv1〜4 を PHOENIX の約1.4倍に)は、遊んでの確認がまだ。
-- 未修正のエラー: `Component/Practice/practice_catalog.gd:180`(配列の代入)、
-  `Component/Boss/missile_laser.gd` まわりの `CollisionShape2D` が見つからない。
+- 直したエラー(fa76a26 に入っている。2026-12-23 に、古い版では出て今の版では出ないことを確認):
+  - `practice_catalog.gd:180`(配列の代入): 原因は `blood_swan.tscn` の、子の砲口の `phases` の型の間違い。
+  - `missile_laser.gd` まわりの `CollisionShape2D`: 当たり判定の形に名前がなく、`Hitbox` が見つけられなかった。
 - `Resources` の一部の `.tres` はエディタの保存し直しでコメントが消えた状態でコミットされている。
   必要なら `git show ad3023f:パス` で前の版を見られる。
 - `circle_count.gd` は練習用(消してよい)。

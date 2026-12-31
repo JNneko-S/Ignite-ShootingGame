@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e2"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.5
+shot_count = 4
+interval = 0.18
+pause = 1.15
+aim_at_player = false
+bullet_count = 24
+spread_angle = 360.0
+rotate_per_shot = 6.5
+bullet_speed = 68.0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.5
+shot_count = 4
+interval = 0.18
+pause = 1.35
+aim_at_player = false
+bullet_count = 18
+spread_angle = 360.0
+rotate_per_shot = 6.5
+bullet_speed = 62.0
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.5
+another_made = true
+shot_count = 4
+interval = 0.18
+pause = 0.8
+aim_at_player = false
+bullet_count = 34
+spread_angle = 360.0
+rotate_per_shot = 6.5
+bullet_speed = 82.0
+
+[resource]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+normal_version = SubResource("p1")
+easy_version = SubResource("p2")
+another_version = SubResource("p3")
+skip_auto_tuning = true
+start_delay = 0.5
+shot_count = 4
+interval = 0.18
+pause = 0.95
+aim_at_player = false
+bullet_count = 28
+spread_angle = 360.0
+rotate_per_shot = 6.5
+bullet_speed = 74.0

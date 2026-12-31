@@ -554,3 +554,6 @@ if __name__ == "__main__":
         hard_counts = build_hard(st) if st.get("hard_dst") else None
         hard = link(st)
         print("%s: %s 倒してはいけない敵 %d / HARD の追加 %d / HARD の版 %s" % (st["dst"], counts, forbidden, hard, hard_counts))
+    # 3・4面: 隊列の組み直し(stage_waves.py)と、イグナイトの場面(ignite_scenes.py)を、作った版の上に載せる
+    import stage_waves
+    stage_waves.main(only_revised=True)

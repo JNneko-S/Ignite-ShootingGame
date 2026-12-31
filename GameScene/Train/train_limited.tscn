@@ -100,6 +100,22 @@
 [ext_resource type="PackedScene" uid="uid://c1584mkb2bset" path="res://GameScene/Train/train_express_support.tscn" id="x45"]
 [ext_resource type="PackedScene" path="res://GameScene/Train/train_rapid_support_p3.tscn" id="x46"]
 [ext_resource type="PackedScene" uid="uid://ch4o2t76v6mgm" path="res://GameScene/Train/train_express_support_p3.tscn" id="x47"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr1_w2_l.tres" id="tt_tr1_w2_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr1_w2_r.tres" id="tt_tr1_w2_r"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr1_w1_l.tres" id="tt_tr1_w1_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr1_w1_r.tres" id="tt_tr1_w1_r"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr1_w0_main.tres" id="tt_tr1_w0_main"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr2_w2_l.tres" id="tt_tr2_w2_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr2_w2_r.tres" id="tt_tr2_w2_r"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr2_w1_mid.tres" id="tt_tr2_w1_mid"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr2_w0_main.tres" id="tt_tr2_w0_main"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr3_w2_l.tres" id="tt_tr3_w2_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr3_w2_r.tres" id="tt_tr3_w2_r"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr3_w2_sub_l.tres" id="tt_tr3_w2_sub_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr3_w2_sub_r.tres" id="tt_tr3_w2_sub_r"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr3_w1_l.tres" id="tt_tr3_w1_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr3_w1_r.tres" id="tt_tr3_w1_r"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr3_w0_main.tres" id="tt_tr3_w0_main"]
 
 [sub_resource type="Animation" id="fire_main2"]
 resource_name = "Fire"
@@ -303,7 +319,7 @@ radius = 17.0
 
 [sub_resource type="Resource" id="sp_m_top_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x10"), ExtResource("x11"), ExtResource("ex_ex_e_worm"), ExtResource("ex_ex_n_worm_twin"), ExtResource("ex_ex_h_sandworm")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w0_main")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_main_p0")])
 loop2_replace = true
@@ -311,7 +327,7 @@ loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr1_
 
 [sub_resource type="Resource" id="sp_m_top_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x12"), ExtResource("x11"), ExtResource("ex_ex_e_worm"), ExtResource("ex_ex_n_worm_twin"), ExtResource("ex_ex_h_sandworm")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w0_main")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_main_p1")])
 loop2_replace = true
@@ -319,7 +335,7 @@ loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr2_
 
 [sub_resource type="Resource" id="sp_m_top_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x13"), ExtResource("x11"), ExtResource("ex_ex_e_worm"), ExtResource("ex_ex_n_worm_twin"), ExtResource("ex_ex_h_sandworm")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w0_main")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_main_p2")])
 loop2_replace = true
@@ -327,7 +343,7 @@ loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr3_
 
 [sub_resource type="Resource" id="sp_m_mid_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x14")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w1_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_mid_rails")])
 loop2_replace = true
@@ -335,7 +351,7 @@ loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr_m
 
 [sub_resource type="Resource" id="sp_m_mid_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x14")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w1_mid")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_mid_rails")])
 loop2_replace = true
@@ -343,7 +359,7 @@ loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr_m
 
 [sub_resource type="Resource" id="sp_m_mid_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x14"), ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w1_l"), ExtResource("tt_tr3_w1_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_mid_rails_combo")])
 loop2_replace = true
@@ -351,289 +367,289 @@ loop2_sequence = Array[ExtResource("shot_pattern_script")]([ExtResource("l2_tr_m
 
 [sub_resource type="Resource" id="sp_w3_l_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w1_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curve")])
 
 [sub_resource type="Resource" id="sp_w3_l_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x16")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curve_fast")])
 
 [sub_resource type="Resource" id="sp_w3_l_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w1_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_combo")])
 
 [sub_resource type="Resource" id="sp_w3_r_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w1_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curve")])
 
 [sub_resource type="Resource" id="sp_w3_r_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x16")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curve_fast")])
 
 [sub_resource type="Resource" id="sp_w3_r_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w1_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_combo")])
 
 [sub_resource type="Resource" id="sp_w3_c1_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x18")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w0_main")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit")])
 
 [sub_resource type="Resource" id="sp_w3_c1_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x19")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w1_mid")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit_double")])
 
 [sub_resource type="Resource" id="sp_w3_c1_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x19"), ExtResource("x20")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w2_sub_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit_combo")])
 
 [sub_resource type="Resource" id="sp_w3_c2_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x18")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit")])
 
 [sub_resource type="Resource" id="sp_w3_c2_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x19")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w1_mid")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit_double")])
 
 [sub_resource type="Resource" id="sp_w3_c2_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x19")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w2_sub_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit_combo")])
 
 [sub_resource type="Resource" id="sp_w2_a_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x19")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain")])
 
 [sub_resource type="Resource" id="sp_w2_a_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain_dense")])
 
 [sub_resource type="Resource" id="sp_w2_a_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x19")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain_combo")])
 
 [sub_resource type="Resource" id="sp_w2_b_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain")])
 
 [sub_resource type="Resource" id="sp_w2_b_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x16")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain_dense")])
 
 [sub_resource type="Resource" id="sp_w2_b_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_sky_rain_combo")])
 
 [sub_resource type="Resource" id="sp_w2_c_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w1_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
 
 [sub_resource type="Resource" id="sp_w2_c_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x16")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
 
 [sub_resource type="Resource" id="sp_w2_c_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w2_sub_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_burst_combo")])
 
 [sub_resource type="Resource" id="sp_w2_d_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x19")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w1_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
 
 [sub_resource type="Resource" id="sp_w2_d_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
 
 [sub_resource type="Resource" id="sp_w2_d_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x19")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w2_sub_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_burst_combo")])
 
 [sub_resource type="Resource" id="sp_w1_l_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w1_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curtain")])
 
 [sub_resource type="Resource" id="sp_w1_l_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curtain")])
 
 [sub_resource type="Resource" id="sp_w1_l_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w1_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_curtain_combo")])
 
 [sub_resource type="Resource" id="sp_w1_r_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w1_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curtain")])
 
 [sub_resource type="Resource" id="sp_w1_r_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_curtain")])
 
 [sub_resource type="Resource" id="sp_w1_r_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w1_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_curtain_combo")])
 
 [sub_resource type="Resource" id="sp_w1_p1_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line")])
 
 [sub_resource type="Resource" id="sp_w1_p1_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
 
 [sub_resource type="Resource" id="sp_w1_p1_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x18")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w2_sub_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line_orbit_combo")])
 
 [sub_resource type="Resource" id="sp_w1_p2_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x19")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w0_main")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit")])
 
 [sub_resource type="Resource" id="sp_w1_p2_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x21")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w1_mid")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit_double")])
 
 [sub_resource type="Resource" id="sp_w1_p2_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x12"), ExtResource("x21")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w0_main")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_orbit_combo")])
 
 [sub_resource type="Resource" id="sp_w1_p3_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line")])
 
 [sub_resource type="Resource" id="sp_w1_p3_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
 
 [sub_resource type="Resource" id="sp_w1_p3_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x18")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w2_sub_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line_orbit_combo")])
 
 [sub_resource type="Resource" id="sp_w0_a_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_rain")])
 
 [sub_resource type="Resource" id="sp_w0_a_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x18")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_rain")])
 
 [sub_resource type="Resource" id="sp_w0_a_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_deny_combo")])
 
 [sub_resource type="Resource" id="sp_w0_b_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line")])
 
 [sub_resource type="Resource" id="sp_w0_b_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x18")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
 
 [sub_resource type="Resource" id="sp_w0_b_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x17")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w2_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_burst_combo")])
 
 [sub_resource type="Resource" id="sp_w0_c_0"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x22")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr1_w0_main")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_line")])
 
 [sub_resource type="Resource" id="sp_w0_c_1"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x22")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr2_w1_mid")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_fan")])
 
 [sub_resource type="Resource" id="sp_w0_c_2"]
 script = ExtResource("x8")
-patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("x22"), ExtResource("x15")])
+patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("tt_tr3_w2_sub_l"), ExtResource("tt_tr3_w2_sub_r")])
 another_replace = true
 another_patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("a2r_aim_burst_combo")])
 
@@ -730,7 +746,7 @@ finale = 2
 score_value = 50000
 
 [node name="VisualRoot" type="Node2D" parent="." index="9" unique_id=1760000002]
-z_index = 1
+z_index = -2
 scale = Vector2(1.9303, 1.9303)
 
 [node name="Chassis" type="Sprite2D" parent="VisualRoot" index="0" unique_id=1760000003]
@@ -1571,12 +1587,14 @@ span = 2
 
 [node name="TrainBossMover" type="Node" parent="." index="32" unique_id=1760000177]
 script = ExtResource("x37")
+fight_from_rear = true
 fire_while_moving = false
 fire_cue_time = 0.4
 low_fire_limit = 0.75
 move_speed = 170.0
 hold_min = 4.5
 hold_max = 6.0
+stay_until_cleared = true
 snap_to_next = true
 snap_delay = 0.4
 snap_time = 0.6

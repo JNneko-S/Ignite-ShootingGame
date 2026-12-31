@@ -48,6 +48,9 @@ signal score_changed(score : int)
 @export var burn_max_radius : Array[float] = [50.0, 75.0, 100.0, 125.0, 0.0]
 ## 縮んだあとの半径(px)。0 なら最大半径の半分
 @export var burn_final_radius : Array[float] = [0.0, 0.0, 0.0, 0.0, 150.0]
+## ゆっくり動いている(止まっている)あいだの半径(px)。速く動くと、上の「縮んだあとの半径」に戻る。
+## 速い = 跡(鏡)が長くて円は小さい / ゆっくり = 円が大きくて跡は短い。0 なら広がらない
+@export var burn_slow_radius : Array[float] = [64.0, 84.0, 104.0, 124.0, 124.0]
 ## 効果の時間(秒)
 @export var ignite_durations : Array[float] = [1.3, 2.6, 3.9, 5.2, 6.5]
 ## 連鎖が使える、消費したレベルの数
@@ -131,6 +134,8 @@ var _respawning : bool = false
 var score : int = 0
 ## 今の発動で消費したレベルの数(発動中でなければ 0)。スコアの倍率に使う
 var ignite_level_in_use : int = 0
+## 直近のイグナイト発動で消費したレベル数（終了後も保持し、反射弾の遅延カウンター命中時の返還に使う）
+var last_ignite_used_levels : int = 0
 ## 発動した回数(単押しも長押しも数える)。ステージクリアのボーナスに使う
 var ignite_activation_count : int = 0
 ## イグナイトの払い戻し: 発動中に焼いた弾・倒した敵の数に応じて、ゲージが少し戻る(うまく使うほど、損が小さい)。
@@ -263,8 +268,16 @@ func _swap_player_ship() -> void:
 	fresh.owner = self
 	player = fresh
 
+const _WebBuild := preload("res://Component/Settings/web_build.gd")
 ## C++ の弾の入れ物(BulletServer を持つ)
 var _bullet_host : BulletServerHost
+
+## 難易度ごと(EASY / NORMAL / HARD)の Lv0 リカバリ追い風倍率(ANOTHER は常に 1.0)
+@export var lv0_recovery_scales : Array[float] = [1.55, 1.4, 1.25]
+## イグナイトで弾を焼く・返して Lv0 で終わったときの種火保証(Lv1 しきい値に対する割合。ANOTHER は 0.0)
+@export var lv0_ember_floor_ratios : Array[float] = [0.4, 0.35, 0.15]
+
+var _ignite_engaged : bool = false
 
 func _ready() -> void:
 	if player == null:
@@ -275,7 +288,8 @@ func _ready() -> void:
 		score_system = get_tree().get_first_node_in_group("score_system") as ScoreSystem
 	if score_system:
 		score_system.score_changed.connect(_on_score_changed)
-	add_child.call_deferred(PlayTelemetry.new()) # 遊んだ記録(研究用。user://telemetry に書く)
+	if not _WebBuild.is_web():
+		add_child.call_deferred(PlayTelemetry.new()) # 遊んだ記録(研究用。user://telemetry に書く)
 
 	_show_loop_mark()
 	# 二周目の一面など、霧を抜けずに始まるステージでも、前の周の自機と点数を引き継ぐ
@@ -284,6 +298,7 @@ func _ready() -> void:
 
 	ignite.graze_per_level = _by_difficulty(graze_per_levels)
 	ignite.density_bonus = density_bonus
+	ignite.lv0_recovery_scale = 1.0 if HazardRank.active else float(_by_difficulty(lv0_recovery_scales))
 	ignite.level_changed.connect(_on_level_changed)
 	ignite.configure(_by_difficulty(start_levels), _by_difficulty(miss_penalties))
 
@@ -310,8 +325,8 @@ func _ready() -> void:
 		_bullet_host = BulletServerHost.new()
 		add_child(_bullet_host)
 		player.connect_bullet_server(_bullet_host.server)
-		if score_system:
-			_bullet_host.server.grazed.connect(func(at : Vector2, _density : int) -> void: score_system.add_points(score_system.graze_points, at))
+		if score_system and _bullet_host.server:
+			_bullet_host.server.connect(&"grazed", func(at : Vector2, _density : int) -> void: score_system.add_points(score_system.graze_points, at))
 
 	player.graze_radius_scale = _by_difficulty(graze_radius_scales)
 	player.graze_hit.connect(_on_player_graze_hit)
@@ -354,7 +369,10 @@ func _ready() -> void:
 	if player.ignite_aura:
 		player.ignite_aura.burned.connect(_on_bullet_burned)
 		player.ignite_aura.reflected.connect(func(_at : Vector2) -> void:
+			if score_system:
+				score_system.on_mirror_reflected()
 			if player.is_igniting:
+				_ignite_engaged = true
 				refund_ignite(refund_per_reflect)) # 鏡で返すと、ゲージが少し戻る(戻る総量は、払い戻しの上限まで)
 	if lives_label:
 		lives_label.bind(player)
@@ -595,6 +613,7 @@ func _on_ignite_requested(full : bool) -> void:
 	var used := ignite.consume_levels(ignite.level if full else 1)
 	if used <= 0:
 		return
+	last_ignite_used_levels = used
 	var spent := maxf(before - ignite.value, 0.0)
 	_refund_left = spent * refund_max_ratio
 	_total_left = spent * refund_total_ratio
@@ -639,6 +658,7 @@ func _on_counter_requested() -> void:
 		return
 	if player.is_igniting:
 		return
+	last_ignite_used_levels = 0
 	_max_levels = 0
 	_start_ignite_effect(1)
 
@@ -683,16 +703,19 @@ func _start_ignite_effect(levels : int) -> void:
 		player.call("start_sonar", levels, duration, _max_levels > 0)
 		return
 	if player.ignite_aura:
-		player.ignite_aura.apply_level(levels, max_radius, final_radius, duration)
+		player.ignite_aura.apply_level(levels, max_radius, final_radius, duration, _at_level(burn_slow_radius, range_level - 1))
 	if _screen_effect:
 		_screen_effect.start(player.global_position, max_radius, duration)
 
 ## 効果の開始・終了。終了(時間切れ、または死亡)で、焼却範囲とフレアを止める
 func _on_ignite_toggled(on : bool) -> void:
 	if on:
+		_ignite_engaged = false
 		RunConfig.stage_ignite_used = true # このステージは、ショットだけのクリアにならない
 		Achievements.on_ignite_started()
 		return
+	var was_engaged := _ignite_engaged
+	_ignite_engaged = false
 	_ignite_time_left = 0.0
 	_extend_left = 0.0
 	ignite_level_in_use = 0
@@ -709,6 +732,8 @@ func _on_ignite_toggled(on : bool) -> void:
 		_screen_effect.stop()
 	if player._is_alive:
 		player.start_invincibility(post_ignite_invincible_time) # 終わった直後に、弾に当たらないように
+		if was_engaged and ignite.level == IgniteGauge.MIN_LEVEL and not HazardRank.active:
+			ignite.ensure_ember_floor(float(_by_difficulty(lv0_ember_floor_ratios))) # 積極イグナイト後の種火保証
 	if debug_ignite:
 		print("[Ignite] 終了")
 
@@ -770,6 +795,7 @@ func _on_bullet_burned(bullet_position : Vector2) -> void:
 	if score_system:
 		score_system.spawn_burn_item(bullet_position, ignite_level_in_use)
 	if player.is_igniting:
+		_ignite_engaged = true
 		refund_ignite(refund_per_burn) # 焼くと、ゲージが少し戻る
 	if player.is_igniting and _extend_left > 0.0 and player.burn_extends_ignite:
 		var add := minf(burn_extend_time, _extend_left)

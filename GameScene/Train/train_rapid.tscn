@@ -42,6 +42,12 @@
 [ext_resource type="AudioStream" uid="uid://c0jwn2g6obdpx" path="res://Assets/Sounds/Train/AS_733824_列車のエアホーン：貨物：シングルブ....mp3" id="x23"]
 [ext_resource type="AudioStream" uid="uid://cpoi6l10ga3ml" path="res://Assets/Sounds/Train/AS_1196077_貨物列車の橋梁通過音.mp3" id="x24"]
 [ext_resource type="Script" uid="uid://d30xtl0mj8vh6" path="res://Component/Rail/train_rewards.gd" id="x25"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr1_w2_l.tres" id="tt_tr1_w2_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr1_w2_r.tres" id="tt_tr1_w2_r"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr1_w1_l.tres" id="tt_tr1_w1_l"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr1_w1_r.tres" id="tt_tr1_w1_r"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr1_w0_main.tres" id="tt_tr1_w0_main"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tr2_w1_mid.tres" id="tt_tr2_w1_mid"]
 
 [sub_resource type="Animation" id="fire_main2"]
 resource_name = "Fire"
@@ -183,7 +189,7 @@ duration = 2.6
 score_value = 20000
 
 [node name="VisualRoot" type="Node2D" parent="." index="9" unique_id=1760000002]
-z_index = 1
+z_index = -2
 scale = Vector2(1.9303, 1.9303)
 
 [node name="Chassis" type="Sprite2D" parent="VisualRoot" index="0" unique_id=1760000003]
@@ -604,7 +610,7 @@ wait_time = 0.2
 one_shot = true
 
 [node name="Gun_m_top" parent="." index="10" unique_id=1760000015 instance=ExtResource("x1")]
-patterns = Array[ExtResource("x7")]([ExtResource("x14"), ExtResource("x20")])
+patterns = Array[ExtResource("x7")]([ExtResource("tt_tr1_w0_main")])
 another_replace = true
 another_patterns = Array[ExtResource("x7")]([ExtResource("an_a2_ignite_wall"), ExtResource("an_a2_ignite_core")])
 another_sequence = Array[ExtResource("x7")]([ExtResource("an_a2_gate_wall"), ExtResource("an_a2_converge_dash"), ExtResource("an_a2_split_aim"), ExtResource("an_a2_shotgun_accel")])
@@ -612,47 +618,47 @@ loop2_replace = true
 loop2_sequence = Array[ExtResource("x7")]([ExtResource("l2_tm_fan_e"), ExtResource("l2_tm_fan_n"), ExtResource("l2_tm_fan_h")])
 
 [node name="Gun_m_mid" parent="." index="11" unique_id=1760000024 instance=ExtResource("x1")]
-patterns = Array[ExtResource("x7")]([ExtResource("x16"), ExtResource("x19")])
+patterns = Array[ExtResource("x7")]([ExtResource("tt_tr2_w1_mid")])
 another_replace = true
 another_patterns = Array[ExtResource("x7")]([ExtResource("an_a2_scissors")])
 loop2_replace = true
 loop2_sequence = Array[ExtResource("x7")]([ExtResource("l2_tm_aim_e"), ExtResource("l2_tm_aim_n"), ExtResource("l2_tm_aim_h")])
 
 [node name="Gun_w3_l" parent="." index="12" unique_id=1760000033 instance=ExtResource("x1")]
-patterns = Array[ExtResource("x7")]([ExtResource("x18")])
+patterns = Array[ExtResource("x7")]([ExtResource("tt_tr1_w1_l")])
 another_replace = true
 another_patterns = Array[ExtResource("x7")]([ExtResource("an_a2_snake")])
 
 [node name="Gun_w3_r" parent="." index="13" unique_id=1760000042 instance=ExtResource("x1")]
-patterns = Array[ExtResource("x7")]([ExtResource("x18")])
+patterns = Array[ExtResource("x7")]([ExtResource("tt_tr1_w1_r")])
 another_replace = true
 another_patterns = Array[ExtResource("x7")]([ExtResource("an_a2_snake")])
 
 [node name="Gun_w3_c1" parent="." index="14" unique_id=1760000051 instance=ExtResource("x1")]
-patterns = Array[ExtResource("x7")]([ExtResource("x19")])
+patterns = Array[ExtResource("x7")]([ExtResource("tt_tr2_w1_mid")])
 another_replace = true
 another_patterns = Array[ExtResource("x7")]([ExtResource("an_a2_bloom")])
 
 [node name="Gun_w3_c2" parent="." index="15" unique_id=1760000060 instance=ExtResource("x1")]
-patterns = Array[ExtResource("x7")]([ExtResource("x19")])
+patterns = Array[ExtResource("x7")]([ExtResource("tt_tr1_w0_main")])
 another_replace = true
 
 [node name="Gun_w2_a" parent="." index="16" unique_id=1760000069 instance=ExtResource("x1")]
-patterns = Array[ExtResource("x7")]([ExtResource("x20")])
+patterns = Array[ExtResource("x7")]([ExtResource("tt_tr1_w2_l")])
 another_replace = true
 another_patterns = Array[ExtResource("x7")]([ExtResource("an_a2_rise_rain")])
 
 [node name="Gun_w2_b" parent="." index="17" unique_id=1760000078 instance=ExtResource("x1")]
-patterns = Array[ExtResource("x7")]([ExtResource("x18")])
+patterns = Array[ExtResource("x7")]([ExtResource("tt_tr1_w2_r")])
 another_replace = true
 
 [node name="Gun_w2_c" parent="." index="18" unique_id=1760000087 instance=ExtResource("x1")]
-patterns = Array[ExtResource("x7")]([ExtResource("x18")])
+patterns = Array[ExtResource("x7")]([ExtResource("tt_tr1_w1_l")])
 another_replace = true
 another_patterns = Array[ExtResource("x7")]([ExtResource("an_a2_bloom")])
 
 [node name="Gun_w2_d" parent="." index="19" unique_id=1760000096 instance=ExtResource("x1")]
-patterns = Array[ExtResource("x7")]([ExtResource("x20")])
+patterns = Array[ExtResource("x7")]([ExtResource("tt_tr1_w1_r")])
 another_replace = true
 
 [node name="RailRider" type="Node" parent="." index="20" unique_id=1760000097]
@@ -661,9 +667,11 @@ span = 0
 
 [node name="TrainBossMover" type="Node" parent="." index="21" unique_id=1760000098]
 script = ExtResource("x22")
+fight_from_rear = true
 low_fire_limit = 0.75
 hold_min = 4.0
 hold_max = 6.0
+stay_until_cleared = true
 snap_to_next = true
 horn_sound = ExtResource("x23")
 rush_sound = ExtResource("x24")

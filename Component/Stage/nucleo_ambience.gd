@@ -13,6 +13,8 @@ class_name NucleoAmbience
 @export var heat_alpha : float = 0.16
 ## 機械が光る間隔(秒、ばらつきの範囲)
 @export var flash_interval : Vector2 = Vector2(2.5, 6.0)
+## 中枢炉心の鼓動サイクル秒数（ドクン…ドクン…の二拍鼓動）
+@export var heartbeat_period : float = 1.65
 
 const MAX_EMBERS : int = 260
 const EMBER_HOT := Color(1.0, 0.75, 0.3)
@@ -26,6 +28,14 @@ var _flash_in : float = 3.0
 var _flashes : Array[Dictionary] = [] # {p, life, max, size}
 var _time : float = 0.0
 var _intensity : float = 0.0
+var _heartbeat_boost : float = 0.0
+var _awakened : bool = false
+
+## 隔壁ブチ破り直後に呼ぶと、中枢炉心の鼓動が即座に覚醒して波紋が広がる！
+func trigger_heartbeat_awakening() -> void:
+	_awakened = true
+	_intensity = maxf(_intensity, 0.65)
+	_heartbeat_boost = 1.0
 
 func _ready() -> void:
 	z_as_relative = false
@@ -39,10 +49,12 @@ func _process(delta : float) -> void:
 	if _runner == null:
 		_runner = get_tree().get_first_node_in_group("stage_runner") as StageRunner
 	var stage_time := _runner.stage_time if _runner else 0.0
-	var target := 0.0
+	var target := 0.55 if _awakened else 0.0
 	if stage_time >= start_time:
-		target = lerpf(0.35, 1.0, clampf((stage_time - start_time) / maxf(peak_time - start_time, 1.0), 0.0, 1.0))
+		target = maxf(target, lerpf(0.35, 1.0, clampf((stage_time - start_time) / maxf(peak_time - start_time, 1.0), 0.0, 1.0)))
 	_intensity = move_toward(_intensity, target, delta * 0.5)
+	if _heartbeat_boost > 0.0:
+		_heartbeat_boost = maxf(_heartbeat_boost - delta * 0.45, 0.0)
 	var view := CameraView.visible_rect(self)
 	# 火の粉: 画面の下のほうから生まれて、ゆらぎながら上へ昇り、消える
 	if _intensity > 0.0:
@@ -81,8 +93,30 @@ func _draw() -> void:
 	if _intensity <= 0.0 and _embers.is_empty():
 		return
 	var view := CameraView.visible_rect(self)
-	# 炉の熱: 画面の下から上へ薄くなる赤い光が、ゆっくり脈打つ
-	var pulse := 0.7 + 0.3 * sin(_time * 1.7)
+	# 中枢炉心の二拍鼓動（ドクン…ドクン…）：背景最奥で紅蓮の脈動リング＆端脈光を描く（弾の視認性は維持！）
+	var beat_phase := fposmod(_time, maxf(heartbeat_period, 0.4)) / maxf(heartbeat_period, 0.4)
+	var beat1 := exp(-pow((beat_phase - 0.10) / 0.055, 2.0))
+	var beat2 := exp(-pow((beat_phase - 0.24) / 0.065, 2.0)) * 0.72
+	var beat := clampf(beat1 + beat2 + _heartbeat_boost * 0.65, 0.0, 1.35)
+
+	# 鼓動に合わせて広がる微細な幾何学炉心リング（背景奥に薄く刻印）
+	var ring_a := (0.04 + 0.11 * beat) * _intensity
+	if ring_a > 0.008:
+		var rc := Vector2(view.get_center().x, view.position.y + view.size.y * 0.36)
+		var base_r := view.size.x * 0.26
+		var expand_r := base_r + beat_phase * view.size.x * 0.52
+		draw_arc(rc, base_r + beat * 8.0, 0.0, TAU, 36, Color(1.0, 0.22, 0.14, ring_a * 0.85), 1.4, false)
+		var ripple_a := (1.0 - beat_phase) * 0.13 * _intensity
+		if ripple_a > 0.008:
+			draw_arc(rc, expand_r, 0.0, TAU, 36, Color(1.0, 0.34, 0.18, ripple_a), 2.0, false)
+		# 左右縁の紅蓮脈動ヴィネット（弾幕エリアの中央は濁さない）
+		var side_w := view.size.x * 0.08
+		var edge_a := (0.03 + 0.09 * beat) * _intensity
+		draw_rect(Rect2(view.position.x, view.position.y, side_w, view.size.y), Color(0.95, 0.14, 0.10, edge_a))
+		draw_rect(Rect2(view.end.x - side_w, view.position.y, side_w, view.size.y), Color(0.95, 0.14, 0.10, edge_a))
+
+	# 炉の熱: 画面の下から上へ薄くなる赤い光が、鼓動に合わせて脈打つ
+	var pulse := 0.62 + 0.38 * beat
 	var bands := 10
 	var height := view.size.y * 0.45
 	for i in bands:

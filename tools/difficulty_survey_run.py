@@ -2,12 +2,14 @@
    python tools/difficulty_survey_run.py [並列数の上限=6] [倍速=4] [seed=1] [CPU目標%=58]
    パソコン全体の CPU 使用率を見て、目標を超えているあいだは新しく始めない(上限の数まで、CPU に余裕があるときだけ増やす)。
    優先度は「通常以下」。tools/survey_out/workers.txt に数を書くと、並列数の上限を、実行中に変えられる。
+   環境変数 SURVEY_DIR で、結果を書くフォルダを変えられる(前の結果を上書きしたくないとき)。
    結果は tools/survey_out/s{ステージ}_d{難易度}_b{ロボット}_seed{seed}.json。あるものは飛ばす。"""
 import subprocess, sys, os, time, ctypes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GODOT = os.environ.get("GODOT", r"D:\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe")
-OUT = os.path.join(ROOT, "tools", "survey_out")
+OUT = os.environ.get("SURVEY_DIR") or os.path.join(ROOT, "tools", "survey_out")  # difficulty_report.py と同じ環境変数
+os.makedirs(OUT, exist_ok=True)
 cap_arg = int(sys.argv[1]) if len(sys.argv) > 1 else 6
 scale = sys.argv[2] if len(sys.argv) > 2 else "4"
 seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
@@ -71,7 +73,8 @@ while pending or running:
         out = os.path.join(OUT, f"s{s}_d{d}_b{b}_seed{seed}.json")
         cmd = [GODOT, "--headless", "--path", ROOT, "--max-fps", "0", "res://tools/difficulty_survey.tscn", "--",
                "--no-cpp-bullets", str(s), str(d), str(b), str(seed), out, scale, "1500"]
-        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=BELOW_NORMAL)
+        with open(out[:-5] + ".log", "wb") as log:  # スクリプトのエラーを、あとで見られるように
+            proc = subprocess.Popen(cmd, stdout=log, stderr=log, creationflags=BELOW_NORMAL)
         running.append([proc, job, time.time(), out])
         last_start = time.time()
 print("done", done_ok, "ok /", total, flush=True)

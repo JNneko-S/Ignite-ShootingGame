@@ -100,6 +100,7 @@ enum Feint {
 
 var _enemy : Enemy
 var _flames : Array[AfterburnerFlame] = []
+var _warning : DiveWarning = null
 ## 移動の上の位置(横揺れのずれを除いた、ボスの位置)
 var _pos : Vector2
 ## 技の最中か(FighterMover などの、ほかの動きを止めるのに使う)
@@ -150,6 +151,9 @@ func _process(delta : float) -> void:
 	for i in _flames.size():
 		if is_instance_valid(_flames[i]) and is_instance_valid(engines[i]):
 			_flames[i].global_position = engines[i].global_position
+	if is_instance_valid(_warning) and is_instance_valid(_enemy):
+		_warning.lane_x = _enemy.global_position.x
+		_warning.start_y = _enemy.global_position.y + 12.0
 	# 画面の揺れ
 	if _shake_power > 0.0 and is_instance_valid(_camera):
 		_shake_power = maxf(_shake_power - shake_strength * delta * 1.5, 0.0)
@@ -202,11 +206,14 @@ func _dive(feint : int) -> bool:
 		bottom.y = view.end.y + tail_overhang - (tail_marker.global_position.y - _enemy.global_position.y)
 	if bottom_attack:
 		bottom.y = view.end.y + _reach_above() + 8.0 # 見えなくなるところまで
-	# 身構える(少し上へ)
+	# 身構える(少し上へ) + 突進軌道の赤い警告帯を表示
+	var lane_end_y := view.end.y if bottom_attack else minf(view.end.y, bottom.y + 42.0)
+	_show_warning(home.x, _enemy.global_position.y, lane_end_y, false)
 	await _move(home + Vector2(0.0, -windup_distance), windup_time, Tween.TRANS_SINE, Tween.EASE_OUT)
 	if not _alive():
 		return _abort()
 	_set_ram(true)
+	_show_warning(home.x, _enemy.global_position.y, lane_end_y, true)
 	# 突っ込む(ためらい・見せかけは、途中で一度止まる)
 	if feint == Feint.HESITATE or feint == Feint.BACK_OFF:
 		var middle := _pos.lerp(bottom, feint_depth)
@@ -218,12 +225,14 @@ func _dive(feint : int) -> bool:
 			return _abort()
 		if feint == Feint.BACK_OFF:
 			_set_ram(false)
+			_hide_warning()
 			await _move(home, descend_time, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 			_resume_shooters(shooters)
 			return false
 		await _move(bottom, descend_time * (1.0 - feint_depth) + 0.2, descend_trans, descend_ease)
 	else:
 		await _move(bottom, descend_time, descend_trans, descend_ease)
+	_hide_warning()
 	if not _alive():
 		return _abort()
 	if bottom_attack:
@@ -314,6 +323,40 @@ func _abort() -> bool:
 func _stop_attack() -> void:
 	_set_power(0.0)
 	_set_ram(false)
+	_hide_warning()
+
+func _show_warning(lane_x : float, start_y : float, end_y : float, locked : bool) -> void:
+	if _cancelled or not is_instance_valid(_enemy):
+		return
+	var scene := _enemy.get_tree().current_scene
+	if scene == null:
+		return
+	if not is_instance_valid(_warning):
+		_warning = DiveWarning.new()
+		_warning.lane_width = _ram_width()
+		scene.add_child(_warning)
+	_warning.lane_x = lane_x
+	_warning.start_y = start_y + 12.0
+	_warning.end_y = end_y
+	_warning.locked = locked
+
+func _hide_warning() -> void:
+	if is_instance_valid(_warning):
+		_warning.queue_free()
+	_warning = null
+
+func _ram_width() -> float:
+	if is_instance_valid(ram_hitbox):
+		var col := ram_hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if col and col.shape:
+			var sx := absf(col.global_scale.x)
+			if col.shape is RectangleShape2D:
+				return clampf((col.shape as RectangleShape2D).size.x * sx, 48.0, 190.0)
+			if col.shape is CircleShape2D:
+				return clampf((col.shape as CircleShape2D).radius * 2.0 * sx, 48.0, 190.0)
+			if col.shape is CapsuleShape2D:
+				return clampf((col.shape as CapsuleShape2D).radius * 2.0 * sx, 48.0, 190.0)
+	return 88.0
 
 func _set_ram(on : bool) -> void:
 	if is_instance_valid(ram_hitbox):
@@ -397,3 +440,47 @@ func _alive() -> bool:
 	# 帰るあいだ(retreating)は動かさない(帰る動きと取り合わない)
 	return not _cancelled and is_instance_valid(_enemy) and _enemy.is_inside_tree() and not _enemy._is_dead \
 		and not _enemy.has_meta(&"retreating") and not _enemy.has_meta(&"counter_spell")
+
+## 突進(体当たり)の軌道を事前に示す赤い警告帯(ボスの下から画面下端まで下向きシェブロンが流れる)
+class DiveWarning extends Node2D:
+	var lane_x : float = 240.0
+	var start_y : float = 120.0
+	var end_y : float = 640.0
+	var lane_width : float = 88.0
+	var locked : bool = false
+	var _t : float = 0.0
+
+	func _ready() -> void:
+		top_level = true
+		z_as_relative = false
+		z_index = 28
+
+	func _process(delta : float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var h := end_y - start_y
+		if h <= 8.0:
+			return
+		var half := lane_width * (0.48 if locked else 0.52)
+		var blink := 0.5 + 0.5 * sin(_t * (26.0 if locked else 18.0))
+		var fill_a := (0.20 + 0.12 * blink) if locked else (0.11 + 0.09 * blink)
+		var rail_a := (0.78 + 0.22 * blink) if locked else (0.48 + 0.34 * blink)
+		var rect := Rect2(lane_x - half, start_y, half * 2.0, h)
+		draw_rect(rect, Color(1.0, 0.16, 0.12, fill_a))
+		# 両端の警告レール
+		var rail_col := Color(1.0, 0.85, 0.55, rail_a) if locked else Color(1.0, 0.32, 0.18, rail_a)
+		draw_line(Vector2(lane_x - half, start_y), Vector2(lane_x - half, end_y), rail_col, 2.5 if locked else 2.0)
+		draw_line(Vector2(lane_x + half, start_y), Vector2(lane_x + half, end_y), rail_col, 2.5 if locked else 2.0)
+		# 下向きに流れるシェブロン(「ここに突っ込んでくる」を一目で伝える)
+		var step := 50.0
+		var scroll := fmod(_t * (240.0 if locked else 150.0), step)
+		var chev_w := half * 0.62
+		var chev_h := 13.0
+		var chev_col := Color(1.0, 0.92, 0.65, 0.55 + 0.35 * blink) if locked else Color(1.0, 0.42, 0.22, 0.40 + 0.35 * blink)
+		var y := start_y + scroll
+		while y + chev_h < end_y:
+			draw_line(Vector2(lane_x - chev_w, y), Vector2(lane_x, y + chev_h), chev_col, 2.2)
+			draw_line(Vector2(lane_x, y + chev_h), Vector2(lane_x + chev_w, y), chev_col, 2.2)
+			y += step

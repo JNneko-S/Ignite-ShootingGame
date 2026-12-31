@@ -1,0 +1,216 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Texture2D" uid="uid://8dkajx0l4mxy" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/Body.png" id="t_body"]
+[ext_resource type="Texture2D" uid="uid://chrdrt611hc3v" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/Cannon_L.png" id="t_cannon_l"]
+[ext_resource type="Texture2D" uid="uid://c37ods0wlynit" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/Cannon_R.png" id="t_cannon_r"]
+[ext_resource type="Texture2D" uid="uid://8fta8l8ietg7" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/Crystal_L.png" id="t_crystal_l"]
+[ext_resource type="Texture2D" uid="uid://hm1esevpygil" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/Crystal_R.png" id="t_crystal_r"]
+[ext_resource type="Texture2D" uid="uid://hi5yij7f0x1s" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/Engine_L.png" id="t_engine_l"]
+[ext_resource type="Texture2D" uid="uid://5jp23l4kkc51" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/Engine_R.png" id="t_engine_r"]
+[ext_resource type="Texture2D" uid="uid://tl2bdvseiae8" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/Turrets.png" id="t_turrets"]
+[ext_resource type="Texture2D" uid="uid://bkfn3s0wnfmpi" path="res://Assets/Full Shmup Asset Pack/Multiple Parts Enm Ship/WingCannonL&R.png" id="t_wing_cannon"]
+[ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
+[ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="controller"]
+[ext_resource type="Script" path="res://shooter_phase.gd" id="shooter_phase"]
+[ext_resource type="Script" uid="uid://buu53ih2d88f3" path="res://Component/Boss/counter_spell.gd" id="counter_spell"]
+[ext_resource type="Script" uid="uid://bjsae0bbuluo3" path="res://Component/Beam/beam_shooter.gd" id="beam"]
+[ext_resource type="Script" path="res://Component/Boss/boss_rush_bits.gd" id="rush_bits"]
+[ext_resource type="Script" path="res://Component/Boss/final_counter_fx.gd" id="counter_fx"]
+[ext_resource type="Script" path="res://Component/Boss/birdcage_strike.gd" id="birdcage"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p1_1_birdcage_strike.tres" id="p1_1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p1_2_boomerang_corona.tres" id="p1_2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p1_3_prism_pincer.tres" id="p1_3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p1_4_frozen_cathedral.tres" id="p1_4"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p2_1_clockwork_labyrinth.tres" id="p2_1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p2_2_figure8_tempest.tres" id="p2_2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p2_3_shatter_nova.tres" id="p2_3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p2_4_beyond_mandala.tres" id="p2_4"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p3_1_eclipse_spiral.tres" id="p3_1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p3_2_skyfall_judgment.tres" id="p3_2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p3_3_twin_ouroboros.tres" id="p3_3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_p3_4_apocalypse_choir.tres" id="p3_4"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_bit_p2.tres" id="bit_p2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_bit_p3.tres" id="bit_p3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_cs1_residual.tres" id="cs1_res"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_cs1_light.tres" id="cs1_aim"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_cs1_purple_orbit.tres" id="cs1_orb"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_cs2_residual.tres" id="cs2_res"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_cs2_light.tres" id="cs2_aim"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/FinalBoss/fb_cs2_purple_pendulum.tres" id="cs2_orb"]
+
+[sub_resource type="RectangleShape2D" id="body_shape"]
+size = Vector2(210, 128)
+
+[sub_resource type="Resource" id="bp_1"]
+script = ExtResource("boss_phase")
+hp_ratio = 1.0
+
+[sub_resource type="Resource" id="bp_2"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.66
+boss_modulate = Color(1.0, 0.88, 0.82, 1.0)
+
+[sub_resource type="Resource" id="bp_3"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.33
+boss_modulate = Color(1.0, 0.72, 0.92, 1.0)
+
+[sub_resource type="Resource" id="sp_1"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot_script")]([ExtResource("p1_1"), ExtResource("p1_2"), ExtResource("p1_3"), ExtResource("p1_4")])
+
+[sub_resource type="Resource" id="sp_2"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot_script")]([ExtResource("p2_1"), ExtResource("p2_2"), ExtResource("p2_3"), ExtResource("p2_4")])
+
+[sub_resource type="Resource" id="sp_3"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot_script")]([ExtResource("p3_1"), ExtResource("p3_2"), ExtResource("p3_3"), ExtResource("p3_4")])
+
+[node name="FinalBossApocalypse" instance=ExtResource("base")]
+pattern = null
+
+[node name="Sprite2D" parent="." index="0"]
+visible = false
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+position = Vector2(0, 0)
+shape = SubResource("body_shape")
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 38000
+hp = 38000
+
+[node name="DeathExplosion" parent="." index="6"]
+big = true
+area = Rect2(-120, -80, 240, 160)
+
+[node name="EnemyShooterComponent" parent="." index="8"]
+phases = Array[ExtResource("shooter_phase")]([SubResource("sp_1"), SubResource("sp_2"), SubResource("sp_3")])
+
+[node name="VisualRoot" type="Node2D" parent="." index="9"]
+z_index = 2
+scale = Vector2(1.3, 1.3)
+
+[node name="Body" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+texture = ExtResource("t_body")
+
+[node name="EngineL" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+position = Vector2(-31, -32)
+texture = ExtResource("t_engine_l")
+
+[node name="EngineR" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+position = Vector2(30.5, -31)
+texture = ExtResource("t_engine_r")
+
+[node name="CrystalL" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+position = Vector2(-31.5, 26.5)
+texture = ExtResource("t_crystal_l")
+
+[node name="CrystalR" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+position = Vector2(33, 25.5)
+texture = ExtResource("t_crystal_r")
+
+[node name="CannonL" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+position = Vector2(-24.5, 9.5)
+texture = ExtResource("t_cannon_l")
+
+[node name="CannonR" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+position = Vector2(24, 9)
+texture = ExtResource("t_cannon_r")
+
+[node name="WingCannonL" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+position = Vector2(-105, -5.5)
+texture = ExtResource("t_wing_cannon")
+
+[node name="WingCannonR" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+position = Vector2(105, -5.5)
+texture = ExtResource("t_wing_cannon")
+
+[node name="TripleL" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+position = Vector2(-85, -14.5)
+texture = ExtResource("t_turrets")
+region_enabled = true
+region_rect = Rect2(33, 3, 20, 19)
+
+[node name="TripleR" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+position = Vector2(86, -13.5)
+texture = ExtResource("t_turrets")
+region_enabled = true
+region_rect = Rect2(33, 3, 20, 19)
+
+[node name="BossPhaseController" type="Node" parent="." index="10"]
+script = ExtResource("controller")
+phases = Array[ExtResource("boss_phase")]([SubResource("bp_1"), SubResource("bp_2"), SubResource("bp_3")])
+
+[node name="WingBeamL" type="Node2D" parent="." index="11"]
+position = Vector2(-78, 18)
+script = ExtResource("beam")
+start_angle_deg = 122.0
+sweep_deg = 28.0
+clockwise = true
+alternate_direction = true
+width = 18.0
+warn_time = 1.15
+fire_time = 2.0
+rest_time = 2.6
+start_delay = 1.5
+active_from_phase = 2
+color = Color(0.95, 0.35, 1.0, 1.0)
+
+[node name="WingBeamR" type="Node2D" parent="." index="12"]
+position = Vector2(78, 18)
+script = ExtResource("beam")
+start_angle_deg = 58.0
+sweep_deg = 28.0
+clockwise = false
+alternate_direction = true
+width = 18.0
+warn_time = 1.15
+fire_time = 2.0
+rest_time = 2.6
+start_delay = 1.5
+active_from_phase = 2
+color = Color(0.95, 0.35, 1.0, 1.0)
+
+[node name="OrbitalBits" type="Node2D" parent="." index="13"]
+z_index = 3
+script = ExtResource("rush_bits")
+bit_count = 6
+from_phase = 1
+phase_patterns = Array[ExtResource("shot_script")]([null, ExtResource("bit_p2"), ExtResource("bit_p3")])
+
+[node name="CounterSpellPhase2" type="Node" parent="." index="14"]
+script = ExtResource("counter_spell")
+spell_name = "虚空回廊 -クロノ・ブーメラン-"
+trigger_hp_ratio = 0.5
+duration = 42.0
+patterns = Array[ExtResource("shot_script")]([ExtResource("cs1_res"), ExtResource("cs1_aim"), ExtResource("cs1_orb")])
+break_share = 0.24
+
+[node name="CounterSpellFinal" type="Node" parent="." index="15"]
+script = ExtResource("counter_spell")
+spell_name = "終焉星環 -アストラル・ペンデュラム-"
+lethal = true
+duration = 48.0
+patterns = Array[ExtResource("shot_script")]([ExtResource("cs2_res"), ExtResource("cs2_aim"), ExtResource("cs2_orb")])
+break_share = 0.20
+
+[node name="FinalCounterFX" type="Node2D" parent="." index="16"]
+script = ExtResource("counter_fx")
+
+[node name="BirdcageStrike" type="Node2D" parent="." index="17"]
+script = ExtResource("birdcage")

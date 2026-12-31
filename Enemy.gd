@@ -16,6 +16,11 @@ signal retreated(enemy : Enemy)
 ## 移動パターン全体(出現位置と、絶対座標の目標)を、この分だけずらす。
 ## スポナーが、同じパターンで隊列を組むときに使う
 @export var path_offset : Vector2 = Vector2.ZERO
+## 隊形の中での、この機体の位置(隊形の中心から)。StageRunner が、SpawnEvent の Formation から入れる。
+## path_offset と違い、移動しながら広げたり回したりできる(MoveStep の Spread / Turn)
+var formation_offset : Vector2 = Vector2.ZERO
+## 隊形(SpawnEvent の Formation)で出てきたか。隊形の真ん中の機体は formation_offset が ZERO なので、別に持つ
+var in_formation : bool = false
 ## true なら、mirror_x のとき、見た目と子ノードの位置も左右反転する(砲口が左右逆になる)
 @export var mirror_visuals : bool = true
 ## 難易度 ANOTHER のときだけ、HP をさらにこの倍にする(ランクによる硬さのあとに掛ける。1 なら変えない)
@@ -67,6 +72,16 @@ var _chase_step : MoveStep
 var _chase_elapsed : float = 0.0
 
 signal _chase_finished
+
+## 今の隊形の広がりと回転(ラジアン)
+var _form_spread : float = 1.0
+var _form_turn : float = 0.0
+## なめらかな道(PATH)を飛んでいる途中か。機首を進む向きへ完全に向ける(MotionTilt が見る)
+var nose_follows : bool = false
+
+## 今の隊形での、中心からのずれ
+func _form_now() -> Vector2:
+	return formation_offset.rotated(-_form_turn if mirror_x else _form_turn) * _form_spread
 
 ## 0 より大きければ、雑魚は移動パターンが終わっても(画面の下へ抜けても)すぐ消えず、画面のこの枚数ぶん離れてから消える。
 ## GameManager がステージごとに入れる(2面)
@@ -130,7 +145,9 @@ func _mirror_children() -> void:
 
 func _run_pattern() -> void:
 	if pattern.override_start_position:
-		global_position = _convert_absolute(pattern.start_position) + _applied_sway
+		_form_spread = pattern.start_spread
+		_form_turn = deg_to_rad(pattern.start_turn)
+		global_position = _convert_absolute(pattern.start_position) + _applied_sway + _form_now()
 	for step in pattern.steps:
 		await _run_step(step)
 		if _is_dead:
@@ -160,7 +177,10 @@ func _run_step(step : MoveStep) -> void:
 	if step.mode == MoveStep.Mode.CHASE:
 		await _run_chase(step)
 		return
-	var start := global_position - _applied_sway # 移動パターンの上の位置(横揺れのずれを除く)
+	if step.mode == MoveStep.Mode.PATH:
+		await _run_path(step)
+		return
+	var start := global_position - _applied_sway - _form_now() # 移動パターンの上の位置(横揺れと、隊形の中のずれを除く)
 	var target : Vector2
 	if step.relative:
 		target = start + _convert_relative(step.target)
@@ -169,13 +189,40 @@ func _run_step(step : MoveStep) -> void:
 
 	# XとYを同時に、別々のイージングで動かす → カーブになる。横揺れのずれは、毎フレーム足し直す
 	_tween = create_tween().set_parallel(true)
-	_tween.tween_method(func(x : float) -> void: global_position.x = x + _applied_sway.x, start.x, target.x, step.duration)\
+	_tween_form(step)
+	_tween.tween_method(func(x : float) -> void: global_position.x = x + _applied_sway.x + _form_now().x, start.x, target.x, step.duration)\
 		.set_trans(step.x_trans).set_ease(step.x_ease)
-	_tween.tween_method(func(y : float) -> void: global_position.y = y + _applied_sway.y, start.y, target.y, step.duration)\
+	_tween.tween_method(func(y : float) -> void: global_position.y = y + _applied_sway.y + _form_now().y, start.y, target.y, step.duration)\
 		.set_trans(step.y_trans).set_ease(step.y_ease)
 	await _tween.finished
 	if target != start:
 		_heading = (target - start).normalized()
+	await _wait_after(step)
+
+## 隊形を、この区間の Spread / Turn まで変える(隊形を使っていない敵は、何もしない)
+func _tween_form(step : MoveStep) -> void:
+	if formation_offset == Vector2.ZERO:
+		return
+	_tween.tween_property(self, "_form_spread", step.spread, step.duration).set_trans(step.form_trans).set_ease(step.form_ease)
+	_tween.tween_property(self, "_form_turn", deg_to_rad(step.turn), step.duration).set_trans(step.form_trans).set_ease(step.form_ease)
+
+## PATH: 点をなめらかに結んだ道を、緩急を付けて飛ぶ
+func _run_path(step : MoveStep) -> void:
+	var points := PackedVector2Array([global_position - _applied_sway - _form_now()])
+	for point in step.path:
+		points.append(_convert_absolute(point))
+	var curve := MoveStep.smooth_curve(points)
+	var length := curve.get_baked_length()
+	if points.size() < 2 or length <= 0.0:
+		return
+	nose_follows = true
+	_tween = create_tween().set_parallel(true)
+	_tween_form(step)
+	_tween.tween_method(func(t : float) -> void: global_position = curve.sample_baked(step.pulsed(t) * length, true) + _applied_sway + _form_now(),
+		0.0, 1.0, step.duration).set_trans(step.path_trans).set_ease(step.path_ease)
+	await _tween.finished
+	nose_follows = false
+	_heading = curve.sample_baked(length - 4.0).direction_to(curve.sample_baked(length))
 	await _wait_after(step)
 
 ## CHASE: 毎フレーム、自機の方へ少しずつ曲がりながら進む(StagePreview と同じ計算)。

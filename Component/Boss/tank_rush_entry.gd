@@ -1,5 +1,6 @@
 extends Node
 class_name TankRushEntry
+const _TankCrushProps := preload("res://Component/Boss/tank_crush_props.gd")
 ## ボスの戦車の登場: 画面の下から、ドリフトしながら勢いよく突っ込んでくる → 画面の上で、車体を振り回すように回転して止まる
 ## (画面が揺れる) → 正面(下)を向いて、撃ち始める。ボス(Enemy)の子に置く。
 ## 道すじは移動パターンにまかせる(画面の下の外から上へ、Charge Time 秒。横は終わりぎわに大きく振れる = 後ろが流れる)。
@@ -40,6 +41,10 @@ func _run() -> void:
 	var anim := boss.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	if anim and anim.has_animation(&"Move"):
 		anim.play(&"Move")
+	# 1面ボス戦車：画面下から突っ込みながら地上構造物（バリケード・コンテナ・トーチカ）を粉々に踏み砕く演出と連動!
+	var crush_fx := _TankCrushProps.find_or_create(tree)
+	if is_instance_valid(crush_fx):
+		crush_fx.notify_boss_charge_started(boss)
 	# 突っ込む: 車体は進む向きを向き、横へ流れるほど、後ろが外へ振れる(ドリフト)
 	var last := boss.global_position
 	var t := 0.0
@@ -62,6 +67,8 @@ func _run() -> void:
 	if not _alive(boss):
 		return
 	# 止まる: 流れた勢いのまま、車体を振り回して回転し、正面を向いて止まる
+	if is_instance_valid(crush_fx):
+		crush_fx.notify_boss_spin_started(boss)
 	var camera := StageCamera.of(boss)
 	if camera:
 		camera.shake(shake_strength, shake_time)
@@ -83,6 +90,8 @@ func _run() -> void:
 	boss.rotation = 0.0
 	if anim and anim.has_animation(&"Idle"):
 		anim.play(&"Idle")
+	if is_instance_valid(crush_fx):
+		crush_fx.notify_boss_entry_finished()
 	holding = false
 	var controller : BossPhaseController = null
 	for child in boss.get_children():

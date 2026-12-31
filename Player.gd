@@ -180,6 +180,8 @@ const POWER_UP_LOCK_PATH := "res://GameScene/Item/power_up_lock.tscn"
 @onready var ignite_aura : IgniteAura = get_node_or_null("IgniteAura")
 ## 被弾したときの炎(子の HitFlame)。なければ炎は出ない
 @onready var hit_flame : PhoenixHitFlame = get_node_or_null("HitFlame")
+## Web 版では GPUParticles2D の初回 Transform Feedback コンパイルによる重いカクつきを防ぐため CPUParticles2D を使う
+var _web_graze_cpu : CPUParticles2D = null
 
 const MAX_SHOT_STAGE : int = 5
 
@@ -365,6 +367,44 @@ func _ready() -> void:
 	_beam.player = self
 	_beam.muzzle_offset = muzzle_offset
 	add_child(_beam)
+	if WebBuild.is_web():
+		_setup_web_graze_particles()
+
+func _setup_web_graze_particles() -> void:
+	if graze_effect == null:
+		return
+	var cpu := CPUParticles2D.new()
+	cpu.name = "WebGrazeEffect"
+	cpu.position = graze_effect.position
+	cpu.self_modulate = graze_effect.self_modulate
+	cpu.texture = graze_effect.texture
+	cpu.amount = clampi(graze_effect.amount, 6, 12)
+	cpu.lifetime = graze_effect.lifetime
+	cpu.one_shot = true
+	cpu.explosiveness = 0.75
+	cpu.emitting = false
+	cpu.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	cpu.emission_sphere_radius = 10.0
+	cpu.direction = Vector2.ZERO
+	cpu.spread = 180.0
+	cpu.gravity = Vector2.ZERO
+	cpu.initial_velocity_min = 50.0
+	cpu.initial_velocity_max = 100.0
+	cpu.angular_velocity_min = -320.0
+	cpu.angular_velocity_max = 310.0
+	cpu.damping_min = 20.0
+	cpu.damping_max = 35.0
+	cpu.scale_amount_min = 0.3
+	cpu.scale_amount_max = 0.5
+	cpu.color = Color(1.0, 1.0, 0.85, 1.0)
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(1.0, 1.0, 0.9, 1.0), Color(1.0, 1.0, 1.0, 0.9), Color(1.0, 1.0, 1.0, 0.0)])
+	grad.offsets = PackedFloat32Array([0.0, 0.75, 1.0])
+	cpu.color_ramp = grad
+	add_child(cpu)
+	_web_graze_cpu = cpu
+	graze_effect.emitting = false
+	graze_effect.visible = false
 
 func _physics_process(delta: float) -> void:
 	# UI_Focus が InputMap に未登録でもエラーにならないようにしている
@@ -379,7 +419,20 @@ func _physics_process(delta: float) -> void:
 	var speed := move_speed * level_move_scale * move_speed_scale()
 	if is_focusing:
 		speed *= focus_speed_multiplier
-	velocity = dir * speed
+	var touch_drag := Vector2.ZERO
+	if dir == Vector2.ZERO:
+		var tc := get_tree().root.get_node_or_null("TouchControls")
+		if tc and tc.has_method("consume_drag_delta"):
+			touch_drag = tc.consume_drag_delta()
+	if touch_drag != Vector2.ZERO and delta > 0.0:
+		# スマホの相対ドラッグ: 指の動きに 1:1 で追従しつつ、通常の移動上限速度は超えない
+		var scaled := touch_drag * (0.65 if is_focusing else 1.15)
+		var max_step := speed * delta
+		if scaled.length() > max_step:
+			scaled = scaled.normalized() * max_step
+		velocity = scaled / delta
+	else:
+		velocity = dir * speed
 	move_and_slide()
 	# 画面の外に出ないようにする(Camera2D の位置・ズームを考えた、実際に見えている範囲)
 	var area := CameraView.visible_rect(self)
@@ -484,6 +537,7 @@ func _fire_parallel(look : int, total : int) -> void:
 		bullet.setup(Vector2.UP, speed, each, 0)
 		style_max_bullet(bullet)
 		if beam:
+			bullet.set_meta(&"beam_bullet", true) # 炎の跡(鏡)を通ったら貫通火炎弾に化けられる印
 			bullet.get_node("Sprite2D").visible = false # 当たり判定だけ(見た目はビーム)
 	if beam and _beam:
 		_beam.fire(look >= 5, absf(float(offsets[0])) * width_scale)
@@ -764,7 +818,11 @@ func _on_grazed(bullet : Area2D, density : int) -> void:
 
 ## グレイズした手応え(エフェクトと音)
 func _graze_feedback() -> void:
-	graze_effect.emitting = true
+	if _web_graze_cpu != null:
+		_web_graze_cpu.restart()
+		_web_graze_cpu.emitting = true
+	elif graze_effect != null:
+		graze_effect.emitting = true
 	var now := GameClock.msec()
 	if now - _last_graze_sound_msec >= int(graze_sound_interval * 1000.0):
 		_last_graze_sound_msec = now
@@ -772,32 +830,34 @@ func _graze_feedback() -> void:
 
 # ---------------------------------------------------------------- C++ の弾(BulletServer)との連携
 
-var bullet_server : BulletServer
+var bullet_server : Node2D
 ## C++ の弾に当たったときの、弾の進む向き(被弾の向きの演出に使う)
 var _server_hit_dir : Vector2 = Vector2.ZERO
 
 ## BulletServer をつなぐ(置いたところが、呼ぶ)
-func connect_bullet_server(server : BulletServer) -> void:
+func connect_bullet_server(server : Node2D) -> void:
+	if server == null:
+		return
 	bullet_server = server
-	server.grazed.connect(_on_server_grazed)
-	server.player_hit.connect(_on_server_hit)
+	server.connect(&"grazed", _on_server_grazed)
+	server.connect(&"player_hit", _on_server_hit)
 	var shape := get_node_or_null("Hurtbox/CollisionShape2D") as CollisionShape2D
 	if shape and shape.shape is CircleShape2D:
-		server.set_player_radius((shape.shape as CircleShape2D).radius)
+		server.call(&"set_player_radius", (shape.shape as CircleShape2D).radius)
 
 ## 毎フレーム、自機の状態を BulletServer に教える
 func _sync_bullet_server() -> void:
 	if not is_instance_valid(bullet_server):
 		return
-	bullet_server.set_player_position(global_position)
-	bullet_server.set_graze_radius(graze_area.current_radius())
-	bullet_server.set_graze_active(graze_area.active)
+	bullet_server.call(&"set_player_position", global_position)
+	bullet_server.call(&"set_graze_radius", graze_area.current_radius())
+	bullet_server.call(&"set_graze_active", graze_area.active)
 	if bullet_server.has_method(&"set_hit_active"):
-		bullet_server.set_hit_active(_is_alive and not is_igniting and not is_invincible() and not no_damage() and not _kurai_pending)
-	bullet_server.set_view_rect(CameraView.visible_rect(self))
+		bullet_server.call(&"set_hit_active", _is_alive and not is_igniting and not is_invincible() and not no_damage() and not _kurai_pending)
+	bullet_server.call(&"set_view_rect", CameraView.visible_rect(self))
 	# 画面外から入ったばかりの弾を守るのは、カメラが動いたときだけ(ignores_hit と同じ条件)
 	var grace := reveal_grace_msec / 1000.0 if StageCamera.moved_recently(self, reveal_grace_msec) else 0.0
-	bullet_server.set_reveal_grace(grace)
+	bullet_server.call(&"set_reveal_grace", grace)
 
 func _on_server_grazed(position : Vector2, density : int) -> void:
 	last_graze_black = false # 黒い弾は、まだ C++ の弾にしない

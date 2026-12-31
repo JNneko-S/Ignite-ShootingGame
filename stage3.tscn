@@ -10,6 +10,7 @@
 [ext_resource type="Resource" uid="uid://cttumpf5febhc" path="res://Resources/StageData/Stage3.tres" id="stage"]
 [ext_resource type="Script" uid="uid://bfilhsngcrmm2" path="res://Component/Camera/stage_camera.gd" id="stage_camera"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
+[ext_resource type="Script" path="res://Component/Stage/black_swans_cloud_cue.gd" id="swans_cloud_cue"]
 
 [node name="Stage3" unique_id=2065326320 instance=ExtResource("base")]
 graze_per_levels = Array[float]([8.0, 10.0, 12.0])
@@ -29,8 +30,11 @@ script = ExtResource("stage_camera")
 start_mode = 1
 
 [node name="StageIntro" parent="." index="8" unique_id=875853486]
-visible = false
-play_intro = false
+visible = true
+play_intro = true
+pseudo3d_intro = true
+pseudo3d_theme = 0
+pseudo3d_duration = 4.95
 
 [node name="AudioStreamPlayer" parent="." index="11" unique_id=1308156288]
 stage_music = ExtResource("4_ensf7")
@@ -45,8 +49,11 @@ script = ExtResource("sky_background")
 sea_texture = ExtResource("sea_tex")
 sea_hframes = 3
 sea_region = Rect2i(0, 1020, 240, 1421)
+gradual_intro_clouds = true
 forward_after_time = 106.0
 swarm_after_time = 14.0
+depth_tilt = 0.0
+depth_curve = 0.0
 roll_amount = 2.0
 
 [node name="StageTransition" type="Node" parent="." index="15" unique_id=1800000002]
@@ -55,5 +62,8 @@ next_stage = "res://stage4.tscn"
 secret_stage = "res://stage_sea_ice.tscn"
 through_clouds = true
 fog_in_time = 2.6
+
+[node name="BlackSwansCloudCue" type="Node2D" parent="." index="16"]
+script = ExtResource("swans_cloud_cue")
 
 [editable path="UI/ScoreUI"]

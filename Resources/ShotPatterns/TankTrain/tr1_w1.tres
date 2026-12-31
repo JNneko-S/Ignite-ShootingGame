@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="e2"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.5647
+shot_count = 4
+interval = 0.5647
+pause = 0.2313
+aim_at_player = false
+base_angle = 64.0
+bullet_count = 4
+parallel_spacing = 17.0
+line_count = 3
+line_speed_ratio = 0.14
+bullet_speed = 205.8
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.5647
+shot_count = 3
+interval = 0.7313
+pause = 0.8313
+aim_at_player = false
+base_angle = 64.0
+bullet_count = 3
+parallel_spacing = 17.0
+line_count = 2
+line_speed_ratio = 0.14
+bullet_speed = 164.6
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.5647
+another_made = true
+shot_count = 5
+interval = 0.3313
+pause = 0.098
+aim_at_player = false
+base_angle = 64.0
+bullet_count = 5
+parallel_spacing = 17.0
+line_count = 4
+line_speed_ratio = 0.14
+bullet_speed = 260.7
+
+[resource]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+normal_version = SubResource("p1")
+easy_version = SubResource("p2")
+another_version = SubResource("p3")
+skip_auto_tuning = true
+start_delay = 0.5647
+shot_count = 4
+interval = 0.4313
+pause = 0.3647
+aim_at_player = false
+base_angle = 64.0
+bullet_count = 5
+parallel_spacing = 17.0
+line_count = 3
+line_speed_ratio = 0.14
+bullet_speed = 233.2

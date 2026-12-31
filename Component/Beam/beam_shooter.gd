@@ -295,9 +295,30 @@ func _draw() -> void:
 	var dir := Vector2.from_angle(_angle - global_rotation)
 	var end := dir * (minf(cut_length, length) if state == BeamState.FIRE else length)
 	if state == BeamState.WARN:
-		# 予告: 細い線が点滅する
-		var blink := 0.35 + 0.35 * absf(sin(_time * 18.0))
-		draw_line(Vector2.ZERO, end, Color(color, blink), 2.0)
+		# 予告: 実際のビーム幅を示す薄い危険帯＋外側か中央へ収束するロックオン線＋画面外砲台の端マーカー
+		var progress := clampf(_time / maxf(warn_time, 0.01), 0.0, 1.0)
+		var blink := 0.38 + 0.38 * absf(sin(_time * (18.0 + 10.0 * progress)))
+		var perp := Vector2(-dir.y, dir.x)
+		var band_half := width * 0.52
+		var band_poly := PackedVector2Array([
+			perp * band_half,
+			end + perp * band_half,
+			end - perp * band_half,
+			-perp * band_half,
+		])
+		draw_colored_polygon(band_poly, Color(color.r, color.g, color.b, 0.09 + 0.13 * progress))
+		# 発射直前にビーム幅へ締まる2本のエッジライン
+		var rail_half := lerpf(width * 0.92, width * 0.48, progress)
+		var rail_col := color.lerp(Color.WHITE, progress * 0.45)
+		rail_col.a = 0.32 + 0.48 * progress
+		draw_line(perp * rail_half, end + perp * rail_half, rail_col, 1.5)
+		draw_line(-perp * rail_half, end - perp * rail_half, rail_col, 1.5)
+		# 中央の芯ライン(発射直前は白く光る)
+		var core_col := color.lerp(Color.WHITE, clampf((progress - 0.55) / 0.45, 0.0, 0.85))
+		core_col.a = blink
+		draw_line(Vector2.ZERO, end, core_col, 2.2)
+		# 砲台が画面の左右外にあるとき(2面横スクロール列車など)、画面端に警告シェブロンを出す
+		_draw_offscreen_edge_marker(dir, progress, blink)
 		return
 	# ビームの本体は、シェーダーの板(_body)が描く。ここでは、撃つところの光の玉だけ
 	var wobble := 1.0 + 0.12 * sin(_time * 40.0)
@@ -309,6 +330,42 @@ func _draw() -> void:
 		var flick := 0.8 + 0.4 * sin(_time * 60.0)
 		draw_circle(end, w * 1.4 * flick, Color(color, 0.45))
 		draw_circle(end, w * 0.8 * flick, Color(1.0, 0.95, 0.85, 0.9))
+
+## 砲台がカメラの左右外にあるとき、画面端のビーム進入位置に警告マーカーを描く(2面列車レーザー等の事故防止)
+func _draw_offscreen_edge_marker(dir_local : Vector2, progress : float, blink : float) -> void:
+	var view := CameraView.visible_rect(self)
+	if view.size.x <= 0.0:
+		return
+	var origin := global_position
+	var edge_x : float
+	if origin.x < view.position.x:
+		edge_x = view.position.x + 14.0
+	elif origin.x > view.end.x:
+		edge_x = view.end.x - 14.0
+	else:
+		return
+	var world_dir := Vector2.from_angle(_angle)
+	if absf(world_dir.x) < 0.05:
+		return
+	var t := (edge_x - origin.x) / world_dir.x
+	if t <= 0.0 or t > length:
+		return
+	var hit_world := origin + world_dir * t
+	if hit_world.y < view.position.y + 8.0 or hit_world.y > view.end.y - 8.0:
+		return
+	var p := to_local(hit_world)
+	var fwd := dir_local.normalized()
+	var perp := Vector2(-fwd.y, fwd.x)
+	var s := 10.0 + 3.0 * progress
+	var tri := PackedVector2Array([
+		p + fwd * (s * 0.9),
+		p - fwd * (s * 0.65) + perp * (s * 0.72),
+		p - fwd * (s * 0.65) - perp * (s * 0.72),
+	])
+	var fill := Color(1.0, 0.22, 0.16, 0.45 + 0.50 * blink)
+	draw_colored_polygon(tri, fill)
+	var outline := Color(1.0, 0.95, 0.7, 0.65 + 0.35 * blink)
+	draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), outline, 2.0)
 
 ## 砲台の砲身を、ビームの向きへ回す(撃っていないときは離す)
 func _aim_turret(on : bool) -> void:

@@ -59,6 +59,8 @@ const UNDER_MARGIN : float = 1.8
 @export var high_coverage : float = 0.2
 @export var high_speed : float = 0.35
 @export var high_opacity : float = 0.35
+## オンならステージ開始時は雲0から段々と濃くなり、冒頭ブラックスワン離脱後にも再度段々と濃くなる（3面用）
+@export var gradual_intro_clouds : bool = false
 
 @export_group("飛行の動き")
 ## 動きの強さ(0 で動かない、1 で標準)
@@ -171,6 +173,11 @@ var _flow_side_layer : float = 0.0
 var _flow_low : float = 0.0
 var _flow_high : float = 0.0
 var _flow_sea : float = 0.0
+## 雲の濃さ倍率（0 = 雲なし → 1 = 通常フル厚）。3面開始時やブラックスワン離脱後に段々と濃くする!
+var _cloud_density : float = 1.0
+var _cloud_tween : Tween
+var _intro_ramp_started : bool = false
+var _flyaway_ramp_started : bool = false
 
 func _ready() -> void:
 	process_priority = 100 # カメラ揺れのあとに追従して、端が黒く抜けないようにする
@@ -262,10 +269,53 @@ func _connect_runner() -> void:
 	if runner and runner.signal_passed("sky_phase"):
 		start_depth(true)
 		_assemble()
+	if gradual_intro_clouds:
+		var started_early := (runner == null) or (runner.stage_time < 10.0)
+		if started_early:
+			_cloud_density = 0.0
+			_apply_cloud_density()
+		else:
+			_cloud_density = 1.0
+			_intro_ramp_started = true
+			_flyaway_ramp_started = true
 	if runner and not runner.enemy_incoming.is_connected(_on_enemy_incoming):
 		runner.enemy_incoming.connect(_on_enemy_incoming)
 	if runner and not runner.stage_signal.is_connected(_on_stage_signal):
 		runner.stage_signal.connect(_on_stage_signal)
+
+## 雲の濃さを duration 秒かけて target (0..1) へ段々と変化させる
+func ramp_cloud_density(target : float, duration : float = 4.2) -> void:
+	if _cloud_tween and _cloud_tween.is_valid():
+		_cloud_tween.kill()
+	if duration <= 0.01:
+		_cloud_density = clampf(target, 0.0, 1.0)
+		_apply_cloud_density()
+		return
+	_cloud_tween = create_tween()
+	_cloud_tween.tween_property(self, "_cloud_density", clampf(target, 0.0, 1.0), duration)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+## 冒頭のブラックスワンが飛び去った後に呼び出され、再び段々と雲を濃くする!
+func on_blackswan_fly_away() -> void:
+	if _flyaway_ramp_started:
+		return
+	_flyaway_ramp_started = true
+	ramp_cloud_density(1.0, 4.4)
+
+func _apply_cloud_density() -> void:
+	var d := clampf(_cloud_density, 0.0, 1.0)
+	if is_instance_valid(_side) and _side.material is ShaderMaterial:
+		var ms := _side.material as ShaderMaterial
+		ms.set_shader_parameter("coverage", side_coverage * lerpf(0.35, 1.0, d))
+		ms.set_shader_parameter("opacity", side_opacity * smoothstep(0.0, 0.85, d))
+	if is_instance_valid(_low) and _low.material is ShaderMaterial:
+		var ml := _low.material as ShaderMaterial
+		ml.set_shader_parameter("coverage", low_coverage * lerpf(0.30, 1.0, d))
+		ml.set_shader_parameter("opacity", low_opacity * smoothstep(0.10, 0.95, d))
+	if is_instance_valid(_high) and _high.material is ShaderMaterial:
+		var mh := _high.material as ShaderMaterial
+		mh.set_shader_parameter("coverage", high_coverage * lerpf(0.40, 1.0, d))
+		mh.set_shader_parameter("opacity", high_opacity * smoothstep(0.24, 1.0, d))
 
 ## ボス・中ボスの WARNING が出たら、背景の群れは画面の外へ去っていく。
 ## "sky_phase" が来たら、奥行きの場面にして(1回目だけ)、このフェーズの敵の影を集める
@@ -503,6 +553,12 @@ func _process(delta : float) -> void:
 	(_side.material as ShaderMaterial).set_shader_parameter("drift", _yaw * 0.5 + _flow_side_layer + _roll_offset * 0.6)
 	(_low.material as ShaderMaterial).set_shader_parameter("drift", _yaw * 1.0 + _flow_low + _roll_offset * 0.8)
 	(_high.material as ShaderMaterial).set_shader_parameter("drift", _yaw * 1.7 + _flow_high + _roll_offset * 1.0)
+	if gradual_intro_clouds:
+		# ステージ開始直後（StageIntro終了後に runner.stage_time が動き出した瞬間）から雲が段々と濃くなる!
+		if not _intro_ramp_started and runner and runner.stage_time >= -0.4:
+			_intro_ramp_started = true
+			ramp_cloud_density(0.40, 3.8)
+		_apply_cloud_density()
 	if _swarm:
 		_swarm.scroll_speed = speed
 		_swarm.quiet = swarm_after_time > 0.0 and (runner == null or runner.stage_time < swarm_after_time)

@@ -1,6 +1,8 @@
 extends Node
 ## 開発用: 弾が多い場面でイグナイトを使い、画面の明るさ(平均の輝度、白飛びした画素の割合)と、光の出どころの数を測る。ウィンドウで動かす(描画が要る)
-##   godot --path . res://tools/glare_probe.tscn -- <ステージ> <難易度> <開始秒> <機体> <レベル> <何秒後に出すか> <計る秒数> <間隔> <出力フォルダ> <名前> [フラッシュ%]
+##   godot --path . res://tools/glare_probe.tscn -- <ステージ> <難易度> <開始秒> <機体> <レベル> <何秒後に出すか> <計る秒数> <間隔> <出力フォルダ> <名前> [フラッシュ%] [動き]
+## 動き: 書かなければ左右に速く動く / slow … 低速で左右に動く / still … 止まったまま。
+##       後ろに 0 を付けると(slow0・still0)、ゆっくりのときの大きな円を使わない(大きな円の眩しさを比べるとき)
 ## 自機は無敵。出したあとは、左右に動いて(跡の火を置いて)弾を返し続ける。間隔ごとに画面を保存して、輝度を表示する。
 var keeper := false
 var _t := 0.0
@@ -11,6 +13,7 @@ var _next := 0.0
 var _level := 5
 var _out := ""
 var _tag := "glare"
+var _way := ""
 var _fired := false
 var _lum : Array[float] = []
 var _blown : Array[float] = []
@@ -38,6 +41,7 @@ func _ready() -> void:
 	w.set("_step", float(a[7]))
 	w.set("_out", str(a[8]))
 	w.set("_tag", str(a[9]))
+	w.set("_way", str(a[11]) if a.size() > 11 else "")
 	get_tree().root.add_child.call_deferred(w)
 	SceneSwitcher.change.call_deferred("res://stage%d.tscn" % int(a[0]))
 
@@ -50,7 +54,9 @@ func _physics_process(delta : float) -> void:
 	_t += delta
 	gm.player.start_invincibility(1.0)
 	Input.action_press("UI_Shoot")
-	if _fired:
+	if _way.begins_with("slow"):
+		Input.action_press("UI_Focus")
+	if _fired and not _way.begins_with("still"):
 		var left := int((_t - _at) / 0.6) % 2 == 0 # 0.6 秒ごとに、左右へ動く(跡の火が弾を返す)
 		if left:
 			Input.action_press("UI_Left")
@@ -60,6 +66,8 @@ func _physics_process(delta : float) -> void:
 			Input.action_release("UI_Left")
 	if not _fired and _t >= _at:
 		_fired = true
+		if _way.ends_with("0"):
+			gm.burn_slow_radius = [0.0]
 		gm.refill_ignite(_level)
 		gm._on_ignite_requested(true)
 		_next = _t

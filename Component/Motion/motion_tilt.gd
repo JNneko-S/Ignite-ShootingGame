@@ -2,6 +2,7 @@ extends Node
 class_name MotionTilt
 ## 動きに合わせて機体の絵を傾ける部品。敵(や、動く Node2D)の子に置く。
 ##   向き: 進む方向へ機首(絵の下側)を向ける。Face Mode で「少し傾ける」か「進む向きへ完全に向く」を選ぶ
+##           止まって撃っているあいだは、撃つ方向へ機首を向ける(Face Shots)
 ##   ロール: 曲がるときや横へ流れるときに、bank_tilt シェーダーで機体を斜めに倒して見せる
 ##           (曲がる内側の翼が奥へ沈み、暗くなる)
 ## 絵は機首が下向きの前提(ロールだけなら、機首が上の自機でも使える: Face Mode を NONE、Bank Per Turn を 0 に)。
@@ -23,6 +24,9 @@ enum FaceMode { NONE, LEAN, FULL }
 @export var turn_sharpness : float = 9.0
 ## この速さ(px/秒)より遅いときは、止まっているとみなす
 @export var min_speed : float = 25.0
+## オンなら(LEAN のとき)、止まって撃っているあいだ、撃つ方向へ機首を向ける(自機を狙う弾幕なら自機の方、
+## 横へ撃つ弾幕なら真横)。輪のように向きのない弾幕や、弾を撃たない敵は、今まで通り真下を向く
+@export var face_shots : bool = true
 
 @export_group("ロール")
 ## 最大のロール(度)。0 ならロールしない。80 を超えると絵が細くなりすぎる
@@ -56,6 +60,8 @@ var _heading : float = 0.0 # 進む向きの角度(ラジアン)。旋回の速�
 var _turn_rate : float = 0.0
 var _face : float = 0.0 # 絵に足している回転
 var _roll : float = 0.0
+## 撃つ方向を聞く砲口(親の直下の EnemyShooter)。なければ null
+var _shooter : EnemyShooter
 ## 親が物理フレームで動く(CharacterBody2D)か
 var _physics_owner : bool = false
 ## 遠近感の強さを決めたときの、絵の1コマの幅
@@ -72,6 +78,11 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	_physics_owner = _owner2d is CharacterBody2D
+	if face_shots and face_mode == FaceMode.LEAN and _owner2d is Enemy:
+		for child in _owner2d.get_children():
+			if child is EnemyShooter:
+				_shooter = child
+				break
 	set_process(not _physics_owner)
 	set_physics_process(_physics_owner)
 	_setup_material()
@@ -156,7 +167,10 @@ func _step(delta : float) -> void:
 
 	# 向き
 	var face_target := _face
-	match face_mode:
+	var mode := face_mode
+	if mode == FaceMode.LEAN and _owner2d is Enemy and (_owner2d as Enemy).nose_follows:
+		mode = FaceMode.FULL # 宙返りや折り返しの途中は、進む向きへ完全に向く
+	match mode:
 		FaceMode.NONE:
 			face_target = 0.0
 		FaceMode.LEAN:
@@ -166,6 +180,9 @@ func _step(delta : float) -> void:
 				var dir := Vector2(_velocity.x, absf(_velocity.y))
 				var limit := deg_to_rad(lean_max_deg)
 				face_target = clampf(dir.angle() - PI * 0.5, -limit, limit)
+			var shot := _shot_facing(moving)
+			if not is_nan(shot):
+				face_target = shot
 		FaceMode.FULL:
 			if moving:
 				face_target = _velocity.angle() - PI * 0.5 # 絵の機首は下(+y)
@@ -184,3 +201,17 @@ func _step(delta : float) -> void:
 		wanted = clampf(wanted, -limit_roll, limit_roll)
 		_roll = lerpf(_roll, wanted, 1.0 - exp(-bank_sharpness * delta))
 		_set_all(&"roll", _roll)
+
+## 撃つ方向へ機首を向けるときの、絵の回転(ラジアン)。向けないときは NAN。
+## 自機を狙う弾幕は、止まっているあいだだけ(動いているあいだは、進む向きへの傾きのまま)。
+## 横など決まった向きへ撃つ弾幕は、出てくるときから向けておく(どちらへ撃つ敵かが、撃つ前に分かるように)
+func _shot_facing(moving : bool) -> float:
+	if _shooter == null or not is_instance_valid(_shooter) or not _shooter.enabled or not _shooter.is_inside_tree():
+		return NAN
+	var angle := _shooter.facing_angle()
+	if is_nan(angle):
+		return NAN
+	var turn := wrapf(angle - PI * 0.5, -PI, PI) # 絵の機首は下(+y)
+	if moving and not (_shooter.faces_fixed_direction() and absf(turn) > deg_to_rad(lean_max_deg)):
+		return NAN
+	return turn

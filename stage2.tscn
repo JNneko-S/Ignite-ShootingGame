@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://Component/Rail/train_carry_over.gd" id="carry_reset"]
 [ext_resource type="Script" uid="uid://bfilhsngcrmm2" path="res://Component/Camera/stage_camera.gd" id="stage_camera"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
+[ext_resource type="Script" path="res://Component/Rail/stage2_rail_perspective.gd" id="rail_persp"]
+[ext_resource type="Script" path="res://Component/Rail/stage2_tunnel_cinema.gd" id="rail_tunnel"]
 
 [node name="Stage2" unique_id=2065326320 instance=ExtResource("base")]
 
@@ -32,7 +34,11 @@ script = ExtResource("stage_camera")
 dead_zone = 0.0
 
 [node name="StageIntro" parent="." index="8" unique_id=875853486]
-play_intro = false
+visible = true
+play_intro = true
+pseudo3d_intro = true
+pseudo3d_theme = 1
+pseudo3d_duration = 4.6
 
 [node name="AudioStreamPlayer" parent="." index="11" unique_id=1308156288]
 stage_music = ExtResource("music_stage2")
@@ -70,5 +76,11 @@ script = ExtResource("offscreen_arrows")
 [node name="TrainCarryReset" type="Node" parent="." index="18"]
 script = ExtResource("carry_reset")
 mode = 0
+
+[node name="RailPerspective" type="Node2D" parent="." index="19"]
+script = ExtResource("rail_persp")
+
+[node name="Stage2TunnelCinema" type="Node2D" parent="." index="20"]
+script = ExtResource("rail_tunnel")
 
 [editable path="UI/ScoreUI"]

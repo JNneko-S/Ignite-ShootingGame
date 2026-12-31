@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bs4dp2bu5owql" path="res://scroll_test.tscn" id="base"]
+[ext_resource type="Script" path="res://stage_data.gd" id="stage_script"]
+[ext_resource type="Script" path="res://tools/boss_rush_view.gd" id="view"]
+
+[sub_resource type="Resource" id="empty_stage"]
+script = ExtResource("stage_script")
+stage_name = "ボスラッシュ試作"
+
+[node name="BossRushStage" instance=ExtResource("base")]
+show_ignite_hint = false
+show_easy_guide = false
+
+[node name="StageRunner" parent="." index="2"]
+stage = SubResource("empty_stage")
+auto_finish = false
+
+[node name="BossRushView" type="Node" parent="."]
+script = ExtResource("view")

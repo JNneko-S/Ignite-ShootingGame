@@ -1,5 +1,6 @@
 extends RefCounted
 class_name PreloadCache
+const _WebBuild := preload("res://Component/Settings/web_build.gd")
 ## ゲームで使う重いリソース(全ステージ・敵・弾幕・ボス・Union・エンディング)を、決まった場所でまとめて読み込んでおく。
 ## 読み込んだものはここで持ち続けるので、ステージの切り替えやボスの登場のときに、読み込みの引っかかりが起きない。
 ##
@@ -19,9 +20,23 @@ const ROOTS : Array[String] = [
 	"res://GameScene/Enemy/SECRET/union_boss.tscn", # 裏ボス(エンディングで、名前で読み込む)
 	"res://GameScene/Ending/staff_roll.tscn",
 ]
+## Web 版はカクつき防止のため、ゲーム開始前に 1・2 面・自機・弾・爆発・演出をすべて事前読み込みする
+const WEB_ROOTS : Array[String] = [
+	"res://GameScene/Select/ship_select.tscn",
+	"res://player.tscn",
+	"res://stage1.tscn",
+	"res://stage2.tscn",
+	"res://GameScene/Bullet/player_bullet.tscn",
+	"res://GameScene/Player/GrazeEffect.tscn",
+	"res://GameScene/Intro/stage_intro.tscn",
+	"res://GameScene/Intro/warp_gate.tscn",
+	"res://GameScene/UI/score_ui.tscn",
+	"res://GameScene/UI/result_screen.tscn",
+]
 
 static var _held : Dictionary = {}       # path → Resource(持ち続ける)
 static var _queue : PackedStringArray = []
+static var _queue_index : int = 0
 static var _total : int = 0
 static var _warm : bool = false
 ## 依存を調べている途中(調べるのも少しずつ進める。一度に全部調べると、ロード画面が出る前に 1 秒近く止まるため)
@@ -40,9 +55,10 @@ static func is_warm() -> bool:
 ## 読み込む順番を作りはじめる(実際に調べるのは step の中で、少しずつ)
 static func begin() -> void:
 	_queue.clear()
+	_queue_index = 0
 	_seen.clear()
 	_stack.clear()
-	_roots_left.assign(ROOTS)
+	_roots_left.assign(WEB_ROOTS if _WebBuild.is_web() else ROOTS)
 	_total = 0
 	_collecting = true
 
@@ -91,18 +107,21 @@ static func step(usec : int) -> float:
 		if _collecting:
 			return COLLECT_SHARE * float(_seen.size()) / (_seen.size() + 400.0) # 全部の数はまだ分からない
 		return COLLECT_SHARE
-	while not _queue.is_empty() and Time.get_ticks_usec() - start < usec:
-		var path := _queue[0]
-		_queue.remove_at(0)
+	while _queue_index < _queue.size() and Time.get_ticks_usec() - start < usec:
+		var path := _queue[_queue_index]
+		_queue_index += 1
 		if _held.has(path):
 			continue
 		var res := ResourceLoader.load(path)
 		if res:
 			_held[path] = res
-	if _queue.is_empty():
+	if _queue_index >= _queue.size():
+		_queue.clear()
+		_queue_index = 0
 		_warm = true
 		return 1.0
-	return COLLECT_SHARE + (1.0 - COLLECT_SHARE) * (1.0 - float(_queue.size()) / maxf(_total, 1))
+	var remaining := _queue.size() - _queue_index
+	return COLLECT_SHARE + (1.0 - COLLECT_SHARE) * (1.0 - float(remaining) / maxf(_total, 1))
 
 ## 持っているリソース(シーンなら、すぐに切り替えに使える)
 static func get_cached(path : String) -> Resource:

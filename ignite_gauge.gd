@@ -29,6 +29,8 @@ var level : int = MIN_LEVEL
 var levels_consumed_total : int = 0
 ## グレイズで溜まる量の倍率(ANOTHER のボス戦中は 1/3 にする。弾がとても多く、撃ち放題にならないように)
 var graze_gain_scale : float = 1.0
+## Lv0(炎が空)のあいだだけグレイズ回復にかかる追い風倍率(Lv0貧乏ループ緩和。Lv1以上やANOTHERでは1.0)
+var lv0_recovery_scale : float = 1.0
 
 ## Lv n に到達するゲージの値
 func threshold(for_level : int) -> float:
@@ -56,8 +58,18 @@ func ratio() -> float:
 
 ## グレイズ1回分を加算する。density は GrazeArea 内の弾数(自分を含む)
 func add_graze(density : int = 1) -> void:
-	value = minf(value + (1.0 + density_bonus * maxi(density - 1, 0)) * graze_gain_scale, max_value())
+	var rec := lv0_recovery_scale if level == MIN_LEVEL else 1.0
+	value = minf(value + (1.0 + density_bonus * maxi(density - 1, 0)) * graze_gain_scale * rec, max_value())
 	_update()
+
+## イグナイト終了後に Lv0 のままなら、最低限の種火(Lv1 しきい値の floor_ratio)まで戻す
+func ensure_ember_floor(floor_ratio : float) -> void:
+	if level > MIN_LEVEL or floor_ratio <= 0.0:
+		return
+	var target := threshold(1) * clampf(floor_ratio, 0.0, 0.9)
+	if value < target:
+		value = target
+		_update()
 
 ## イグナイトの発動でレベルを count 個消費する。実際に消費した数を返す。
 ## 途中の端数は残す(Lv3の40% を1つ消費すると、Lv2の40%)
@@ -77,6 +89,20 @@ func consume_levels(count : int) -> int:
 ## ゲージを直接増やす(補給アイテムなど)。グレイズの加算とは別
 func add_value(amount : float) -> void:
 	value = minf(value + amount, max_value())
+	_update()
+
+## レベル単位(小数可)でゲージを加算する。例: Lv1.0 の状態で +1.5 すると Lv2 の 50% になる
+func add_levels(delta_levels : float) -> void:
+	if delta_levels <= 0.0:
+		return
+	var cur := float(level) + (0.0 if level >= MAX_LEVEL else ratio())
+	var target := clampf(cur + delta_levels, 0.0, float(MAX_LEVEL))
+	var new_lv := mini(int(floor(target)), MAX_LEVEL)
+	var frac := target - float(new_lv)
+	if new_lv >= MAX_LEVEL:
+		value = max_value()
+	else:
+		value = threshold(new_lv) + frac * (threshold(new_lv + 1) - threshold(new_lv))
 	_update()
 
 ## 被弾。レベルを miss_penalty 下げる。下げた結果が0未満なら死亡として true を返す(Lv0で被弾など)

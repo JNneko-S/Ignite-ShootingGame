@@ -105,6 +105,11 @@ const LIST := [
 	["掃く針の塊", "dfk_block_sweep", "大復活 / 4面裏"],
 	["巨大な火の玉", "dfk_golden_fireballs", "大復活 / ゴールデンディザスター"],
 	["縦の光の幕", "dfk_laser_curtain", "大復活 / ザツザ"],
+	["凍る鏡扇 (横払い返し)", "igf_frozen_mirror_fan", "IGNITE融合 / 試作1"],
+	["交差車線と横帯 (縦駆けL字)", "igf_cross_lane_pinch", "IGNITE融合 / 試作2"],
+	["ねじれ檻の花 (大円/鏡二択)", "igf_twist_cage_bloom", "IGNITE融合 / 試作3"],
+	["居座る砲台レンガ (焼き撃ち貫通)", "igf_brick_pierce_pods", "IGNITE融合 / 試作4"],
+	["収束する二連鞭 (斜め鏡返し)", "igf_whip_converge", "IGNITE融合 / 試作5"],
 ]
 const LEVEL_NAMES := ["EASY", "NORMAL", "HARD", "ANOTHER"]
 const CONGA := ["res://Resources/SpawnEvents/Cave/cv_conga_left.tres", "res://Resources/SpawnEvents/Cave/cv_conga_right.tres"]

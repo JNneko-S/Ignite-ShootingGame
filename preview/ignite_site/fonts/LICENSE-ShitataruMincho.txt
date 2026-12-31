@@ -1,0 +1,4 @@
+Shitataru Mincho Shogo EB (subset WOFF2 for Ignite web site)
+Copyright 2026 Fontdasu (http://fontdasu.com)
+Licensed under the SIL Open Font License, Version 1.1:
+https://scripts.sil.org/OFL

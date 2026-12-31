@@ -1,4 +1,5 @@
 extends Node
+const _WebBuild := preload("res://Component/Settings/web_build.gd")
 ## リプレイ(自動読み込み: Replay)。出撃してからゲームが終わるまでの入力を、1フレームごとに記録して、同じ流れを再生する。
 ##
 ## 同じ結果になる仕組み:
@@ -149,6 +150,9 @@ func _relaunch_if_needed() -> void:
 ## --fixed-fps 60 は、どのフレームも 1/60 秒進んだことにするだけで、速さは抑えない(Engine.max_fps も効かなくなる)。
 ## 待たないと、リフレッシュレートの高い画面では、ゲームがそのぶん速く進む
 func _pace_frame() -> void:
+	if _WebBuild.is_web():
+		_next_frame_usec = 0
+		return
 	if _frame_usec <= 0 or not _fixed_fps_running():
 		_next_frame_usec = 0
 		return
@@ -204,6 +208,9 @@ func is_recording() -> bool:
 
 ## 出撃した(機体選択の画面から)。RunConfig などを出撃の状態にしてから呼ぶ。stage_scene は最初のステージ
 func begin_recording(stage_scene : String) -> void:
+	if _WebBuild.is_web():
+		mode = Mode.IDLE
+		return
 	if mode == Mode.PLAYING:
 		return
 	if DebugTools.pending_start_time > 0.0 or DebugTools.skip_intro_once or DebugTools.pending_ending:
@@ -446,6 +453,9 @@ func _process(_delta : float) -> void:
 func play(data : Dictionary) -> void:
 	if data.is_empty() or mode != Mode.IDLE:
 		return
+	if not ReplayFile.is_valid(data):
+		push_warning("[Replay] 不正なリプレイデータのため再生を中止しました")
+		return
 	_data = data
 	_restore = {
 		"has_selection": RunConfig.has_selection,
@@ -482,10 +492,13 @@ func _start_run() -> void:
 	TutorialProgress._load()
 	TutorialProgress._intro_done = bool(_data.get("tutorial_intro_done", true))
 	TutorialProgress._ignite_used = bool(_data.get("tutorial_ignite_used", true))
-	var ship : ShipData = null
-	var ship_path : String = _data.get("ship", "")
-	if ship_path != "" and ResourceLoader.exists(ship_path):
-		ship = load(ship_path) as ShipData
+	var ship_path : String = str(_data.get("ship", ""))
+	var ship : ShipData = ReplayFile.load_ship(ship_path) as ShipData
+	var stage_scene : String = str(_data.get("stage_scene", ""))
+	if not ReplayFile.is_allowed_stage_scene(stage_scene):
+		push_warning("[Replay] 許可されていないステージシーンです: %s" % stage_scene)
+		stop_playback()
+		return
 	# 難易度を作り直す前に記録したリプレイ("legacy" がない)は、旧難易度で流す
 	RunState.begin_sortie(int(_data.get("difficulty", 1)), ship, bool(_data.get("legacy", true)), int(_data.get("assist", 0)))
 	_segment = -1
@@ -497,7 +510,7 @@ func _start_run() -> void:
 	_play_frames = 0
 	_frames_before = 0
 	_starting = true
-	SceneSwitcher.change(str(_data.get("stage_scene", "")))
+	SceneSwitcher.change(stage_scene)
 
 ## 巻き戻す: 出撃したところからやり直して、シーク先まで速く進める(入力しか残していないので、途中からは始められない)
 func _restart() -> void:
@@ -579,12 +592,35 @@ func _load_play_segment() -> void:
 		_play_checks = PackedInt64Array()
 		return
 	var segment : Dictionary = segments[_segment]
-	if str(segment["scene"]) != _scene_path and _mismatch == "":
-		_mismatch = "区切り %d のシーンが違う(%s / 記録 %s)" % [_segment, _scene_path, segment["scene"]]
+	var recorded_scene := str(segment.get("scene", ""))
+	if recorded_scene != _scene_path and _mismatch == "":
+		_mismatch = "区切り %d のシーンが違う(%s / 記録 %s)" % [_segment, _scene_path, recorded_scene]
 		push_warning("[Replay] " + _mismatch)
-	_play_buf = (segment["data"] as PackedByteArray).decompress(int(segment["size"]), FileAccess.COMPRESSION_ZSTD)
-	_play_frames = int(segment["frames"])
-	_play_checks = segment["checks"]
+	var frames := int(segment.get("frames", 0))
+	var expected_size := int(segment.get("size", 0))
+	var raw = segment.get("data", null)
+	if frames < 0 or frames > ReplayFile.MAX_SEGMENT_FRAMES or expected_size != frames * STRIDE or not (raw is PackedByteArray):
+		_play_buf = PackedByteArray()
+		_play_frames = 0
+		_play_checks = PackedInt64Array()
+		_mismatch = "区切り %d の入力データが不正です" % _segment
+		push_warning("[Replay] " + _mismatch)
+		_end_playback()
+		return
+	var decompressed := PackedByteArray()
+	if expected_size > 0:
+		decompressed = (raw as PackedByteArray).decompress(expected_size, FileAccess.COMPRESSION_ZSTD)
+	if decompressed.size() != expected_size:
+		_play_buf = PackedByteArray()
+		_play_frames = 0
+		_play_checks = PackedInt64Array()
+		_mismatch = "区切り %d の入力データを展開できません" % _segment
+		push_warning("[Replay] " + _mismatch)
+		_end_playback()
+		return
+	_play_buf = decompressed
+	_play_frames = frames
+	_play_checks = segment.get("checks", PackedInt64Array())
 	_inject_next()
 
 ## 物理フレーム 1 つぶん、記録した入力で進んだ(照合する)
@@ -617,9 +653,10 @@ func _inject_next() -> void:
 	var bits := 0
 	if _injected_upto < _play_frames:
 		var offset := _injected_upto * STRIDE
-		bits = _play_buf.decode_u8(offset)
-		for i in AXES.size():
-			axes[i] = _play_buf.decode_float(offset + 1 + i * 4)
+		if offset + STRIDE <= _play_buf.size():
+			bits = _play_buf.decode_u8(offset)
+			for i in AXES.size():
+				axes[i] = _play_buf.decode_float(offset + 1 + i * 4)
 	_inject(bits, axes)
 	_injected_upto += 1
 

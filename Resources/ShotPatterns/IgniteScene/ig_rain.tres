@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Bermuda.tscn" id="e2"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 2
+parallel_spacing = 16.0
+shot_count = 10
+interval = 0.2
+pause = 1.2
+start_delay = 1.2
+bullet_speed = 120.0
+skip_auto_tuning = true
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 1
+parallel_spacing = 0.0
+shot_count = 9
+interval = 0.24
+pause = 1.4
+start_delay = 1.2
+bullet_speed = 105.0
+skip_auto_tuning = true
+
+[resource]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+normal_version = SubResource("p1")
+easy_version = SubResource("p2")
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 3
+parallel_spacing = 15.0
+shot_count = 12
+interval = 0.17
+pause = 1.0
+start_delay = 1.2
+bullet_speed = 135.0
+skip_auto_tuning = true

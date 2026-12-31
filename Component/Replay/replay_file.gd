@@ -14,6 +14,87 @@ const DIR : String = "user://replays"
 const LAST : String = "last"
 const SLOT_COUNT : int = 10
 const VERSION : int = 3
+## 1 フレームぶんの入力バイト数(Replay.STRIDE と同じ: ボタン 1 + 方向 4 × 8)
+const INPUT_STRIDE : int = 1 + 4 * 8
+## リプレイファイルの安全上限(異常なファイルによるメモリ枯渇を防ぐ)
+const MAX_FILE_BYTES : int = 32 * 1024 * 1024
+const MAX_SEGMENTS : int = 64
+const MAX_SEGMENT_FRAMES : int = 60 * 60 * 60 * 4 # 60fps × 4 時間
+const MAX_TOTAL_FRAMES : int = 60 * 60 * 60 * 4
+
+## リプレイから読み込みを許可する機体リソースと開始ステージのホワイトリスト
+const ALLOWED_SHIPS : Array[String] = [
+	"res://Resources/Ships/phoenix.tres",
+	"res://Resources/Ships/bastion.tres",
+	"res://Resources/Ships/vespa.tres",
+	"res://Resources/Ships/compass.tres",
+]
+const ALLOWED_STAGE_SCENES : Array[String] = [
+	"res://stage1.tscn",
+	"res://stage2.tscn",
+	"res://stage3.tscn",
+	"res://stage4.tscn",
+	"res://stage_sea_ice.tscn",
+]
+
+static func is_allowed_ship(path : String) -> bool:
+	return path in ALLOWED_SHIPS
+
+static func is_allowed_stage_scene(path : String) -> bool:
+	return path in ALLOWED_STAGE_SCENES
+
+## ホワイトリストにある機体だけを読み込む(外部 .rpy からの任意リソース読み込みを防ぐ)
+static func load_ship(path : String) -> Resource:
+	if not is_allowed_ship(path) or not ResourceLoader.exists(path):
+		return null
+	return load(path)
+
+## 読み込んだリプレイデータの中身(型・許可パス・サイズ上限)を検証する
+static func is_valid(data : Variant) -> bool:
+	if not (data is Dictionary):
+		return false
+	var d : Dictionary = data
+	var version_v = d.get("version", 0)
+	if not (version_v is int) or int(version_v) != VERSION:
+		return false
+	var stage_scene = d.get("stage_scene", "")
+	if not (stage_scene is String) or not is_allowed_stage_scene(stage_scene):
+		return false
+	var ship_path = d.get("ship", "")
+	if not (ship_path is String) or (ship_path != "" and not is_allowed_ship(ship_path)):
+		return false
+	if d.has("result") and not (d["result"] is Dictionary):
+		return false
+	var segments = d.get("segments", null)
+	if not (segments is Array) or segments.is_empty() or segments.size() > MAX_SEGMENTS:
+		return false
+	var total_frames := 0
+	for segment in segments:
+		if not (segment is Dictionary):
+			return false
+		var seg : Dictionary = segment
+		var frames_v = seg.get("frames", -1)
+		var size_v = seg.get("size", -1)
+		if not (frames_v is int) or not (size_v is int):
+			return false
+		var frames : int = frames_v
+		var expected_size : int = size_v
+		if frames < 0 or frames > MAX_SEGMENT_FRAMES:
+			return false
+		if expected_size != frames * INPUT_STRIDE:
+			return false
+		var raw = seg.get("data", null)
+		if not (raw is PackedByteArray) or (raw as PackedByteArray).size() > MAX_FILE_BYTES:
+			return false
+		if seg.has("checks") and not (seg["checks"] is PackedInt64Array):
+			return false
+		total_frames += frames
+		if total_frames > MAX_TOTAL_FRAMES:
+			return false
+	return true
+
+static func _is_safe_slot(slot : String) -> bool:
+	return slot != "" and not slot.contains("/") and not slot.contains("\\") and not slot.contains("..")
 
 static func path_of(slot : String) -> String:
 	return "%s/%s.rpy" % [DIR, slot]
@@ -21,37 +102,57 @@ static func path_of(slot : String) -> String:
 static func slot_name(index : int) -> String:
 	return "slot%02d" % (index + 1)
 
-static func save(slot : String, data : Dictionary) -> bool:
-	DirAccess.make_dir_recursive_absolute(DIR)
-	var file := FileAccess.open(path_of(slot), FileAccess.WRITE)
-	if file == null:
-		push_warning("Replay: 保存できません: %s (%s)" % [path_of(slot), error_string(FileAccess.get_open_error())])
+## 暗号化・改ざん検知付きでリプレイファイルを書き出す(共有時にスロット名を変えても読めるよう scope は "replay" 固定)
+static func write_file(path : String, data : Dictionary) -> bool:
+	var payload := var_to_bytes(data)
+	var err := SaveCrypto.save_bytes(path, payload, "replay")
+	if err != OK:
+		push_warning("Replay: 保存できません: %s (%s)" % [path, error_string(err)])
 		return false
-	file.store_var(data)
 	return true
+
+## 暗号化・改ざん検知を検証してリプレイファイルを読み込む(不正・改ざん時は空の Dictionary)
+static func read_file(path : String) -> Dictionary:
+	var res := SaveCrypto.load_bytes(path, "replay", MAX_FILE_BYTES)
+	if not res["ok"]:
+		return {}
+	var data : Variant
+	if res["legacy"]:
+		var file := FileAccess.open(path, FileAccess.READ)
+		if file == null or file.get_length() > MAX_FILE_BYTES:
+			return {}
+		data = file.get_var(false)
+	else:
+		data = bytes_to_var(res["data"])
+	if not is_valid(data):
+		push_warning("Replay: 不正または非対応のリプレイファイルです: %s" % path)
+		return {}
+	if res["legacy"]:
+		write_file(path, data)
+	return data
+
+static func save(slot : String, data : Dictionary) -> bool:
+	if not _is_safe_slot(slot):
+		push_warning("Replay: 不正なスロット名です: %s" % slot)
+		return false
+	DirAccess.make_dir_recursive_absolute(DIR)
+	return write_file(path_of(slot), data)
 
 ## 読めなければ空の Dictionary
 static func load_slot(slot : String) -> Dictionary:
-	var path := path_of(slot)
-	if not FileAccess.file_exists(path):
+	if not _is_safe_slot(slot):
 		return {}
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		return {}
-	var data = file.get_var()
-	if not (data is Dictionary) or int(data.get("version", 0)) != VERSION:
-		return {}
-	return data
+	return read_file(path_of(slot))
 
 ## 一覧に出す1行ぶんの文字(日付・機体・難易度・スコア・到達)
 static func describe(data : Dictionary) -> Dictionary:
-	if data.is_empty():
+	if data.is_empty() or not is_valid(data):
 		return {}
 	var result : Dictionary = data.get("result", {})
 	var ship_name := "?"
 	var ship_path : String = data.get("ship", "")
-	if ship_path != "" and ResourceLoader.exists(ship_path):
-		var ship = load(ship_path)
+	if ship_path != "":
+		var ship := load_ship(ship_path)
 		if ship and "ship_name" in ship:
 			ship_name = str(ship.ship_name)
 		else:
@@ -98,7 +199,12 @@ static func stage_rows(data : Dictionary) -> Array:
 	var loop := 1
 	var last_order := 0.0
 	var last_score := 0
-	for segment in data.get("segments", []):
+	var segments = data.get("segments", [])
+	if not (segments is Array):
+		return rows
+	for segment in segments:
+		if not (segment is Dictionary):
+			continue
 		var key := str(segment.get("scene", "")).get_file().get_basename()
 		if not STAGES.has(key):
 			continue

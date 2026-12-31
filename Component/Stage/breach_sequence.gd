@@ -2,10 +2,10 @@ extends Node
 class_name BreachSequence
 ## 演出のあいだの無敵・アイテム回収(新しいクラスなので、ファイルを直接読み込む)
 const _Safety := preload("res://Component/Stage/cinematic_safety.gd")
+const _Pseudo3DDirector := preload("res://Component/Stage/pseudo3d_director.gd")
 ## 中枢への突入の演出。タイムラインの StageSignalEvent(signal_name)で始まる。
-##   1. 一瞬ためてから、背景が一気に流れる(風の筋が出て、加速しているように見せる)
-##   2. 行く手の隔壁が次々に開き、自機がくぐった直後に、後ろで勢いよく閉まる
-##   3. 最後の隔壁が閉まると「隔壁閉鎖」。背景はふつうの速さに戻り、次の区間へ流れていく
+##   疑似3D装甲トレンチへチルトインし、閉鎖される3枚のブラストシャッター隔壁をイグナイト突撃で壁ごとブチ破る!
+##   第3隔壁粉砕の瞬間に白黒＋紅蓮1色インパクトカットが炸裂し、真上トップダウンの中枢(Nucleo)＆炉心鼓動へ帰還する。
 
 @export var scroller : BackgroundScroller
 ## これを受け取ったら始める
@@ -36,6 +36,7 @@ var _closed : Array[bool] = []
 var _opened : Array[bool] = []
 var _running : bool = false
 var _carried : Player
+var _breach_dir : Node = null
 
 func _ready() -> void:
 	_connect_runner.call_deferred()
@@ -94,36 +95,59 @@ func start() -> void:
 	_Safety.begin(get_tree(), true)
 	scroller.external_control = true
 	_banner(start_text, Color(1.0, 0.85, 0.35), 1.6)
-	var streaks := DashStreaks.new()
-	streaks.count = 56
-	get_tree().current_scene.add_child(streaks)
+	_play(SND_DASH, -3.5)
 
-	# 最後の隔壁が last_door_screen_y に来るまで進める
+	# 最後の隔壁が last_door_screen_y に来るまで、裏側で背景 Scroller を Nucleo 開始位置へ同期送りする
 	var view := CameraView.visible_rect(scroller)
 	var last := _doors[_doors.size() - 1]
 	var start_y := scroller.position.y
-	# 自機は、突入のあいだ操作できず、くぐる高さへ運ばれる(最後の隔壁が自機の後ろで閉まるように)
 	var hold_y := view.position.y + view.size.y * player_hold_ratio
-	_carry_player(hold_y)
 	var door_y := minf(hold_y + view.size.y * last_door_below_player, view.end.y - view.size.y * 0.05)
 	var target_y := start_y + door_y - last.global_position.y
+	# 2D仮隔壁は3D壁ブチ破り演出中は非表示にし、背景だけ目的地へ滑らかに送る
+	for d in _doors:
+		if is_instance_valid(d):
+			d.visible = false
 
-	var tween := create_tween()
-	# ため: 少しだけ押し戻される
-	tween.tween_property(scroller, "position:y", start_y - 18.0, windup_time)\
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(streaks, "amount", 0.25, windup_time)
-	tween.tween_callback(_play.bind(SND_DASH, -4.0))
-	tween.tween_callback(_shake.bind(3.0, 0.4))
-	# 一気に流れる(はじめは鋭く加速し、最後はぐっと減速する)
-	tween.tween_property(scroller, "position:y", target_y, dash_time)\
+	var player := get_tree().get_first_node_in_group("player") as Player
+	var total_dur : float = 3.6
+	var hold_pos := Vector2(view.get_center().x, hold_y)
+	if player and player.visible:
+		_carried = player
+		player.velocity = Vector2.ZERO
+		# ここで瞬間移動させず、Pseudo3DDirector が現在位置から滑らかに突撃→hold_pos へ運ぶ!
+
+	var bg_tween := create_tween()
+	bg_tween.tween_property(scroller, "position:y", target_y, total_dur * 0.80) \
 		.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN_OUT)
-	tween.parallel().tween_property(streaks, "amount", 1.0, dash_time * 0.35)
-	tween.parallel().tween_property(streaks, "amount", 0.0, dash_time * 0.4).set_delay(dash_time * 0.6)
-	tween.tween_callback(_finish.bind(streaks))
+
+	# 疑似3D隔壁ブチ破り突破（3連シャッター粉砕＋第3隔壁で白黒紅蓮インパクトカット!）
+	var host := get_tree().current_scene if get_tree().current_scene else self
+	var dir = _Pseudo3DDirector.new()
+	host.add_child(dir)
+	_breach_dir = dir
+	dir.breach_wall_smashed.connect(_on_3d_wall_smashed)
+	dir.finished.connect(func() -> void:
+		if is_instance_valid(dir):
+			dir.queue_free()
+		_breach_dir = null
+		_finish(null), CONNECT_ONE_SHOT)
+	dir.play_stage4_breach(player, total_dur, hold_pos)
+
+func _on_3d_wall_smashed(_wall_idx : int, is_final : bool) -> void:
+	_play(SND_SEAL if is_final else SND_SLAM, 0.0 if is_final else -4.5)
+	if is_final:
+		# 中枢炉心（NucleoAmbience）の二拍鼓動を即座に覚醒させる!
+		var scene := get_tree().current_scene
+		if scene:
+			var amb := scene.get_node_or_null("NucleoAmbience")
+			if amb and amb.has_method("trigger_heartbeat_awakening"):
+				amb.trigger_heartbeat_awakening()
+		if sealed_text != "":
+			_banner(sealed_text, Color(1.0, 0.3, 0.2), 1.8, true)
 
 func _process(_delta : float) -> void:
-	if not _running:
+	if not _running or is_instance_valid(_breach_dir):
 		return
 	var view := CameraView.visible_rect(scroller)
 	var player := get_tree().get_first_node_in_group("player") as Node2D
@@ -161,18 +185,15 @@ func _finish(streaks : DashStreaks) -> void:
 	_release_player()
 	_Safety.end(get_tree(), true)
 	for i in _doors.size():
-		if not _closed[i]:
-			_close(i) # 自機が画面の下のほうにいて、まだくぐっていなくても閉める
+		_opened[i] = true
+		_closed[i] = true
+		if is_instance_valid(_doors[i]):
+			_doors[i].queue_free()
+	_doors.clear()
 	if is_instance_valid(streaks):
 		streaks.queue_free()
 	_running = false
 	scroller.continue_to(next_top, next_arrive_time)
-	# 隔壁は画面の外へ流れたあとに消す
-	var cleanup := get_tree().create_timer(12.0, false)
-	cleanup.timeout.connect(func() -> void:
-		for door in _doors:
-			if is_instance_valid(door):
-				door.queue_free())
 
 func _open(door : BlastDoor) -> void:
 	var tween := door.create_tween()

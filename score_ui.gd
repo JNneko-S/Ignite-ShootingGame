@@ -35,6 +35,9 @@ var _shown : float = 0.0
 var _mult_tween : Tween
 var _burn_tween : Tween
 var _burn_fade : Tween
+var _reflect_label : Label
+var _reflect_tween : Tween
+var _reflect_fade : Tween
 var _player : Node2D
 
 func _enter_tree() -> void:
@@ -44,10 +47,12 @@ func _ready() -> void:
 	add_to_group("boss_push") # ボスのゲージ(新しい配置)が出ているあいだ、下へずれる
 	_extend_label.visible = false
 	_result.visible = false
+	_make_reflect_label()
 	_connect.call_deferred()
 	(func() -> void:
-		for label in [_hi_label, _score_label, _mult_label, _chain_label]:
-			_push_bases[label] = label.position.y).call_deferred()
+		for label in [_hi_label, _score_label, _mult_label, _chain_label, _reflect_label]:
+			if label:
+				_push_bases[label] = label.position.y).call_deferred()
 
 func _connect() -> void:
 	if score_system == null:
@@ -63,6 +68,7 @@ func _connect() -> void:
 	score_system.item_chain_changed.connect(_on_item_chain_changed)
 	score_system.burn_count_changed.connect(_on_burn_count_changed)
 	score_system.burn_finished.connect(_on_burn_finished)
+	score_system.reflect_count_changed.connect(_on_reflect_count_changed)
 	_player = get_tree().get_first_node_in_group("player") as Node2D
 	_on_item_chain_changed(0, 1.0)
 	_on_score_changed(score_system.score)
@@ -179,19 +185,56 @@ func _row(name_text : String, value : Variant, color : Color) -> Control:
 	value_label.text = str(value)
 	return row
 
-# ---------------------------------------------------------------- 焼いた弾の数
+# ---------------------------------------------------------------- 焼いた弾の数・反射数
+
+## 「REFLECT 18」を左上HUD(Root)に控えめサイズで配置(弾幕の視界を塞がず、boss_push / HudFader にも連動)
+func _make_reflect_label() -> void:
+	if _root == null:
+		return
+	_reflect_label = Label.new()
+	_reflect_label.visible = false
+	var y_top := 84.0 if GameSettings.ui_style == GameSettings.UiStyle.OLD else 66.0
+	_reflect_label.position = Vector2(8.0, y_top)
+	_reflect_label.size = Vector2(120.0, 18.0)
+	_reflect_label.pivot_offset = Vector2(0.0, 9.0)
+	_reflect_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_reflect_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reflect_label.add_theme_font_size_override("font_size", 11)
+	_reflect_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55, 1.0))
+	_reflect_label.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.05, 1.0))
+	_reflect_label.add_theme_constant_override("outline_size", 3)
+	_root.add_child(_reflect_label)
 
 ## 「238 BURN!」を、自機の少し上に出し続ける
 func _follow_player() -> void:
-	if not _burn_label.visible or not is_instance_valid(_player):
+	if not is_instance_valid(_player):
 		return
-	var at := _player.get_global_transform_with_canvas().origin + burn_label_offset
-	var screen := get_viewport().get_visible_rect().size
-	var pos := at - _burn_label.size * 0.5
-	# 画面の端で切れないよう、内側に収める
-	pos.x = clampf(pos.x, 4.0, screen.x - _burn_label.size.x - 4.0)
-	pos.y = clampf(pos.y, 4.0, screen.y - _burn_label.size.y - 4.0)
-	_burn_label.position = pos
+	if _burn_label.visible:
+		var origin := _player.get_global_transform_with_canvas().origin
+		var screen := get_viewport().get_visible_rect().size
+		var at := origin + burn_label_offset
+		var pos := at - _burn_label.size * 0.5
+		pos.x = clampf(pos.x, 4.0, screen.x - _burn_label.size.x - 4.0)
+		pos.y = clampf(pos.y, 4.0, screen.y - _burn_label.size.y - 4.0)
+		_burn_label.position = pos
+
+func _on_reflect_count_changed(count : int) -> void:
+	if _reflect_label == null or count <= 0:
+		return
+	if _reflect_fade:
+		_reflect_fade.kill()
+	_reflect_label.visible = true
+	_reflect_label.modulate.a = 1.0
+	_reflect_label.text = "REFLECT %d" % count
+	if _reflect_tween:
+		_reflect_tween.kill()
+	_reflect_label.scale = Vector2(1.15, 1.15)
+	_reflect_tween = create_tween()
+	_reflect_tween.tween_property(_reflect_label, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_reflect_fade = create_tween()
+	_reflect_fade.tween_interval(1.0)
+	_reflect_fade.tween_property(_reflect_label, "modulate:a", 0.0, 0.35)
+	_reflect_fade.tween_callback(func() -> void: _reflect_label.visible = false)
 
 func _on_burn_count_changed(count : int) -> void:
 	if _burn_fade:

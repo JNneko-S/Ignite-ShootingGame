@@ -23,9 +23,9 @@ static func mark_intro_done() -> void:
 	if DebugTools.used:
 		return
 	var config := ConfigFile.new()
-	config.load(SAVE_PATH)
+	SaveCrypto.load_config(config, SAVE_PATH)
 	config.set_value("tutorial", "intro_done", true)
-	config.save(SAVE_PATH)
+	SaveCrypto.save_config(config, SAVE_PATH)
 
 ## イグナイトを一度でも使ったことがあるか
 static func ignite_used() -> bool:
@@ -41,9 +41,9 @@ static func mark_ignite_used() -> void:
 	if DebugTools.used:
 		return
 	var config := ConfigFile.new()
-	config.load(SAVE_PATH)
+	SaveCrypto.load_config(config, SAVE_PATH)
 	config.set_value("tutorial", "ignite_used", true)
-	config.save(SAVE_PATH)
+	SaveCrypto.save_config(config, SAVE_PATH)
 
 ## 読み込んである記録を忘れる(次に使うとき、ファイルから読み直す)
 static func reset_memory() -> void:
@@ -56,6 +56,6 @@ static func _load() -> void:
 		return
 	_loaded = true
 	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) == OK:
+	if SaveCrypto.load_config(config, SAVE_PATH) == OK:
 		_ignite_used = bool(config.get_value("tutorial", "ignite_used", false))
 		_intro_done = bool(config.get_value("tutorial", "intro_done", false))

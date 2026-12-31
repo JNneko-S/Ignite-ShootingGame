@@ -25,6 +25,7 @@ SoundManager="*res://sound_manager.gd"
 Achievements="*res://Component/Achievements/achievements.gd"
 SideFrame="*res://Component/UI/side_frame.gd"
 Replay="*res://Component/Replay/replay.gd"
+TouchControls="*res://Component/UI/touch_controls.gd"
 
 [display]
 

@@ -27,6 +27,8 @@ var _weak : bool = false
 var _gone : bool = false
 ## HARD・ANOTHER で、半透明の火が返した弾の速さの倍率
 const WEAK_HARD_SPEED : float = 0.5
+var _flame : IgniteFlame
+var _flash_tween : Tween
 
 func setup(params : IgniteParams, mask : int, radius : float, life : float, chain_window : float) -> void:
 	_params = params
@@ -49,11 +51,13 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 	add_to_group("beam_blocker") # 跡の火は、敵のレーザーも止める(BeamShooter が block_distance で長さを切る)
 
-	# 見た目: 機体の色の、小さな焔のかたまり
-	var flame := IgniteFlame.new()
-	flame.set_style(_radius * 0.45, 0.85, 1.3, 7, 1.0)
-	flame.set_radius(_radius * 0.75)
-	add_child(flame)
+	# 見た目: 機体の色の、小さな焔のかたまり + 進行方向に沿う鏡面ライン
+	_flame = IgniteFlame.new()
+	_flame.set_style(_radius * 0.45, 0.85, 1.3, 7, 1.0)
+	_flame.set_radius(_radius * 0.75)
+	if tangent != Vector2.ZERO:
+		_flame.set_mirror(tangent, 1.0)
+	add_child(_flame)
 	# 鎮火: 寿命の前半はふつうに燃え続け(鏡の判定も保つ)、最後の短い間に、熾火の色になって薄れ、炎の粉になって舞い散る
 	var burn := _life * (1.0 - EXTINGUISH_RATIO)
 	var out := _life * EXTINGUISH_RATIO
@@ -63,6 +67,8 @@ func _ready() -> void:
 func _extinguish(out : float) -> void:
 	remove_from_group("beam_blocker") # 鎮火が始まった火は、もうレーザーを止めない
 	_weak = true
+	if _flame and tangent != Vector2.ZERO:
+		_flame.set_mirror(tangent, 0.35) # 鎮火中は鏡面の光沢を落として見分ける
 	_scatter_embers()
 	var dust := CPUParticles2D.new()
 	dust.emitting = false
@@ -119,8 +125,19 @@ func _on_area_entered(area : Area2D) -> void:
 			return
 	var speed_scale := WEAK_HARD_SPEED if _weak and DifficultyTuning.chosen() >= DifficultyTuning.HARD else 1.0
 	area.mirror_reflect(_params, normal, assist_deg, speed_scale)
-	MirrorFx.reflect(get_tree(), area.global_position, area.direction) # 鏡で返した演出と、コンボ音
+	pulse_mirror()
+	MirrorFx.reflect(get_tree(), area.global_position, area.direction, tangent) # 鏡で返した演出
 	reflected.emit(area.global_position)
+
+## 弾を返した・自機ショットが通過して着火した瞬間に、鏡面を一瞬キラッと光らせる
+func pulse_mirror() -> void:
+	if _flame == null or _gone:
+		return
+	if _flash_tween and _flash_tween.is_valid():
+		_flash_tween.kill()
+	_flame.set_mirror_flash(1.0)
+	_flash_tween = create_tween()
+	_flash_tween.tween_method(_flame.set_mirror_flash, 1.0, 0.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 ## 黒い弾と鍔迫り合いする半径(px)
 func clash_radius() -> float:

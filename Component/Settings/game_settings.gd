@@ -1,4 +1,5 @@
 extends Node
+const _WebBuild := preload("res://Component/Settings/web_build.gd")
 ## オプションの設定(自動読み込み: GameSettings)。user://settings.cfg に保存して、起動時に読み込む。
 ## タイトル画面の OPTION(OptionPanel)が値を変える。
 ##
@@ -33,6 +34,9 @@ enum Mode { WINDOW, FULLSCREEN, BORDERLESS }
 ## 画面の揺れ・フラッシュの強さの目盛り(%)
 const EFFECT_STEPS : Array[int] = [0, 25, 50, 75, 100]
 const HITBOX_NAMES : Array[String] = ["FOCUS", "ALWAYS", "OFF"]
+## 弾幕の目への負担軽減（OFF = そのまま / SOFT = 背景暗化＋発光・点滅を優しく抑制 / MAX = 強めの背景暗化＋弾点滅停止＋閃光大幅カット）
+enum EyeCare { OFF, SOFT, MAX }
+const EYE_CARE_NAMES : Array[String] = ["OFF", "SOFT", "MAX"]
 ## ゲーム中の画面表示(UI)の配置。NEW = ゲージは画面の下・クリスタルのランプ / OLD = 以前の配置(ゲージは左上)
 enum UiStyle { NEW, OLD }
 const UI_STYLE_NAMES : Array[String] = ["NEW STYLE", "OLD STYLE"]
@@ -70,6 +74,7 @@ var vsync : bool = true
 ## 画面の揺れ・フラッシュの強さ(%。EFFECT_STEPS のどれか)
 var shake_percent : int = 100
 var flash_percent : int = 100
+var eye_care : int = EyeCare.SOFT
 var hitbox_mode : int = Hitbox.ALWAYS
 var ui_style : int = UiStyle.NEW
 var slow_mode : bool = false
@@ -132,11 +137,12 @@ func load_settings() -> void:
 	vsync = config.get_value("video", "vsync", vsync)
 	shake_percent = _nearest_step(int(config.get_value("game", "shake", shake_percent)))
 	flash_percent = _nearest_step(int(config.get_value("game", "flash", flash_percent)))
+	eye_care = clampi(int(config.get_value("game", "eye_care", eye_care)), 0, EYE_CARE_NAMES.size() - 1)
 	hitbox_mode = clampi(config.get_value("game", "hitbox", hitbox_mode), 0, HITBOX_NAMES.size() - 1)
 	ui_style = clampi(config.get_value("game", "ui_style", ui_style), 0, UI_STYLE_NAMES.size() - 1)
-	slow_mode = config.get_value("game", "slow_mode", slow_mode)
+	slow_mode = false if _WebBuild.is_web() else config.get_value("game", "slow_mode", slow_mode)
 	resume_countdown = config.get_value("game", "resume_countdown", resume_countdown)
-	rate_can_drop = config.get_value("game", "rate_can_drop", rate_can_drop)
+	rate_can_drop = false if _WebBuild.is_web() else config.get_value("game", "rate_can_drop", rate_can_drop)
 	for entry in BINDABLE:
 		var action : StringName = entry[0]
 		var saved = config.get_value("keys", String(action), null)
@@ -152,6 +158,7 @@ func save_settings() -> void:
 	config.set_value("video", "vsync", vsync)
 	config.set_value("game", "shake", shake_percent)
 	config.set_value("game", "flash", flash_percent)
+	config.set_value("game", "eye_care", eye_care)
 	config.set_value("game", "hitbox", hitbox_mode)
 	config.set_value("game", "ui_style", ui_style)
 	config.set_value("game", "slow_mode", slow_mode)
@@ -170,6 +177,7 @@ func reset_to_defaults() -> void:
 	vsync = true
 	shake_percent = 100
 	flash_percent = 100
+	eye_care = EyeCare.SOFT
 	hitbox_mode = Hitbox.ALWAYS
 	ui_style = UiStyle.NEW
 	slow_mode = false
@@ -252,9 +260,27 @@ func resolution_name(scale : int = window_scale) -> String:
 func shake_scale() -> float:
 	return shake_percent / 100.0
 
-## フラッシュの明るさの倍率(0〜1)。ScreenFlash が掛ける
+## フラッシュの明るさの倍率(0〜1)。ScreenFlash / ImpactFrame が掛ける（EYE CARE に応じて眩しさを自動抑制）
 func flash_scale() -> float:
-	return flash_percent / 100.0
+	var base := flash_percent / 100.0
+	match eye_care:
+		EyeCare.SOFT: return base * 0.62
+		EyeCare.MAX: return base * 0.18
+		_: return base
+
+## 弾幕の眩しさ・高周波点滅を和らげる強さ(0.0〜1.0)
+func eye_care_bullet_softness() -> float:
+	match eye_care:
+		EyeCare.SOFT: return 0.35
+		EyeCare.MAX: return 0.80
+		_: return 0.0
+
+## 弾の背後（z_index = 35）に敷く落ち着いた暗化ベールの基準濃度（背景と弾幕の競合を防ぎ、目の疲れを大幅軽減!）
+func eye_care_bg_dim() -> float:
+	match eye_care:
+		EyeCare.SOFT: return 0.18
+		EyeCare.MAX: return 0.36
+		_: return 0.0
 
 ## いちばん近い EFFECT_STEPS の値
 func _nearest_step(value : int) -> int:
@@ -270,6 +296,8 @@ func step_effect(value : int, direction : int) -> int:
 	return EFFECT_STEPS[index]
 
 func apply_video() -> void:
+	if _WebBuild.is_web():
+		return # ブラウザ表示は Canvas 任せにする
 	# エディタの中に埋め込んで動かしているときは、ウインドウを触らない
 	if Engine.has_method("is_embedded_in_editor") and Engine.call("is_embedded_in_editor"):
 		return
@@ -369,6 +397,7 @@ func pad_name(action : StringName) -> String:
 # ---------------------------------------------------------------- 処理落ち
 
 func _physics_process(_delta : float) -> void:
+	_ensure_eye_care_dimmer()
 	if not slow_mode:
 		if _applied_scale != 1.0 and is_equal_approx(Engine.time_scale, _applied_scale):
 			Engine.time_scale = 1.0
@@ -386,3 +415,56 @@ func _physics_process(_delta : float) -> void:
 	Engine.time_scale = _applied_scale
 	if get_tree().get_first_node_in_group(&"score_system") != null:
 		ScoreBoard.slow_used = true # 処理落ちありで遊んだプレイは、スコアを保存しない
+
+var _eye_care_dimmer : Node2D = null
+
+## ステージプレイ中、弾幕レイヤー(z=37)の直後ろ(z=35)へ自動で「目に優しい背景暗化ベール」を配置する
+## 敵弾が多いときほど自然に少しだけ背景を落とし、弾を眩しくせずに圧倒的に見やすくする!
+func _ensure_eye_care_dimmer() -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	if eye_care == EyeCare.OFF:
+		if is_instance_valid(_eye_care_dimmer):
+			_eye_care_dimmer.visible = false
+		return
+	if get_tree().get_first_node_in_group(&"score_system") == null:
+		return
+	if not is_instance_valid(_eye_care_dimmer) or _eye_care_dimmer.get_parent() != scene:
+		_eye_care_dimmer = _EyeCareDimmer.new()
+		scene.add_child(_eye_care_dimmer)
+	_eye_care_dimmer.visible = true
+
+class _EyeCareDimmer extends Node2D:
+	var _alpha : float = 0.0
+
+	func _ready() -> void:
+		z_as_relative = false
+		z_index = 35 # 背景・自機・爆発より手前、EnemyBullet(37..39) の直背後で弾だけくっきり際立たせる!
+
+	func _process(delta : float) -> void:
+		var base_dim := GameSettings.eye_care_bg_dim()
+		if base_dim <= 0.001:
+			_alpha = move_toward(_alpha, 0.0, delta * 1.5)
+			queue_redraw()
+			return
+		# 弾が出ていないカットイン中は0%に保ち、弾幕が展開されると穏やかに背景を落として目への負担を抑える!
+		var bullets := BulletServerHost.count_in(get_tree())
+		var target := 0.0
+		if bullets > 0:
+			var density := clampf(float(bullets) / 110.0, 0.0, 1.0)
+			target = clampf(base_dim * lerpf(0.55, 1.0, minf(float(bullets) / 16.0, 1.0)) + density * 0.14, 0.0, 0.48)
+		elif GameSettings.eye_care == GameSettings.EyeCare.MAX:
+			target = base_dim * 0.35
+		_alpha = move_toward(_alpha, target, delta * 0.85)
+		queue_redraw()
+
+	func _draw() -> void:
+		if _alpha <= 0.005:
+			return
+		var view := CameraView.visible_rect(self)
+		var inv := get_global_transform().affine_inverse()
+		var tl := inv * view.position - Vector2(32.0, 32.0)
+		var sz := ((inv * view.end) - (inv * view.position)) + Vector2(64.0, 64.0)
+		# 青白い眩しさを抑える暖色寄りの落ち着いたダークチャコール
+		draw_rect(Rect2(tl, sz), Color(0.04, 0.03, 0.05, _alpha))

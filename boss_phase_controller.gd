@@ -1,5 +1,6 @@
 extends Node
 class_name BossPhaseController
+const _ImpactFrame := preload("res://Component/Effect/impact_frame.gd")
 ## ボスのHPを見て、段階(BossPhase)を切り替える。
 ##
 ## 置き方は2通り:
@@ -101,6 +102,9 @@ func _start_phase(index : int) -> void:
 		_in_interlude = false
 		_set_boss_silent(false) # 雑魚を待っているあいだに段階が変わった: 新しい段階の攻撃から始める
 	var phase := phases[index]
+	if index > 0 and get_parent() is Node2D:
+		# 形態移行の決定打：0.14秒の斜め白黒斬撃インパクト＋ズームパンチ!
+		_ImpactFrame.play(get_tree(), (get_parent() as Node2D).global_position, _ImpactFrame.Style.COUNTER_BREAK)
 	if phase.clear_bullets:
 		# ボスから近い弾ほど先に、光ってはじけて消える(点にはならない)
 		EnemyBullet.vanish_all(get_tree(), (get_parent() as Node2D).global_position, 0.35, true)
@@ -250,11 +254,15 @@ func _summon_with_cut_in(runner : StageRunner, camera : StageCamera, entries : A
 			runner.span_override = spot
 			look_x = ground.span_x(spot)
 		await camera.focus_to(look_x)
+		if not is_inside_tree():
+			return
 		var before := get_tree().get_nodes_in_group("stage_support")
 		event.execute(runner, entry[2])
 		runner.span_override = -1
 		# 出てきた援護が突っ込んで止まり、汽笛(ファーン)が鳴り終わるまで見せる
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 		await get_tree().physics_frame
 		if not is_inside_tree():
 			return

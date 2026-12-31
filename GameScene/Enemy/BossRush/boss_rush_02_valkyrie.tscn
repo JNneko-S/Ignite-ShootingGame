@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Texture2D" uid="uid://xi2hkm5aebav" path="res://Assets/Full Shmup Asset Pack/New Massive Ship Boss/Boss_Strip8.png" id="body_tex"]
+[ext_resource type="Script" uid="uid://dm0wqm2ddxv6w" path="res://Component/Motion/texture_cycle.gd" id="cycle"]
+[ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
+[ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="controller"]
+[ext_resource type="Script" path="res://shooter_phase.gd" id="shooter_phase"]
+[ext_resource type="Script" uid="uid://buu53ih2d88f3" path="res://Component/Boss/counter_spell.gd" id="counter_spell"]
+[ext_resource type="Script" uid="uid://bjsae0bbuluo3" path="res://Component/Beam/beam_shooter.gd" id="beam"]
+[ext_resource type="Script" path="res://Component/Boss/cave_gear_bits.gd" id="gear"]
+[ext_resource type="Texture2D" uid="uid://dgpqd35yvg5js" path="res://Assets/Full Shmup Asset Pack/Medium tiny enemies Asset pack/pp_1.png" id="bit_tex"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br2_p1_twin_whip.tres" id="p1_1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br2_p1_scissor_curtain.tres" id="p1_2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br2_p1_twist_bloom.tres" id="p1_3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br2_p2_lightning_whip.tres" id="p2_1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br2_p2_spiral_ropes.tres" id="p2_2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br2_p2_claw_storm.tres" id="p2_3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br2_p3_hibachi_gears.tres" id="p3_1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br2_p3_valkyrie_cross.tres" id="p3_2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br2_p3_doom_streamers.tres" id="p3_3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br_gear_needle_fast.tres" id="gear_pat"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br_cs_residual.tres" id="cs_res"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br_cs_light_aim.tres" id="cs_aim"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br_cs_counter_orb.tres" id="cs_orb"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+
+[sub_resource type="RectangleShape2D" id="body_shape"]
+size = Vector2(230, 118)
+
+[sub_resource type="Resource" id="bp_1"]
+script = ExtResource("boss_phase")
+hp_ratio = 1.0
+
+[sub_resource type="Resource" id="bp_2"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.66
+boss_modulate = Color(1.0, 0.84, 0.86, 1.0)
+
+[sub_resource type="Resource" id="bp_3"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.33
+boss_modulate = Color(1.0, 0.66, 0.72, 1.0)
+
+[sub_resource type="Resource" id="sp_1"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot_script")]([ExtResource("p1_1"), ExtResource("p1_2"), ExtResource("p1_3")])
+
+[sub_resource type="Resource" id="sp_2"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot_script")]([ExtResource("p2_1"), ExtResource("p2_2"), ExtResource("p2_3")])
+
+[sub_resource type="Resource" id="sp_3"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot_script")]([ExtResource("p3_1"), ExtResource("p3_2"), ExtResource("p3_3")])
+
+[node name="BossRush02Valkyrie" instance=ExtResource("base")]
+pattern = null
+
+[node name="Sprite2D" parent="." index="0"]
+visible = false
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+position = Vector2(0, -8)
+shape = SubResource("body_shape")
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 25000
+hp = 25000
+
+[node name="DeathExplosion" parent="." index="6"]
+big = true
+area = Rect2(-110, -70, 220, 140)
+
+[node name="EnemyShooterComponent" parent="." index="8"]
+phases = Array[ExtResource("shooter_phase")]([SubResource("sp_1"), SubResource("sp_2"), SubResource("sp_3")])
+
+[node name="Body" type="Sprite2D" parent="." index="9"]
+z_index = 1
+texture_filter = 1
+scale = Vector2(0.88, 0.88)
+texture = ExtResource("body_tex")
+flip_h = true
+flip_v = true
+hframes = 8
+
+[node name="TextureCycle" type="Node" parent="Body"]
+script = ExtResource("cycle")
+
+[node name="BossPhaseController" type="Node" parent="." index="10"]
+script = ExtResource("controller")
+phases = Array[ExtResource("boss_phase")]([SubResource("bp_1"), SubResource("bp_2"), SubResource("bp_3")])
+
+[node name="CounterSpell" type="Node" parent="." index="11"]
+script = ExtResource("counter_spell")
+spell_name = "CRIMSON PENDULUM"
+trigger_phase = 2
+duration = 40.0
+patterns = Array[ExtResource("shot_script")]([ExtResource("cs_res"), ExtResource("cs_aim"), ExtResource("cs_orb")])
+break_share = 0.25
+
+[node name="WingBeamL" type="Node2D" parent="." index="12"]
+position = Vector2(-92, 18)
+script = ExtResource("beam")
+start_angle_deg = 122.0
+sweep_deg = 34.0
+clockwise = false
+width = 18.0
+warn_time = 1.25
+fire_time = 2.0
+rest_time = 4.2
+start_delay = 2.0
+active_from_phase = 1
+graze_interval = 0.14
+color = Color(1.0, 0.28, 0.22, 1.0)
+
+[node name="WingBeamR" type="Node2D" parent="." index="13"]
+position = Vector2(92, 18)
+script = ExtResource("beam")
+start_angle_deg = 58.0
+sweep_deg = 34.0
+clockwise = true
+width = 18.0
+warn_time = 1.25
+fire_time = 2.0
+rest_time = 4.2
+start_delay = 5.4
+active_from_phase = 1
+graze_interval = 0.14
+color = Color(1.0, 0.28, 0.22, 1.0)
+
+[node name="GearBits" type="Node2D" parent="." index="14" node_paths=PackedStringArray("main_shooter")]
+z_index = 1
+script = ExtResource("gear")
+main_shooter = NodePath("../EnemyShooterComponent")
+main_pattern = ExtResource("p3_1")
+bit_pattern = ExtResource("gear_pat")
+bit_texture = ExtResource("bit_tex")
+bit_count = 8
+radius = 120.0
+spin = 72.0

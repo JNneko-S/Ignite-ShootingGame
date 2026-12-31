@@ -232,11 +232,10 @@ func _level_color(difficulty : int) -> Color:
 ## 機体の色(イグナイトの色を、白い紙の上で読めるくらいに濃くする)
 func _ship_color(data : Dictionary) -> Color:
 	var path := str(data.get("ship", ""))
-	if path != "" and ResourceLoader.exists(path):
-		var ship = load(path)
-		if ship and "ignite_color" in ship:
-			var c : Color = ship.ignite_color
-			return Color.from_hsv(c.h, clampf(c.s + 0.1, 0.0, 1.0), minf(c.v, 0.72))
+	var ship := ReplayFile.load_ship(path)
+	if ship and "ignite_color" in ship:
+		var c : Color = ship.ignite_color
+		return Color.from_hsv(c.h, clampf(c.s + 0.1, 0.0, 1.0), minf(c.v, 0.72))
 	return ink_color
 
 func _show_detail() -> void:

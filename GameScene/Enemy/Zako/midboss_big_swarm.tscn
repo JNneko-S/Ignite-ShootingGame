@@ -189,7 +189,7 @@ turret = NodePath("../Turret")
 art_angle_deg = 90.0
 turn_speed = 70.0
 muzzle = NodePath("../EnemyShooterComponent")
-barrel_length = 90.0
+barrel_length = 116.0
 
 [node name="SideShooterL" parent="." index="11" unique_id=506885178 instance=ExtResource("shooter_scene")]
 z_index = 3
@@ -208,6 +208,7 @@ phases = Array[ExtResource("boss_phase")]([SubResource("phase_1"), SubResource("
 [node name="MapAnchor" type="Node" parent="." index="14" unique_id=521401358]
 script = ExtResource("anchor")
 anchor = Vector2(234, -5499)
+hold_screen_y = 150.0
 
 [node name="BossWreck" type="Node" parent="." index="15" unique_id=1756375716 node_paths=PackedStringArray("destroy_parts")]
 script = ExtResource("wreck")

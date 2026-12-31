@@ -14,6 +14,9 @@
 span = 1
 
 [node name="TrainBossMover" parent="." index="26"]
+fight_from_rear = false
+stay_until_cleared = false
+snap_to_next = false
 low_fire_limit = 1.0
 exit_after = 34.0
 

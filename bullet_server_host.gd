@@ -7,6 +7,7 @@ class_name BulletServerHost
 ##   (呼んだ側が、これまでどおりノードの弾を出す)。
 ## ・自機との連携(グレイズ・被弾)は、Player.connect_bullet_server がやる。
 
+const _WebBuild := preload("res://Component/Settings/web_build.gd")
 const _SHADER := preload("res://CPlus/bullet_anim.gdshader")
 const _ENEMY_BULLET_SCRIPT := "res://enemy_bullet.gd"
 ## 種類の番号の代わり: C++ の弾にできない弾のシーン
@@ -15,17 +16,19 @@ const NOT_SUPPORTED : int = -1
 ## true のとき、素直な弾(まっすぐ飛ぶだけ)を C++ の弾で出す。ふだんは true(C++ の拡張が入っていないときだけ false)。
 ## イグナイトなどで弾に触る間は、飛んでいる弾を全部ノードの弾に変身させる(set_nodes_only / hatch_all)。
 ## これまでどおり全部ノードの弾にしたいときは、起動の引数に --no-cpp-bullets を付ける
-static var enabled : bool = ClassDB.class_exists(&"BulletServer") and not (OS.get_cmdline_user_args().has("--no-cpp-bullets") or OS.get_cmdline_args().has("--no-cpp-bullets"))
+static var enabled : bool = not _WebBuild.is_web() and ClassDB.class_exists(&"BulletServer") and not (OS.get_cmdline_user_args().has("--no-cpp-bullets") or OS.get_cmdline_args().has("--no-cpp-bullets"))
 
 ## いまのステージの入れ物(なければ null)
 static func find(tree : SceneTree) -> BulletServerHost:
 	return tree.get_first_node_in_group(&"bullet_server_host") as BulletServerHost
 
-var server : BulletServer
+var server : Node2D
 ## true のあいだは、新しい弾も全部ノードの弾で出す(イグナイト中など、跳ね返し・弾消しがノードの弾に触る間)
 var nodes_only : bool = false
 ## true なら、このステージはずっとノードの弾で出す(弾に触る仕掛けが、いつも動いているステージ)
 var force_nodes : bool = false
+var _base_nodes_only : bool = false
+var _flare_lock : bool = false
 var _nodes_only_token : int = 0
 ## 種類の番号 → 弾のシーン(ノードの弾に変身させるときに使う)
 var _scene_by_type : Dictionary = {}
@@ -35,23 +38,36 @@ var _types : Dictionary = {}
 func _init() -> void:
 	top_level = true # 親の位置・回転に左右されない(弾の位置は、ワールドの座標のまま使う)
 	z_index = EnemyBullet.DRAW_Z + 1
-	server = BulletServer.new()
+	server = ClassDB.instantiate(&"BulletServer") as Node2D
+	if server == null:
+		return
 	var material := ShaderMaterial.new()
 	material.shader = _SHADER
 	server.material = material
 	add_child(server)
 	add_to_group(&"bullet_server_host")
 
+func _ready() -> void:
+	_sync_eye_care()
+	if GameSettings and not GameSettings.changed.is_connected(_sync_eye_care):
+		GameSettings.changed.connect(_sync_eye_care)
+
+func _sync_eye_care() -> void:
+	if server and server.material is ShaderMaterial:
+		(server.material as ShaderMaterial).set_shader_parameter("eye_care", GameSettings.eye_care_bullet_softness())
+
 func _physics_process(_delta : float) -> void:
-	if server.has_method(&"set_launch_easing"):
-		server.set_launch_easing(EnemyBullet.launch_easing)
+	if server and server.has_method(&"set_launch_easing"):
+		server.call(&"set_launch_easing", EnemyBullet.launch_easing)
 
 ## 弾を1発、C++ の弾として出す。出せなければ false(そのシーンは、ノードの弾で出す)
 func try_spawn(scene : PackedScene, position : Vector2, velocity : Vector2) -> bool:
+	if server == null:
+		return false
 	var type_id := type_for(scene)
 	if type_id == NOT_SUPPORTED:
 		return false
-	server.spawn(position, velocity, type_id)
+	server.call(&"spawn", position, velocity, type_id)
 	return true
 
 ## イグナイトなど、ノードの弾に触る間だけ true にする。true にした瞬間に、飛んでいる C++ の弾を全部ノードの弾に変身させる。
@@ -59,21 +75,32 @@ func try_spawn(scene : PackedScene, position : Vector2, velocity : Vector2) -> b
 func set_nodes_only(on : bool) -> void:
 	_nodes_only_token += 1
 	if on:
+		_base_nodes_only = true
 		nodes_only = true
 		hatch_all()
 		return
 	var token := _nodes_only_token
 	await get_tree().create_timer(0.5, false).timeout
 	if token == _nodes_only_token:
-		nodes_only = false
+		_base_nodes_only = false
+		nodes_only = _flare_lock
+
+## 生きている鏡(IgniteFlare)があるあいだ、C++ の弾が鏡をすり抜けないようにノードの弾を保つ
+func set_flare_lock(on : bool) -> void:
+	_flare_lock = on
+	if on:
+		nodes_only = true
+		hatch_all()
+	else:
+		nodes_only = _base_nodes_only
 
 ## 飛んでいる C++ の弾を全部、同じ位置・向き・速さのノードの弾(EnemyBullet)に変身させる。変身した数を返す
 func hatch_all() -> int:
 	var parent : Node = get_tree().current_scene
-	if parent == null:
+	if parent == null or server == null:
 		return 0
 	var count := 0
-	for data : Dictionary in server.take_all():
+	for data : Dictionary in server.call(&"take_all"):
 		var scene : PackedScene = _scene_by_type.get(data["type"])
 		if scene == null:
 			continue
@@ -157,7 +184,7 @@ func _register_instance(bullet : Node) -> int:
 	if HazardRank.active or HazardRank.small_bullet_hitbox:
 		radius *= HazardRank.BULLET_HITBOX_SCALE # ANOTHER は当たり判定が半分(enemy_bullet.gd と同じ)
 	var size := sprite.texture.get_size() / Vector2(hframes, 1) * sprite.scale * enemy_bullet.scale
-	return server.register_type(sprite.texture, hframes, frame_time, radius, size)
+	return int(server.call(&"register_type", sprite.texture, hframes, frame_time, radius, size)) if server else NOT_SUPPORTED
 
 # ---------------------------------------------------------------- 弾に触る部品が使う道具(C++ の弾がなくても、そのまま使える)
 
@@ -171,20 +198,20 @@ static func hatch_all_in(tree : SceneTree) -> void:
 static func count_in(tree : SceneTree) -> int:
 	var count := tree.get_node_count_in_group(&"enemy_bullet")
 	var host := find(tree)
-	if host:
-		count += host.server.get_count()
+	if host and host.server:
+		count += int(host.server.call(&"get_count"))
 	return count
 
 ## C++ の弾の位置の一覧(なければ空)。ノードの弾は、これまでどおりグループで調べる
 static func positions_in(tree : SceneTree) -> PackedVector2Array:
 	var host := find(tree)
-	return host.server.get_positions() if host else PackedVector2Array()
+	return host.server.call(&"get_positions") if (host and host.server) else PackedVector2Array()
 
 ## C++ の弾を全部消す(ノードの弾は、呼んだ側が消す)
 static func clear_in(tree : SceneTree) -> void:
 	var host := find(tree)
-	if host:
-		host.server.clear_bullets()
+	if host and host.server:
+		host.server.call(&"clear_bullets")
 
 ## このステージは、ずっとノードの弾で出す(氷塊など、弾に触る仕掛けがいつも動いているステージが呼ぶ)
 static func require_nodes(tree : SceneTree) -> void:

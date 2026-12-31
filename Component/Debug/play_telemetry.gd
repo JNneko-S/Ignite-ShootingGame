@@ -77,7 +77,7 @@ func _physics_process(_delta : float) -> void:
 	_graze_since = 0
 	_reflect_since = 0
 
-## [画面の敵弾の数, 自機から 50px 以内, 100px 以内]
+## [画面の敵弾の数(ノード+C++), 自機から 50px 以内, 100px 以内]
 func _near_counts(at : Vector2) -> Array:
 	var all := get_tree().get_nodes_in_group("enemy_bullet")
 	var n1 := 0
@@ -88,7 +88,14 @@ func _near_counts(at : Vector2) -> Array:
 			n2 += 1
 			if d <= NEAR_R1:
 				n1 += 1
-	return [all.size(), n1, n2]
+	var cpp_positions := BulletServerHost.positions_in(get_tree())
+	for pos in cpp_positions:
+		var d := pos.distance_to(at)
+		if d <= NEAR_R2:
+			n2 += 1
+			if d <= NEAR_R1:
+				n1 += 1
+	return [all.size() + cpp_positions.size(), n1, n2]
 
 func _on_damaged() -> void:
 	_hits += 1
@@ -143,6 +150,8 @@ func _hit_cause() -> String:
 				best = d
 				bullet = node
 	if bullet == null:
+		if not BulletServerHost.positions_in(get_tree()).is_empty():
+			return "cpp_bullet"
 		return ""
 	var shooter := "?"
 	var id : int = int(bullet.get("source_id")) if bullet.get("source_id") != null else 0
@@ -151,4 +160,5 @@ func _hit_cause() -> String:
 			shooter = (instance_from_id(id) as Node).scene_file_path.get_file()
 		elif _shooters.has(id):
 			shooter = String(_shooters[id])
-	return "%s<%s" % [shooter, bullet.scene_file_path.get_file()]
+	var scene_name : String = bullet.scene_file_path.get_file() if bullet.scene_file_path != "" else String(bullet.name)
+	return "%s<%s" % [shooter, scene_name]

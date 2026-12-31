@@ -70,8 +70,7 @@ func _begin() -> void:
 		# 記録はせず、保存してあるリプレイを再生だけする(別のプロセスで、最初の再生も同じになるか)
 		_save_backup()
 		DebugTools.used = true
-		var file := FileAccess.open(_stage.substr(5), FileAccess.READ)
-		_recorded = file.get_var() if file else {}
+		_recorded = ReplayFile.read_file(_stage.substr(5))
 		Replay.playback_finished.connect(_on_playback_finished)
 		_phase = "saved"
 		print("[ReplayTest] 保存してあるリプレイを再生します: %s" % _stage.substr(5))
@@ -242,8 +241,7 @@ func _finish() -> void:
 	all_ok = all_ok and _exit_ok
 	print("[ReplayTest] %s" % ("PASS: 記録と再生が一致しました" if all_ok else "FAIL: 一致しませんでした"))
 	if _shots != "" and not _stage.begins_with("play:") and not _recorded.is_empty():
-		var out := FileAccess.open(_shots + "/recorded.rpy", FileAccess.WRITE)
-		out.store_var(_recorded)
+		ReplayFile.write_file(_shots + "/recorded.rpy", _recorded)
 	DebugTools.invincible = false
 	_restore_backup()
 	get_tree().quit()

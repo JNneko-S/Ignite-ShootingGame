@@ -83,11 +83,19 @@ func _run() -> void:
 	var camera := StageCamera.of(_enemy)
 	if camera:
 		camera.shake(3.0, 0.6)
+	# ブラックスワンが飛び去り始めたら、3D背景(BlackSwan3DStage)が段々とドット絵雲を濃くしながら本編背景へ戻す!
+	var stage3d := _enemy.get_node_or_null("BlackSwan3DStage")
+	if is_instance_valid(stage3d) and stage3d.has_method("start_flyaway_cloud_exit"):
+		stage3d.call("start_flyaway_cloud_exit")
 	await tween.finished
 	# 念のため、機体のどこかがまだ画面に映っていたら、映らなくなるまで上へ進めてから消す(パッと消えないように)
 	while is_instance_valid(_enemy) and CameraView.visible_rect(_enemy).grow(radius).has_point(_enemy.global_position):
 		await get_tree().physics_frame
 		_enemy.global_position.y -= 600.0 * get_physics_process_delta_time()
+	# ブラックスワンが完全に飛び去った直後、3面の空の雲も再び段々と濃くなっていく!
+	var sky := get_tree().get_first_node_in_group("sky_background")
+	if is_instance_valid(sky) and sky.has_method("on_blackswan_fly_away"):
+		sky.call("on_blackswan_fly_away")
 	if is_instance_valid(_enemy):
 		_enemy.queue_free()
 

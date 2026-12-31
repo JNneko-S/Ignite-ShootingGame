@@ -28,6 +28,8 @@ const HOMING_MAX_ANGLE : float = 45.0
 
 func _ready() -> void:
 	add_to_group("player_shot") # 台風が、自機の弾を曲げるのに使う
+	z_as_relative = false
+	z_index = 12 # 列車・戦車・敵本体より確実に手前、イグナイト炎(34〜35)・敵弾(37)より奥
 	if animation_player:
 		animation_player.play("Shoot")
 	if not pierce:
@@ -83,6 +85,9 @@ func _on_damage_dealt(_hurtbox : Hurtbox) -> void:
 	set_physics_process(false)
 	queue_free()
 
+const _FIRE_PIERCE_SHADER := preload("res://GameScene/Effect/fire_pierce.gdshader")
+static var _fire_pierce_mat : ShaderMaterial
+
 ## イグナイトの跡(鏡)を通った: 当たっても消えずに、貫通する火の弾になる
 func become_fire_pierce() -> void:
 	if pierce or has_meta(&"fire_pierce"):
@@ -93,11 +98,22 @@ func become_fire_pierce() -> void:
 		damage_dealt.disconnect(_on_damage_dealt)
 	if damage_dealt.is_connected(_on_homing_hit):
 		damage_dealt.disconnect(_on_homing_hit)
+	# Lv4〜5 ビーム用の見えない弾が跡をくぐったときは、炎の槍として可視化する
+	var sprite := get_node_or_null("Sprite2D") as CanvasItem
+	if sprite:
+		sprite.visible = true
+		if _fire_pierce_mat == null:
+			_fire_pierce_mat = ShaderMaterial.new()
+			_fire_pierce_mat.shader = _FIRE_PIERCE_SHADER
+		sprite.material = _fire_pierce_mat
+	scale = Vector2(scale.x * 1.1, scale.y * 1.35) # 鋭く長い貫通槍シルエット
+	z_as_relative = false
+	z_index = 36 # 炎(34〜35)より手前、敵弾(37)より奥
 	modulate = Color(1.7, 0.95, 0.45) # 火の色
 	damage_dealt.connect(func(_h : Hurtbox) -> void: MirrorFx.melt(get_tree(), global_position)) # 当たった所が融ける
 	_start_fire_trail()
 	MirrorFx.heat_up(self) # 加熱されて、白熱 → 火の色へ。火の粉が散る
-	MirrorFx.pierce(get_tree(), global_position)
+	MirrorFx.pierce(get_tree(), global_position, direction)
 
 ## ロックショットにする。相手を追いかけて曲がり、当たったら消える(通り抜けて何度も当たらないように)
 func set_homing(target : Node2D, turn_rate : float) -> void:
@@ -132,27 +148,46 @@ func _physics_process(delta : float) -> void:
 			homing_target = null # 相手が倒れたら、そのまままっすぐ飛ぶ
 	global_position += direction * speed * delta
 
-## 貫通する火の弾の尾。飛んでいるのが分かりやすいように
-const FIRE_TRAIL_POINTS : int = 8
+## 貫通する火の弾の尾(外側の炎 + 内側の白熱コア)。炎や敵より手前に出して一目で分かるように
+const FIRE_TRAIL_POINTS : int = 9
 var _fire_trail : Line2D
+var _fire_core_trail : Line2D
 
 func _start_fire_trail() -> void:
 	_fire_trail = Line2D.new()
 	_fire_trail.top_level = true # 弾と一緒に動かさず、通った所に残す
-	_fire_trail.z_index = 4
-	_fire_trail.width = 9.0
+	_fire_trail.z_as_relative = false
+	_fire_trail.z_index = 36
+	_fire_trail.width = 11.0
 	_fire_trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	var fade := Gradient.new()
-	fade.set_color(0, Color(1.0, 0.5, 0.1, 0.0))
-	fade.set_color(1, Color(1.0, 0.85, 0.4, 0.85))
+	fade.set_color(0, Color(0.95, 0.22, 0.04, 0.0))
+	fade.add_point(0.55, Color(1.0, 0.55, 0.1, 0.65))
+	fade.set_color(1, Color(1.0, 0.88, 0.4, 0.92))
 	_fire_trail.gradient = fade
 	var taper := Curve.new()
 	taper.add_point(Vector2(0.0, 0.1))
 	taper.add_point(Vector2(1.0, 1.0))
 	_fire_trail.width_curve = taper
 	add_child(_fire_trail)
-	add_child(MirrorFx.make_embers(false))
-	add_child(MirrorFx.make_halo(34.0, 0.7))
+
+	_fire_core_trail = Line2D.new()
+	_fire_core_trail.top_level = true
+	_fire_core_trail.z_as_relative = false
+	_fire_core_trail.z_index = 36
+	_fire_core_trail.width = 3.5
+	_fire_core_trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	var core_fade := Gradient.new()
+	core_fade.set_color(0, Color(1.0, 0.95, 0.75, 0.0))
+	core_fade.set_color(1, Color(1.0, 1.0, 0.92, 0.95))
+	_fire_core_trail.gradient = core_fade
+	_fire_core_trail.width_curve = taper
+	add_child(_fire_core_trail)
+
+	var embers := MirrorFx.make_embers(false)
+	if embers != null:
+		add_child(embers)
+	add_child(MirrorFx.make_halo(36.0, 0.7))
 
 func _update_fire_trail() -> void:
 	if _fire_trail == null:
@@ -160,3 +195,7 @@ func _update_fire_trail() -> void:
 	_fire_trail.add_point(global_position)
 	while _fire_trail.get_point_count() > FIRE_TRAIL_POINTS:
 		_fire_trail.remove_point(0)
+	if _fire_core_trail:
+		_fire_core_trail.add_point(global_position)
+		while _fire_core_trail.get_point_count() > FIRE_TRAIL_POINTS:
+			_fire_core_trail.remove_point(0)

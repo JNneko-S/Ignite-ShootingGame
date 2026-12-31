@@ -260,8 +260,17 @@ func open_water(time : float = 3.0) -> void:
 		add_child(_open_water)
 	_open_water.open(time)
 
+## true のときはボス直前の2D入り江(BossGarage)を出さず、外洋から GREAT THING 風3D急浮上へ直結させる!
+@export var open_sea_boss_entry : bool = true
+
 ## 氷の基地の入り江(BossGarage)を、画面の上の外に置く。地面と一緒に流れてくる(ボスは、ここに収まって出る)
 func spawn_garage(x : float = 250.0) -> BossGarage:
+	var camera := get_viewport().get_camera_2d() as StageCamera
+	if camera:
+		camera.change(StageCamera.Mode.LOCK, 1, 2.2) # ボス登場へ向けて真ん中の画面へ戻して固定する
+	if open_sea_boss_entry:
+		open_water(1.5)
+		return null
 	if ground_layer == null:
 		return null
 	var garage := BossGarage.new()
@@ -269,7 +278,4 @@ func spawn_garage(x : float = 250.0) -> BossGarage:
 	var view := CameraView.visible_rect(self)
 	garage.position = Vector2(x, view.position.y - BossGarage.height_px() - 40.0 - scrolled)
 	garage.set_frame(_frame)
-	var camera := get_viewport().get_camera_2d() as StageCamera
-	if camera:
-		camera.change(StageCamera.Mode.LOCK, 1, 2.2) # 入り江のあいだは、真ん中の画面に戻して固定する
 	return garage

@@ -2,7 +2,9 @@ extends Area2D
 class_name IgniteAura
 ## イグナイトON中の、自機まわりの効果。Player の子ノード "IgniteAura"(Area2D)にアタッチする。
 ##   ・焼却範囲(円): 最大半径まで一瞬で広がり、その後 final_radius まで縮む。
-##                 入った敵弾は、入った瞬間に焼却される(burned シグナル → スコア)
+##                 ゆっくり動いている(止まっている)あいだは、slow_radius まで大きく広がる。
+##                 ゆっくりのときは、円に入った敵弾を全部焼く。速く動いているときは、芯だけ焼いて、ほかは跡(鏡)へ回す
+##                 (burned シグナル → スコア)
 ##   ・フレア: 動いた跡に火を残す。触れた敵弾は反射弾になる(火の壁)
 ##   ・敵のレーザー(BeamShooter): 焼却範囲の円のふちで止まる(相殺。全機体共通。"beam_blocker" グループ)
 ## Collision Layer は0、Collision Mask は「敵弾のレイヤー」にする(フレアも同じマスクを使う)。
@@ -25,6 +27,12 @@ signal reflected(bullet_position : Vector2)
 @export var expand_time : float = 0.15
 ## 最大半径から最終半径まで縮む時間(秒)
 @export var shrink_time : float = 0.4
+## 速さがこれ以下(px/秒)なら「ゆっくり」。円が大きく広がって、触れた弾を全部焼く(止まっているときも)。
+## 低速移動(Shift)は 120〜150、ふつうの移動は 300〜375 くらい
+@export var slow_speed : float = 185.0
+## ゆっくりになってから、円が広がるまでの時間と、速く動き出してから縮むまでの時間(秒)
+@export var slow_expand_time : float = 0.18
+@export var slow_shrink_time : float = 0.12
 ## 見た目(IgniteVisual)が無いときの簡易円の色
 @export var fallback_color : Color = Color(1.0, 0.45, 0.1, 0.25)
 ## オンなら、焼却範囲のふちに、くっきりした輪を重ねて描く(背景や敵の色に関係なく、範囲が分かるように)。
@@ -48,6 +56,13 @@ signal reflected(bullet_position : Vector2)
 
 var _shape_node : CollisionShape2D
 var _radius : float = 0.0
+## ゆっくりの分を足す前の半径(発動で広がって縮む、いつもの円)
+var _base_radius : float = 0.0
+## ゆっくり動いているときの半径。0 なら広がらない
+var _slow_radius : float = 0.0
+## 円の広がり具合(0 = いつもの円、1 = slow_radius)
+var _slow_blend : float = 0.0
+var _slow_frames : int = 0
 var _level : int = 0
 var _active : bool = false
 var _fallback_on : bool = false
@@ -63,11 +78,11 @@ const VERTICAL_Y : float = 0.75 # 跡の向きの縦成分がこれ以上なら�
 var _x_hist : Array[float] = []
 var _moving : bool = false
 
-## これより速く動いているあいだは「動いている」(px/秒)。動いている間は鏡、止まっている間は円で焼く
-const MOVING_SPEED : float = 60.0
+## slow_speed 以下がこのフレーム数続いたら「ゆっくり」とみなす(左右の切り返しで一瞬止まったときに、円がちらつかないように)
+const SLOW_FRAMES : int = 4
 ## 返した弾の狙いの補正の角度(度。イグナイト Lv1〜5。レベルが低いほど補正がかかりやすい)
 const ASSIST_DEG : Array[float] = [9.0, 8.0, 7.0, 6.0, 5.0]
-## 動いているあいだ、円で焼く範囲(px)。鏡をすり抜けた弾が、自機に当たらないための最後の守り
+## 速く動いているあいだ、円で焼く範囲(px)。鏡をすり抜けた弾が、自機に当たらないための最後の守り
 const CORE_RADIUS : float = 26.0
 ## 置いてから、自機のショットを曲げるまでの時間(ミリ秒)。自機から出たばかりのショットが、すぐ曲がらないように
 const MIRROR_MIN_AGE_MSEC : int = 150
@@ -155,10 +170,12 @@ func current_radius() -> float:
 	return _radius if _active else 0.0
 
 ## ON中のレベルに合わせて効果を整える。
-## まだ出ていなければ、最大半径まで広がってから縮む。出ていれば、新しい半径へ縮める
-func apply_level(level : int, max_radius : float, final_radius : float, duration : float = 0.0) -> void:
+## まだ出ていなければ、最大半径まで広がってから縮む。出ていれば、新しい半径へ縮める。
+## slow_radius: ゆっくり動いているあいだの半径(final_radius より小さければ、広がらない)
+func apply_level(level : int, max_radius : float, final_radius : float, duration : float = 0.0, slow_radius : float = 0.0) -> void:
 	var level_changed := level != _level
 	_level = level
+	_slow_radius = slow_radius
 	if debug_log:
 		print("[IgniteAura] apply_level Lv%d 最大%.0f→%.0f active=%s visual=%s" % [
 			level, max_radius, final_radius, _active, visual.get_path() if visual else "なし(簡易の円)"])
@@ -170,11 +187,13 @@ func apply_level(level : int, max_radius : float, final_radius : float, duration
 			visual.show_aura(level, 1.0, duration) # duration は、終了前の点滅のタイミングに使う
 		else:
 			_fallback_on = true
+		_slow_blend = 0.0
+		_slow_frames = 0
 		_set_radius(1.0)
 		set_deferred("monitoring", true)
 		_last_flare_pos = global_position
 		_prev_pos = global_position
-		_moving = false
+		_moving = true # ゆっくりかどうかは、このあと動きを見て決める
 		_mirror_tangent = Vector2.ZERO # 前の発動の向きを引き継がない
 		_spawn_flare()
 		_radius_tween = create_tween()
@@ -189,7 +208,7 @@ func apply_level(level : int, max_radius : float, final_radius : float, duration
 			visual.show_aura(level, _radius, 0.0) # 表示するスプライトを、新しいレベルに合わせる
 		_kill_radius_tween()
 		_radius_tween = create_tween()
-		_radius_tween.tween_method(_set_radius, _radius, final_radius, shrink_time)\
+		_radius_tween.tween_method(_set_radius, _base_radius, final_radius, shrink_time)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 ## 効果を止める(イグナイトOFF、またはゲージが0のとき)
@@ -212,7 +231,12 @@ func _kill_radius_tween() -> void:
 		_radius_tween = null
 
 func _set_radius(r : float) -> void:
-	_radius = maxf(r, 1.0)
+	_base_radius = maxf(r, 1.0)
+	_update_radius()
+
+## いつもの円と、ゆっくりのときの大きな円のあいだで、今の半径を決める
+func _update_radius() -> void:
+	_radius = lerpf(_base_radius, maxf(_base_radius, _slow_radius), _slow_blend)
 	(_shape_node.shape as CircleShape2D).radius = _radius
 	if visual:
 		visual.set_radius(_radius)
@@ -233,14 +257,19 @@ func _physics_process(delta : float) -> void:
 	if not _active:
 		_bend_player_shots() # イグナイトが終わっても、跡が残っているあいだは、通った弾は貫通弾になる
 		_prev_pos = global_position
-		_moving = false
 		return
-	# 動いているか(速さが一定以上か)。動いているあいだは鏡、止まっているあいだは円で焼く
+	# 速く動いているあいだは鏡、ゆっくり(止まっているときも)なら、円を大きく広げて焼く
 	var was_moving := _moving
-	_moving = global_position.distance_to(_prev_pos) / maxf(delta, 0.0001) > MOVING_SPEED
+	var slow := global_position.distance_to(_prev_pos) / maxf(delta, 0.0001) <= slow_speed
 	_prev_pos = global_position
+	_slow_frames = _slow_frames + 1 if slow else 0
+	_moving = _slow_frames < SLOW_FRAMES
+	var blend := move_toward(_slow_blend, 0.0 if _moving else 1.0, delta / maxf(slow_shrink_time if _moving else slow_expand_time, 0.001))
+	if not is_equal_approx(blend, _slow_blend):
+		_slow_blend = blend
+		_update_radius()
 	if was_moving and not _moving:
-		_burn_overlapping() # 止まった: 円の中にいる弾を、まとめて焼く
+		_burn_overlapping() # ゆっくりになった: 円の中にいる弾を、まとめて焼く
 	# 動いた距離が flare_spacing を超えるたびに、フレアを置く(止まっているときは置かない)
 	if global_position.distance_to(_last_flare_pos) >= flare_spacing:
 		_spawn_flare()
@@ -269,17 +298,18 @@ func _bend_player_shots() -> void:
 		if shot == null or shot.has_meta(&"fire_pierce"):
 			continue
 		var sprite := shot.get_node_or_null("Sprite2D") as CanvasItem
-		if sprite and not sprite.visible:
+		if sprite and not sprite.visible and not shot.has_meta(&"beam_bullet"):
 			continue
 		if BEND_SHOTS and (shot.homing_target != null or now - int(shot.get_meta(&"mirror_msec", -1000)) < 120):
 			continue
 		for flare in _flares:
-			if not is_instance_valid(flare) or now - flare.born_msec < MIRROR_MIN_AGE_MSEC:
+			if not is_instance_valid(flare) or flare._gone or now - flare.born_msec < MIRROR_MIN_AGE_MSEC:
 				continue
 			if flare.global_position.distance_to(shot.global_position) > flare._radius * flare.scale.x * 0.6:
 				continue
 			if not BEND_SHOTS:
 				shot.become_fire_pierce()
+				flare.pulse_mirror()
 				break
 			if flare.tangent == Vector2.ZERO:
 				continue
@@ -327,7 +357,15 @@ func _spawn_flare() -> void:
 	get_tree().current_scene.add_child(flare)
 	flare.global_position = global_position
 	_flares.append(flare)
-	flare.tree_exited.connect(func() -> void: _flares.erase(flare))
+	var host := BulletServerHost.find(get_tree())
+	if host:
+		host.set_flare_lock(true) # 生きている鏡(跡の火)がある間は、C++ の弾にすり抜けさせない
+	flare.tree_exited.connect(func() -> void:
+		_flares.erase(flare)
+		if _flares.is_empty() and is_inside_tree():
+			var h := BulletServerHost.find(get_tree())
+			if h:
+				h.set_flare_lock(false))
 	while _flares.size() > max_flares:
 		var oldest : IgniteFlare = _flares.pop_front()
 		if is_instance_valid(oldest):

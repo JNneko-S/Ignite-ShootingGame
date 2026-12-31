@@ -52,6 +52,16 @@ func set_radius(r : float) -> void:
 	_radius = maxf(r, 1.0)
 	_layout()
 
+## 鏡の面(跡の向き)と強さを設定する(IgniteFlare 用)
+func set_mirror(axis : Vector2, strength : float) -> void:
+	if axis.length_squared() > 0.0001:
+		_material.set_shader_parameter("mirror_axis", axis.normalized())
+	_material.set_shader_parameter("mirror_strength", clampf(strength, 0.0, 1.0))
+
+## 反射・着火の瞬間に鏡面をキラッと光らせる(0〜1)
+func set_mirror_flash(amount : float) -> void:
+	_material.set_shader_parameter("mirror_flash", clampf(amount, 0.0, 1.0))
+
 ## 焔の先まで入る四角を、円の中心に合わせて置く
 func _layout() -> void:
 	var half := _radius + _flame_len * 2.0 + 4.0

@@ -114,7 +114,7 @@ static func _stop_everything(enemy : Node, keep : Node) -> void:
 	for node in enemy.find_children("*", "", true, false):
 		if node is AnimationPlayer:
 			(node as AnimationPlayer).pause()
-		elif node is TextureCycle or node is BeamShooter:
+		elif node is TextureCycle or node is BeamShooter or node is Turret or node is TurretAim:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 
 ## 色を変える見た目(子の Node2D。砲口は除く)

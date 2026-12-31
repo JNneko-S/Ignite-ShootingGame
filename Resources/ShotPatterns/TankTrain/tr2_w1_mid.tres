@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="ShotPattern" format=3]
+
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="e2"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.1647
+shot_count = 17
+interval = 0.148
+pause = 0.4147
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 3
+parallel_spacing = 18.0
+angle_wave_amplitude = 28.0
+angle_wave_shots = 18
+bullet_speed = 197.4
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.1647
+shot_count = 15
+interval = 0.198
+pause = 0.4647
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 2
+parallel_spacing = 18.0
+angle_wave_amplitude = 28.0
+angle_wave_shots = 18
+bullet_speed = 157.9
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.1647
+another_made = true
+shot_count = 19
+interval = 0.098
+pause = 0.3647
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 4
+parallel_spacing = 18.0
+angle_wave_amplitude = 28.0
+angle_wave_shots = 18
+bullet_speed = 250.0
+
+[resource]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+normal_version = SubResource("p1")
+easy_version = SubResource("p2")
+another_version = SubResource("p3")
+skip_auto_tuning = true
+start_delay = 0.1647
+shot_count = 19
+interval = 0.1147
+pause = 0.3813
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 3
+parallel_spacing = 18.0
+angle_wave_amplitude = 28.0
+angle_wave_shots = 18
+bullet_speed = 223.7

@@ -20,9 +20,9 @@ EASE = {"in": 0, "out": 1, "in_out": 2, "out_in": 3}
 
 
 class S(dict):
-    """BulletStep. S(dur, speed=None(keep)|float, turn='keep', angle=0, trans='sine', ease='out', av=0)"""
-    def __init__(self, duration, speed=None, turn="keep", angle=0.0, trans="sine", ease="out", av=0.0):
-        super().__init__(duration=duration, speed=speed, turn=turn, angle=angle, trans=trans, ease=ease, av=av)
+    """BulletStep. S(dur, speed=None(keep)|float, turn='keep', angle=0, trans='sine', ease='out', av=0, fade_to=-1.0)"""
+    def __init__(self, duration, speed=None, turn="keep", angle=0.0, trans="sine", ease="out", av=0.0, fade_to=-1.0):
+        super().__init__(duration=duration, speed=speed, turn=turn, angle=angle, trans=trans, ease=ease, av=av, fade_to=fade_to)
 
 
 class P(dict):
@@ -99,6 +99,8 @@ class _Writer:
                 lines.append("speed_ease = %d" % EASE[s["ease"]])
         if s["av"]:
             lines.append("angular_velocity = %s" % _fmt(float(s["av"])))
+        if s.get("fade_to", -1.0) >= 0.0:
+            lines.append("fade_to = %s" % _fmt(float(s["fade_to"])))
         self.subs.append("\n".join(lines))
         return 'SubResource("%s")' % sid
 

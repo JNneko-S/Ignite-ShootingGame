@@ -16,10 +16,13 @@ class_name StageBGM
 ## ボスの名前(SpawnEvent の Boss Name)ごとの曲。ここにある名前のボスが出たら、Boss Music の代わりにこの曲を流す
 ## (最終面のラスボスだけ曲を変えるときなど。ANOTHER の曲より優先する)
 @export var boss_music_by_name : Dictionary[String, AudioStream] = {}
-## 難易度 ANOTHER のときのボスの曲(どのステージも共通。空なら boss_music のまま)
+const DEFAULT_ANOTHER_BOSS_MUSIC_PATH : String = "res://Assets/Sounds/Music/Another/AS_1660520_ハードコア／サイバーパンクバトル・ループ.mp3"
+
+## 難易度 ANOTHER のときのボスの曲(どのステージも共通。未設定時は DEFAULT_ANOTHER_BOSS_MUSIC_PATH を遅延読み込み)
 ## ANOTHER のボスの曲の音量のずらし(dB)。この曲は小さめに聞こえるので、上げる
 @export var another_boss_volume_db : float = 5.0
-@export var another_boss_music : AudioStream = preload("res://Assets/Sounds/Music/Another/AS_1660520_ハードコア／サイバーパンクバトル・ループ.mp3")
+@export var another_boss_music : AudioStream
+var _another_boss_cache : AudioStream = null
 ## この名前の StageSignalEvent が来たら、道中の曲をフェードアウトして、ボスの曲を待つ
 @export var boss_signal_name : String = "warning"
 ## 道中の曲を消すのにかける時間(秒)
@@ -86,8 +89,16 @@ func _on_boss_spawned(_enemy : Enemy, _boss_name : String, _thresholds : Array[f
 	if resume_after_midboss and _enemy.boss_reach_time < 0.0:
 		_enemy.died.connect(_on_midboss_died, CONNECT_ONE_SHOT)
 		_enemy.retreated.connect(_on_midboss_died, CONNECT_ONE_SHOT) # 時間切れで帰ったときも、道中の曲に戻す
-	if stream == another_boss_music and HazardRank.active:
+	var another_music := _get_another_boss_music()
+	if another_music != null and stream == another_music and HazardRank.active:
 		volume_db = _base_volume + another_boss_volume_db
+
+func _get_another_boss_music() -> AudioStream:
+	if another_boss_music != null:
+		return another_boss_music
+	if _another_boss_cache == null and ResourceLoader.exists(DEFAULT_ANOTHER_BOSS_MUSIC_PATH):
+		_another_boss_cache = load(DEFAULT_ANOTHER_BOSS_MUSIC_PATH) as AudioStream
+	return _another_boss_cache
 
 ## 途中のボスを倒した: 少し待ってから、道中の曲を頭から流す
 func _on_midboss_died(_boss : Enemy) -> void:
@@ -101,8 +112,10 @@ func _boss_music(boss_name : String = "") -> AudioStream:
 	# 名前で決めた曲(最終面のヌクレオなど)は、ANOTHER でもその曲を流す
 	if boss_name != "" and boss_music_by_name.has(boss_name) and boss_music_by_name[boss_name] != null:
 		return boss_music_by_name[boss_name]
-	if HazardRank.active and another_boss_music != null:
-		return another_boss_music
+	if HazardRank.active:
+		var another_music := _get_another_boss_music()
+		if another_music != null:
+			return another_music
 	return boss_music
 
 func _play_music(music : AudioStream) -> void:

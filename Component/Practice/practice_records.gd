@@ -27,7 +27,7 @@ static func _path() -> String:
 static func _cfg() -> ConfigFile:
 	if _config == null:
 		_config = ConfigFile.new()
-		_config.load(_path())
+		SaveCrypto.load_config(_config, _path())
 		_migrate_phase_keys()
 	return _config
 
@@ -47,14 +47,14 @@ static func _migrate_phase_keys() -> void:
 			_config.set_value("unlocked", phase_key, true)
 			changed = true
 	if changed:
-		_config.save(_path())
+		SaveCrypto.save_config(_config, _path())
 
 ## 読み込んである記録を忘れる(次に使うとき、ファイルから読み直す)
 static func reset_memory() -> void:
 	_config = null
 
 static func _save() -> void:
-	_cfg().save(_path())
+	SaveCrypto.save_config(_cfg(), _path())
 
 ## key を解禁する(もう解禁していれば何もしない)
 static func unlock(key : String) -> void:

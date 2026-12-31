@@ -241,4 +241,5 @@ dock_offset = Vector2(0, -52)
 
 [node name="BossScrollBoost" type="Node" parent="." index="19" unique_id=1989975834]
 script = ExtResource("scroll_boost")
-boost = 10.0
+boost = 6.5
+start_time = 5.5

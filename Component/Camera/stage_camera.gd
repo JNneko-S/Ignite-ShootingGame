@@ -216,9 +216,9 @@ func _move_to(x : float, time : float) -> void:
 	if guarded:
 		_Safety.begin(get_tree(), false)
 	var tween := _move_tween
-	while is_instance_valid(tween) and tween.is_valid() and tween.is_running():
+	while is_inside_tree() and is_instance_valid(tween) and tween.is_valid() and tween.is_running():
 		await get_tree().physics_frame
-	if guarded:
+	if guarded and is_inside_tree():
 		_Safety.end(get_tree())
 	if tween == _move_tween:
 		_moving = false

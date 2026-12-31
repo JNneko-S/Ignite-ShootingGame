@@ -190,7 +190,7 @@ static func _stage_name(tree : SceneTree) -> String:
 ## そのあと、ゲームレートを更新する
 static func record(entry : Dictionary) -> void:
 	var config := ConfigFile.new()
-	config.load(PATH)
+	SaveCrypto.load_config(config, PATH)
 	var entries := load_entries()
 	entries.push_front(entry)
 	if entries.size() > MAX_ENTRIES:
@@ -205,14 +205,14 @@ static func record(entry : Dictionary) -> void:
 		before = computed_game_rate(entries.slice(1), _top_scores(load_high_scores()))
 	var after := _next_game_rate(float(config.get_value("rate", "game", -1.0)), entries, high)
 	config.set_value("rate", "game", after)
-	config.save(PATH)
+	SaveCrypto.save_config(config, PATH)
 	if after > before + 0.001:
 		pending_rate_change = [before, after] # タイトルへ戻ったときに、段階が上がっていれば演出を見せる
 
 ## 記録(新しい順)
 static func load_entries() -> Array:
 	var config := ConfigFile.new()
-	if config.load(PATH) != OK:
+	if SaveCrypto.load_config(config, PATH) != OK:
 		return []
 	var entries = config.get_value("scores", "entries", [])
 	return entries if entries is Array else []
@@ -220,7 +220,7 @@ static func load_entries() -> Array:
 ## スコアの上位 GAME_RATE_SLOTS 件(スコアの高い順)。前の版の記録しかなければ、今の記録から選ぶ
 static func load_high_scores() -> Array:
 	var config := ConfigFile.new()
-	if config.load(PATH) != OK:
+	if SaveCrypto.load_config(config, PATH) != OK:
 		return []
 	if config.has_section_key("scores", "high"):
 		var high = config.get_value("scores", "high", [])
@@ -335,7 +335,7 @@ static func _next_game_rate(current : float, entries : Array, high : Array) -> f
 ## 今のゲームレート(保存したもの。前の版の記録しかなければ、記録から出す)
 static func game_rate() -> float:
 	var config := ConfigFile.new()
-	if config.load(PATH) != OK:
+	if SaveCrypto.load_config(config, PATH) != OK:
 		return 0.0
 	var stored := float(config.get_value("rate", "game", -1.0))
 	return stored if stored >= 0.0 else computed_game_rate(load_entries(), load_high_scores())

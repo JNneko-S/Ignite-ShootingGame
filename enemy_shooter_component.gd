@@ -728,6 +728,25 @@ func _is_mirrored() -> bool:
 	return false
 
 ## 自機への角度(自機がいなければ真下)
+## 今の弾幕を撃つ向き(ラジアン。画面での向き)。機首を撃つ方向へ向ける部品(MotionTilt)が見る。
+## 輪・回る弾幕・後ろへ撃ってから戻る弾など、「こちらへ撃っている」と言える向きがなければ NAN
+func facing_angle() -> float:
+	for pattern in patterns:
+		if pattern == null or not DifficultyTuning.allows(pattern):
+			continue
+		if pattern.spread_angle >= 180.0 or pattern.rotate_per_shot != 0.0 or absf(pattern.base_angle) > 135.0:
+			return NAN
+		var base := _aim_angle() if pattern.aim_at_player else Vector2.DOWN.angle()
+		return base + deg_to_rad(pattern.base_angle) * (-1.0 if _is_mirrored() else 1.0) + deg_to_rad(turn_degrees)
+	return NAN
+
+## 今の弾幕が、自機を狙わず、決まった向きへ撃つものか
+func faces_fixed_direction() -> bool:
+	for pattern in patterns:
+		if pattern and DifficultyTuning.allows(pattern):
+			return not pattern.aim_at_player
+	return false
+
 func _aim_angle() -> float:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player:

@@ -1,6 +1,6 @@
 extends Node2D
 
-@onready var server: BulletServer = $BulletServer
+@onready var server : Variant = $BulletServer
 var frame := 0
 var red_type := 0
 

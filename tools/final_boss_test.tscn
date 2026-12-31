@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/boss_rush_view.gd" id="1"]
+
+[node name="FinalBossTest" type="Node"]
+script = ExtResource("1")
+is_launcher = true
+default_boss = 3

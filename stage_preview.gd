@@ -319,12 +319,18 @@ func _build_path(event : SpawnEvent, unit : int, screen : Rect2) -> Dictionary:
 		pattern = _scene_info(event.enemy_scene).get("pattern") as MovePattern
 	if pattern == null:
 		return {}
-	var mirror := event.mirror_x != (event.alternate_mirror and unit % 2 == 1)
+	var mirror := event.unit_mirrored(unit)
 	var offset := event.unit_offset(unit)
+	# 隊形: 区間の終わりの広がりと回転で、目標をずらす(途中の回り方は、おおよそ)
+	var member := event.formation_offset(unit)
+	if mirror:
+		member.x = -member.x
+	var form := func(spread : float, turn : float) -> Vector2: return member.rotated(deg_to_rad(-turn if mirror else turn)) * spread
+	var form_from : Vector2 = form.call(pattern.start_spread, pattern.start_turn)
 
 	var cursor := offset
 	if pattern.override_start_position:
-		cursor = _to_screen(pattern.start_position, mirror, offset, screen)
+		cursor = _to_screen(pattern.start_position, mirror, offset, screen) + form_from
 	var start := cursor
 
 	var segments : Array = []
@@ -341,14 +347,25 @@ func _build_path(event : SpawnEvent, unit : int, screen : Rect2) -> Dictionary:
 			heading = chase["end_heading"]
 			elapsed += step.duration + step.wait_after
 			continue
+		var form_to : Vector2 = form.call(step.spread, step.turn)
+		if step.mode == MoveStep.Mode.PATH:
+			var path := _build_step_path(step, cursor, form_from, form_to, mirror, offset, screen)
+			path["start_time"] = elapsed
+			segments.append(path)
+			cursor = path["to"]
+			heading = path["end_heading"]
+			form_from = form_to
+			elapsed += step.duration + step.wait_after
+			continue
 		var target : Vector2
 		if step.relative:
 			var delta := step.target
 			if mirror:
 				delta.x = -delta.x
-			target = cursor + delta
+			target = cursor + delta + form_to - form_from
 		else:
-			target = _to_screen(step.target, mirror, offset, screen)
+			target = _to_screen(step.target, mirror, offset, screen) + form_to
+		form_from = form_to
 		segments.append({
 			"start_time": elapsed, "duration": step.duration, "wait": step.wait_after,
 			"from": cursor, "to": target, "step": step})
@@ -357,6 +374,22 @@ func _build_path(event : SpawnEvent, unit : int, screen : Rect2) -> Dictionary:
 		cursor = target
 		elapsed += step.duration + step.wait_after
 	return {"start": start, "segments": segments, "total": elapsed, "mirror": mirror}
+
+## PATH の区間(Enemy._run_path と同じ曲線)を、物理フレームの刻みの点にする
+func _build_step_path(step : MoveStep, from : Vector2, form_from : Vector2, form_to : Vector2, mirror : bool, offset : Vector2, screen : Rect2) -> Dictionary:
+	var through := PackedVector2Array([from - form_from])
+	for point in step.path:
+		through.append(_to_screen(point, mirror, offset, screen))
+	var curve := MoveStep.smooth_curve(through)
+	var length := curve.get_baked_length()
+	var ticks := maxi(ceili(step.duration * Engine.physics_ticks_per_second), 1)
+	var points := PackedVector2Array()
+	for i in ticks + 1:
+		var t : float = Tween.interpolate_value(0.0, 1.0, float(i) / ticks, 1.0, step.path_trans, step.path_ease)
+		points.append(curve.sample_baked(step.pulsed(t) * length, true) + form_from.lerp(form_to, float(i) / ticks))
+	var last := points.size() - 1
+	return {"duration": step.duration, "wait": step.wait_after, "from": from, "to": points[last], "step": step, "points": points,
+			"end_heading": points[last - 1].direction_to(points[last])}
 
 ## CHASE の区間を、ゲームの物理フレームの刻みで計算する(Enemy._physics_process と同じ。自機は止まっている前提)
 func _build_chase(step : MoveStep, from : Vector2, heading : Vector2) -> Dictionary:
@@ -384,7 +417,7 @@ func _to_screen(point : Vector2, mirror : bool, offset : Vector2, screen : Rect2
 
 ## 区間の、開始から local 秒後の位置(X と Y で別々のイージング)
 func _segment_position(segment : Dictionary, local : float) -> Vector2:
-	if segment.has("points"): # CHASE
+	if segment.has("points"): # CHASE / PATH
 		var points : PackedVector2Array = segment["points"]
 		var f := clampf(local * Engine.physics_ticks_per_second, 0.0, points.size() - 1.0)
 		var i := mini(int(f), maxi(points.size() - 2, 0))

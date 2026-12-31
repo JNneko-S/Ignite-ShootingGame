@@ -1,6 +1,7 @@
 extends Node
 const _PracticeRun := preload("res://Component/Practice/practice_run.gd")
 const _PracticeRecords := preload("res://Component/Practice/practice_records.gd")
+const _WebBuild := preload("res://Component/Settings/web_build.gd")
 ## 実績(自動読み込み: Achievements)。user://achievements.cfg に保存する。
 ## 解除すると、画面の右上に小さく知らせる。デバッグ機能を使ったプレイ(DebugTools.used)では解除しない。
 ##
@@ -98,7 +99,7 @@ const ANOTHER_ACHIEVEMENTS_NEEDED : int = 8
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var config := ConfigFile.new()
-	if config.load(PATH) == OK:
+	if SaveCrypto.load_config(config, PATH) == OK:
 		for id in config.get_section_keys("unlocked") if config.has_section("unlocked") else []:
 			_unlocked[id] = config.get_value("unlocked", id)
 		another_unlocked = config.get_value("progress", "another_unlocked", false)
@@ -175,7 +176,7 @@ func _fill_old_union() -> bool:
 		return false
 	var found : Array = []
 	var records := ConfigFile.new()
-	if records.load(_PracticeRecords.PATH) == OK and records.has_section("unlocked"):
+	if SaveCrypto.load_config(records, _PracticeRecords.PATH) == OK and records.has_section("unlocked"):
 		for key in records.get_section_keys("unlocked"):
 			var parts : PackedStringArray = key.split("|")
 			if parts.size() >= 5 and parts[4] == "union_boss" and bool(records.get_value("unlocked", key, false)):
@@ -262,6 +263,8 @@ func unlocked_count() -> int:
 
 ## 実績を解除する(もう解除していたら、何もしない)
 func unlock(id : String) -> void:
+	if _WebBuild.is_web():
+		return
 	if DebugTools.used and not _unlocked.has(id) and OS.is_debug_build():
 		print("[Achievements] 条件を満たした(デバッグ機能を使ったので解除しない): %s" % id)
 	if _unlocked.has(id) or _no_progress() or _PracticeRun.active: # プラクティス中は、実績を解除しない
@@ -296,7 +299,7 @@ func _save() -> void:
 	config.set_value("progress", "b_hint_views", b_hint_views)
 	config.set_value("progress", "cleared_levels", cleared_levels)
 	config.set_value("progress", "union_encountered", union_met)
-	config.save(PATH)
+	SaveCrypto.save_config(config, PATH)
 
 # ---------------------------------------------------------------- 難易度 ANOTHER の解禁
 ## 次のどれかで解禁する:
@@ -309,7 +312,7 @@ func can_choose_another() -> bool:
 
 ## スコアボードに記録したとき(ScoreBoard が呼ぶ)
 func on_run_recorded(entry : Dictionary) -> void:
-	if _no_progress():
+	if _WebBuild.is_web() or _no_progress():
 		return
 	var grade := ScoreBoard.grade(entry)
 	var rate_a := grade == "S" or grade == "A"

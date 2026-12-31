@@ -6,11 +6,13 @@
 [ext_resource type="Resource" uid="uid://bsu51lb5cq2m6" path="res://Resources/StageData/Stage1Mirror.tres" id="stage"]
 [ext_resource type="Script" uid="uid://g18nyoka7ga0" path="res://Component/Stage/stage_transition.gd" id="stage_transition"]
 [ext_resource type="Script" uid="uid://53ee50v23hgs" path="res://Component/Ground/ground_blocker.gd" id="wreck_blocker"]
+[ext_resource type="Script" path="res://Component/Boss/tank_crush_props.gd" id="tank_crush_props"]
 
 [node name="ScrollTest" unique_id=2065326320 instance=ExtResource("base")]
 graze_per_levels = Array[float]([10.0, 12.0, 14.0])
 burn_max_radius = Array[float]([40.0, 60.0, 80.0, 100.0, 0.0])
 burn_final_radius = Array[float]([0.0, 0.0, 0.0, 0.0, 120.0])
+burn_slow_radius = Array[float]([54.0, 70.0, 88.0, 106.0, 106.0])
 post_ignite_invincible_time = 1.2
 ignite_hint_after = 16.0
 first_ignite_item_scale = 3
@@ -44,5 +46,8 @@ script = ExtResource("parked_decoy")
 boss_scene = ExtResource("boss_tank")
 use_anchor_y = true
 anchor_y = -6173.0
+
+[node name="TankCrushProps" type="Node2D" parent="." index="16"]
+script = ExtResource("tank_crush_props")
 
 [editable path="UI/ScoreUI"]

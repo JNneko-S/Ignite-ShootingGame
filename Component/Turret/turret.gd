@@ -34,8 +34,9 @@ class_name Turret
 var _player_node : Node2D
 var _anim : AnimationPlayer
 var _muzzle : Node2D
-## この砲台を含む部位(EnemyPart)。壊れたら動かなくなる
+## この砲台を含む部位(EnemyPart)と親ボス(Enemy)。壊れたら動かなくなる
 var _part : EnemyPart
+var _enemy : Enemy
 ## 砲身を振る向き(ラジアン、親から見た角度)と、振り続ける残り時間
 var _swing_target : float = 0.0
 var _swing_left : float = 0.0
@@ -53,8 +54,11 @@ func release_beam() -> void:
 func _ready() -> void:
 	rotation = deg_to_rad(rest_rotation)
 	var node := get_parent()
-	while node and _part == null:
-		_part = node as EnemyPart
+	while node:
+		if _part == null and node is EnemyPart:
+			_part = node as EnemyPart
+		if _enemy == null and node is Enemy:
+			_enemy = node as Enemy
 		node = node.get_parent()
 	for child in get_children():
 		if child is AnimationPlayer and _anim == null:
@@ -71,8 +75,8 @@ func _ready() -> void:
 				_anim.play(idle_animation))
 
 func _physics_process(delta : float) -> void:
-	if _part and _part.is_destroyed():
-		return # 壊れた砲台は、もう動かない
+	if (_part and _part.is_destroyed()) or (_enemy and _enemy._is_dead):
+		return # 壊れた砲台・撃破された本体の砲台は、もう動かない
 	if not is_nan(_beam_angle):
 		var target := _beam_angle - PI / 2.0 - get_parent_rotation()
 		rotation = rotate_toward(rotation, wrapf(target, rotation - PI, rotation + PI), deg_to_rad(540.0) * delta)

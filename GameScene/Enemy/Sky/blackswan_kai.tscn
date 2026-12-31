@@ -41,6 +41,7 @@
 [ext_resource type="AudioStream" uid="uid://67syoxefkh77" path="res://Assets/Sounds/Explosive/AS_1373492_爆発／攻撃／破壊／爆破／ドカーン.mp3" id="snd_arrive"]
 [ext_resource type="AudioStream" uid="uid://b485yg32cvsc5" path="res://Assets/Sounds/Explosive/AS_833267_フィルターが掛かったような爆破音.mp3" id="snd_pass"]
 [ext_resource type="Script" uid="uid://cy06pc1he006w" path="res://Component/Boss/swan_usurper.gd" id="swan_usurper"]
+[ext_resource type="Script" path="res://Component/Boss/blackswan_3d_stage.gd" id="swan_3d_stage"]
 
 [sub_resource type="Animation" id="IdleAnim"]
 resource_name = "idle"
@@ -80,8 +81,8 @@ _data = {
 [node name="BlackSwanKai" unique_id=724143726 instance=ExtResource("base")]
 
 [node name="HPComponent" parent="." index="8" unique_id=2079593739]
-max_hp = 40000
-hp = 40000
+max_hp = 32000
+hp = 32000
 
 [node name="DeathExplosion" parent="." index="11" unique_id=301000002]
 finale = 3
@@ -169,3 +170,6 @@ script = ExtResource("spare_turrets")
 
 [node name="SpellChargeShot" type="Node2D" parent="."]
 script = ExtResource("charge_shot")
+
+[node name="BlackSwan3DStage" type="Node2D" parent="."]
+script = ExtResource("swan_3d_stage")

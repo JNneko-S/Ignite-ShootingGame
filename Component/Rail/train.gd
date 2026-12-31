@@ -105,6 +105,14 @@ func _build() -> void:
 		if car is Enemy:
 			(car as Enemy).pattern = null # 列車が動かすので、移動パターンは使わない
 		add_child(car)
+		# 通過する雑魚列車は絶対に弾幕を撃たないよう全砲口を確実に停止
+		for node in car.find_children("*", "", true, false):
+			if node is EnemyShooter:
+				var sh := node as EnemyShooter
+				sh.enabled = false
+				sh.autostart = false
+				sh.blocked = true
+				sh.stop()
 		var h := _car_height(car)
 		# 先頭が進む向きの端になるように並べる(上へ進むなら、先頭がいちばん上)
 		var center := y + h * 0.5

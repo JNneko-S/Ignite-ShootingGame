@@ -5,7 +5,7 @@ class_name IntroTutorial
 ##   1. 操縦        … 移動と、低速移動
 ##   2. ショット    … 出てきた的を3つ壊す
 ##   3. グレイズ    … 弾をかすめて炎(体力)をためる
-##   4. 焼く        … 止まったままイグナイトして、まわりの弾を燃やす
+##   4. 焼く        … 止まるか、ゆっくり動きながらイグナイトして、まわりの弾を燃やす
 ##   5. 跡は鏡      … 動きながらイグナイトして、通った跡で弾を跳ね返す
 ##   6. 長押し      … 全レベルを使う MAXイグナイト
 ##   (COMPASS は 4〜6 のかわりに、ソナーと MAXソナー)
@@ -28,19 +28,19 @@ const TUTORED_TIPS := ["graze", "level", "ignite"]
 const OK_SOUND : AudioStream = preload("res://Assets/Sounds/Score/AS_897229_ポチン（報酬獲得・クーポン・エントリー）.mp3")
 
 ## 移動で動く距離(px)、低速で動く時間(秒)、壊す的の数と体力、グレイズする回数
-@export var move_goal : float = 350.0
-@export var focus_goal : float = 1.0
+@export var move_goal : float = 240.0
+@export var focus_goal : float = 0.7
 @export var target_count : int = 3
-@export var target_hp : int = 40
-@export var graze_goal : int = 8
+@export var target_hp : int = 30
+@export var graze_goal : int = 6
 ## 焼く弾と、鏡で返す弾の数
-@export var burn_goal : int = 6
-@export var reflect_goal : int = 8
+@export var burn_goal : int = 5
+@export var reflect_goal : int = 6
 ## グレイズとイグナイトの練習の長さの上限(秒)。できなくても、これで次へ進む
-@export var graze_timeout : float = 25.0
-@export var ignite_timeout : float = 35.0
+@export var graze_timeout : float = 18.0
+@export var ignite_timeout : float = 24.0
 ## 読むだけの説明を出しておく秒数の上限(ショットで次へ進める)
-@export var read_time : float = 14.0
+@export var read_time : float = 11.0
 
 var player : Player
 ## 練習の弾を撃つ場所。空なら、画面の上の真ん中から撃つ
@@ -100,7 +100,7 @@ func run() -> void:
 		steps.append_array([_step_sonar, _step_max_ignite])
 	else:
 		steps.append_array([_step_burn, _step_mirror, _step_max_ignite])
-	steps.append_array([_step_pinch, _step_reward])
+	steps.append(_step_tips_summary)
 	_step_total = steps.size()
 	for i in steps.size():
 		if _skipped:
@@ -108,9 +108,9 @@ func run() -> void:
 		_step_number = i + 1
 		await steps[i].call()
 	if not _skipped:
-		_show_step("準備完了!", "機体ごとの操作は、機体を選ぶ画面で\n[color=#ffd060]{ignite}[/color] を押すと、いつでも見られる\n健闘を祈る!")
+		_show_step("準備完了!", "機体ごとの操作は、機体選択で [color=#ffd060]{ignite}[/color] を押すと見られる\n健闘を祈る!")
 		_ok()
-		await _wait(2.6)
+		await _wait(1.4)
 	_cleanup()
 
 # ---------------------------------------------------------------- 手順
@@ -150,24 +150,24 @@ func _step_shoot() -> void:
 	await _done_step()
 
 func _step_graze() -> void:
-	_show_numbered("グレイズ", "弾をギリギリでかすめる([color=#7fe0ff]グレイズ[/color])と\n画面の{corner}の[color=#ffc04d]炎[/color]がたまる\n炎は[color=#ff8080]体力[/color]。当たると1つ減り、0で当たると撃墜\n炎が多いほど、[color=#ffd060]ショットも強くなる[/color]\n(練習では、当たってもやられない)")
+	_show_numbered("グレイズ", "弾をギリギリでかすめる([color=#7fe0ff]グレイズ[/color])と{corner}の[color=#ffc04d]炎[/color]がたまる\n炎は[color=#ff8080]体力兼ショット火力[/color]：0で当たると撃墜!\n[color=#ffd060]炎を1つ残して戦う[/color]と安全で火力も保てる")
 	_grazes = 0
-	await _practice(func() -> bool: return _grazes >= graze_goal, graze_timeout, 0.9, 5, 46.0, 120.0,
+	await _practice(func() -> bool: return _grazes >= graze_goal, graze_timeout, 0.85, 5, 46.0, 125.0,
 		func() -> String: return "%d / %d" % [mini(_grazes, graze_goal), graze_goal])
 	await _done_step()
 
 func _step_burn() -> void:
-	_show_numbered("イグナイト: 焼く", "炎を使うのが[color=#ffc04d]イグナイト[/color]\n[color=#ffd060]止まったまま {ignite}[/color] を押そう\nまわりの弾が燃えて、[color=#ffd060]スコアアイテム[/color]になる")
+	_show_numbered("イグナイト: 焼く", "炎を使うのが[color=#ffc04d]イグナイト[/color]\n[color=#ffd060]止まるか、ゆっくり動きながら {ignite}[/color] を押そう\n大きな円で弾が燃えて、[color=#ffd060]スコアアイテム[/color]になる")
 	_burned = 0
-	await _practice(func() -> bool: return _burned >= burn_goal, ignite_timeout, 1.3, 15, 120.0, 90.0,
+	await _practice(func() -> bool: return _burned >= burn_goal, ignite_timeout, 1.15, 15, 120.0, 95.0,
 		func() -> String: return "焼いた弾 %d / %d" % [mini(_burned, burn_goal), burn_goal], _ensure_ignite_level)
 	await _done_step()
 
 func _step_mirror() -> void:
-	_show_numbered("イグナイト: 跡は鏡", "イグナイトして、[color=#ffd060]そのまま左右に動こう[/color]\n通った跡の炎は[color=#ffc04d]鏡[/color]。当たった弾が跳ね返る\n跡の向きで、返る向きが決まる\n跡を通したショットは、敵を貫通する")
+	_show_numbered("イグナイト: 鏡 & 焼き撃ち", "イグナイトして[color=#ffd060]左右に動く[/color]と跡が[color=#ffc04d]鏡[/color]になり、弾を跳ね返す!\nさらに[color=#ffd060]炎の跡を通して撃つ[/color]と、ショットが[color=#ff9860]貫通弾(焼き撃ち)[/color]に化ける")
 	_reflected = 0
 	_spawn_targets()
-	await _practice(func() -> bool: return _reflected >= reflect_goal, ignite_timeout, 0.9, 11, 80.0, 100.0,
+	await _practice(func() -> bool: return _reflected >= reflect_goal, ignite_timeout, 0.85, 11, 80.0, 105.0,
 		func() -> String: return "返した弾 %d / %d" % [mini(_reflected, reflect_goal), reflect_goal], _ensure_ignite_level)
 	await _done_step()
 	for target in _targets:
@@ -198,22 +198,22 @@ func _step_max_ignite() -> void:
 		result = "まっすぐ伸びるレーザーが撃てる"
 	_show_numbered(name, "[color=#ffd060]{ignite} を長押し[/color]すると、持っている%sを全部使う\n%s\n輪が一周するまで押し続けよう" % ["ゲージ" if player is CompassPlayer else "炎", result])
 	_max_ignited = false
-	await _practice(func() -> bool: return _max_ignited, ignite_timeout, 1.4, 15, 120.0, 90.0,
+	await _practice(func() -> bool: return _max_ignited, ignite_timeout, 1.3, 15, 120.0, 95.0,
 		func() -> String: return "", _fill_ignite_gauge)
 	if not _skipped:
-		await _wait(2.0) # MAXイグナイトを見せる
+		await _wait(1.3) # MAXイグナイトを見せる
 	await _done_step()
 
-## 受付が一瞬なので、練習はさせず、読んでもらうだけ
-func _step_pinch() -> void:
-	if player is VespaPlayer:
-		await _read("ピンチ: カウンター", "弾が当たる瞬間に [color=#ffd060]{ignite}[/color] を押すと\n[color=#ffc04d]カウンター[/color]で被弾を防げる\n炎は減らない")
-	else:
-		await _read("ピンチ: 喰らいイグナイト", "弾に当たった[color=#ffd060]その瞬間[/color]に [color=#ffd060]{ignite}[/color] を押すと\n被弾せずに切り返せる\n炎を1つ使う。受付は一瞬だけ")
-
-## 読むだけ: 稼ぎ方と、炎の取り戻し方
-func _step_reward() -> void:
-	await _read("稼ぎ方", "[color=#ffc04d]イグナイト中[/color]にザコを倒すと\nその敵が撃った弾が、全部[color=#ffd060]スコアアイテム[/color]に\n返した弾やイグナイトで倒すと、\n[color=#ff8080]炎を取り戻すアイテム[/color]も落ちる")
+## 実戦のコツを1枚に集約(喰らいイグナイト / 炎1残し / 撃破稼ぎ)
+func _step_tips_summary() -> void:
+	var pinch := "被弾の瞬間に[color=#ffd060]{ignite}[/color]で[color=#ffc04d]カウンター[/color](炎は減らない)" if player is VespaPlayer \
+		else "被弾の瞬間に[color=#ffd060]{ignite}[/color]で[color=#ffc04d]喰らいイグナイト[/color](1炎で切り返し)"
+	await _read(
+		"実戦のコツ",
+		"・" + pinch + "\n"
+		+ "・[color=#ffc04d]イグナイト中[/color]に敵を倒すと弾がスコア化＆[color=#ff8080]炎回復[/color]が出やすい\n"
+		+ "・普段は[color=#ffd060]炎を1つ残して[/color]立ち回ると安全＆高火力!"
+	)
 
 ## 説明を読んでもらう。ショットを押すか、read_time 秒で次へ
 func _read(title : String, body : String) -> void:
@@ -222,7 +222,7 @@ func _read(title : String, body : String) -> void:
 	while not _skipped and elapsed < read_time:
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
-		if elapsed > 1.2 and Input.is_action_just_pressed(&"UI_Shoot"):
+		if elapsed > 0.7 and Input.is_action_just_pressed(&"UI_Shoot"):
 			break
 
 ## 練習の弾を撃ちながら、done が true になるか limit 秒たつまで待つ。keep は毎フレーム呼ぶ(ゲージの補充)
@@ -251,7 +251,7 @@ func _done_step() -> void:
 		return
 	_set_progress("OK!")
 	_ok()
-	await _wait(0.7)
+	await _wait(0.45)
 
 # ---------------------------------------------------------------- 練習の的と弾
 
@@ -531,9 +531,9 @@ func _build() -> void:
 	_skip_label = Label.new()
 	var skip_settings := LabelSettings.new()
 	skip_settings.font = font
-	skip_settings.font_size = 11
-	skip_settings.font_color = Color(1.0, 1.0, 1.0, 0.75)
-	skip_settings.outline_size = 3
+	skip_settings.font_size = 12
+	skip_settings.font_color = Color(1.0, 0.92, 0.65, 0.95)
+	skip_settings.outline_size = 4
 	skip_settings.outline_color = Color.BLACK
 	_skip_label.label_settings = skip_settings
 	add_child(_skip_label)

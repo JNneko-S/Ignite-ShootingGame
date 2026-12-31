@@ -1,5 +1,6 @@
 extends Node
 class_name TrainBossMover
+const _TrainApproach3D := preload("res://Component/Rail/train_approach_3d.gd")
 ## 大きな列車(ボス・中ボス・援護)を、ゆっくり前後に動かす部品。列車の敵(Enemy)の子に置く。
 ## 移動パターンは使わない(SpawnEvent の Move Pattern も空にする)。横の位置は RailRider が線路に合わせる。
 ##
@@ -16,6 +17,8 @@ class_name TrainBossMover
 
 ## 車両の絵のノード名(先頭から)
 @export var wagon_names : PackedStringArray = ["Main", "W3", "W2", "W1", "W0"]
+## オンなら後ろの車両(wagon_names の末尾)から順に倒させる(後ろ→前へ押し出す)
+@export var fight_from_rear : bool = false
 ## オンなら、動いているあいだも撃つ。オフなら、止まっているあいだだけ撃つ(ビームも)
 @export var fire_while_moving : bool = true
 ## 止まってから撃ち始めるまでの時間(秒)。このあいだ、撃つ砲口に合図(光が砲口へ集まる)を出す。0 なら合図なしですぐ撃つ
@@ -118,6 +121,8 @@ var span : int = -1
 var _force_span : int = -1
 ## 線路を移るのをやめた(最後の段階)
 var _route_locked : bool = false
+## 形態移行時に最後尾（一番下の車両）へ戻すフラグ
+var _reset_to_rear : bool = false
 ## 線路を移るために、今の位置から走り去っているところ(援護は、ボスがいなくなってから出す)
 var vacating : bool = false
 ## 登場している途中(突っ込んで止まるまで)。このあいだは撃たない
@@ -163,8 +168,14 @@ func _start() -> void:
 	_entering = true
 	_set_moving(true)
 	_place_outside()
-	_enemy.visible = true
-	_current = _first_alive(0, 1)
+	# 3D接近カットイン（rush_entry && meteor_trail）のあいだは2D列車スプライトを非表示にして重複を防ぐ!
+	_enemy.visible = not (rush_entry and meteor_trail)
+	if fight_from_rear:
+		_direction = _bottom_step()
+		_current = _first_alive(_bottom_first_index(), _direction)
+	else:
+		_direction = 1
+		_current = _first_alive(0, 1)
 	if rush_entry:
 		await _rush_in()
 	else:
@@ -183,9 +194,24 @@ func _start() -> void:
 ## 暴走列車の登場: 猛スピードで突っ込んできて、急ブレーキで止まる。車輪から火花が散り、画面が揺れる
 func _rush_in() -> void:
 	var lead := horn_lead if horn_sound else 0.0
-	_entry_sound_end_msec = GameClock.msec() + int(maxf(_length_of(horn_sound), lead + _length_of(rush_sound)) * 1000.0)
+	var cutin_dur := maxf(lead + rush_time * 0.92, 3.60)
+	_entry_sound_end_msec = GameClock.msec() + int(maxf(_length_of(horn_sound), (cutin_dur if meteor_trail else lead) + _length_of(rush_sound)) * 1000.0)
 	_horn_end_msec = GameClock.msec() + int(_length_of(horn_sound) * 1000.0)
-	if horn_sound:
+	if meteor_trail:
+		# 2面ボス登場：2D実列車を隠した状態で3D接近カットインを再生し、真上チルト完了(handoff_ready)と同時に2D列車を出現させる!
+		_enemy.visible = false
+		var approach : Node = _TrainApproach3D.play(get_tree(), cutin_dur)
+		if horn_sound:
+			_play(horn_sound, -2.0)
+		if is_instance_valid(approach) and approach.has_signal("handoff_ready"):
+			await approach.handoff_ready
+		else:
+			await _wait(cutin_dur * 0.88)
+		if not _alive():
+			return
+		_place_outside()
+		_enemy.visible = true
+	elif horn_sound:
 		_play(horn_sound, -2.0)
 		await _wait(horn_lead) # 汽笛が鳴ってから、突っ込んでくる
 	if rush_sound:
@@ -314,6 +340,15 @@ func _run() -> void:
 			await _leave()
 			return
 		holds += 1
+		if _reset_to_rear:
+			_reset_to_rear = false
+			await get_tree().physics_frame # PartsDefeat の部位復活が終わってから一番下の車両を測り直す
+			if not _alive():
+				return
+			_direction = _bottom_step()
+			_current = _first_alive(_bottom_first_index(), _direction)
+			await _move_to_wagon(_current, switch_speed)
+			continue
 		if _force_span >= 0:
 			# 最後の段階: 決まった位置(中央)へ移って、そこからは線路を移らない
 			var target := _force_span
@@ -346,8 +381,8 @@ func _hold() -> void:
 		time += fire_cue_time # 合図のぶん、撃っている時間が短くならないように
 	var t := 0.0
 	while (t < time or stay_until_cleared) and _alive() and not _leaving:
-		if _force_span >= 0:
-			return # 最後の段階に入った: すぐ中央へ移る
+		if _reset_to_rear or _force_span >= 0:
+			return # 形態移行で最後尾へ戻る / 最後の段階で中央へ移る
 		if not _wagon_alive(_current) and _any_alive():
 			await _wait(snap_delay if snap_to_next else regroup_delay)
 			return
@@ -356,8 +391,18 @@ func _hold() -> void:
 		await _wait(0.2)
 		t += 0.2
 
+## 画面上で「一番下（ワールドYが最大）」にある車両の番号と、そこから上へ進む向き
+## 上向き列車(Mainが上・W0が下)は末尾から -1、180°反転の下向き列車(Mainが下・W1が上)は 0 から +1
+func _bottom_first_index() -> int:
+	return (_wagons.size() - 1) if _front_is_top() else 0
+
+func _bottom_step() -> int:
+	return -1 if _front_is_top() else 1
+
 ## 次に見せる車両: 進んでいる向きに、壊れていない砲台のある車両があればそこ。なければ向きを変える
 func _next_wagon() -> int:
+	if fight_from_rear:
+		return _first_alive(_bottom_first_index(), _bottom_step())
 	for attempt in 2:
 		var i := _current + _direction
 		while i >= 0 and i < _wagons.size():
@@ -500,13 +545,15 @@ func _switch_rail_to(next : int) -> void:
 	await _move_y(_wagon_target_y(_current), switch_speed, switch_enter_max_time)
 	_fast_moving = false
 
-## ボスの段階を見て、最後の段階に入ったら中央へ移る
+## ボスの段階を見て、形態移行時に最後尾へ戻し、最後の段階に入ったら中央へ移る
 func _watch_phase() -> void:
 	if not is_instance_valid(_enemy):
 		return
 	for child in _enemy.get_children():
 		if child is BossPhaseController:
 			child.phase_started.connect(func(index : int) -> void:
+				if fight_from_rear and index > 0:
+					_reset_to_rear = true
 				if final_phase >= 0 and index >= final_phase and not _route_locked:
 					_force_span = final_span)
 

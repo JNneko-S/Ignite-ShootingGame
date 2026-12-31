@@ -2,6 +2,7 @@ extends Node
 class_name ShipSelect
 ## 共有の状態をまとめて戻す場所(エディタがクラス名を覚える前でも動くように、ファイルを直接読み込む)
 const _RunState := preload("res://Component/Settings/run_state.gd")
+const _WebBuild := preload("res://Component/Settings/web_build.gd")
 ## 出撃機体の選択画面。シーン(GameScene/Select/ship_select.tscn)で使う。
 ## 閉まったシャッターの上に、電光掲示板・機体のプレビュー・選択の輪・説明の欄が並ぶ。
 ##
@@ -126,16 +127,28 @@ var _desc_spec : Label
 var _desc_sep : ColorRect
 
 func _ready() -> void:
-	# 隠し機体は、解禁するまで並べない。解禁したばかりの機体は、お披露目の演出のあとに並べる
-	var reveal_ids := Achievements.take_ship_reveals()
-	var open_ships : Array[ShipData] = []
-	for ship in ships:
-		if ship and ship.is_available():
-			if ship.unlock_id != "" and ship.unlock_id in reveal_ids:
-				_reveal_ships.append(ship)
-			else:
-				open_ships.append(ship)
-	ships = open_ships
+	# Web 版は PHOENIX 1機のみ。通常版は隠し機体を解禁するまで並べない
+	if _WebBuild.is_web():
+		var web_ships : Array[ShipData] = []
+		for ship in ships:
+			if ship and (ship.resource_path == _WebBuild.PHOENIX_PATH or ship.ship_name == "PHOENIX"):
+				web_ships.append(ship)
+				break
+		if web_ships.is_empty():
+			var fallback := load(_WebBuild.PHOENIX_PATH) as ShipData
+			if fallback:
+				web_ships.append(fallback)
+		ships = web_ships
+	else:
+		var reveal_ids := Achievements.take_ship_reveals()
+		var open_ships : Array[ShipData] = []
+		for ship in ships:
+			if ship and ship.is_available():
+				if ship.unlock_id != "" and ship.unlock_id in reveal_ids:
+					_reveal_ships.append(ship)
+				else:
+					open_ships.append(ship)
+		ships = open_ships
 	_board_color = _board.lit_color
 	_preview_base = _preview.position
 	_icon_base = _icon.position
@@ -222,7 +235,7 @@ func _process(delta : float) -> void:
 			"locked", "close":
 				SoundManager.play(back_sound)
 		return
-	if assist_key and (_step == Step.SHIP or _step == Step.DIFFICULTY) and AssistMenu.can_open():
+	if not _WebBuild.is_web() and assist_key and (_step == Step.SHIP or _step == Step.DIFFICULTY) and AssistMenu.can_open():
 		SoundManager.play(confirm_sound)
 		_assist_menu.open()
 		return
@@ -240,7 +253,7 @@ func _process(delta : float) -> void:
 			elif (_escape_key() or _pressed(["ui_cancel"])) and title_scene != "":
 				_to_title()
 		Step.DIFFICULTY:
-			if _legacy_command_input():
+			if not _WebBuild.is_web() and _legacy_command_input():
 				return
 			if _pressed(["UI_Left", "UI_StickLeft", "ui_left"]):
 				_change_difficulty(-1)
@@ -384,6 +397,9 @@ func _clear_desc_spec() -> void:
 
 ## 右上に、オンのアシスト(なければ開き方)を出す。1つも解禁していなければ何も出さない
 func _update_assist_label() -> void:
+	if _WebBuild.is_web():
+		_assist_label.text = ""
+		return
 	var summary := AssistMenu.summary()
 	_assist_label.text = summary if summary != "" else ("TAB / L3: ASSIST" if AssistMenu.can_open() else "")
 	_assist_label.label_settings.font_color = AssistMenu.ACCENT if summary != "" else AssistMenu.SUB_INK
@@ -398,7 +414,7 @@ func _assist_key() -> bool:
 	return edge
 
 func _usable_assist() -> int:
-	return AssistMenu.usable()
+	return 0 if _WebBuild.is_web() else AssistMenu.usable()
 
 ## 説明の欄の操作の案内(アシストの開き方は、右上の文字で出す)
 func _assist_hint(text : String) -> String:
@@ -438,7 +454,7 @@ func _change_ship(direction : int) -> void:
 
 func _show_ship(animate : bool, direction : int = 1) -> void:
 	_desc_title.text = "FIGHTER"
-	_hint.text = _assist_hint("L/R: SELECT   SHOT: OK   IGNITE: GUIDE")
+	_hint.text = _assist_hint("SHOT: OK   IGNITE: GUIDE" if ships.size() <= 1 else "L/R: SELECT   SHOT: OK   IGNITE: GUIDE")
 	if ships.is_empty():
 		return
 	var ship := ships[_ship_index_value]
@@ -505,7 +521,7 @@ func _change_difficulty(direction : int) -> void:
 			SoundManager.play(back_sound) # これより先はない
 		return
 	var last := difficulty_names.size() - 1
-	if direction > 0 and _difficulty == last and another_secret_presses > 0 and Achievements.can_choose_another():
+	if not _WebBuild.is_web() and direction > 0 and _difficulty == last and another_secret_presses > 0 and Achievements.can_choose_another():
 		# HARD で右を何回も押すと、隠し難易度 ANOTHER が出てくる
 		_secret_presses += 1
 		if _secret_presses >= another_secret_presses:
@@ -702,7 +718,8 @@ func _launch() -> void:
 		_ui_root.modulate.a = alpha
 		await get_tree().create_timer(0.04).timeout
 	await get_tree().create_timer(0.2).timeout
-	_shutter.change_scene_and_open(stage_scene, true, true) # 出撃のたびに、ロード画面で Tips を読める
+	var show_tips := not _WebBuild.is_web() # Web 版はタイトル→START で事前ロード済みなので、出撃時は即シャッターを開く
+	_shutter.change_scene_and_open(stage_scene, show_tips, show_tips) # 出撃のたびに、ロード画面で Tips を読める
 
 # ---------------------------------------------------------------- 隠し機体のお披露目
 

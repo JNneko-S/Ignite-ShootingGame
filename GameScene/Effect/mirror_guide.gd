@@ -23,20 +23,20 @@ func _ready() -> void:
 	top_level = true
 	global_position = Vector2.ZERO
 	z_as_relative = false
-	z_index = 8
+	z_index = 36 # 炎(34〜35)より手前、敵弾(37)より奥
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = mat
 
 func _physics_process(_delta : float) -> void:
 	_guides.clear()
-	if aura == null or not aura.get("_active"):
+	if aura == null:
 		queue_redraw()
 		return
 	var flares : Array = aura.get("_flares")
 	var live : Array = []
 	for f in flares:
-		if is_instance_valid(f) and f.tangent != Vector2.ZERO and f.scale.x > 0.3:
+		if is_instance_valid(f) and not f._gone and f.tangent != Vector2.ZERO and f.scale.x > 0.3:
 			live.append(f)
 	if not live.is_empty():
 		for node in get_tree().get_nodes_in_group("enemy_bullet"):
@@ -75,19 +75,23 @@ func _first_hit(b : EnemyBullet, live : Array) -> Array:
 		var dist := along - sqrt(maxf(reach * reach - perp * perp, 0.0))
 		if best.is_empty() or dist < best[2]:
 			var reflected := normal # 跡に垂直に返る
-			best = [b.global_position + dir * maxf(dist, 0.0), reflected, dist]
+			best = [b.global_position + dir * maxf(dist, 0.0), reflected, dist, f.tangent]
 	return best
 
 func _draw() -> void:
+	var silver := Color(0.88, 0.97, 1.0)
 	for g in _guides:
 		var p : Vector2 = g[0]
 		var d : Vector2 = g[1]
+		var tan : Vector2 = g[3]
 		var near := 1.0 - clampf(float(g[2]) / LOOK_AHEAD, 0.0, 1.0) # 近づくほど濃く
-		var a := 0.25 + 0.5 * near
+		var a := (0.28 + 0.55 * near) * GameSettings.flash_scale()
 		var tip := p + d * LINE_LENGTH
-		draw_circle(p, 3.0, Color(CORE, a))
-		draw_line(p, tip, Color(GLOW, a * 0.8), 3.0)
-		draw_line(p, tip, Color(CORE, a), 1.0)
-		var side := d.orthogonal() * 4.0
-		draw_line(tip, tip - d * 8.0 + side, Color(CORE, a), 1.5)
-		draw_line(tip, tip - d * 8.0 - side, Color(CORE, a), 1.5)
+		# 当たる鏡の面(小さな反射バー) + 返る向きの矢印
+		draw_line(p - tan * 8.0, p + tan * 8.0, Color(silver, a * 0.9), 2.0)
+		draw_circle(p, 2.8, Color(CORE, a))
+		draw_line(p, tip, Color(GLOW, a * 0.78), 3.0)
+		draw_line(p, tip, Color(CORE, a), 1.2)
+		var side := d.orthogonal() * 4.5
+		draw_line(tip, tip - d * 9.0 + side, Color(CORE, a), 1.6)
+		draw_line(tip, tip - d * 9.0 - side, Color(CORE, a), 1.6)

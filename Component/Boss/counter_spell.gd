@@ -1,6 +1,7 @@
 extends Node
 class_name CounterSpell
 const _PracticeCatalog := preload("res://Component/Practice/practice_catalog.gd")
+const _ImpactFrame := preload("res://Component/Effect/impact_frame.gd")
 ## カウンター大技(耐久)。ボス(Enemy)の子に置く。
 ## 決まったきっかけで始まると、ボスのHPゲージが紫の「耐久ゲージ」になって満タンになり、ボスはいつもの攻撃をやめて「大技」を撃つ:
 ##   ・残留弾をばらまく(自分からグレイズしにいって、イグナイトのゲージをためる)
@@ -67,9 +68,14 @@ const BREAK_MIN : float = 0.10
 const BREAK_MAX : float = 0.15
 ## 同じ一斉射の弾が続けて当たっても、削るのは1回(秒)
 const BREAK_COOLDOWN : float = 1.5
-## ごほうびの回復アイテムの数と、回復するレベルの数
+## ごほうびの回復アイテムの数と、回復するレベルの数（ANOTHER ノーミス時は2倍）
 const REWARD_ITEMS : int = 8
 const REWARD_LEVELS : int = 2
+## COUNTER BREAK 時のレベル還元に上乗せする追加回復量（HARD以下=+0.5、ANOTHER=+0.25）
+const BREAK_BONUS_LEVELS_NORMAL : float = 0.5
+const BREAK_BONUS_LEVELS_ANOTHER : float = 0.25
+## カウンター大技終了後の弾消し→再攻撃までの猶予(秒)
+const FINISH_CEASEFIRE_TIME : float = 0.2
 const _ITEM_SCENE := preload("res://GameScene/Item/ignite_item.tscn")
 
 ## 耐久ゲージの残り(秒)
@@ -80,6 +86,8 @@ var _breaks : int = 0
 var _missed : bool = false
 var _shot_time : float = 0.0
 var _break_wait : float = 0.0
+## 同じイグナイト発動で消費レベルを二重還元しないための記録
+var _refunded_activation : int = -1
 
 func _ready() -> void:
 	_enemy = get_parent() as Enemy
@@ -179,6 +187,7 @@ func _begin_endurance() -> void:
 	_missed = false
 	_shot_time = 0.0
 	_break_wait = 0.0
+	_refunded_activation = -1
 	_hp.absorber = _absorb
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player and not player.damaged.is_connected(_on_player_damaged):
@@ -198,10 +207,30 @@ func _absorb(amount : int, counter : bool) -> void:
 	if _break_wait > 0.0:
 		return
 	_break_wait = BREAK_COOLDOWN
+	_ImpactFrame.play(get_tree(), _enemy.global_position, _ImpactFrame.Style.COUNTER_BREAK)
+	_recover_ignite_on_break()
 	var fraction := break_share if break_share > 0.0 else clampf(2.0 * amount / maxf(_hp.max_hp, 1.0), BREAK_MIN, BREAK_MAX)
 	endurance_left = maxf(endurance_left - duration * fraction, 0.0)
 
-## 被弾せずに、COUNTER BREAK を決めて耐えきった: 自機のまわりに回復アイテムをばらまく
+## ANOTHER 難易度か（ANOTHER 専用ルール判定）
+func _is_another() -> bool:
+	return HazardRank.active or DifficultyTuning.chosen() >= 3
+
+## COUNTER BREAK 成功時：消費したイグナイトレベルを還元し、さらに追加回復（HARD以下 +0.5 / ANOTHER +0.25）
+func _recover_ignite_on_break() -> void:
+	var gm := StageCarry._game_manager(get_tree())
+	if gm == null or gm.ignite == null:
+		return
+	var bonus := BREAK_BONUS_LEVELS_ANOTHER if _is_another() else BREAK_BONUS_LEVELS_NORMAL
+	var returned := 0.0
+	if gm.ignite_activation_count != _refunded_activation:
+		_refunded_activation = gm.ignite_activation_count
+		returned = float(maxi(gm.last_ignite_used_levels, 0))
+	var add := returned + bonus
+	if add > 0.0:
+		gm.ignite.add_levels(add)
+
+## 被弾せずに、COUNTER BREAK を決めて耐えきった: 自機のまわりに回復アイテムをばらまく（ANOTHER は HARD の2倍）
 func _drop_endurance_reward() -> void:
 	var tree := get_tree()
 	var player := tree.get_first_node_in_group("player") as Player
@@ -209,14 +238,16 @@ func _drop_endurance_reward() -> void:
 	if player == null or game_manager == null or _missed or _breaks <= 0:
 		return
 	var gauge := game_manager.ignite
-	var total := gauge.threshold(mini(gauge.level + REWARD_LEVELS, IgniteGauge.MAX_LEVEL)) - gauge.threshold(gauge.level)
+	var reward_levels := REWARD_LEVELS * 2 if _is_another() else REWARD_LEVELS
+	var item_count := REWARD_ITEMS * 2 if _is_another() else REWARD_ITEMS
+	var total := gauge.threshold(mini(gauge.level + reward_levels, IgniteGauge.MAX_LEVEL)) - gauge.threshold(gauge.level)
 	if total <= 0.0:
-		total = gauge.threshold(IgniteGauge.MAX_LEVEL) - gauge.threshold(IgniteGauge.MAX_LEVEL - REWARD_LEVELS)
+		total = gauge.threshold(IgniteGauge.MAX_LEVEL) - gauge.threshold(maxi(IgniteGauge.MAX_LEVEL - reward_levels, 0))
 	var view := CameraView.visible_rect(_enemy).grow(-24.0)
-	for i in REWARD_ITEMS:
+	for i in item_count:
 		var item := _ITEM_SCENE.instantiate() as IgniteItem
-		var out := Vector2.from_angle(TAU * i / REWARD_ITEMS)
-		item.setup(player, total / REWARD_ITEMS, out * 60.0)
+		var out := Vector2.from_angle(TAU * i / item_count)
+		item.setup(player, total / item_count, out * 60.0)
 		item.collected.connect(gauge.add_value)
 		tree.current_scene.add_child(item)
 		item.global_position = (player.global_position + out * 48.0).clamp(view.position, view.end)
@@ -334,10 +365,11 @@ func _finish() -> void:
 	_remove_lasers()
 	_running = false
 	_hp.absorber = Callable()
-	var player := get_tree().get_first_node_in_group("player") as Player
+	var tree := get_tree()
+	var player := tree.get_first_node_in_group("player") as Player
 	if player and player.damaged.is_connected(_on_player_damaged):
 		player.damaged.disconnect(_on_player_damaged)
-	get_tree().call_group("boss_gauge", "end_endurance")
+	tree.call_group("boss_gauge", "end_endurance")
 	_drop_endurance_reward()
 	_active = false
 	_done = true
@@ -346,17 +378,40 @@ func _finish() -> void:
 		_spell_shooter.stop()
 		_spell_shooter.queue_free()
 		_spell_shooter = null
-	for node in freeze_nodes:
-		if is_instance_valid(node):
-			node.process_mode = Node.PROCESS_MODE_INHERIT
 	_enemy.remove_meta(&"counter_spell")
 	finished.emit()
 	_drop_burn_reward()
+
+	# 終了後: 全敵弾をスコアアイテムへ変換 ＋ 0.2秒間撃たない ＋ 画面内アイテムを自動回収!
+	EnemyBullet.vanish_all(tree, _enemy.global_position, 0.10, true)
+	EnemyShooter.hold_fire(FINISH_CEASEFIRE_TIME)
+	var score_system := tree.get_first_node_in_group("score_system") as ScoreSystem
+	if score_system:
+		score_system.collect_all_items.call_deferred()
+
 	if lethal:
+		if score_system:
+			score_system.collect_everything.call_deferred()
 		# 大技を撃ちきって、力尽きる
 		_hp.hp_floor = 0
 		_hp.apply_damage(_hp.hp + 1)
 		return
+
+	# 0.14s で弾消し変換完了直後のアイテム全体を自動回収し、計 0.20s 経過後に通常攻撃へ復帰!
+	await tree.create_timer(0.14, false).timeout
+	if not is_inside_tree():
+		return
+	if is_instance_valid(score_system):
+		score_system.collect_everything()
+	await tree.create_timer(maxf(FINISH_CEASEFIRE_TIME - 0.14, 0.01), false).timeout
+	if not _still_alive():
+		return
+	if is_instance_valid(score_system):
+		score_system.collect_everything()
+
+	for node in freeze_nodes:
+		if is_instance_valid(node):
+			node.process_mode = Node.PROCESS_MODE_INHERIT
 	var controller := _controller()
 	if controller:
 		controller.resume_after_counter_spell()

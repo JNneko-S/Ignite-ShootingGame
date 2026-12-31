@@ -1,5 +1,6 @@
 extends Node
 class_name DeathExplosion
+const _ImpactFrame := preload("res://Component/Effect/impact_frame.gd")
 ## 倒されたときの爆発の部品。持ち主(親の Node2D)の子に置いて、await play() する。終わったら持ち主を消してよい。
 ##
 ## big がオフ: その場で1回爆発して、すぐ終わる(雑魚)
@@ -115,7 +116,7 @@ func _play_big_body(body : Node2D) -> void:
 	var is_boss : bool = body.get("boss_reach_time") != null and float(body.get("boss_reach_time")) >= 0.0
 	var is_midboss : bool = body.get("is_midboss") == true
 	if is_boss:
-		HitStop.apply(get_tree(), HitStop.BOSS_KILL) # ボスを倒した瞬間に、ぐっと止まる
+		_ImpactFrame.play(get_tree(), body.global_position, _ImpactFrame.Style.BOSS_KILL) # ボス撃破の白黒2コマ反転＋0.28xスロー＋色収差衝撃波
 	elif is_midboss:
 		HitStop.apply(get_tree(), HitStop.MIDBOSS_KILL)
 	if is_boss or is_midboss:
@@ -321,7 +322,7 @@ func _shake_screen(body : Node, shake : Array[float]) -> void:
 	if camera:
 		camera.shake(shake[0], shake[1], true) # ヒットストップ中も、実際の時間で揺れる
 
-## 撃つのをやめ、当たり判定(部位も含めて)を消す
+## 撃つのをやめ、当たり判定(部位も含めて)・砲台の追尾を止める
 func _disable(body : Node) -> void:
 	for node in body.find_children("*", "", true, false):
 		if node is EnemyShooter:
@@ -330,6 +331,9 @@ func _disable(body : Node) -> void:
 		elif node is Hurtbox:
 			node.set_deferred("monitoring", false)
 			node.set_deferred("monitorable", false)
+		elif node is Turret or node is TurretAim:
+			node.set_physics_process(false)
+			node.set_process(false)
 
 ## 連鎖爆発の範囲。area が空なら、持ち主の子の Sprite2D の見た目を全部囲む範囲
 func _area_of(body : Node2D) -> Rect2:

@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cr31p6griofpq" path="res://GameScene/Enemy/Enemy.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/Body.png" id="body_tex"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/LGun.png" id="lgun_tex"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/RGun.png" id="rgun_tex"]
+[ext_resource type="Texture2D" path="res://Assets/Full Shmup Asset Pack/Mid Size Enm Ship/Thruster1.png" id="thrust_tex"]
+[ext_resource type="Script" uid="uid://cqvde4f5agnls" path="res://boss_phase.gd" id="boss_phase"]
+[ext_resource type="Script" uid="uid://yff22184iv4j" path="res://boss_phase_controller.gd" id="controller"]
+[ext_resource type="Script" path="res://shooter_phase.gd" id="shooter_phase"]
+[ext_resource type="Script" uid="uid://buu53ih2d88f3" path="res://Component/Boss/counter_spell.gd" id="counter_spell"]
+[ext_resource type="Script" path="res://Component/Boss/boss_rush_bits.gd" id="rush_bits"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_p1_orbit_petals.tres" id="p1_1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_p1_dish_bow.tres" id="p1_2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_p1_cage_bloom.tres" id="p1_3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_p2_wide_pinch.tres" id="p2_1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_p2_twin_discs.tres" id="p2_2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_p2_washer_storm.tres" id="p2_3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_p3_lissajous_web.tres" id="p3_1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_p3_frozen_supernova.tres" id="p3_2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_p3_final_seraph.tres" id="p3_3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_bit_p1.tres" id="bit_p1"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_bit_p2.tres" id="bit_p2"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br3_bit_p3.tres" id="bit_p3"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br_cs_residual.tres" id="cs_res"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br_cs_light_aim.tres" id="cs_aim"]
+[ext_resource type="Resource" path="res://Resources/ShotPatterns/BossRush/br_cs_counter_barrage.tres" id="cs_orb"]
+[ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="shot_script"]
+
+[sub_resource type="RectangleShape2D" id="body_shape"]
+size = Vector2(180, 120)
+
+[sub_resource type="Resource" id="bp_1"]
+script = ExtResource("boss_phase")
+hp_ratio = 1.0
+
+[sub_resource type="Resource" id="bp_2"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.66
+boss_modulate = Color(0.86, 1.0, 0.96, 1.0)
+
+[sub_resource type="Resource" id="bp_3"]
+script = ExtResource("boss_phase")
+hp_ratio = 0.33
+boss_modulate = Color(1.0, 0.78, 0.96, 1.0)
+
+[sub_resource type="Resource" id="sp_1"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot_script")]([ExtResource("p1_1"), ExtResource("p1_2"), ExtResource("p1_3")])
+
+[sub_resource type="Resource" id="sp_2"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot_script")]([ExtResource("p2_1"), ExtResource("p2_2"), ExtResource("p2_3")])
+
+[sub_resource type="Resource" id="sp_3"]
+script = ExtResource("shooter_phase")
+sequence = Array[ExtResource("shot_script")]([ExtResource("p3_1"), ExtResource("p3_2"), ExtResource("p3_3")])
+
+[node name="BossRush03Seraph" instance=ExtResource("base")]
+pattern = null
+
+[node name="Sprite2D" parent="." index="0"]
+visible = false
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+position = Vector2(0, 0)
+shape = SubResource("body_shape")
+
+[node name="HPComponent" parent="." index="3"]
+max_hp = 28000
+hp = 28000
+
+[node name="DeathExplosion" parent="." index="6"]
+big = true
+area = Rect2(-95, -75, 190, 150)
+
+[node name="EnemyShooterComponent" parent="." index="8"]
+phases = Array[ExtResource("shooter_phase")]([SubResource("sp_1"), SubResource("sp_2"), SubResource("sp_3")])
+
+[node name="Thruster" type="Sprite2D" parent="." index="9"]
+z_index = 0
+texture_filter = 1
+scale = Vector2(1.85, 1.85)
+texture = ExtResource("thrust_tex")
+
+[node name="LGun" type="Sprite2D" parent="." index="10"]
+z_index = 1
+texture_filter = 1
+scale = Vector2(1.85, 1.85)
+texture = ExtResource("lgun_tex")
+
+[node name="RGun" type="Sprite2D" parent="." index="11"]
+z_index = 1
+texture_filter = 1
+scale = Vector2(1.85, 1.85)
+texture = ExtResource("rgun_tex")
+
+[node name="Body" type="Sprite2D" parent="." index="12"]
+z_index = 2
+texture_filter = 1
+scale = Vector2(1.85, 1.85)
+texture = ExtResource("body_tex")
+
+[node name="BossPhaseController" type="Node" parent="." index="13"]
+script = ExtResource("controller")
+phases = Array[ExtResource("boss_phase")]([SubResource("bp_1"), SubResource("bp_2"), SubResource("bp_3")])
+
+[node name="CounterSpell" type="Node" parent="." index="14"]
+script = ExtResource("counter_spell")
+spell_name = "FINAL ORBITAL NOVA"
+lethal = true
+duration = 45.0
+patterns = Array[ExtResource("shot_script")]([ExtResource("cs_res"), ExtResource("cs_aim"), ExtResource("cs_orb")])
+break_share = 0.22
+
+[node name="OrbitalBits" type="Node2D" parent="." index="15"]
+z_index = 3
+script = ExtResource("rush_bits")
+bit_count = 6
+from_phase = 0
+phase_patterns = Array[ExtResource("shot_script")]([ExtResource("bit_p1"), ExtResource("bit_p2"), ExtResource("bit_p3")])
+orbit_radius = 108.0
+orbit_spin = 48.0

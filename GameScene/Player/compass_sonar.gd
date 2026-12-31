@@ -103,7 +103,7 @@ func _hide_bullets() -> void:
 	_marked_blips.clear()
 	for node in get_tree().get_nodes_in_group("enemy_bullet"):
 		var bullet := node as EnemyBullet
-		if bullet == null or not bullet.is_normal():
+		if bullet == null or not bullet.is_normal() or bullet.is_unreflectable():
 			continue
 		if not bullet.has_meta(&"sonar_hidden"):
 			bullet.set_meta(&"sonar_hidden", bullet.modulate) # 元の色を覚えておく

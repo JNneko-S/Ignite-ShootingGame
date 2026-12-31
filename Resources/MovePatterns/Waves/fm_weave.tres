@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MovePattern" format=3]
+
+[ext_resource type="Script" uid="uid://dk7uu30dge1ll" path="res://Resources/MovePatterns/move_pattern.gd" id="1"]
+[ext_resource type="Script" uid="uid://e6xjmp17mmgm" path="res://Resources/MovePatterns/move_step.gd" id="2"]
+
+[sub_resource type="Resource" id="step_0"]
+script = ExtResource("2")
+mode = 2
+duration = 5.0
+path = PackedVector2Array(70, 70, 130, 140, 300, 150, 410, 205, 380, 285, 220, 300, 90, 345, 60, 430, -60, 480)
+path_trans = 0
+path_ease = 2
+path_pulse = 4
+path_pulse_amount = 0.55
+form_trans = 1
+form_ease = 2
+
+[resource]
+script = ExtResource("1")
+start_position = Vector2(110, -40)
+steps = Array[ExtResource("2")]([SubResource("step_0")])

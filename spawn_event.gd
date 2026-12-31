@@ -48,12 +48,31 @@ class_name SpawnEvent
 @export var follow_player_max : float = 130.0
 ## true なら、1体おきに左右反転する(左右対称のペアになる)
 @export var alternate_mirror : bool = false
+## true なら、左右対称の2機ずつを同時に出す(1機目と2機目が組で、2機目は左右反転)。Interval は、組と組の間。Count は偶数にする。
+## Formation と一緒に使うと、片側の隊形(Count の半分)と、その鏡写しになる
+@export var mirror_pairs : bool = false
 ## カメラが横に動くステージ(StageCamera)で、どの画面の座標として出すか。
 ## -1 なら今カメラに映っている画面。0 以上なら、そのレーン(0 = 左、1 = 中央、2 = 右)の画面(ボスが呼び寄せる援護など)
 @export var camera_lane : int = -1
 ## 隊列を1体残らず倒したときのボーナス点(0 ならなし)。最後に倒した場所に「全滅 +点」と出る。
 ## 1体でも画面の外へ逃げたら出ない(Count が 2 以上のときだけ)
 @export var formation_bonus : int = 0
+
+@export_group("隊形")
+enum Formation {
+	NONE,    ## 使わない(Offset Step の、等間隔の列)
+	VEE,     ## V字。先頭が前(下)で、左右に下がっていく
+	WEDGE,   ## 逆V字。両端が前に出る
+	ECHELON, ## 斜め(階段)。左から右へ、Size.y ずつ前へ。Size.y が 0 なら横一列
+	RING,    ## 輪。Size が横・縦の半径
+}
+## 隊形。NONE 以外なら Offset Step の代わりに使う。難易度で数が減っても、幅と形は Count のときと同じに保つ
+@export var formation : Formation = Formation.NONE
+## 隣の機体との間隔(px)。RING なら半径
+@export var formation_size : Vector2 = Vector2(44, 28)
+## 空でなければ、隊列のうち何機が弾を撃つか(EASY / NORMAL / HARD / ANOTHER の順)。隊列の中で均等に散らす。
+## 機数の多い隊列を、弾を増やさずに飛ばすのに使う
+@export var shooting_units : Array[int] = []
 
 @export_group("難易度")
 ## EASY / NORMAL / HARD のときに出す数。-1 なら Count のまま。0 ならこの敵は出ない。
@@ -69,6 +88,9 @@ class_name SpawnEvent
 @export var mini_boss : bool = false
 ## 0 より大きければ、倒したときに、イグナイトの補給アイテムをこのゲージ段数ぶん落とす
 @export var ignite_drop_levels : float = 0.0
+## オンなら、拾うとイグナイトの Lv が 1 上がる補給(ignite_item_lv.tscn)を、1個だけ落とす。隊列なら、最初に倒された1機だけ。
+## イグナイトが答えになる場面の少し前の、すぐ倒せる敵に付ける(ゲージが無くて試せない人を出さない)
+@export var ignite_level_item : bool = false
 ## オンなら、選んだ難易度が EASY か NORMAL のときだけ出す(HARD・ANOTHER では、ほかの敵(Hard And Above Only の敵)に置き換えるときに使う)
 @export var normal_and_below_only : bool = false
 
@@ -100,14 +122,78 @@ func unit_count() -> int:
 func unit_offset(unit_index : int) -> Vector2:
 	var full := maxi(count, 1)
 	var now := unit_count()
+	if formation != Formation.NONE:
+		return offset # 隊形の中の位置は formation_offset(移動しながら、広げたり回したりできる)
 	if now >= full or now <= 0:
 		return offset + offset_step * unit_index
 	if now == 1:
 		return offset + offset_step * (full - 1) * 0.5 # 1体だけなら、列の真ん中
 	return offset + offset_step * (float(unit_index) * (full - 1) / (now - 1))
 
+## 隊形の中での、unit_index 体目の位置(隊形の中心から)。Formation が NONE なら ZERO
+func formation_offset(unit_index : int) -> Vector2:
+	var full := maxi(count, 1)
+	var now := maxi(unit_count(), 1)
+	if mirror_pairs: # 片側の半分だけで隊形を作る(もう片側は、出すときに左右反転する)
+		full = (full + 1) / 2
+		now = (now + 1) / 2
+		unit_index /= 2
+	var i := mini(unit_index, now - 1)
+	match formation:
+		Formation.VEE, Formation.WEDGE:
+			var across := _across(i, now)
+			var stretch := float(full - 1) / maxf(now - 1, 1.0) # 数が減ったら、間を広げて同じ幅にする
+			var back := -1.0 if formation == Formation.VEE else 1.0
+			return Vector2(across * formation_size.x, back * absf(across) * formation_size.y) * stretch
+		Formation.ECHELON:
+			var at := i - (now - 1) * 0.5
+			var stretch := float(full - 1) / maxf(now - 1, 1.0)
+			return Vector2(at * formation_size.x, at * formation_size.y) * stretch
+		Formation.RING:
+			return Vector2.UP.rotated(TAU * i / now) * formation_size
+	return Vector2.ZERO
+
+## V字の中での、横の位置(真ん中が 0)。真ん中の機体から順に、左右へ交互に広がる。偶数なら真ん中を空けて、いつも左右対称にする
+func _across(i : int, now : int) -> float:
+	if now % 2 == 1:
+		return float((i + 1) / 2) * (-1.0 if i % 2 == 1 else 1.0)
+	return (float(i / 2) + 0.5) * (-1.0 if i % 2 == 0 else 1.0)
+
+## unit_index 体目を、左右反転して出すか
+func unit_mirrored(unit_index : int) -> bool:
+	return mirror_x != ((alternate_mirror or mirror_pairs) and unit_index % 2 == 1)
+
+## unit_index 体目が弾を撃つか(Shooting Units)。撃つ機体も左右対称に、両端から等間隔に選ぶ
+func unit_shoots(unit_index : int) -> bool:
+	if shooting_units.is_empty():
+		return true
+	var now := maxi(unit_count(), 1)
+	var guns := shooting_units[clampi(DifficultyTuning.chosen(), 0, shooting_units.size() - 1)]
+	if guns <= 0:
+		return false
+	var at := unit_index
+	if mirror_pairs:
+		now = (now + 1) / 2
+		guns = maxi(guns / 2, 1)
+		at /= 2
+	elif formation == Formation.RING:
+		return (at * guns) / now != ((at + 1) * guns) / now # 輪は、ぐるりと等間隔
+	elif formation == Formation.VEE or formation == Formation.WEDGE:
+		at = roundi(_across(at, now) + (now - 1) * 0.5)
+	if guns >= now:
+		return true
+	if guns == 1:
+		return at == (now - 1) / 2
+	at = mini(at, now - 1 - at) # 右半分は、左半分の鏡写し
+	if at * 2 == now - 1:
+		return guns % 2 == 1 # 真ん中の機体は、撃つ数が奇数のときだけ
+	for k in guns / 2:
+		if at == roundi(float(k) * (now - 1) / (guns - 1)):
+			return true
+	return false
+
 func unit_time(unit_index : int) -> float:
-	return time + interval * unit_index
+	return time + interval * (unit_index / 2 if mirror_pairs else unit_index)
 
 func execute(runner : StageRunner, unit_index : int) -> void:
 	runner.spawn(self, unit_index)

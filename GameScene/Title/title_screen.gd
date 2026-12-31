@@ -4,6 +4,9 @@ class_name TitleScreen
 const _RunState := preload("res://Component/Settings/run_state.gd")
 ## (新しく足したクラスは、エディタがクラス名を覚える前でも動くように、ファイルを直接読み込んで使う)
 const _AnotherRound := preload("res://GameScene/Title/another_round.gd")
+const _WebBuild := preload("res://Component/Settings/web_build.gd")
+const _Preload := preload("res://Component/Scene/preload_cache.gd")
+const _WebWarmup := preload("res://Component/Scene/web_warmup.gd")
 ## タイトル画面(title.tscn)。
 ##
 ## 流れ:
@@ -67,38 +70,60 @@ var _index : int = 0
 var _time : float = 0.0
 var _bar_tween : Tween
 var _toast_tween : Tween
+## 画面に出すメニュー項目の順(Item の値)。Web 版では START / OPTION / SCORE BOARD のみ
+var _visible_items : Array[int] = []
 ## START の両側の ◀ ▶(← → で PRACTICE に切り替えられる印。フォントに ◀ ▶ の字がないので、三角形を描く)
 var _start_arrows : StartArrows
 ## REPLAY の一覧・保存の画面(シーンには置かず、SCORE BOARD の見た目を借りて作る)
 var _replay : ReplayPanel
 
 func _ready() -> void:
-	_show_rate_tier_up.call_deferred()
+	var is_web := _WebBuild.is_web()
+	if not is_web:
+		_show_rate_tier_up.call_deferred()
 	_menu.visible = false
 	_menu.modulate.a = 0.0
 	_toast.modulate.a = 0.0
 	_bar.color = bar_color
 	for ring in _rings:
 		ring.pivot_offset = ring.size * 0.5
-	_start_arrows = StartArrows.new()
-	_start_arrows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_items[Item.START].add_child(_start_arrows)
-	_start_arrows.size = _items[Item.START].size
-	_update_start_arrows()
+	if is_web:
+		var ver_label := get_node_or_null("Menu/Label") as Label
+		if ver_label:
+			ver_label.text = "web v1"
+			ver_label.offset_left = 140.0
+			ver_label.offset_right = 238.0
+			ver_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_visible_items = [Item.START, Item.OPTION, Item.SCORE_BOARD]
+		for i in _items.size():
+			_items[i].visible = i in _visible_items
+		for row_i in _visible_items.size():
+			var label := _items[_visible_items[row_i]]
+			var y := 24.0 + row_i * 28.0
+			label.position.y = y
+			label.size.y = 22.0
+	else:
+		_visible_items = [Item.START, Item.OPTION, Item.SCORE_BOARD, Item.ACHIEVEMENTS, Item.REPLAY, Item.EXIT]
+		_start_arrows = StartArrows.new()
+		_start_arrows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_items[Item.START].add_child(_start_arrows)
+		_start_arrows.size = _items[Item.START].size
+		_update_start_arrows()
 	_option.closed.connect(_on_panel_closed)
 	_score_board.closed.connect(_on_panel_closed)
 	_achievements.closed.connect(_on_panel_closed)
-	_make_replay_panel()
+	if not is_web:
+		_make_replay_panel()
 	# 黒から明ける
 	_fade.visible = true
 	_fade.color.a = 1.0
 	create_tween().tween_property(_fade, "color:a", 0.0, 0.6)
 	_start_music()
 	_RunState.to_title() # 前のプレイの引き継ぎなどを捨てる(二周目へ入る途中なら、そのまま)
-	if another_round_pending:
+	if another_round_pending and not is_web:
 		another_round_pending = false
 		_another_round()
-	elif Replay.is_recording() or not Replay.pending.is_empty():
+	elif not is_web and (Replay.is_recording() or not Replay.pending.is_empty()):
 		_ask_save_replay_soon() # 終わったばかりのプレイのリプレイを、残すか聞く
 
 ## 二周目へ: タイトルを少し見せたあと、グリッチが走って「Welcome to Another Round」。終わったら一面へ
@@ -161,7 +186,7 @@ func _process(delta : float) -> void:
 			_handle_menu()
 	if _start_arrows:
 		# START を選んでいるときは、◀ ▶ が左右に小さく揺れる
-		_start_arrows.wobble = sin(_time * 6.0) * 2.0 if _index == Item.START else 0.0
+		_start_arrows.wobble = sin(_time * 6.0) * 2.0 if _current_item() == Item.START else 0.0
 
 ## 「Press Any Key」: キー・ボタン・クリックのどれでも
 func _input(event : InputEvent) -> void:
@@ -210,9 +235,9 @@ func _handle_menu() -> void:
 		_select(_index - 1)
 	elif _pressed(["UI_Back", "UI_StickDown", "ui_down"]):
 		_select(_index + 1)
-	elif _index == Item.START and _pressed(["UI_Left", "UI_StickLeft", "ui_left"]):
+	elif not _WebBuild.is_web() and _current_item() == Item.START and _pressed(["UI_Left", "UI_StickLeft", "ui_left"]):
 		_toggle_practice(-1)
-	elif _index == Item.START and _pressed(["UI_Right", "UI_StickRight", "ui_right"]):
+	elif not _WebBuild.is_web() and _current_item() == Item.START and _pressed(["UI_Right", "UI_StickRight", "ui_right"]):
 		_toggle_practice(1)
 	elif _pressed(["UI_Shoot", "ui_accept"]):
 		_decide()
@@ -232,11 +257,19 @@ func _pressed(actions : Array) -> bool:
 			return true
 	return false
 
+func _current_item() -> int:
+	if _visible_items.is_empty():
+		return Item.START
+	return _visible_items[clampi(_index, 0, _visible_items.size() - 1)]
+
 func _select(index : int, with_sound : bool = true) -> void:
-	_index = wrapi(index, 0, _items.size())
+	_index = wrapi(index, 0, _visible_items.size())
+	var selected_item := _current_item()
 	for i in _items.size():
+		if not _items[i].visible:
+			continue
 		var color := normal_color
-		if i == _index:
+		if i == selected_item:
 			color = selected_color
 		elif i == Item.REPLAY and not ReplayFile.has_any():
 			color = disabled_color
@@ -244,7 +277,7 @@ func _select(index : int, with_sound : bool = true) -> void:
 		if i == Item.START and _start_arrows:
 			_start_arrows.color = color
 	# 赤い帯が、選んだ項目へ滑って、筆で引いたように左から伸びる
-	var item := _items[_index]
+	var item := _items[selected_item]
 	var target_y := item.position.y + 2.0
 	var full_width := _menu.size.x
 	if _bar_tween:
@@ -259,16 +292,16 @@ func _select(index : int, with_sound : bool = true) -> void:
 		SoundManager.play(move_sound)
 
 func _decide() -> void:
-	match _index:
+	match _current_item():
 		Item.START:
 			SoundManager.play(confirm_sound)
-			if _start_mode == StartMode.PRACTICE:
+			if not _WebBuild.is_web() and _start_mode == StartMode.PRACTICE:
 				_go_practice()
 				return
-			if _start_mode == StartMode.UNION:
+			if not _WebBuild.is_web() and _start_mode == StartMode.UNION:
 				_go_union()
 				return
-			_leave(func() -> void: SceneSwitcher.change(ship_select_scene))
+			_leave(_go_ship_select)
 		Item.OPTION:
 			_open_panel(_option)
 		Item.SCORE_BOARD:
@@ -276,8 +309,9 @@ func _decide() -> void:
 		Item.ACHIEVEMENTS:
 			_open_panel(_achievements)
 		Item.REPLAY:
-			_replay.save_mode = false
-			_open_panel(_replay)
+			if _replay:
+				_replay.save_mode = false
+				_open_panel(_replay)
 		Item.EXIT:
 			SoundManager.play(confirm_sound)
 			_leave(func() -> void: get_tree().quit())
@@ -330,7 +364,7 @@ func _show_toast(text : String) -> void:
 ## 選んだ項目が点滅して、画面が暗くなってから after を呼ぶ
 func _leave(after : Callable) -> void:
 	_state = Phase.LEAVING
-	var item := _items[_index]
+	var item := _items[_current_item()]
 	for i in 3:
 		item.add_theme_color_override("font_color", bar_color)
 		_bar.visible = false
@@ -346,6 +380,13 @@ func _leave(after : Callable) -> void:
 	tween.tween_property(_fade, "color:a", 1.0, music_fade_time)
 	await tween.finished
 	after.call()
+
+## 機体選択へ進む(Web 版の初回のみ、ロード画面を挟んで全リソース・シェーダー・パーティクルを事前準備する)
+func _go_ship_select() -> void:
+	if _WebBuild.is_web() and (not _Preload.is_warm() or not _WebWarmup.is_done()):
+		var loading = load("res://GameScene/UI/loading_overlay.gd")
+		await loading.run(get_tree(), false, true, true)
+	SceneSwitcher.change(ship_select_scene)
 
 ## PRACTICE: 押した瞬間にロード画面を出し、そのあいだにミッションの一覧(重い)を作ってから、プラクティスの画面へ
 func _go_practice() -> void:
@@ -374,6 +415,8 @@ func _go_practice() -> void:
 var _idle_time : float = 0.0
 
 func _tick_idle(delta : float) -> void:
+	if _WebBuild.is_web():
+		return
 	_idle_time += delta
 	if _idle_time >= 600.0:
 		Achievements.unlock("title_wait_10") # 10 分「ここで何を待っているの？」
@@ -460,10 +503,13 @@ func _ask_save_replay_soon() -> void:
 
 ## プレイが終わって戻ってきた: メニューを出して、リプレイを残す枠を選ぶ画面を開く
 func _ask_save_replay() -> void:
-	if _state != Phase.PRESS:
+	if _state != Phase.PRESS or _replay == null:
 		return
 	_show_menu()
-	_index = Item.REPLAY
+	var replay_index := _visible_items.find(Item.REPLAY)
+	if replay_index < 0:
+		return
+	_index = replay_index
 	_select(_index, false)
 	_replay.save_mode = true
 	_open_panel(_replay)
@@ -471,5 +517,7 @@ func _ask_save_replay() -> void:
 func _play_replay(data : Dictionary) -> void:
 	_replay.visible = false
 	_on_panel_closed()
-	_index = Item.REPLAY
+	var replay_index := _visible_items.find(Item.REPLAY)
+	if replay_index >= 0:
+		_index = replay_index
 	_leave(func() -> void: Replay.play(data))

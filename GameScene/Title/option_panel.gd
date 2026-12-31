@@ -1,5 +1,6 @@
 extends TitlePanel
 class_name OptionPanel
+const _WebBuild := preload("res://Component/Settings/web_build.gd")
 ## タイトル画面の OPTION。値は GameSettings に入れて、すぐに反映する。
 ##   BGM / SE VOL : 左右で音量(0〜10)
 ##   GRAPHIC      : 左右でウインドウの大きさ(ゲーム画面 336x448 の整数倍。モニタに収まるものだけ)
@@ -20,8 +21,8 @@ class_name OptionPanel
 ## キーの入力を待つ時間(秒)
 @export var capture_time : float = 5.0
 
-enum Row { BGM, SE, GRAPHIC, MODE, VSYNC, SHAKE, FLASH, HITBOX, UI_STYLE, COUNTDOWN, SLOW, RATE_DOWN, KEY_CONFIG, RESET, DELETE_DATA, QUIT }
-const ROW_NAMES : Array[String] = ["BGM", "SE VOL", "GRAPHIC", "MODE", "VSYNC", "SHAKE", "FLASH", "HITBOX", "UI",
+enum Row { BGM, SE, GRAPHIC, MODE, VSYNC, SHAKE, FLASH, EYE_CARE, HITBOX, UI_STYLE, COUNTDOWN, SLOW, RATE_DOWN, KEY_CONFIG, RESET, DELETE_DATA, QUIT }
+const ROW_NAMES : Array[String] = ["BGM", "SE VOL", "GRAPHIC", "MODE", "VSYNC", "SHAKE", "FLASH", "EYE CARE", "HITBOX", "UI",
 	"COUNTDOWN", "SLOW MODE", "RATE DOWN", "KEY CONFIG", "RESET", "DELETE DATA", "QUIT"]
 const ROW_HELP : Array[String] = [
 	"BGM の音量を調整します。",
@@ -31,6 +32,7 @@ const ROW_HELP : Array[String] = [
 	"垂直同期を切り替えます。\n画面のちらつき(ティアリング)を防ぎます。",
 	"爆発などでの、画面の揺れの強さを変更します。\n0% で揺れなくなります。",
 	"画面全体が光る演出の明るさを変更します。\nまぶしいときは下げてください。",
+	"弾幕による目の疲れを和らげます。\nSOFT: 背景暗化＋眩しさ抑制 / MAX: 弾の点滅停止＋閃光大幅減",
 	"自機の当たり判定の表示を切り替えます。\nFOCUS: 低速移動中 / ALWAYS: 常に / OFF: なし",
 	"ゲーム中の画面表示を切り替えます。\nNEW: ゲージは画面の下 / OLD: 以前の配置(左上)",
 	"ポーズ画面で RESUME を選んだとき、
@@ -45,11 +47,16 @@ const ROW_HELP : Array[String] = [
 const KEY_HELP : String = "決定を押してから、割り当てたいキーか\nボタンを押してください。(%d秒で取り消し)\n同じキーを使っていた操作とは、入れ替わります。"
 
 const ROW_TOP : float = 64.0
-const ROW_STEP : float = 17.5 # 16行が、説明の欄の線と重ならない間隔
+const ROW_STEP : float = 16.4 # 17行が、説明の欄の線と重ならない間隔
+const WEB_ROW_STEP : float = 23.0 # Web 版(11行)はゆったり並べる
+## Web 版で表示する項目(ウィンドウ/VSync/処理落ち/レート/データ削除を除く)
+const WEB_ROWS : Array[int] = [Row.BGM, Row.SE, Row.SHAKE, Row.FLASH, Row.EYE_CARE, Row.HITBOX, Row.UI_STYLE, Row.COUNTDOWN, Row.KEY_CONFIG, Row.RESET, Row.QUIT]
 const NAME_X : float = 34.0
 const VALUE_X : float = 150.0
 const PAD_X : float = 238.0
 
+## 実際に画面に並んでいる Row の一覧
+var _active_rows : Array[int] = []
 var _row : int = 0
 var _names : Array[Label] = []
 var _values : Array[Label] = []
@@ -84,9 +91,19 @@ func _build() -> void:
 	var heading_bottom := make_heading("OPTION", 22.0)
 	_main_page = _page()
 	_bar = _page_bar(_main_page)
-	for i in ROW_NAMES.size():
-		var y := heading_bottom + 8.0 + i * ROW_STEP
-		_names.append(_page_label(_main_page, ROW_NAMES[i], 13, Vector2(NAME_X, y)))
+	var is_web := _WebBuild.is_web()
+	_active_rows.clear()
+	if is_web:
+		_active_rows.assign(WEB_ROWS)
+	else:
+		for i in ROW_NAMES.size():
+			_active_rows.append(i)
+	var row_step := WEB_ROW_STEP if is_web else ROW_STEP
+	var row_start := heading_bottom + (16.0 if is_web else 8.0)
+	for i in _active_rows.size():
+		var row_id := _active_rows[i]
+		var y := row_start + i * row_step
+		_names.append(_page_label(_main_page, ROW_NAMES[row_id], 13, Vector2(NAME_X, y)))
 		_values.append(_page_label(_main_page, "", 13, Vector2(VALUE_X, y), size.x - VALUE_X - 32.0, HORIZONTAL_ALIGNMENT_CENTER))
 	_keys_page = _page()
 	_key_bar = _page_bar(_keys_page)
@@ -180,14 +197,19 @@ func _handle_input() -> void:
 	elif pressed_back():
 		_quit()
 
+func _current_row_id() -> int:
+	if _active_rows.is_empty():
+		return Row.QUIT
+	return _active_rows[clampi(_row, 0, _active_rows.size() - 1)]
+
 func _select(row : int) -> void:
-	_row = wrapi(row, 0, ROW_NAMES.size())
+	_row = wrapi(row, 0, _active_rows.size())
 	SoundManager.play(move_sound)
 	_refresh()
 
 ## 左右で値を変える
 func _change(direction : int) -> void:
-	match _row:
+	match _current_row_id():
 		Row.BGM:
 			GameSettings.bgm_volume = clampi(GameSettings.bgm_volume + direction, 0, GameSettings.VOLUME_STEPS)
 			GameSettings.apply_audio()
@@ -208,6 +230,9 @@ func _change(direction : int) -> void:
 			GameSettings.shake_percent = GameSettings.step_effect(GameSettings.shake_percent, direction)
 		Row.FLASH:
 			GameSettings.flash_percent = GameSettings.step_effect(GameSettings.flash_percent, direction)
+		Row.EYE_CARE:
+			GameSettings.eye_care = wrapi(GameSettings.eye_care + direction, 0, GameSettings.EYE_CARE_NAMES.size())
+			GameSettings.changed.emit()
 		Row.HITBOX:
 			GameSettings.hitbox_mode = wrapi(GameSettings.hitbox_mode + direction, 0, GameSettings.HITBOX_NAMES.size())
 		Row.UI_STYLE:
@@ -224,7 +249,7 @@ func _change(direction : int) -> void:
 	_refresh()
 
 func _decide() -> void:
-	match _row:
+	match _current_row_id():
 		Row.KEY_CONFIG:
 			SoundManager.play(confirm_sound)
 			_in_keys = true
@@ -240,7 +265,7 @@ func _decide() -> void:
 			_ask(1)
 		Row.QUIT:
 			_quit()
-		Row.COUNTDOWN, Row.SLOW, Row.RATE_DOWN, Row.VSYNC, Row.HITBOX, Row.UI_STYLE:
+		Row.COUNTDOWN, Row.SLOW, Row.RATE_DOWN, Row.VSYNC, Row.EYE_CARE, Row.HITBOX, Row.UI_STYLE:
 			_change(1)
 		_:
 			pass
@@ -345,27 +370,34 @@ func _refresh() -> void:
 	if _in_keys:
 		_refresh_keys()
 		return
-	_values[Row.BGM].text = _volume_text(GameSettings.bgm_volume)
-	_values[Row.SE].text = _volume_text(GameSettings.se_volume)
-	_values[Row.GRAPHIC].text = "<  %s  >" % GameSettings.resolution_name()
-	_values[Row.MODE].text = "<  %s  >" % GameSettings.MODE_NAMES[GameSettings.mode]
-	_values[Row.VSYNC].text = "<  %s  >" % ("ON" if GameSettings.vsync else "OFF")
-	_values[Row.SHAKE].text = "<  %d%%  >" % GameSettings.shake_percent
-	_values[Row.FLASH].text = "<  %d%%  >" % GameSettings.flash_percent
-	_values[Row.HITBOX].text = "<  %s  >" % GameSettings.HITBOX_NAMES[GameSettings.hitbox_mode]
-	_values[Row.UI_STYLE].text = "<  %s  >" % GameSettings.UI_STYLE_NAMES[GameSettings.ui_style]
-	_values[Row.COUNTDOWN].text = "<  %s  >" % ("ON" if GameSettings.resume_countdown else "OFF")
-	_values[Row.SLOW].text = "<  %s  >" % ("ON" if GameSettings.slow_mode else "OFF")
-	_values[Row.RATE_DOWN].text = "<  %s  >" % ("ON" if GameSettings.rate_can_drop else "OFF")
-	for i in _names.size():
+	for i in _active_rows.size():
+		var row_id := _active_rows[i]
+		_values[i].text = _row_value_text(row_id)
 		var selected := i == _row
 		var color := Color.WHITE if selected else ink_color
-		if i == Row.GRAPHIC and GameSettings.mode != GameSettings.Mode.WINDOW and not selected:
+		if row_id == Row.GRAPHIC and GameSettings.mode != GameSettings.Mode.WINDOW and not selected:
 			color = dim_color # 全画面のときは効かない
 		set_color(_names[i], color)
 		set_color(_values[i], color)
 	_place_bar(_bar, _names[_row])
-	_help.text = ROW_HELP[_row]
+	_help.text = ROW_HELP[_current_row_id()]
+
+func _row_value_text(row_id : int) -> String:
+	match row_id:
+		Row.BGM: return _volume_text(GameSettings.bgm_volume)
+		Row.SE: return _volume_text(GameSettings.se_volume)
+		Row.GRAPHIC: return "<  %s  >" % GameSettings.resolution_name()
+		Row.MODE: return "<  %s  >" % GameSettings.MODE_NAMES[GameSettings.mode]
+		Row.VSYNC: return "<  %s  >" % ("ON" if GameSettings.vsync else "OFF")
+		Row.SHAKE: return "<  %d%%  >" % GameSettings.shake_percent
+		Row.FLASH: return "<  %d%%  >" % GameSettings.flash_percent
+		Row.EYE_CARE: return "<  %s  >" % GameSettings.EYE_CARE_NAMES[GameSettings.eye_care]
+		Row.HITBOX: return "<  %s  >" % GameSettings.HITBOX_NAMES[GameSettings.hitbox_mode]
+		Row.UI_STYLE: return "<  %s  >" % GameSettings.UI_STYLE_NAMES[GameSettings.ui_style]
+		Row.COUNTDOWN: return "<  %s  >" % ("ON" if GameSettings.resume_countdown else "OFF")
+		Row.SLOW: return "<  %s  >" % ("ON" if GameSettings.slow_mode else "OFF")
+		Row.RATE_DOWN: return "<  %s  >" % ("ON" if GameSettings.rate_can_drop else "OFF")
+	return ""
 
 func _refresh_keys() -> void:
 	var rows := _key_names.size()

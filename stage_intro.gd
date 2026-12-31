@@ -30,6 +30,13 @@ signal finished
 
 ## false なら演出をせず、すぐにステージを始める(テスト用)
 @export var play_intro : bool = true
+## true なら1面の母艦演出ではなく、横斜め3Dソニックブーム→斜め上→真上トップダウンの疑似3D開幕を再生する(3面等)
+@export var pseudo3d_intro : bool = false
+## 疑似3D開幕のテーマ（0=蒼穹天空塔, 1=工業都市, 2=紅蓮要塞）
+@export var pseudo3d_theme : int = 0
+@export var pseudo3d_duration : float = 4.6
+## true なら1面開幕の雲抜け直後に、敵迎撃編隊の追い抜き布陣演出（非ブロック）を繋げる
+@export var play_vanguard_after : bool = false
 ## 未設定なら "stage_runner" グループから探す
 @export var stage_runner : StageRunner
 ## 未設定なら "player" グループから探す
@@ -50,32 +57,31 @@ signal finished
 @export var ui_slide_stagger : float = 0.07
 
 @export_group("アーム")
-## アームを付ける自機の位置(自機の中心から。x は左右対称に使う)
-@export var cable_hook : Vector2 = Vector2(6, -8)
-## つかんでいるあいだの、アームの付け根から自機までの距離(px)
-@export var hold_gap : float = 22.0
+## 艦載ドック上の自機位置（母艦中心からのオフセット。高速飛行中の搭載位置）
+@export var dock_offset : Vector2 = Vector2(0.0, 44.0)
+## パージ時に自機が後方（下）へ切り離される時間(秒)
+@export var purge_drop_time : float = 0.55
+var cable_hook : Vector2 = Vector2(6, -8)
 
 @export_group("母艦")
 ## ゲートから出る瞬間の大きさ(止まったときの大きさに対する割合)。自機も同じ割合で小さく出る
-@export var emerge_start_scale : float = 0.3
-## 去りぎわに大きくなる割合(手前を通り過ぎるように見せる)
-@export var depart_scale : float = 1.12
-## ゲートを置く位置(画面の下の端から上へ、px)
-@export var gate_bottom_margin : float = 70.0
+@export var emerge_start_scale : float = 0.24
+## 高速巡航しながら上空を抜け去るときの最大スケール（手前上空を通り過ぎる遠近感）
+@export var depart_scale : float = 1.24
+## ゲートを開く高さ（画面の上端から画面高さに対する割合。上空に空間ゲートを開く）
+@export var gate_height_ratio : float = 0.44
 
 @export_group("時間(秒)")
-## ゲートが開くまでの時間(画面が明るくなるのと同時に始まる)
-@export var gate_open_time : float = 0.35
-## 母艦がゲートから現れて、止まる位置まで上がる時間
-@export var emerge_time : float = 1.2
-## アームを伸ばして、自機を定位置まで降ろす時間
-@export var lower_time : float = 0.9
-## 切り離してから、母艦が去り始めるまでの待ち
-@export var hold_time : float = 0.25
+## ゲートが開くまでの時間(前兆の重力歪み・空間亀裂 → 黒蝕展開をじっくり見せる)
+@export var gate_open_time : float = 0.88
+## 母艦が上空ゲートから高速出現し、パージ体制へ移るまでの巡航時間
+@export var emerge_time : float = 0.95
+## パージ直前のレール点灯・ロック解除の溜め時間
+@export var purge_lead_time : float = 0.32
 ## 母艦が加速して画面の上へ去る時間
-@export var depart_time : float = 1.1
-## 雲が薄れて消えるまでの時間(母艦が去り始めると同時に始まる)
-@export var clear_time : float = 1.3
+@export var depart_time : float = 1.05
+## 雲が薄れて消えるまでの時間(パージ＆急降下と同時に始まる)
+@export var clear_time : float = 1.25
 
 @export_group("雲")
 ## 雲の流れる速さ: 地面の流れる速さ(px/秒)の何倍か。演出の最後に clear_speed(画面の高さ / 秒)まで遅くなる
@@ -84,6 +90,20 @@ signal finished
 @export var clear_speed : float = 0.4
 ## 演出の始めの雲の量(0〜1)
 @export var cloud_coverage : float = 0.55
+
+@export_group("雲抜け・急降下ズーム")
+## オンなら、雲を抜ける瞬間にカメラをズームイン→ワイド引き＋スピード線＋アフターバーナーで高度降下を演出する
+@export var dive_zoom_enabled : bool = true
+## 雲層へ突入するときのズーム倍率(基準ズーム比)
+@export var dive_zoom_in : float = 1.16
+## 雲を抜けて戦場全体を見渡す瞬間のワイド引き倍率(基準ズーム比)
+@export var dive_zoom_out : float = 0.93
+## 急降下中に自機が少し小さく見える倍率(高度が下がる感覚)
+@export var dive_player_scale : float = 0.90
+## 雲を抜ける瞬間の画面フラッシュの強さ
+@export var cloud_break_flash : float = 0.34
+## 急降下中の微振動の強さ(px)
+@export var dive_shake_strength : float = 3.0
 
 @onready var _clouds : ColorRect = $Clouds
 @onready var _mist : GPUParticles2D = $Mist
@@ -99,6 +119,8 @@ signal finished
 @onready var _detach_twinkle : GPUParticles2D = $DetachTwinkle
 
 const SPARKLE_SOUND : AudioStream = preload("res://Assets/Sounds/Score/AS_897229_ポチン（報酬獲得・クーポン・エントリー）.mp3")
+const _ImpactFrame := preload("res://Component/Effect/impact_frame.gd")
+const _Pseudo3DDirector := preload("res://Component/Stage/pseudo3d_director.gd")
 const BEEP_SOUND : AudioStream = preload("res://Assets/Sounds/Rockon/AS_119891_コックピットなどの細かい電子音_10.mp3")
 ## ゲートから母艦が現れる(テレポート)音と、自機を切り離す音
 const TELEPORT_SOUND : AudioStream = preload("res://Assets/Sounds/Start/AS_75293_敵ユニット出現.mp3")
@@ -126,6 +148,18 @@ var _flash : ColorRect
 var _board : LedBoard
 ## 演出のあいだ隠している UI(ゲージ・スコア・残機など)。演出が終わったら出す
 var _hidden_ui : Array[CanvasLayer] = []
+## 雲抜け・急降下ズームで触るカメラの元の状態と、一時エフェクト
+var _camera : Camera2D
+var _base_zoom : Vector2 = Vector2.ONE
+var _has_base_zoom : bool = false
+var _streaks : DashStreaks
+var _dive_flame : EmergeFlame
+## 艦載ドックの電磁クランプ＋カタパルトレール演出（コード描画・近未来幾何学UI）
+var _dock_fx : _DockLaunchFX
+var _dock_locked : bool = false
+var _purge_flash_t : float = -1.0
+var _pseudo3d_dir : Node = null
+var _played_full_intro : bool = false
 
 ## 次のステージ開始で、演出を飛ばす(ゲームオーバーからのやり直しで使う)
 static var skip_next : bool = false
@@ -149,6 +183,9 @@ func _begin() -> void:
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as Player
 	if StageCarry.arriving:
+		# 2・3面の疑似3D開幕を持つステージは、StageTransition が引き継ぎ適用後に _play() を呼ぶため子ノードを消さずに待機する
+		if play_intro and pseudo3d_intro and player != null:
+			return
 		# 前のステージから霧を抜けて入ってくる。演出の雲や母艦は出さず、StageTransition が終わってから _finish() を呼ぶ
 		for child in get_children():
 			child.queue_free()
@@ -169,138 +206,165 @@ func _begin() -> void:
 	_play()
 
 func _process(delta : float) -> void:
-	if not _done and _cloud_material and player and not player.is_physics_processing():
+	var intro_active := (_cloud_material != null) or is_instance_valid(_pseudo3d_dir)
+	if not _done and intro_active and player and not player.is_physics_processing():
 		_playing_time += delta
 		# 演出の途中でショットを押すと、飛ばしてすぐ始める(押しっぱなしの誤爆を避けて、少し待ってから受け付ける)。はじめての出撃は飛ばせない(チュートリアルまで飛んでしまうので)
-		if _playing_time > 0.25 and not IntroTutorial.should_run() and InputMap.has_action(SKIP_ACTION) and Input.is_action_just_pressed(SKIP_ACTION):
+		var can_skip := true if pseudo3d_intro else (not IntroTutorial.should_run())
+		if _playing_time > 0.25 and can_skip and InputMap.has_action(SKIP_ACTION) and Input.is_action_just_pressed(SKIP_ACTION):
 			_skip()
 			return
 	if _cloud_material:
 		_scroll += _speed * delta
 		_cloud_material.set_shader_parameter("scroll", _scroll)
 	if _holding and player:
-		player.global_position = _anchor_center() + Vector2(0.0, _arm_length * _mothership.scale.y)
-	_update_cables()
+		player.global_position = _mothership.global_position + dock_offset * _mothership.scale
+		player.scale = _mothership.scale
+	if is_instance_valid(_dock_fx):
+		_dock_fx.queue_redraw()
 
 func _play() -> void:
+	if pseudo3d_intro:
+		_play_pseudo3d()
+		return
+	_played_full_intro = true
+	_camera = get_viewport().get_camera_2d()
+	if _camera:
+		_base_zoom = _camera.zoom
+		_has_base_zoom = true
 	var area := CameraView.visible_rect(self)
 	_fit_clouds(area)
-	var stop := _mothership.global_position # シーンで置いた位置が、母艦の止まる位置
-	var gate_at := Vector2(area.get_center().x, area.end.y - gate_bottom_margin)
+	var gate_at := Vector2(area.get_center().x, area.position.y + area.size.y * gate_height_ratio)
+	var cruise_pos := Vector2(area.get_center().x, area.position.y + area.size.y * 0.30)
 	_gate.global_position = gate_at
+	_gate.scale = Vector2(1.38, 1.38)
 	_gate_sparkle.global_position = gate_at
 	_gate_streak.global_position = gate_at
 
-	# 母艦と自機は、ゲートが弾けるまで出さない。自機は演出のあいだ動かさない(撃たない)
+	# ケーブルは使わず、近未来の電磁ドック＋ローンチレール描画を母艦へ付ける
+	for cable in _cables:
+		cable.visible = false
+	_dock_fx = _DockLaunchFX.new()
+	_dock_fx.owner_intro = self
+	_dock_fx.z_index = 4
+	_mothership.add_child(_dock_fx)
+
+	# 母艦と自機は、ゲートが開くまで出さない。自機は演出のあいだ動かさない(撃たない)
 	_mothership.visible = false
-	_mothership.global_position = gate_at
+	_mothership.global_position = gate_at + Vector2(0.0, 26.0)
 	_mothership.scale = Vector2.ONE * emerge_start_scale
-	_mothership.modulate = Color(3.0, 3.0, 3.0) # ゲートから出る瞬間は白く光る
+	_mothership.modulate = Color(2.4, 2.8, 3.2) # 空間転移直後の青白い光学発光
 	_spawn = player.global_position
 	player.set_physics_process(false)
 	player.visible = false
 	_speed = 0.0
 
 	_hide_ui()
-	# 1. 暗い画面に READY?
+	# 1. 暗い画面に READY?（テンポよく締める）
 	_make_overlay()
 	_board.visible = true
 	_play_sound(BEEP_SOUND, 1.3, -6.0)
-	# ポンと出て点いたまま、最後に素早く2回点滅する
 	_board.pivot_offset = _board.size * 0.5
 	_board.scale = Vector2(1.0, 0.0)
 	_tween().tween_property(_board, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await _wait(maxf(ready_time - 0.32, 0.0))
+	var r_dur := minf(ready_time, 0.85)
+	await _wait(maxf(r_dur - 0.28, 0.0))
 	if _done:
 		return
-	_board.blink(2, 0.06, 0.1)
-	await _wait(minf(0.32, ready_time))
+	_board.blink(2, 0.06, 0.09)
+	await _wait(minf(0.28, r_dur))
 	if _done:
 		return
 
-	# 2. 画面が明るくなり、雲が速く流れ、画面の下でゲートが開く
-	_speed = ground_scroll_speed * cloud_speed_scale / maxf(area.size.y, 1.0)
+	# 2. 画面が明るくなり、高高度の雲海が猛スピードで流れる中、上空に重力歪み前兆 → 空間亀裂 → 黒蝕ゲートが展開!
+	_speed = ground_scroll_speed * (cloud_speed_scale * 1.25) / maxf(area.size.y, 1.0)
 	var light := _tween().set_parallel(true)
 	light.tween_property(_dark, "color:a", 0.0, brighten_time)
 	light.tween_property(_board, "modulate:a", 0.0, brighten_time * 0.6)
-	_gate_sparkle.emitting = true # 開くゲートのまわりで、星がまたたく
+	_gate.scale = Vector2(1.65, 1.65)
+	_gate_sparkle.emitting = false # 安っぽい水色キラキラはオフにし、黒蝕の厳粛さを際立たせる
 	await _gate.open_gate(gate_open_time).finished
 	if _done:
 		return
 
-	# 3. パァン! ゲートが弾け、きらめきの中から、自機をつかんだ母艦が現れて上がってくる
+	# 3. 黒蝕の中から母艦が「漆黒シルエット → 実体」へ浮かび上がりながら高速出現!
 	_gate.flash()
-	_gate_streak.restart() # 光の筋が放射状に飛び散る
-	_flash_screen(0.55, 0.3)
-	_play_sound(TELEPORT_SOUND, 1.0, -2.0)
-	for n in 3: # キラキラ…
-		get_tree().create_timer(0.12 + n * 0.11, false).timeout.connect(_play_sound.bind(SPARKLE_SOUND, 1.7 + n * 0.25, -12.0))
+	_flash_screen(0.28, 0.24)
+	_play_sound(TELEPORT_SOUND, 0.92, -2.0)
 	_mothership.visible = true
 	for thruster in _thrusters:
 		thruster.emitting = true
-	_arm_length = hold_gap
+		thruster.speed_scale = 1.5
 	_holding = true
-	_cable_reach = 1.0
-	for cable in _cables:
-		cable.visible = true
-		cable.modulate.a = 1.0
+	_dock_locked = true
 	player.visible = true
-	player.modulate = Color(3.0, 3.0, 3.0)
+	_mothership.modulate = Color(0.05, 0.05, 0.07) # 黒蝕の虚無から漆黒の影として現れ、実体化する!
+	player.modulate = Color(0.08, 0.08, 0.10)
 	player.scale = Vector2.ONE * emerge_start_scale
+	player.global_position = _mothership.global_position + dock_offset * _mothership.scale
+
 	var emerge := _tween().set_parallel(true)
-	emerge.tween_property(_mothership, "scale", Vector2.ONE, emerge_time)\
+	emerge.tween_property(_mothership, "scale", Vector2.ONE, emerge_time) \
 		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	emerge.tween_property(_mothership, "global_position", stop, emerge_time)\
+	emerge.tween_property(_mothership, "global_position", cruise_pos, emerge_time) \
 		.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	emerge.tween_property(_mothership, "modulate", Color.WHITE, emerge_time * 0.5)
-	emerge.tween_property(player, "scale", Vector2.ONE, emerge_time)\
-		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	emerge.tween_property(player, "modulate", Color.WHITE, emerge_time * 0.5)
-	await _wait(emerge_time * 0.45)
+	emerge.tween_property(_mothership, "modulate", Color.WHITE, emerge_time * 0.58).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	emerge.tween_property(player, "modulate", Color.WHITE, emerge_time * 0.58).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await _wait(emerge_time * 0.58)
 	if _done:
 		return
-	_gate.close_gate()
-	_gate_sparkle.emitting = false
-	await emerge.finished
-	if _done:
-		return
-
-	# 4. アームを下へ伸ばして、自機を定位置まで降ろす
-	var reach := maxf(_spawn.y - _anchor_center().y, hold_gap)
-	var lower := _tween()
-	lower.tween_property(self, "_arm_length", reach, lower_time)\
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await lower.finished
+	_gate.close_gate(0.48)
+	if emerge.is_valid() and emerge.is_running():
+		await emerge.finished
 	if _done:
 		return
 
-	# 5. ガチン! 火花を散らして切り離す
+	# 4. 高速飛行を止めずに巡航継続 ＋ カタパルトレール点灯（パージ予告）
+	var pre_cruise := _tween()
+	pre_cruise.tween_property(_mothership, "global_position:y", cruise_pos.y - 38.0, purge_lead_time) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_play_sound(BEEP_SOUND, 1.65, -8.0)
+	await pre_cruise.finished
+	if _done:
+		return
+
+	# 5. 高速飛行中マグネットパージ! 瞬間の白黒インパクトフレーム → 母艦離脱＆自機急降下!
 	_holding = false
-	player.global_position = Vector2(_anchor_center().x, _spawn.y)
-	_spawn = player.global_position
-	_detach(_spawn)
-	await _wait(hold_time)
-	if _done:
-		return
+	_dock_locked = false
+	_purge_flash_t = 0.0
+	var purge_at := player.global_position
+	_detach_sparks.global_position = purge_at
+	_detach_sparks.restart()
+	_play_sound(DETACH_SOUND, 1.1, -3.5)
+	_ImpactFrame.play(get_tree(), purge_at, _ImpactFrame.Style.PURGE)
+	SpriteShake.shake(_mothership, 5.5)
 
-	# 6. 母艦が加速して画面の上へ飛び去り、雲と風が薄れて流れ去る
-	#    (はじめての出撃なら、母艦が去ったあと、雲が晴れる前に、雲の上で操作チュートリアルをする)
 	var tutorial_first := IntroTutorial.should_run() and player != null
-	var half_height := _ship_sprite.texture.get_height() * _ship_sprite.scale.y * depart_scale * 0.5
+	var ship_tex_h : float = float(_ship_sprite.texture.get_height()) if (_ship_sprite and _ship_sprite.texture) else 256.0
+	var half_height := ship_tex_h * _ship_sprite.scale.y * depart_scale * 0.5
+
+	# 自機が艦載レールから後方へパージ→滑らかに定位置へ降下
+	var p_drop := _tween().set_parallel(true)
+	p_drop.tween_property(player, "global_position", Vector2(area.get_center().x, _spawn.y), purge_drop_time) \
+		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	p_drop.tween_property(player, "scale", Vector2.ONE, purge_drop_time * 0.7) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	# 同時に母艦はアフターバーナー全開で上空（手前拡大）へ飛び去り、雲抜け急降下ズームへ直結!
 	var depart := _tween().set_parallel(true)
-	depart.tween_property(_mothership, "global_position:y", area.position.y - half_height - 60.0, depart_time)		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-	depart.tween_property(_mothership, "scale", Vector2.ONE * depart_scale, depart_time)
+	depart.tween_property(_mothership, "global_position:y", area.position.y - half_height - 90.0, depart_time) \
+		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	depart.tween_property(_mothership, "scale", Vector2.ONE * depart_scale, depart_time) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	depart.tween_method(func(v : float) -> void: _purge_flash_t = v, 0.0, 1.0, 0.45)
 	if not tutorial_first:
 		_clear_clouds(depart)
 	for thruster in _thrusters:
-		thruster.speed_scale = 2.0 # 去りぎわに、噴射を強める
+		thruster.speed_scale = 2.4
 	await depart.finished
 	if _done:
 		return
 	if tutorial_first:
-		# 雲の上で操作チュートリアル(自機を動かせるあいだは、ショットで演出を飛ばす処理は働かない)
-		# チュートリアルと、そのあと雲が晴れるあいだは、背景を止める
-		# (チュートリアルがないときは、雲は母艦が去るのと同時に晴れるので、流れる距離が同じになる)
 		hold_scroll = true
 		_show_ui()
 		player.set_physics_process(true)
@@ -316,16 +380,99 @@ func _play() -> void:
 		if _done:
 			return
 
-	# 7. 操作を返して、ステージを始める
+	# 6. 操作を返して、ステージを始める（直後に墨韻・光陰の章タイトルが開幕）
 	_finish()
 
 ## 雲と風を薄れさせ、流れを遅くする(雲が晴れる)。tween は並列のもの
+## オンなら「雲層へ急降下ズームイン → フラッシュと共に雲海ブチ抜き＆ワイド引き → 戦場高度へ安定」を同期させる
 func _clear_clouds(tween : Tween) -> void:
-	tween.tween_property(self, "_speed", clear_speed, clear_time)
-	tween.tween_method(_set_cloud_param.bind("coverage"), cloud_coverage, 0.0, clear_time)		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tween.tween_method(_set_cloud_param.bind("sky_alpha"), 1.0, 0.0, clear_time * 0.6)		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(_wind, "modulate:a", 0.0, clear_time * 0.8)
-	tween.tween_property(_mist, "modulate:a", 0.0, clear_time * 0.6)
+	if not dive_zoom_enabled:
+		tween.tween_property(self, "_speed", clear_speed, clear_time)
+		tween.tween_method(_set_cloud_param.bind("coverage"), cloud_coverage, 0.0, clear_time) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		tween.tween_method(_set_cloud_param.bind("sky_alpha"), 1.0, 0.0, clear_time * 0.6) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_property(_wind, "modulate:a", 0.0, clear_time * 0.8)
+		tween.tween_property(_mist, "modulate:a", 0.0, clear_time * 0.6)
+		return
+
+	var dive_in_t := clear_time * 0.28 # 雲層へ突入(0.0 → ~0.36s)
+	var break_t := clear_time * 0.34   # 雲海ブチ抜き＆ワイド引き(~0.36 → ~0.81s)
+	var settle_t := clear_time * 0.38  # 戦場高度へ安定(~0.81 → 1.30s)
+
+	# 1) スピード線(DashStreaks)を急降下に合わせて一気に走らせる
+	_streaks = DashStreaks.new()
+	_streaks.count = 54
+	_streaks.max_speed = 4.5
+	_streaks.max_length = 0.28
+	_streaks.color = Color(0.88, 0.96, 1.0)
+	add_child(_streaks)
+	var streak_tw := _tween()
+	streak_tw.tween_property(_streaks, "amount", 1.0, dive_in_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	streak_tw.tween_property(_streaks, "amount", 0.72, break_t).set_trans(Tween.TRANS_SINE)
+	streak_tw.tween_property(_streaks, "amount", 0.0, settle_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+	# 2) 自機に一時的な双発アフターバーナー＋ピッチ降下スケール変化を付ける
+	if player and is_instance_valid(player):
+		_dive_flame = EmergeFlame.new()
+		_dive_flame.rotation = PI
+		_dive_flame.root_offset = 10.0
+		_dive_flame.length = 52.0
+		_dive_flame.width = 7.5
+		_dive_flame.spacing = 10.0
+		_dive_flame.color = Color(1.0, 0.52, 0.16)
+		player.add_child(_dive_flame)
+		var flame_tw := _tween()
+		flame_tw.tween_property(_dive_flame, "amount", 1.0, dive_in_t * 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		flame_tw.tween_property(_dive_flame, "amount", 0.85, break_t)
+		flame_tw.tween_property(_dive_flame, "amount", 0.0, settle_t * 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+		var p_tw := _tween()
+		p_tw.tween_property(player, "scale", Vector2.ONE * dive_player_scale, dive_in_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		p_tw.tween_property(player, "scale", Vector2.ONE * 1.04, break_t * 0.7).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		p_tw.tween_property(player, "scale", Vector2.ONE, settle_t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	# 3) カメラ: 雲突入ズームイン → ブチ抜きワイド引き → 基準ズームへ安定 ＋ 突入時の微振動
+	if _camera and is_instance_valid(_camera) and _has_base_zoom:
+		var cam_tw := _tween()
+		cam_tw.tween_property(_camera, "zoom", _base_zoom * dive_zoom_in, dive_in_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		cam_tw.tween_callback(func() -> void:
+			if not _done:
+				_flash_screen(cloud_break_flash, 0.34))
+		cam_tw.tween_property(_camera, "zoom", _base_zoom * dive_zoom_out, break_t).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		cam_tw.tween_property(_camera, "zoom", _base_zoom, settle_t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+		var shake_amp := dive_shake_strength * GameSettings.shake_scale()
+		if shake_amp > 0.0:
+			var shake_tw := _tween()
+			shake_tw.tween_method(func(k : float) -> void:
+				if is_instance_valid(_camera):
+					_camera.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake_amp * k,
+				1.0, 0.0, dive_in_t + break_t * 0.65)
+			shake_tw.tween_callback(func() -> void:
+				if is_instance_valid(_camera):
+					_camera.offset = Vector2.ZERO)
+
+	# 4) 雲: 突入時に一瞬さらに加速してから、ブチ抜きタイミングで一気に晴れる!
+	var surge_speed := _speed * 1.55
+	var speed_tw := _tween()
+	speed_tw.tween_property(self, "_speed", surge_speed, dive_in_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	speed_tw.tween_property(self, "_speed", clear_speed, break_t + settle_t).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+
+	var cloud_tw := _tween()
+	cloud_tw.tween_interval(dive_in_t * 0.7)
+	cloud_tw.tween_method(_set_cloud_param.bind("coverage"), cloud_coverage, 0.0, break_t + settle_t * 0.7) \
+		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+
+	var sky_tw := _tween()
+	sky_tw.tween_interval(dive_in_t * 0.75)
+	sky_tw.tween_method(_set_cloud_param.bind("sky_alpha"), 1.0, 0.0, break_t * 0.85) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	tween.tween_property(_wind, "modulate:a", 0.0, clear_time * 0.85)
+	tween.tween_property(_mist, "modulate:a", 0.0, clear_time * 0.65)
+	# 雲抜けズームの settle 完了まで depart / clear の await を確実に待たせる
+	tween.tween_interval(clear_time)
 
 ## 暗い画面・READY? の電光掲示板・白い光を、画面の手前に作る
 func _make_overlay() -> void:
@@ -426,14 +573,15 @@ func _play_sound(stream : AudioStream, pitch : float = 1.0, volume_db : float = 
 func _wait(seconds : float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
 
-## 雲を、カメラに映る範囲いっぱいに広げる
+## 雲を、カメラに映る範囲いっぱいに広げる(ズームアウトしても端が見えないよう余白を持たせる)
 func _fit_clouds(area : Rect2) -> void:
-	_clouds.global_position = area.position
-	_clouds.size = area.size
+	var padded := area.grow(140.0)
+	_clouds.global_position = padded.position
+	_clouds.size = padded.size
 	_cloud_material.set_shader_parameter("coverage", cloud_coverage)
 	_cloud_material.set_shader_parameter("sky_alpha", 1.0)
-	_cloud_material.set_shader_parameter("aspect", area.size.x / area.size.y)
-	_cloud_material.set_shader_parameter("rect_size", area.size)
+	_cloud_material.set_shader_parameter("aspect", padded.size.x / padded.size.y)
+	_cloud_material.set_shader_parameter("rect_size", padded.size)
 
 ## 切り離し: ガチン! と付け根で火花が散り、アームが母艦へ巻き上がって消える。自機は反動で少し沈む
 func _detach(spawn : Vector2) -> void:
@@ -486,9 +634,57 @@ func _skip() -> void:
 			tween.kill()
 	_tweens.clear()
 	_holding = false
+	_played_full_intro = false
+	if is_instance_valid(_pseudo3d_dir):
+		_pseudo3d_dir.stop_all()
+		_pseudo3d_dir.queue_free()
+		_pseudo3d_dir = null
 	if player:
 		player.global_position = _spawn
 	_finish(0.25)
+
+## 疑似3D開幕（3面『玄丸』等）：実3Dドット背景＋実自機スプライト斜めソニックブーム→真上着地
+func _play_pseudo3d() -> void:
+	_clouds.visible = false
+	_mist.visible = false
+	_wind.visible = false
+	_gate.visible = false
+	_mothership.visible = false
+	for cable in _cables:
+		cable.visible = false
+	_cloud_material = null
+	_spawn = player.global_position
+	_hide_ui()
+	_pseudo3d_dir = _Pseudo3DDirector.new()
+	add_child(_pseudo3d_dir)
+	if pseudo3d_theme == 1:
+		# 2面開幕：左側斜めカメラで雲の中から降下 → 疑似3D架線門・電線・線路＆都市の影 → 少しずつトップダウンへ!
+		_pseudo3d_dir.play_stage2_rail_descent(player, pseudo3d_duration)
+	elif pseudo3d_theme == 2:
+		# 4面開幕（案A）：静寂の縦穴ダイブ → 底部ハッチ開放＆紅蓮再点火で外殻デッキへ着地!
+		_pseudo3d_dir.play_stage4_shaft_dive(player, pseudo3d_duration)
+	else:
+		_pseudo3d_dir.play_side_to_topdown(player, pseudo3d_theme, pseudo3d_duration)
+	await _pseudo3d_dir.finished
+	if _done:
+		return
+	_pseudo3d_dir = null
+	_finish()
+
+## 雲抜けズームで動かしたカメラと一時エフェクトを必ず元の状態へ戻す
+func _restore_dive_fx() -> void:
+	if _camera and is_instance_valid(_camera) and _has_base_zoom:
+		_camera.zoom = _base_zoom
+		_camera.offset = Vector2.ZERO
+	if is_instance_valid(_dive_flame):
+		_dive_flame.queue_free()
+		_dive_flame = null
+	if is_instance_valid(_streaks):
+		_streaks.queue_free()
+		_streaks = null
+	if is_instance_valid(_dock_fx):
+		_dock_fx.queue_free()
+		_dock_fx = null
 
 ## 出撃の演出を終えて、ステージを始める。fade_time があれば、演出の雲や母艦をその時間で消していく
 func _finish(fade_time : float = 0.0) -> void:
@@ -497,6 +693,7 @@ func _finish(fade_time : float = 0.0) -> void:
 	_done = true
 	_holding = false
 	hold_scroll = false
+	_restore_dive_fx()
 	_show_ui()
 	if player:
 		player.visible = true
@@ -516,6 +713,13 @@ func _finish(fade_time : float = 0.0) -> void:
 		_clear_children()
 	if stage_runner:
 		stage_runner.start()
+	if play_vanguard_after and _played_full_intro and fade_time == 0.0:
+		var host := get_tree().current_scene
+		if host:
+			var vdir = _Pseudo3DDirector.new()
+			host.add_child(vdir)
+			vdir.finished.connect(vdir.queue_free)
+			vdir.play_vanguard_pursuit(2.4)
 	finished.emit()
 
 func _clear_children() -> void:
@@ -528,3 +732,48 @@ func _clear_children() -> void:
 	_flash = null
 	set_process(false)
 	modulate.a = 1.0
+
+## 母艦の艦載ドック：近未来の電磁クランプ・ローンチレール・パージ衝撃波を描く
+class _DockLaunchFX extends Node2D:
+	var owner_intro
+
+	func _draw() -> void:
+		var intro = owner_intro
+		if intro == null:
+			return
+		var c : Vector2 = intro.dock_offset
+		var locked : bool = intro._dock_locked
+		var p_t : float = intro._purge_flash_t
+
+		if locked:
+			var pulse := 0.55 + 0.45 * sin(intro._playing_time * 18.0)
+			var rail_col := Color(0.55, 0.92, 1.0, 0.55 + 0.35 * pulse)
+			var clamp_col := Color(0.95, 0.34, 0.22, 0.85)
+			# 左右のローンチレール（極細のSF建築ライン）
+			for side : float in [-1.0, 1.0]:
+				var x := c.x + side * 24.0
+				draw_line(Vector2(x, c.y - 34.0), Vector2(x, c.y + 42.0), rail_col, 1.2, true)
+				# クランプ鉤
+				draw_line(Vector2(x, c.y - 10.0), Vector2(x - side * 8.0, c.y - 4.0), clamp_col, 1.6, true)
+				draw_line(Vector2(x, c.y + 12.0), Vector2(x - side * 8.0, c.y + 6.0), clamp_col, 1.6, true)
+			# 後方へ流れるローンチシェブロン（発艦シークエンス光）
+			for i in 3:
+				var y := c.y + 20.0 + float(i) * 10.0
+				var phase := fmod(intro._playing_time * 6.0 - float(i) * 0.33, 1.0)
+				if phase < 0.0:
+					phase += 1.0
+				var a := (1.0 - phase) * 0.7
+				draw_polyline(PackedVector2Array([
+					Vector2(c.x - 12.0, y - 4.0),
+					Vector2(c.x, y + 3.0),
+					Vector2(c.x + 12.0, y - 4.0)
+				]), Color(0.75, 0.96, 1.0, a), 1.3, true)
+
+		# パージ瞬間の電磁解放リング＆横一文字フラッシュ
+		if p_t >= 0.0 and p_t < 1.0:
+			var a := 1.0 - p_t
+			var r := 18.0 + p_t * 68.0
+			draw_arc(c, r, 0.0, TAU, 36, Color(0.85, 0.96, 1.0, a * 0.9), 2.0, true)
+			draw_arc(c, r * 0.65, 0.0, TAU, 28, Color(0.96, 0.36, 0.22, a * 0.75), 1.3, true)
+			var w_line := 26.0 + p_t * 110.0
+			draw_line(c + Vector2(-w_line, 0.0), c + Vector2(w_line, 0.0), Color(1.0, 0.98, 0.94, a * 0.9), 1.6, true)
