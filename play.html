@@ -48,7 +48,6 @@
     <div class="play-head">
       <h1>焼赫 IGNITE <span class="play-ver">WEB DEMO / web v1</span></h1>
       <div class="play-tools">
-        <button class="btn small" type="button" id="pad-toggle" aria-pressed="false">タッチ操作: OFF</button>
         <button class="btn small" type="button" id="focus-btn">画面にフォーカス</button>
         <button class="btn small" type="button" id="fs-btn">全画面</button>
         <a class="btn small" href="game/index.html" target="_blank" rel="noopener">別タブで開く</a>
@@ -58,62 +57,28 @@
     <div class="play-mobile-tip" id="mobile-tip" role="note">
       <div class="play-mobile-tip-head">
         <b>MOBILE / コントローラー接続をおすすめします</b>
-        <span class="pad-status" id="pad-status">タッチ操作対応</span>
+        <span class="pad-status" id="pad-status">画面内タッチ操作対応</span>
       </div>
-      <p>スマートフォンでも画面下のタッチ操作で遊べますが、弾幕シューティングのためスマホ単体での操作は難しくなります。<strong>Bluetooth コントローラー（Xbox / PlayStation / Switch Pro 等）をスマホに接続してプレイすることをオススメします！</strong></p>
+      <p>スマホでもゲーム内のタッチ操作（ドラッグ移動＋画面隅ボタン）で遊べますが、弾幕シューティングのため操作が難しくなります。<strong>Bluetooth コントローラー（Xbox / PlayStation / Switch Pro 等）をスマホに接続してプレイすることをオススメします！</strong>（コントローラー操作時はタッチ UI が自動で消えます）</p>
     </div>
 
     <div class="play-shell">
-      <div class="play-arena" id="play-arena">
-        <div class="play-stage" id="play-stage">
-          <iframe id="game-frame" src="game/index.html" title="焼赫 IGNITE Web版 (web v1)" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
-        </div>
-
-        <div class="touch-pad" id="touch-pad" aria-label="スマートフォン用タッチコントローラー" hidden>
-          <div class="tp-bar">
-            <button type="button" class="tp-pill" id="tp-auto" aria-pressed="false">AUTO SHOT: OFF</button>
-            <span class="tp-hint">左スティック移動 / 右ボタン操作</span>
-            <button type="button" class="tp-pill" data-vkey="Escape">PAUSE</button>
-          </div>
-          <div class="tp-deck">
-            <div class="tp-stick-wrap">
-              <div class="tp-stick" id="tp-stick" role="application" aria-label="移動スティック">
-                <span class="tp-dir tp-u" aria-hidden="true">▲</span>
-                <span class="tp-dir tp-d" aria-hidden="true">▼</span>
-                <span class="tp-dir tp-l" aria-hidden="true">◀</span>
-                <span class="tp-dir tp-r" aria-hidden="true">▶</span>
-                <div class="tp-nub" id="tp-nub"></div>
-              </div>
-            </div>
-            <div class="tp-actions">
-              <button type="button" class="tp-btn tp-ignite" data-vkey="KeyE">
-                <b>IGNITE</b><span>単押し / 長押しMAX・戻る</span>
-              </button>
-              <div class="tp-subrow">
-                <button type="button" class="tp-btn tp-focus" data-vkey="ShiftLeft">
-                  <b>FOCUS</b><span>低速・ロック</span>
-                </button>
-                <button type="button" class="tp-btn tp-shoot" data-vkey="Space">
-                  <b>SHOT</b><span>ショット・決定</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="play-stage" id="play-stage">
+        <iframe id="game-frame" src="game/index.html" title="焼赫 IGNITE Web版 (web v1)" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
       </div>
 
       <aside class="play-side" aria-label="操作方法と収録範囲">
         <section class="play-block">
           <h2>INSTRUCTION / 操作</h2>
           <ul class="play-keys">
-            <li><b>移動</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 矢印・パッド・左スティック</span></li>
-            <li><b>ショット・決定</b><span><kbd>Space</kbd> / <kbd>Enter</kbd> / SHOT</span></li>
-            <li><b>低速移動</b><span><kbd>Shift</kbd> / FOCUS</span></li>
-            <li><b>イグナイト</b><span><kbd>E</kbd> / IGNITE（長押しで MAX）</span></li>
-            <li><b>ポーズ</b><span><kbd>Esc</kbd> / PAUSE</span></li>
+            <li><b>移動</b><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 矢印・パッド・画面ドラッグ</span></li>
+            <li><b>ショット・決定</b><span><kbd>Space</kbd> / <kbd>Enter</kbd>（スマホは自動ショット）</span></li>
+            <li><b>低速移動</b><span><kbd>Shift</kbd> / 画面左下 SLOW</span></li>
+            <li><b>イグナイト</b><span><kbd>E</kbd> / 画面右下 IGNITE（長押し MAX）</span></li>
+            <li><b>ポーズ</b><span><kbd>Esc</kbd> / 画面上中央 II</span></li>
           </ul>
           <p style="margin-top:0.7rem">操作が効かないときは画面をクリックしてください。キー配置は <b>OPTION → KEY CONFIG</b> で変えられます。</p>
-          <p>スマホでは <b>AUTO SHOT</b> を ON にすると片手で移動・もう片手で FOCUS / IGNITE に集中しやすくなります。Bluetooth コントローラーを接続すると自動でタッチ操作を折りたたみます。</p>
+          <p>スマホでは画面のどこでも指でドラッグすると自機が滑らかに動きます。Bluetooth コントローラーやキーボードを使うと、ゲーム内のタッチボタンは自動で非表示になります。</p>
         </section>
 
         <section class="play-block">
@@ -185,9 +150,9 @@
     try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
   });
 
-  const arena = document.getElementById("play-arena");
   const stage = document.getElementById("play-stage");
   const frame = document.getElementById("game-frame");
+  const padStatus = document.getElementById("pad-status");
   const focusGame = () => {
     try { frame.focus(); frame.contentWindow && frame.contentWindow.focus(); } catch (e) {}
   };
@@ -195,7 +160,6 @@
   frame.addEventListener("load", focusGame);
   document.getElementById("fs-btn").addEventListener("click", () => {
     if (document.fullscreenElement) document.exitFullscreen();
-    else if (arena.requestFullscreen) arena.requestFullscreen();
     else if (stage.requestFullscreen) stage.requestFullscreen();
   });
   addEventListener("keydown", (e) => {
@@ -204,248 +168,20 @@
     }
   });
 
-  // ---- スマートフォン用タッチコントローラー (Godot Web の canvas へ直接キー入力を送る)
-  const padEl = document.getElementById("touch-pad");
-  const padToggle = document.getElementById("pad-toggle");
-  const padStatus = document.getElementById("pad-status");
-  const autoBtn = document.getElementById("tp-auto");
-  const stickEl = document.getElementById("tp-stick");
-  const nubEl = document.getElementById("tp-nub");
-
-  const KEY_MAP = {
-    KeyW: "w",
-    KeyA: "a",
-    KeyS: "s",
-    KeyD: "d",
-    Space: " ",
-    ShiftLeft: "Shift",
-    KeyE: "e",
-    Escape: "Escape",
-  };
-  const keyRefs = new Map();
-  let autoShot = false;
-  let audioUnlocked = false;
-
-  const getCanvas = () => {
+  // Bluetooth などのコントローラー接続状態をヘッダバッジへ表示
+  const syncGamepadStatus = () => {
+    let connected = false;
     try {
-      const doc = frame.contentDocument;
-      return doc ? doc.getElementById("canvas") : null;
-    } catch (e) {
-      return null;
-    }
-  };
-
-  const unlockAudio = () => {
-    if (audioUnlocked) return;
-    audioUnlocked = true;
-    try {
-      const w = frame.contentWindow;
-      const c = getCanvas();
-      if (c && w) {
-        c.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-        c.dispatchEvent(new w.MouseEvent("mouseup", { bubbles: true, cancelable: true }));
-      }
+      connected = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).some((g) => g && g.connected);
     } catch (e) {}
-  };
-
-  const dispatchKey = (code, pressed) => {
-    const canvas = getCanvas();
-    const win = frame.contentWindow;
-    if (!canvas || !win) return;
-    try {
-      const ev = new win.KeyboardEvent(pressed ? "keydown" : "keyup", {
-        code,
-        key: KEY_MAP[code] || code,
-        repeat: false,
-        shiftKey: (keyRefs.get("ShiftLeft") || 0) > 0,
-        bubbles: true,
-        cancelable: true,
-      });
-      canvas.dispatchEvent(ev);
-    } catch (e) {}
-  };
-
-  const holdKey = (code) => {
-    unlockAudio();
-    const prev = keyRefs.get(code) || 0;
-    keyRefs.set(code, prev + 1);
-    if (prev === 0) dispatchKey(code, true);
-  };
-
-  const releaseKey = (code) => {
-    const prev = keyRefs.get(code) || 0;
-    if (prev <= 0) return;
-    if (prev === 1) {
-      keyRefs.delete(code);
-      dispatchKey(code, false);
-    } else {
-      keyRefs.set(code, prev - 1);
-    }
-  };
-
-  const setAutoShot = (on) => {
-    if (autoShot === on) return;
-    autoShot = on;
-    autoBtn.setAttribute("aria-pressed", String(on));
-    autoBtn.classList.toggle("is-on", on);
-    autoBtn.textContent = on ? "AUTO SHOT: ON" : "AUTO SHOT: OFF";
-    if (on) holdKey("Space");
-    else releaseKey("Space");
-  };
-
-  const releaseAllKeys = () => {
-    setAutoShot(false);
-    stickReset();
-    for (const [code] of Array.from(keyRefs.entries())) {
-      keyRefs.delete(code);
-      dispatchKey(code, false);
-    }
-    padEl.querySelectorAll(".is-pressed").forEach((el) => el.classList.remove("is-pressed"));
-  };
-
-  const setPadVisible = (show) => {
-    padEl.hidden = !show;
-    arena.classList.toggle("has-pad", show);
-    padToggle.setAttribute("aria-pressed", String(show));
-    padToggle.textContent = show ? "タッチ操作: ON" : "タッチ操作: OFF";
-    if (!show) releaseAllKeys();
-  };
-
-  const isTouchDevice = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window || navigator.maxTouchPoints > 0;
-  setPadVisible(isTouchDevice);
-
-  padToggle.addEventListener("click", () => setPadVisible(padEl.hidden));
-
-  // Bluetooth などのコントローラー接続を検知して案内を更新
-  const hasConnectedGamepad = () => {
-    try {
-      return Array.from(navigator.getGamepads ? navigator.getGamepads() : []).some((g) => g && g.connected);
-    } catch (e) {
-      return false;
-    }
-  };
-  const syncGamepadStatus = (autoHide) => {
-    const connected = hasConnectedGamepad();
     if (padStatus) {
-      padStatus.textContent = connected ? "コントローラー接続中" : "タッチ操作対応";
+      padStatus.textContent = connected ? "コントローラー接続中" : "画面内タッチ操作対応";
       padStatus.classList.toggle("is-connected", connected);
     }
-    if (connected && autoHide) setPadVisible(false);
   };
-  addEventListener("gamepadconnected", () => syncGamepadStatus(true));
-  addEventListener("gamepaddisconnected", () => syncGamepadStatus(false));
-  syncGamepadStatus(true);
-
-  // AUTO SHOT トグル
-  autoBtn.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    setAutoShot(!autoShot);
-  });
-
-  // 押しボタン群（マルチタッチ対応）
-  padEl.querySelectorAll("[data-vkey]").forEach((btn) => {
-    const code = btn.getAttribute("data-vkey");
-    const activePointers = new Set();
-    const down = (e) => {
-      e.preventDefault();
-      if (btn.setPointerCapture) {
-        try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-      }
-      if (activePointers.has(e.pointerId)) return;
-      activePointers.add(e.pointerId);
-      if (activePointers.size === 1) {
-        btn.classList.add("is-pressed");
-        if (code === "Escape" && autoShot) setAutoShot(false);
-        holdKey(code);
-      }
-    };
-    const up = (e) => {
-      if (!activePointers.has(e.pointerId)) return;
-      activePointers.delete(e.pointerId);
-      if (activePointers.size === 0) {
-        btn.classList.remove("is-pressed");
-        releaseKey(code);
-      }
-    };
-    btn.addEventListener("pointerdown", down);
-    btn.addEventListener("pointerup", up);
-    btn.addEventListener("pointercancel", up);
-    btn.addEventListener("lostpointercapture", up);
-  });
-
-  // 左スティック（8 方向移動）
-  let stickPointerId = null;
-  const stickState = { KeyW: false, KeyS: false, KeyA: false, KeyD: false };
-  const setStickDir = (w, s, a, d) => {
-    const next = { KeyW: w, KeyS: s, KeyA: a, KeyD: d };
-    for (const code of Object.keys(stickState)) {
-      if (next[code] !== stickState[code]) {
-        stickState[code] = next[code];
-        if (next[code]) holdKey(code);
-        else releaseKey(code);
-      }
-    }
-    stickEl.classList.toggle("dir-u", w);
-    stickEl.classList.toggle("dir-d", s);
-    stickEl.classList.toggle("dir-l", a);
-    stickEl.classList.toggle("dir-r", d);
-  };
-  const stickReset = () => {
-    stickPointerId = null;
-    nubEl.style.transform = "translate3d(0, 0, 0)";
-    stickEl.classList.remove("is-active");
-    setStickDir(false, false, false, false);
-  };
-  const updateStick = (clientX, clientY) => {
-    const r = stickEl.getBoundingClientRect();
-    const cx = r.left + r.width * 0.5;
-    const cy = r.top + r.height * 0.5;
-    const maxR = r.width * 0.36;
-    let dx = clientX - cx;
-    let dy = clientY - cy;
-    const dist = Math.hypot(dx, dy);
-    if (dist > maxR) {
-      dx = (dx / dist) * maxR;
-      dy = (dy / dist) * maxR;
-    }
-    nubEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-    const dead = maxR * 0.24;
-    if (dist < dead) {
-      setStickDir(false, false, false, false);
-      return;
-    }
-    const nx = dx / Math.max(dist, 1);
-    const ny = dy / Math.max(dist, 1);
-    const thresh = 0.36;
-    setStickDir(ny < -thresh, ny > thresh, nx < -thresh, nx > thresh);
-  };
-  stickEl.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    if (stickPointerId !== null) return;
-    stickPointerId = e.pointerId;
-    if (stickEl.setPointerCapture) {
-      try { stickEl.setPointerCapture(e.pointerId); } catch (err) {}
-    }
-    stickEl.classList.add("is-active");
-    updateStick(e.clientX, e.clientY);
-  });
-  stickEl.addEventListener("pointermove", (e) => {
-    if (e.pointerId !== stickPointerId) return;
-    e.preventDefault();
-    updateStick(e.clientX, e.clientY);
-  });
-  const endStick = (e) => {
-    if (e.pointerId !== stickPointerId) return;
-    stickReset();
-  };
-  stickEl.addEventListener("pointerup", endStick);
-  stickEl.addEventListener("pointercancel", endStick);
-  stickEl.addEventListener("lostpointercapture", endStick);
-
-  // タブ切り替えやページ離脱時に押しっぱなしを防ぐ
-  addEventListener("blur", releaseAllKeys);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAllKeys(); });
-  frame.addEventListener("load", () => { audioUnlocked = false; });
+  addEventListener("gamepadconnected", syncGamepadStatus);
+  addEventListener("gamepaddisconnected", syncGamepadStatus);
+  syncGamepadStatus();
 })();
 </script>
 </body>
