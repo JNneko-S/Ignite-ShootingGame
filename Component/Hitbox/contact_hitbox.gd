@@ -10,6 +10,31 @@ class_name ContactHitbox
 @export var start_active : bool = true
 ## 触れ続けているときに、何秒ごとに当てるか
 @export var hit_interval : float = 0.1
+## true なら、イグナイト中やゲージ残量に関係なく接触で即撃破にする(ディザスター・Union・ヌクレオの高速撃破対策)
+@export var lethal_contact : bool = false
+
+## ボスに接触即死用の ContactHitbox を簡単に取り付けるヘルパー(撃破時に自動で無効化)
+static func attach_lethal(enemy : Enemy, shape : Shape2D, offset : Vector2 = Vector2.ZERO, active_immediately : bool = true) -> ContactHitbox:
+	if enemy == null or shape == null:
+		return null
+	var box := ContactHitbox.new()
+	box.name = "LethalContactHitbox"
+	box.collision_layer = 32
+	box.collision_mask = 16
+	box.damage = 1
+	box.damage_source_type = Hitbox.DamageSourceType.Trap
+	box.start_active = active_immediately
+	box.lethal_contact = true
+	var col := CollisionShape2D.new()
+	col.name = "CollisionShape2D"
+	col.position = offset
+	col.shape = shape
+	box.add_child(col)
+	enemy.add_child.call_deferred(box)
+	enemy.died.connect(func(_e : Enemy) -> void:
+		if is_instance_valid(box):
+			box.set_active(false))
+	return box
 
 var _active : bool = false
 var _hit_timer : float = 0.0

@@ -717,9 +717,9 @@ func _launch() -> void:
 	for alpha in [0.2, 0.8, 0.1, 0.5, 0.0]:
 		_ui_root.modulate.a = alpha
 		await get_tree().create_timer(0.04).timeout
-	await get_tree().create_timer(0.2).timeout
-	var show_tips := not _WebBuild.is_web() # Web 版はタイトル→START で事前ロード済みなので、出撃時は即シャッターを開く
-	_shutter.change_scene_and_open(stage_scene, show_tips, show_tips) # 出撃のたびに、ロード画面で Tips を読める
+	await get_tree().create_timer(0.04).timeout
+	# 本編リソースはタイトル→セレクト間で事前読み込み済み: ロード画面を一切挟まず即ステージへシームレス移行!
+	_shutter.change_scene_and_open(stage_scene, false, false)
 
 # ---------------------------------------------------------------- 隠し機体のお披露目
 

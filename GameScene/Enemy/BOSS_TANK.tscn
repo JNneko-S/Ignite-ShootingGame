@@ -111,6 +111,7 @@
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tc3_sub_l.tres" id="tt_tc3_sub_l"]
 [ext_resource type="Resource" path="res://Resources/ShotPatterns/TankTrain/tc3_sub_r.tres" id="tt_tc3_sub_r"]
 [ext_resource type="Script" path="res://Component/Boss/spell_signature.gd" id="signature"]
+[ext_resource type="Script" path="res://Component/Boss/tank_amber_phase3.gd" id="amber_p3"]
 
 [sub_resource type="CircleShape2D" id="hurt_shape"]
 radius = 58.0
@@ -699,3 +700,6 @@ patterns = Array[ExtResource("shot_pattern_script")]([ExtResource("ct_sp1_sp1_fr
 script = ExtResource("signature")
 style = 0
 cycle = 5.5
+
+[node name="TankAmberPhase3" type="Node" parent="."]
+script = ExtResource("amber_p3")

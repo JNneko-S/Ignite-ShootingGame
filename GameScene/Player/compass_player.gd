@@ -300,6 +300,9 @@ func barrier_layers() -> int:
 	return _barrier.layers if _barrier else 0
 
 func _on_hurtbox_recieved_damage(damage : int) -> void:
+	if _is_lethal_contact_hit():
+		super._on_hurtbox_recieved_damage(damage)
+		return
 	if _is_alive and not (is_invincible() or Player.no_damage()) and _barrier and _barrier.take_hit():
 		# バリアが防いだ: 被弾にならない。少しのあいだ無敵になり、まわりの弾を消す
 		HitStop.play(get_tree(), 0.06)

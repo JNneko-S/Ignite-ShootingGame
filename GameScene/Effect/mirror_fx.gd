@@ -10,8 +10,12 @@ const COMBO_GAP_MSEC : int = 700
 const PITCH_STEP : float = 0.07
 const PITCH_MAX : float = 2.0
 ## 同じ種類の音の鳴らす最短間隔(ミリ秒)
-const REFLECT_SOUND_GAP_MSEC : int = 45
+const REFLECT_SOUND_GAP_MSEC : int = 65
+const SCORCH_SOUND_GAP_MSEC : int = 120
 const PIERCE_SOUND_GAP_MSEC : int = 90
+## 反射チェインで「焼赫弾」が発生するコンボ数(初回と、以後の間隔)
+const SCORCH_FIRST_COMBO : int = 10
+const SCORCH_EVERY : int = 6
 ## 同時に出せる火花の数
 const MAX_ACTIVE : int = 36
 
@@ -47,17 +51,35 @@ static func screen_light_scale() -> float:
 static var combo : int = 0
 static var _last_reflect_msec : int = -100000
 static var _last_reflect_sound_msec : int = -100000
+static var _last_scorch_sound_msec : int = -100000
 static var _last_pierce_sound_msec : int = -100000
 static var _active : int = 0
 static var _reflect_sound : AudioStreamPlayer
+static var _scorch_sound : AudioStreamPlayer
 static var _pierce_sound : AudioStreamPlayer
 
-## 鏡で弾を返した。at は弾の位置、direction は返した向き、tangent は鏡の面の向き(音は鳴らさない: 続けて返すと耳につくため。コンボ数だけ数える)
-static func reflect(tree : SceneTree, at : Vector2, direction : Vector2, tangent : Vector2 = Vector2.ZERO) -> void:
+## 鏡で弾を返した。at は弾の位置、direction は返した向き、tangent は鏡の面の向き。
+## 続けて返すほど半音ずつピッチが上がり、一定連鎖ごとに「焼赫弾」になる(戻り値: 焼赫弾なら true)
+static func reflect(tree : SceneTree, at : Vector2, direction : Vector2, tangent : Vector2 = Vector2.ZERO) -> bool:
 	var now := GameClock.msec()
 	combo = combo + 1 if now - _last_reflect_msec <= COMBO_GAP_MSEC else 1
 	_last_reflect_msec = now
+	var scorch := combo >= SCORCH_FIRST_COMBO and (combo == SCORCH_FIRST_COMBO or (combo - SCORCH_FIRST_COMBO) % SCORCH_EVERY == 0)
 	_spawn_reflect(tree, at, direction, tangent)
+	if scorch:
+		if now - _last_scorch_sound_msec >= SCORCH_SOUND_GAP_MSEC:
+			_last_scorch_sound_msec = now
+			if _scorch_sound == null:
+				_scorch_sound = _make_sound("res://Assets/Sounds/Ignite/AS_1375401_ボッと炎が点く.mp3", -6.0)
+			SoundManager.play_on_channel(&"mirror_scorch", _scorch_sound, clampf(1.15 + float(mini(combo, 30)) * 0.012, 1.15, 1.55))
+	elif now - _last_reflect_sound_msec >= REFLECT_SOUND_GAP_MSEC:
+		_last_reflect_sound_msec = now
+		if _reflect_sound == null:
+			_reflect_sound = _make_sound("res://Assets/Sounds/Score/AS_897229_ポチン（報酬獲得・クーポン・エントリー）.mp3", -14.0)
+		var semitone := mini(combo - 1, 18)
+		var pitch := clampf(0.92 * pow(2.0, float(semitone) / 12.0), 0.92, 2.35)
+		SoundManager.play_on_channel(&"mirror_reflect", _reflect_sound, pitch)
+	return scorch
 
 static var _last_clash_msec : int = -1000
 

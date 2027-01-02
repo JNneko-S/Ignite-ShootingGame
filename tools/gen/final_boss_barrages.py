@@ -172,76 +172,64 @@ def fb_p1_4_frozen_cathedral(L):
 
 def fb_p2_1_clockwork_labyrinth(L):
     """P2-1 時計回りの残留迷宮(クロックワーク・ラビリンス):
-    外周の大型紫玉リングが左右画面外に少々はみ出す大スケール(r≈275px)で静止迷路を展開!
-    12時方向から紅蓮の追尾弾幕が時計回り(12→3→6→9時)に360°追いかけてくる!"""
-    center = [(0.0, 195.0)]
-    maze_hold = _res_motion(1.35, 4.6, 1.8, 44.0, "abs", 0.0)
-    # 3重の静止残留リング(r≈118px / 200px / 275px — 外周大型紫玉が画面外へ少々はみ出す大迫力サイズ!)
+    ボス本体コア(0, 32)から静止迷路を放射展開し、いきなり自機付近に弾が湧かないように改善!
+    12時方向から紅蓮の追尾弾幕が時計回りに追いかけてくる!"""
+    center = [(0.0, 32.0)]
+    maze_hold = _res_motion(1.45, 4.4, 1.8, 44.0, "abs", 0.0)
     ring_inner = P(
         bullet=PINK, skip_auto_tuning=True,
-        start_delay=0.15, shot_count=1, interval=0.1, pause=6.0,
+        start_delay=0.25, shot_count=1, interval=0.1, pause=6.2,
         muzzle_offsets=center, aim_at_player=False, base_angle=0.0,
-        bullet_count=p(L, 18, 20, 24, 26), spread_angle=360.0,
-        gap_size=p(L, 5, 4, 4, 4), gap_position=-0.50,
-        bullet_speed=175.0, motion=maze_hold,
+        bullet_count=p(L, 14, 16, 20, 22), spread_angle=360.0,
+        gap_size=p(L, 5, 5, 5, 4), gap_position=-0.50,
+        bullet_speed=155.0, motion=maze_hold,
     )
     ring_mid = P(
         bullet=PINK, skip_auto_tuning=True,
-        start_delay=0.15, shot_count=1, interval=0.1, pause=6.0,
+        start_delay=0.25, shot_count=1, interval=0.1, pause=6.2,
         muzzle_offsets=center, aim_at_player=False, base_angle=0.0,
-        bullet_count=p(L, 24, 28, 32, 36), spread_angle=360.0,
-        gap_size=p(L, 6, 5, 5, 5), gap_position=0.25,
-        bullet_speed=296.0, motion=maze_hold,
+        bullet_count=p(L, 18, 22, 26, 30), spread_angle=360.0,
+        gap_size=p(L, 6, 6, 5, 5), gap_position=0.25,
+        bullet_speed=255.0, motion=maze_hold,
     )
     ring_outer = P(
         bullet=PURPLE, skip_auto_tuning=True,
-        start_delay=0.15, shot_count=1, interval=0.1, pause=6.0,
+        start_delay=0.25, shot_count=1, interval=0.1, pause=6.2,
         muzzle_offsets=center, aim_at_player=False, base_angle=0.0,
-        bullet_count=p(L, 24, 28, 32, 36), spread_angle=360.0,
-        gap_size=p(L, 5, 4, 4, 4), gap_position=0.80,
-        bullet_speed=408.0, bullet_scale=1.55, motion=maze_hold,
+        bullet_count=p(L, 18, 22, 26, 30), spread_angle=360.0,
+        gap_size=p(L, 6, 5, 5, 4), gap_position=0.80,
+        bullet_speed=355.0, bullet_scale=1.45, motion=maze_hold,
     )
-    # 固定の放射仕切り壁(rotate_per_shot=0! 大スケール通路を区切って時計回り迷路を形成)
     spokes = P(
         bullet=PINK, skip_auto_tuning=True,
-        start_delay=0.18, shot_count=4, interval=0.05, pause=6.0,
+        start_delay=0.28, shot_count=3, interval=0.06, pause=6.2,
         muzzle_offsets=center, aim_at_player=False, base_angle=38.0,
         bullet_count=4, spread_angle=360.0,
-        launch_speed_step=0.40, bullet_speed=178.0, motion=maze_hold,
+        launch_speed_step=0.38, bullet_speed=160.0, motion=maze_hold,
     )
-    # 時計回りに追ってくる紅蓮の時計針弾幕!(12時=-180°から開始、rotate_per_shot=+12° で厳密な時計回り1周!)
     chaser = P(
         bullet=FLAMY, skip_auto_tuning=True,
-        start_delay=1.25, shot_count=p(L, 28, 32, 36, 40), interval=p(L, 0.15, 0.13, 0.115, 0.10), pause=1.8,
+        start_delay=1.35, shot_count=p(L, 20, 24, 28, 32), interval=p(L, 0.19, 0.165, 0.145, 0.125), pause=2.0,
         muzzle_offsets=center, aim_at_player=False, base_angle=-180.0,
-        bullet_count=p(L, 2, 2, 3, 3), spread_angle=p(L, 10.0, 12.0, 14.0, 14.0),
-        rotate_per_shot=p(L, 12.5, 12.0, 11.5, 11.0),
-        line_count=p(L, 3, 3, 4, 4), line_speed_ratio=0.18,
-        bullet_speed=p(L, 155.0, 172.0, 190.0, 210.0),
+        bullet_count=p(L, 1, 2, 2, 2), spread_angle=p(L, 0.0, 12.0, 14.0, 14.0),
+        rotate_per_shot=p(L, 14.0, 13.0, 12.5, 12.0),
+        line_count=p(L, 2, 2, 3, 3), line_speed_ratio=0.16,
+        bullet_speed=p(L, 135.0, 152.0, 168.0, 188.0),
     )
-    # HARD/ANOTHER のみ: 180°反対側からも緩い青針が時計回りに追走!
     sub_hand = P(
         bullet=BLUE, skip_auto_tuning=True,
-        start_delay=1.45, shot_count=p(L, 14, 16, 20, 24), interval=p(L, 0.30, 0.26, 0.21, 0.17), pause=1.8,
+        start_delay=1.60, shot_count=p(L, 10, 12, 15, 18), interval=p(L, 0.36, 0.32, 0.26, 0.22), pause=2.0,
         muzzle_offsets=center, aim_at_player=False, base_angle=0.0,
         bullet_count=1, spread_angle=0.0,
         rotate_per_shot=p(L, 24.0, 24.0, 22.0, 20.0),
-        line_count=2, line_speed_ratio=0.16,
-        bullet_speed=p(L, 125.0, 140.0, 158.0, 178.0),
-    )
-    # 中心コアからの軽い予告リング(中心に居座り防止＆迷宮の中心マーカー)
-    core_mark = P(
-        bullet=VIOLET, skip_auto_tuning=True,
-        start_delay=0.10, shot_count=1, interval=0.1, pause=6.0,
-        muzzle_offsets=center, aim_at_player=False,
-        bullet_count=8, spread_angle=360.0, spawn_radius=12.0,
-        bullet_speed=24.0, motion=maze_hold,
+        line_count=1, line_speed_ratio=0.16,
+        bullet_speed=p(L, 115.0, 128.0, 145.0, 162.0),
     )
     return P(
         bullet=PINK, skip_auto_tuning=True,
-        with_=[ring_inner, ring_mid, ring_outer, spokes, chaser, sub_hand, core_mark],
+        with_=[ring_inner, ring_mid, ring_outer, spokes, chaser, sub_hand],
         marker_only=True,
-        start_delay=0.1, shot_count=1, interval=0.1, pause=6.6,
+        start_delay=0.15, shot_count=1, interval=0.1, pause=6.8,
     )
 
 
@@ -383,60 +371,59 @@ def _orochi_motion(av=125.0):
 
 
 def fb_p3_1_eclipse_spiral(L):
-    """P3-1 残留日蝕渦＆八岐大蛇(オロチ): 反転洗濯機のピンク残留渦の中を、4頭の黒大蛇(オロチ)＆ひし形クラスターがうねる!"""
-    T = p(L, 240, 204, 176, 154)
+    """P3-1 残留日蝕渦＆双頭大蛇(オロチ): 密度を抑えたピンク残留渦の中を、2頭の黒大蛇(オロチ)＆クラスターがうねる!"""
+    T = p(L, 256, 220, 192, 168)
     res_washer = P(
         bullet=PINK, skip_auto_tuning=True,
-        start_delay=0.2, shot_count=p(L, 32, 42, 50, 58), interval=0.05, pause=3.0,
-        aim_at_player=False, bullet_count=p(L, 3, 3, 4, 4), spread_angle=360.0,
-        rotate_per_shot=11.0, reverse_every_shots=14,
-        launch_speed_step=0.058, bullet_speed=146.0,
-        motion=_res_motion(1.85, 3.2, 2.2, 38.0, "abs", 0.0),
+        start_delay=0.35, shot_count=p(L, 14, 18, 22, 26), interval=0.075, pause=4.0,
+        aim_at_player=False, bullet_count=p(L, 2, 2, 3, 3), spread_angle=360.0,
+        rotate_per_shot=13.0, reverse_every_shots=10,
+        launch_speed_step=0.065, bullet_speed=142.0,
+        motion=_res_motion(1.85, 2.8, 2.2, 40.0, "abs", 0.0),
     )
-    # オロチ4頭(本編 u3_orochi 準拠: E_Black_Orb 2倍頭＋18連うねり胴体!)
-    orochi_m = _orochi_motion(122.0)
-    orochi_pos = [(-110.0, 44.0), (-42.0, 72.0), (42.0, 72.0), (110.0, 44.0)]
-    orochi_spd = p(L, 240.0, 275.0, 310.0, 345.0)
+    orochi_m = _orochi_motion(112.0)
+    orochi_pos = [(-76.0, 56.0), (76.0, 56.0)]
+    orochi_spd = p(L, 195.0, 225.0, 255.0, 285.0)
     orochi_head = P(
         bullet=BLACK, skip_auto_tuning=True,
-        start_delay=0.70, shot_count=1, interval=0.5, pause=2.4,
+        start_delay=0.85, shot_count=1, interval=0.6, pause=3.2,
         aim_at_player=True, aim_once_per_burst=True,
-        muzzle_offsets=orochi_pos, bullet_speed=orochi_spd, bullet_scale=2.0,
+        muzzle_offsets=orochi_pos, bullet_speed=orochi_spd, bullet_scale=1.9,
         motion=orochi_m,
     )
     orochi_body = P(
         bullet=BLACK, skip_auto_tuning=True,
-        start_delay=0.75, shot_count=p(L, 14, 18, 22, 26), interval=0.05, pause=1.5,
+        start_delay=0.90, shot_count=p(L, 8, 10, 12, 15), interval=0.06, pause=2.6,
         aim_at_player=True, aim_once_per_burst=True,
         muzzle_offsets=orochi_pos, bullet_speed=orochi_spd,
         motion=orochi_m,
     )
     cluster_m = [
-        S(0.42, N(L, 0.12), trans="quad", ease="out"),
-        S(p(L, 0.40, 0.32, 0.26, 0.20), N(L, 0.12), trans="linear"),
-        S(0.40, N(L, 3.85), turn="group", trans="quad", ease="in"),
+        S(0.46, N(L, 0.12), trans="quad", ease="out"),
+        S(p(L, 0.44, 0.36, 0.30, 0.24), N(L, 0.12), trans="linear"),
+        S(0.42, N(L, 3.35), turn="group", trans="quad", ease="in"),
     ]
     clusters = B(
-        T, 58, p(L, 2, 2, 3, 4), p(L, 74, 58, 44, 34),
+        T, 66, p(L, 1, 2, 2, 3), p(L, 84, 68, 52, 40),
         bullet=RED, aim_at_player=False,
         muzzle_offsets=[(-68.0, 18.0), (68.0, 18.0)],
-        cluster_layers=p(L, 1, 1, 2, 2), cluster_spacing=9.5,
+        cluster_layers=1, cluster_spacing=9.5,
         bullet_count=2, spread_angle=64.0,
-        bullet_speed=N(L, 2.65), motion=cluster_m,
+        bullet_speed=N(L, 2.45), motion=cluster_m,
     )
     return _sync(L, [res_washer, orochi_head, orochi_body, clusters])
 
 
 def fb_p3_2_skyfall_judgment(L):
-    """P3-2 残留天蓋＆天墜審判: 画面上端から降って空中で静止するピンク残留すだれ＋上空ブーメラン凍結扇"""
+    """P3-2 残留天蓋＆天墜審判: 抑えめのピンク残留すだれ＋上空ブーメラン凍結扇＋反射不可の黒弾審判槍!"""
     T = p(L, 240, 204, 176, 154)
     res_rain = P(
         bullet=PINK, skip_auto_tuning=True,
-        start_delay=0.2, shot_count=p(L, 5, 6, 7, 8), interval=0.14, pause=3.1,
+        start_delay=0.25, shot_count=p(L, 3, 4, 4, 5), interval=0.18, pause=3.8,
         aim_at_player=False, from_screen_top=True,
-        bullet_count=p(L, 6, 8, 10, 12), parallel_spacing=50.0,
-        launch_speed_step=0.24, bullet_speed=155.0,
-        motion=_res_motion(1.6, 3.1, 2.1, 48.0, "abs", 0.0),
+        bullet_count=p(L, 5, 6, 7, 8), parallel_spacing=64.0,
+        launch_speed_step=0.26, bullet_speed=155.0,
+        motion=_res_motion(1.6, 2.9, 2.1, 48.0, "abs", 0.0),
     )
     boom_frz = [
         S(0.42, N(L, 2.35), trans="sine", ease="out", av=160.0),
@@ -451,95 +438,94 @@ def fb_p3_2_skyfall_judgment(L):
         bullet_speed=N(L, 3.0), motion=boom_frz,
     )
     cross = B(
-        T, 56, p(L, 3, 4, 5, 7), p(L, 42, 32, 24, 18),
-        bullet=MAGENTA, aim_at_player=True, aim_once_per_burst=True,
-        bullet_count=p(L, 3, 5, 5, 7), spread_angle=38.0,
-        bullet_speed=N(L, 3.55),
+        T, 56, p(L, 3, 4, 5, 6), p(L, 46, 36, 28, 22),
+        bullet=BLACK, aim_at_player=True, aim_once_per_burst=True,
+        bullet_count=p(L, 3, 3, 5, 5), spread_angle=34.0,
+        bullet_speed=N(L, 3.25),
     )
     return _sync(L, [res_rain, fans, cross])
 
 
 def fb_p3_3_twin_ouroboros(L):
-    """P3-3 残留二重網＆八岐大蛇総進撃(6頭オロチ): ピンク残留クロス網の中で本編準拠6頭オロチ＆壊せる地雷が迫る!"""
-    T = p(L, 236, 200, 172, 150)
+    """P3-3 残留二重網＆四頭大蛇(4頭オロチ): すっきりしたピンク残留クロス網の中で4頭オロチ＆壊せる地雷が迫る!"""
+    T = p(L, 252, 216, 188, 164)
     res_net_a = P(
         bullet=PINK, skip_auto_tuning=True,
-        start_delay=0.2, shot_count=p(L, 5, 6, 7, 8), interval=0.13, pause=3.1,
+        start_delay=0.35, shot_count=p(L, 3, 3, 4, 4), interval=0.18, pause=4.0,
         aim_at_player=False, base_angle=30.0,
-        bullet_count=p(L, 7, 9, 10, 12), parallel_spacing=48.0,
-        launch_speed_step=0.28, bullet_speed=158.0,
-        motion=_res_motion(1.65, 3.1, 2.0, 46.0, "abs", 0.0),
+        bullet_count=p(L, 4, 5, 6, 7), parallel_spacing=66.0,
+        launch_speed_step=0.28, bullet_speed=148.0,
+        motion=_res_motion(1.65, 2.8, 2.0, 46.0, "abs", 0.0),
     )
     res_net_b = P(
         bullet=PINK, skip_auto_tuning=True,
-        start_delay=0.2, shot_count=p(L, 5, 6, 7, 8), interval=0.13, pause=3.1,
+        start_delay=0.35, shot_count=p(L, 3, 3, 4, 4), interval=0.18, pause=4.0,
         aim_at_player=False, base_angle=-30.0,
-        bullet_count=p(L, 7, 9, 10, 12), parallel_spacing=48.0,
-        launch_speed_step=0.28, bullet_speed=158.0,
-        motion=_res_motion(1.65, 3.1, 2.0, 46.0, "abs", 0.0),
+        bullet_count=p(L, 4, 5, 6, 7), parallel_spacing=66.0,
+        launch_speed_step=0.28, bullet_speed=148.0,
+        motion=_res_motion(1.65, 2.8, 2.0, 46.0, "abs", 0.0),
     )
-    # 6頭オロチ(本編 u3_orochi_n と同じ6砲口配置・2倍頭＋22連うねり胴体!)
-    orochi_m = _orochi_motion(125.0)
-    orochi_6 = [(-120.0, 40.0), (-80.0, 75.0), (-30.0, 95.0), (30.0, 95.0), (80.0, 75.0), (120.0, 40.0)]
-    orochi_spd = p(L, 255.0, 295.0, 330.0, 365.0)
+    orochi_m = _orochi_motion(115.0)
+    orochi_4 = [(-105.0, 44.0), (-38.0, 74.0), (38.0, 74.0), (105.0, 44.0)]
+    orochi_spd = p(L, 205.0, 235.0, 265.0, 295.0)
     orochi_head = P(
         bullet=BLACK, skip_auto_tuning=True,
-        start_delay=0.55, shot_count=1, interval=0.6, pause=2.0,
+        start_delay=0.75, shot_count=1, interval=0.6, pause=3.0,
         aim_at_player=True, aim_once_per_burst=True,
-        muzzle_offsets=orochi_6, bullet_speed=orochi_spd, bullet_scale=2.0,
+        muzzle_offsets=orochi_4, bullet_speed=orochi_spd, bullet_scale=1.9,
         motion=orochi_m,
     )
     orochi_body = P(
         bullet=BLACK, skip_auto_tuning=True,
-        start_delay=0.60, shot_count=p(L, 16, 20, 24, 28), interval=0.05, pause=1.1,
+        start_delay=0.80, shot_count=p(L, 8, 10, 12, 15), interval=0.06, pause=2.4,
         aim_at_player=True, aim_once_per_burst=True,
-        muzzle_offsets=orochi_6, bullet_speed=orochi_spd,
+        muzzle_offsets=orochi_4, bullet_speed=orochi_spd,
         motion=orochi_m,
     )
     mine_split = P(
         bullet=RED, aim_at_player=False,
-        bullet_count=p(L, 8, 10, 12, 14), spread_angle=360.0,
-        bullet_speed=N(L, 3.0),
+        bullet_count=p(L, 6, 8, 10, 12), spread_angle=360.0,
+        bullet_speed=N(L, 2.6),
     )
     mines = B(
-        T, 64, p(L, 2, 2, 3, 4), p(L, 64, 50, 38, 28),
+        T, 72, p(L, 1, 2, 2, 3), p(L, 76, 60, 46, 36),
         bullet=SPIKY, aim_at_player=True,
-        bullet_count=p(L, 2, 3, 3, 4), spread_angle=42.0,
-        bullet_speed=N(L, 2.45),
-        break_hp=p(L, 34, 48, 62, 78),
-        split_time=0.95, split_follow_direction=False, split=mine_split,
+        bullet_count=p(L, 2, 2, 3, 3), spread_angle=44.0,
+        bullet_speed=N(L, 2.25),
+        break_hp=p(L, 28, 40, 52, 66),
+        split_time=1.05, split_follow_direction=False, split=mine_split,
     )
     return _sync(L, [res_net_a, res_net_b, orochi_head, orochi_body, mines])
 
 
 def fb_p3_4_apocalypse_choir(L):
-    """P3-4 残留終末星海＆聖歌総力戦: 4条のピンク残留星海が空間を埋め尽くし、赤槍＆スナップ紫環が炸裂!"""
-    T = p(L, 236, 200, 172, 150)
+    """P3-4 残留終末星海＆聖歌総力戦: 抑えめのピンク残留星海＋赤槍＋反射不可の黒弾スナップ星環!"""
+    T = p(L, 252, 216, 188, 164)
     res_sea = P(
         bullet=PINK, skip_auto_tuning=True,
-        start_delay=0.2, shot_count=p(L, 32, 42, 52, 62), interval=0.045, pause=3.0,
-        aim_at_player=False, bullet_count=p(L, 3, 4, 4, 5), spread_angle=360.0,
-        rotate_per_shot=9.5, launch_speed_step=0.048,
+        start_delay=0.35, shot_count=p(L, 14, 18, 22, 26), interval=0.07, pause=4.0,
+        aim_at_player=False, bullet_count=p(L, 2, 2, 3, 3), spread_angle=360.0,
+        rotate_per_shot=12.5, launch_speed_step=0.055,
         bullet_speed=114.0,
-        motion=_res_motion(1.6, 3.4, 2.2, 36.0, "abs", 0.0),
+        motion=_res_motion(1.65, 2.9, 2.2, 38.0, "abs", 0.0),
     )
     lances = B(
-        T, 48, p(L, 4, 5, 6, 8), p(L, 40, 30, 22, 16),
+        T, 56, p(L, 3, 4, 5, 6), p(L, 48, 36, 28, 22),
         bullet=MAGENTA, aim_at_player=True, aim_once_per_burst=True,
-        bullet_count=p(L, 3, 5, 5, 7), spread_angle=36.0,
+        bullet_count=p(L, 3, 3, 5, 5), spread_angle=38.0,
         line_count=2, line_speed_ratio=0.13,
-        bullet_speed=N(L, 3.55),
+        bullet_speed=N(L, 3.15),
     )
     snap_ring_m = [
-        S(0.40, N(L, 0.08), trans="quad", ease="out"),
-        S(p(L, 0.42, 0.34, 0.28, 0.22), N(L, 0.08), trans="linear"),
-        S(0.38, N(L, 3.75), turn="aim", trans="quad", ease="in"),
+        S(0.42, N(L, 0.08), trans="quad", ease="out"),
+        S(p(L, 0.44, 0.36, 0.30, 0.24), N(L, 0.08), trans="linear"),
+        S(0.40, N(L, 3.10), turn="aim", trans="quad", ease="in"),
     ]
     snap_ring = B(
-        T, 60, p(L, 2, 3, 3, 4), p(L, 60, 46, 36, 26),
-        bullet=VIOLET, aim_at_player=False,
-        bullet_count=p(L, 8, 12, 14, 18), spread_angle=360.0,
-        spawn_radius=28.0, bullet_speed=N(L, 2.9), motion=snap_ring_m,
+        T, 68, p(L, 2, 2, 3, 3), p(L, 74, 58, 46, 36),
+        bullet=BLACK, aim_at_player=False,
+        bullet_count=p(L, 5, 7, 9, 11), spread_angle=360.0,
+        spawn_radius=28.0, bullet_speed=N(L, 2.55), motion=snap_ring_m,
     )
     return _sync(L, [res_sea, lances, snap_ring])
 

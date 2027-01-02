@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShotPattern" format=3]
+[gd_resource type="Resource" script_class="ShotPattern" format=3 uid="uid://dcphtcwmgou7k"]
 
 [ext_resource type="Script" uid="uid://ct8u3n22w477n" path="res://Resources/ShotPatterns/shot_pattern.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="e2"]
@@ -6,17 +6,16 @@
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Purple_Revenge.tscn" id="e4"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_medium_flamy.tscn" id="e5"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e6"]
-[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Indigo_Slow.tscn" id="e7"]
 
 [sub_resource type="Resource" id="st3"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="st4"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
 [sub_resource type="Resource" id="st5"]
@@ -30,29 +29,29 @@ speed_ease = 0
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
-start_delay = 0.15
+start_delay = 0.25
 shot_count = 1
 interval = 0.1
-pause = 6.0
+pause = 6.2
 aim_at_player = false
 base_angle = 0.0
-bullet_count = 20
+bullet_count = 16
 spread_angle = 360.0
-gap_size = 4
+gap_size = 5
 gap_position = -0.5
-bullet_speed = 175.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+bullet_speed = 155.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 motion = Array[ExtResource("e3")]([SubResource("st3"), SubResource("st4"), SubResource("st5")])
 
 [sub_resource type="Resource" id="st7"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="st8"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
 [sub_resource type="Resource" id="st9"]
@@ -66,29 +65,29 @@ speed_ease = 0
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
-start_delay = 0.15
+start_delay = 0.25
 shot_count = 1
 interval = 0.1
-pause = 6.0
+pause = 6.2
 aim_at_player = false
 base_angle = 0.0
-bullet_count = 28
+bullet_count = 22
 spread_angle = 360.0
-gap_size = 5
+gap_size = 6
 gap_position = 0.25
-bullet_speed = 296.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+bullet_speed = 255.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 motion = Array[ExtResource("e3")]([SubResource("st7"), SubResource("st8"), SubResource("st9")])
 
 [sub_resource type="Resource" id="st11"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="st12"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
 [sub_resource type="Resource" id="st13"]
@@ -102,30 +101,30 @@ speed_ease = 0
 script = ExtResource("e1")
 bullet_scene = ExtResource("e4")
 skip_auto_tuning = true
-start_delay = 0.15
+start_delay = 0.25
 shot_count = 1
 interval = 0.1
-pause = 6.0
+pause = 6.2
 aim_at_player = false
 base_angle = 0.0
-bullet_count = 28
+bullet_count = 22
 spread_angle = 360.0
-gap_size = 4
+gap_size = 5
 gap_position = 0.8
-bullet_speed = 408.0
-bullet_scale = 1.55
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+bullet_speed = 355.0
+bullet_scale = 1.45
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 motion = Array[ExtResource("e3")]([SubResource("st11"), SubResource("st12"), SubResource("st13")])
 
 [sub_resource type="Resource" id="st15"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="st16"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
 [sub_resource type="Resource" id="st17"]
@@ -139,109 +138,111 @@ speed_ease = 0
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
-start_delay = 0.18
-shot_count = 4
-interval = 0.05
-pause = 6.0
+start_delay = 0.28
+shot_count = 3
+interval = 0.06
+pause = 6.2
 aim_at_player = false
 base_angle = 38.0
 bullet_count = 4
 spread_angle = 360.0
-launch_speed_step = 0.4
-bullet_speed = 178.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+launch_speed_step = 0.38
+bullet_speed = 160.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 motion = Array[ExtResource("e3")]([SubResource("st15"), SubResource("st16"), SubResource("st17")])
 
 [sub_resource type="Resource" id="p18"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e5")
 skip_auto_tuning = true
-start_delay = 1.25
-shot_count = 32
-interval = 0.13
-pause = 1.8
+start_delay = 1.35
+shot_count = 24
+interval = 0.165
+pause = 2.0
 aim_at_player = false
 base_angle = -180.0
 bullet_count = 2
 spread_angle = 12.0
-rotate_per_shot = 12.0
-line_count = 3
-line_speed_ratio = 0.18
-bullet_speed = 172.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+rotate_per_shot = 13.0
+line_count = 2
+line_speed_ratio = 0.16
+bullet_speed = 152.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 
 [sub_resource type="Resource" id="p19"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e6")
 skip_auto_tuning = true
-start_delay = 1.45
-shot_count = 16
-interval = 0.26
-pause = 1.8
+start_delay = 1.6
+shot_count = 12
+interval = 0.32
+pause = 2.0
 aim_at_player = false
 base_angle = 0.0
 bullet_count = 1
 spread_angle = 0.0
 rotate_per_shot = 24.0
-line_count = 2
+line_count = 1
 line_speed_ratio = 0.16
-bullet_speed = 140.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-
-[sub_resource type="Resource" id="st21"]
-script = ExtResource("e3")
-duration = 1.35
-target_speed = 0.0
-speed_trans = 0
-
-[sub_resource type="Resource" id="st22"]
-script = ExtResource("e3")
-duration = 4.6
-change_speed = false
-
-[sub_resource type="Resource" id="st23"]
-script = ExtResource("e3")
-duration = 1.8
-turn_mode = 3
-target_speed = 44.0
-speed_ease = 0
-
-[sub_resource type="Resource" id="p20"]
-script = ExtResource("e1")
-bullet_scene = ExtResource("e7")
-skip_auto_tuning = true
-start_delay = 0.1
-shot_count = 1
-interval = 0.1
-pause = 6.0
-aim_at_player = false
-bullet_count = 8
-spread_angle = 360.0
-spawn_radius = 12.0
-bullet_speed = 24.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st21"), SubResource("st22"), SubResource("st23")])
+bullet_speed = 128.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 
 [sub_resource type="Resource" id="p1"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
 marker_only = true
-start_delay = 0.1
+start_delay = 0.15
 shot_count = 1
 interval = 0.1
-pause = 6.6
-with_patterns = Array[ExtResource("e1")]([SubResource("p2"), SubResource("p6"), SubResource("p10"), SubResource("p14"), SubResource("p18"), SubResource("p19"), SubResource("p20")])
+pause = 6.8
+with_patterns = Array[ExtResource("e1")]([SubResource("p2"), SubResource("p6"), SubResource("p10"), SubResource("p14"), SubResource("p18"), SubResource("p19")])
+
+[sub_resource type="Resource" id="st22"]
+script = ExtResource("e3")
+duration = 1.45
+target_speed = 0.0
+speed_trans = 0
+
+[sub_resource type="Resource" id="st23"]
+script = ExtResource("e3")
+duration = 4.4
+change_speed = false
+
+[sub_resource type="Resource" id="st24"]
+script = ExtResource("e3")
+duration = 1.8
+turn_mode = 3
+target_speed = 44.0
+speed_ease = 0
+
+[sub_resource type="Resource" id="p21"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.25
+shot_count = 1
+interval = 0.1
+pause = 6.2
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 14
+spread_angle = 360.0
+gap_size = 5
+gap_position = -0.5
+bullet_speed = 155.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
+motion = Array[ExtResource("e3")]([SubResource("st22"), SubResource("st23"), SubResource("st24")])
 
 [sub_resource type="Resource" id="st26"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="st27"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
 [sub_resource type="Resource" id="st28"]
@@ -255,29 +256,29 @@ speed_ease = 0
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
-start_delay = 0.15
+start_delay = 0.25
 shot_count = 1
 interval = 0.1
-pause = 6.0
+pause = 6.2
 aim_at_player = false
 base_angle = 0.0
 bullet_count = 18
 spread_angle = 360.0
-gap_size = 5
-gap_position = -0.5
-bullet_speed = 175.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+gap_size = 6
+gap_position = 0.25
+bullet_speed = 255.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 motion = Array[ExtResource("e3")]([SubResource("st26"), SubResource("st27"), SubResource("st28")])
 
 [sub_resource type="Resource" id="st30"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="st31"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
 [sub_resource type="Resource" id="st32"]
@@ -289,31 +290,32 @@ speed_ease = 0
 
 [sub_resource type="Resource" id="p29"]
 script = ExtResource("e1")
-bullet_scene = ExtResource("e2")
+bullet_scene = ExtResource("e4")
 skip_auto_tuning = true
-start_delay = 0.15
+start_delay = 0.25
 shot_count = 1
 interval = 0.1
-pause = 6.0
+pause = 6.2
 aim_at_player = false
 base_angle = 0.0
-bullet_count = 24
+bullet_count = 18
 spread_angle = 360.0
 gap_size = 6
-gap_position = 0.25
-bullet_speed = 296.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+gap_position = 0.8
+bullet_speed = 355.0
+bullet_scale = 1.45
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 motion = Array[ExtResource("e3")]([SubResource("st30"), SubResource("st31"), SubResource("st32")])
 
 [sub_resource type="Resource" id="st34"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="st35"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
 [sub_resource type="Resource" id="st36"]
@@ -325,148 +327,149 @@ speed_ease = 0
 
 [sub_resource type="Resource" id="p33"]
 script = ExtResource("e1")
-bullet_scene = ExtResource("e4")
-skip_auto_tuning = true
-start_delay = 0.15
-shot_count = 1
-interval = 0.1
-pause = 6.0
-aim_at_player = false
-base_angle = 0.0
-bullet_count = 24
-spread_angle = 360.0
-gap_size = 5
-gap_position = 0.8
-bullet_speed = 408.0
-bullet_scale = 1.55
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st34"), SubResource("st35"), SubResource("st36")])
-
-[sub_resource type="Resource" id="st38"]
-script = ExtResource("e3")
-duration = 1.35
-target_speed = 0.0
-speed_trans = 0
-
-[sub_resource type="Resource" id="st39"]
-script = ExtResource("e3")
-duration = 4.6
-change_speed = false
-
-[sub_resource type="Resource" id="st40"]
-script = ExtResource("e3")
-duration = 1.8
-turn_mode = 3
-target_speed = 44.0
-speed_ease = 0
-
-[sub_resource type="Resource" id="p37"]
-script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
-start_delay = 0.18
-shot_count = 4
-interval = 0.05
-pause = 6.0
+start_delay = 0.28
+shot_count = 3
+interval = 0.06
+pause = 6.2
 aim_at_player = false
 base_angle = 38.0
 bullet_count = 4
 spread_angle = 360.0
-launch_speed_step = 0.4
-bullet_speed = 178.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st38"), SubResource("st39"), SubResource("st40")])
+launch_speed_step = 0.38
+bullet_speed = 160.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
+motion = Array[ExtResource("e3")]([SubResource("st34"), SubResource("st35"), SubResource("st36")])
 
-[sub_resource type="Resource" id="p41"]
+[sub_resource type="Resource" id="p37"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e5")
 skip_auto_tuning = true
-start_delay = 1.25
-shot_count = 28
-interval = 0.15
-pause = 1.8
+start_delay = 1.35
+shot_count = 20
+interval = 0.19
+pause = 2.0
 aim_at_player = false
 base_angle = -180.0
-bullet_count = 2
-spread_angle = 10.0
-rotate_per_shot = 12.5
-line_count = 3
-line_speed_ratio = 0.18
-bullet_speed = 155.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+bullet_count = 1
+spread_angle = 0.0
+rotate_per_shot = 14.0
+line_count = 2
+line_speed_ratio = 0.16
+bullet_speed = 135.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 
-[sub_resource type="Resource" id="p42"]
+[sub_resource type="Resource" id="p38"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e6")
 skip_auto_tuning = true
-start_delay = 1.45
-shot_count = 14
-interval = 0.3
-pause = 1.8
+start_delay = 1.6
+shot_count = 10
+interval = 0.36
+pause = 2.0
 aim_at_player = false
 base_angle = 0.0
 bullet_count = 1
 spread_angle = 0.0
 rotate_per_shot = 24.0
-line_count = 2
+line_count = 1
 line_speed_ratio = 0.16
-bullet_speed = 125.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+bullet_speed = 115.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 
-[sub_resource type="Resource" id="st44"]
+[sub_resource type="Resource" id="p20"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+marker_only = true
+start_delay = 0.15
+shot_count = 1
+interval = 0.1
+pause = 6.8
+with_patterns = Array[ExtResource("e1")]([SubResource("p21"), SubResource("p25"), SubResource("p29"), SubResource("p33"), SubResource("p37"), SubResource("p38")])
+
+[sub_resource type="Resource" id="st41"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
-[sub_resource type="Resource" id="st45"]
+[sub_resource type="Resource" id="st42"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
-[sub_resource type="Resource" id="st46"]
+[sub_resource type="Resource" id="st43"]
 script = ExtResource("e3")
 duration = 1.8
 turn_mode = 3
 target_speed = 44.0
 speed_ease = 0
 
-[sub_resource type="Resource" id="p43"]
-script = ExtResource("e1")
-bullet_scene = ExtResource("e7")
-skip_auto_tuning = true
-start_delay = 0.1
-shot_count = 1
-interval = 0.1
-pause = 6.0
-aim_at_player = false
-bullet_count = 8
-spread_angle = 360.0
-spawn_radius = 12.0
-bullet_speed = 24.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st44"), SubResource("st45"), SubResource("st46")])
-
-[sub_resource type="Resource" id="p24"]
+[sub_resource type="Resource" id="p40"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
-marker_only = true
-start_delay = 0.1
+start_delay = 0.25
 shot_count = 1
 interval = 0.1
-pause = 6.6
-with_patterns = Array[ExtResource("e1")]([SubResource("p25"), SubResource("p29"), SubResource("p33"), SubResource("p37"), SubResource("p41"), SubResource("p42"), SubResource("p43")])
+pause = 6.2
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 22
+spread_angle = 360.0
+gap_size = 4
+gap_position = -0.5
+bullet_speed = 155.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
+motion = Array[ExtResource("e3")]([SubResource("st41"), SubResource("st42"), SubResource("st43")])
+
+[sub_resource type="Resource" id="st45"]
+script = ExtResource("e3")
+duration = 1.45
+target_speed = 0.0
+speed_trans = 0
+
+[sub_resource type="Resource" id="st46"]
+script = ExtResource("e3")
+duration = 4.4
+change_speed = false
+
+[sub_resource type="Resource" id="st47"]
+script = ExtResource("e3")
+duration = 1.8
+turn_mode = 3
+target_speed = 44.0
+speed_ease = 0
+
+[sub_resource type="Resource" id="p44"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.25
+shot_count = 1
+interval = 0.1
+pause = 6.2
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 30
+spread_angle = 360.0
+gap_size = 5
+gap_position = 0.25
+bullet_speed = 255.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
+motion = Array[ExtResource("e3")]([SubResource("st45"), SubResource("st46"), SubResource("st47")])
 
 [sub_resource type="Resource" id="st49"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="st50"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
 [sub_resource type="Resource" id="st51"]
@@ -478,31 +481,32 @@ speed_ease = 0
 
 [sub_resource type="Resource" id="p48"]
 script = ExtResource("e1")
-bullet_scene = ExtResource("e2")
+bullet_scene = ExtResource("e4")
 skip_auto_tuning = true
-start_delay = 0.15
+start_delay = 0.25
 shot_count = 1
 interval = 0.1
-pause = 6.0
+pause = 6.2
 aim_at_player = false
 base_angle = 0.0
-bullet_count = 26
+bullet_count = 30
 spread_angle = 360.0
 gap_size = 4
-gap_position = -0.5
-bullet_speed = 175.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+gap_position = 0.8
+bullet_speed = 355.0
+bullet_scale = 1.45
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 motion = Array[ExtResource("e3")]([SubResource("st49"), SubResource("st50"), SubResource("st51")])
 
 [sub_resource type="Resource" id="st53"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="st54"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
 [sub_resource type="Resource" id="st55"]
@@ -516,137 +520,147 @@ speed_ease = 0
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
-start_delay = 0.15
-shot_count = 1
-interval = 0.1
-pause = 6.0
-aim_at_player = false
-base_angle = 0.0
-bullet_count = 36
-spread_angle = 360.0
-gap_size = 5
-gap_position = 0.25
-bullet_speed = 296.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st53"), SubResource("st54"), SubResource("st55")])
-
-[sub_resource type="Resource" id="st57"]
-script = ExtResource("e3")
-duration = 1.35
-target_speed = 0.0
-speed_trans = 0
-
-[sub_resource type="Resource" id="st58"]
-script = ExtResource("e3")
-duration = 4.6
-change_speed = false
-
-[sub_resource type="Resource" id="st59"]
-script = ExtResource("e3")
-duration = 1.8
-turn_mode = 3
-target_speed = 44.0
-speed_ease = 0
-
-[sub_resource type="Resource" id="p56"]
-script = ExtResource("e1")
-bullet_scene = ExtResource("e4")
-skip_auto_tuning = true
-start_delay = 0.15
-shot_count = 1
-interval = 0.1
-pause = 6.0
-aim_at_player = false
-base_angle = 0.0
-bullet_count = 36
-spread_angle = 360.0
-gap_size = 4
-gap_position = 0.8
-bullet_speed = 408.0
-bullet_scale = 1.55
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st57"), SubResource("st58"), SubResource("st59")])
-
-[sub_resource type="Resource" id="st61"]
-script = ExtResource("e3")
-duration = 1.35
-target_speed = 0.0
-speed_trans = 0
-
-[sub_resource type="Resource" id="st62"]
-script = ExtResource("e3")
-duration = 4.6
-change_speed = false
-
-[sub_resource type="Resource" id="st63"]
-script = ExtResource("e3")
-duration = 1.8
-turn_mode = 3
-target_speed = 44.0
-speed_ease = 0
-
-[sub_resource type="Resource" id="p60"]
-script = ExtResource("e1")
-bullet_scene = ExtResource("e2")
-skip_auto_tuning = true
-start_delay = 0.18
-shot_count = 4
-interval = 0.05
-pause = 6.0
+start_delay = 0.28
+shot_count = 3
+interval = 0.06
+pause = 6.2
 aim_at_player = false
 base_angle = 38.0
 bullet_count = 4
 spread_angle = 360.0
-launch_speed_step = 0.4
-bullet_speed = 178.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st61"), SubResource("st62"), SubResource("st63")])
+launch_speed_step = 0.38
+bullet_speed = 160.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
+motion = Array[ExtResource("e3")]([SubResource("st53"), SubResource("st54"), SubResource("st55")])
 
-[sub_resource type="Resource" id="p64"]
+[sub_resource type="Resource" id="p56"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e5")
 skip_auto_tuning = true
-start_delay = 1.25
-shot_count = 40
-interval = 0.1
-pause = 1.8
+start_delay = 1.35
+shot_count = 32
+interval = 0.125
+pause = 2.0
 aim_at_player = false
 base_angle = -180.0
-bullet_count = 3
+bullet_count = 2
 spread_angle = 14.0
-rotate_per_shot = 11.0
-line_count = 4
-line_speed_ratio = 0.18
-bullet_speed = 210.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+rotate_per_shot = 12.0
+line_count = 3
+line_speed_ratio = 0.16
+bullet_speed = 188.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 
-[sub_resource type="Resource" id="p65"]
+[sub_resource type="Resource" id="p57"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e6")
 skip_auto_tuning = true
-start_delay = 1.45
-shot_count = 24
-interval = 0.17
-pause = 1.8
+start_delay = 1.6
+shot_count = 18
+interval = 0.22
+pause = 2.0
 aim_at_player = false
 base_angle = 0.0
 bullet_count = 1
 spread_angle = 0.0
 rotate_per_shot = 20.0
-line_count = 2
+line_count = 1
 line_speed_ratio = 0.16
-bullet_speed = 178.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+bullet_speed = 162.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
+
+[sub_resource type="Resource" id="p39"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+marker_only = true
+start_delay = 0.15
+shot_count = 1
+interval = 0.1
+pause = 6.8
+with_patterns = Array[ExtResource("e1")]([SubResource("p40"), SubResource("p44"), SubResource("p48"), SubResource("p52"), SubResource("p56"), SubResource("p57")])
+
+[sub_resource type="Resource" id="st59"]
+script = ExtResource("e3")
+duration = 1.45
+target_speed = 0.0
+speed_trans = 0
+
+[sub_resource type="Resource" id="st60"]
+script = ExtResource("e3")
+duration = 4.4
+change_speed = false
+
+[sub_resource type="Resource" id="st61"]
+script = ExtResource("e3")
+duration = 1.8
+turn_mode = 3
+target_speed = 44.0
+speed_ease = 0
+
+[sub_resource type="Resource" id="p58"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.25
+shot_count = 1
+interval = 0.1
+pause = 6.2
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 20
+spread_angle = 360.0
+gap_size = 5
+gap_position = -0.5
+bullet_speed = 155.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
+motion = Array[ExtResource("e3")]([SubResource("st59"), SubResource("st60"), SubResource("st61")])
+
+[sub_resource type="Resource" id="st63"]
+script = ExtResource("e3")
+duration = 1.45
+target_speed = 0.0
+speed_trans = 0
+
+[sub_resource type="Resource" id="st64"]
+script = ExtResource("e3")
+duration = 4.4
+change_speed = false
+
+[sub_resource type="Resource" id="st65"]
+script = ExtResource("e3")
+duration = 1.8
+turn_mode = 3
+target_speed = 44.0
+speed_ease = 0
+
+[sub_resource type="Resource" id="p62"]
+script = ExtResource("e1")
+bullet_scene = ExtResource("e2")
+skip_auto_tuning = true
+start_delay = 0.25
+shot_count = 1
+interval = 0.1
+pause = 6.2
+aim_at_player = false
+base_angle = 0.0
+bullet_count = 26
+spread_angle = 360.0
+gap_size = 5
+gap_position = 0.25
+bullet_speed = 255.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
+motion = Array[ExtResource("e3")]([SubResource("st63"), SubResource("st64"), SubResource("st65")])
 
 [sub_resource type="Resource" id="st67"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="st68"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
 [sub_resource type="Resource" id="st69"]
@@ -658,40 +672,32 @@ speed_ease = 0
 
 [sub_resource type="Resource" id="p66"]
 script = ExtResource("e1")
-bullet_scene = ExtResource("e7")
+bullet_scene = ExtResource("e4")
 skip_auto_tuning = true
-start_delay = 0.1
+start_delay = 0.25
 shot_count = 1
 interval = 0.1
-pause = 6.0
+pause = 6.2
 aim_at_player = false
-bullet_count = 8
+base_angle = 0.0
+bullet_count = 26
 spread_angle = 360.0
-spawn_radius = 12.0
-bullet_speed = 24.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+gap_size = 5
+gap_position = 0.8
+bullet_speed = 355.0
+bullet_scale = 1.45
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 motion = Array[ExtResource("e3")]([SubResource("st67"), SubResource("st68"), SubResource("st69")])
-
-[sub_resource type="Resource" id="p47"]
-script = ExtResource("e1")
-bullet_scene = ExtResource("e2")
-skip_auto_tuning = true
-marker_only = true
-start_delay = 0.1
-shot_count = 1
-interval = 0.1
-pause = 6.6
-with_patterns = Array[ExtResource("e1")]([SubResource("p48"), SubResource("p52"), SubResource("p56"), SubResource("p60"), SubResource("p64"), SubResource("p65"), SubResource("p66")])
 
 [sub_resource type="Resource" id="st71"]
 script = ExtResource("e3")
-duration = 1.35
+duration = 1.45
 target_speed = 0.0
 speed_trans = 0
 
 [sub_resource type="Resource" id="st72"]
 script = ExtResource("e3")
-duration = 4.6
+duration = 4.4
 change_speed = false
 
 [sub_resource type="Resource" id="st73"]
@@ -705,208 +711,65 @@ speed_ease = 0
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
-start_delay = 0.15
-shot_count = 1
-interval = 0.1
-pause = 6.0
-aim_at_player = false
-base_angle = 0.0
-bullet_count = 24
-spread_angle = 360.0
-gap_size = 4
-gap_position = -0.5
-bullet_speed = 175.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st71"), SubResource("st72"), SubResource("st73")])
-
-[sub_resource type="Resource" id="st75"]
-script = ExtResource("e3")
-duration = 1.35
-target_speed = 0.0
-speed_trans = 0
-
-[sub_resource type="Resource" id="st76"]
-script = ExtResource("e3")
-duration = 4.6
-change_speed = false
-
-[sub_resource type="Resource" id="st77"]
-script = ExtResource("e3")
-duration = 1.8
-turn_mode = 3
-target_speed = 44.0
-speed_ease = 0
-
-[sub_resource type="Resource" id="p74"]
-script = ExtResource("e1")
-bullet_scene = ExtResource("e2")
-skip_auto_tuning = true
-start_delay = 0.15
-shot_count = 1
-interval = 0.1
-pause = 6.0
-aim_at_player = false
-base_angle = 0.0
-bullet_count = 32
-spread_angle = 360.0
-gap_size = 5
-gap_position = 0.25
-bullet_speed = 296.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st75"), SubResource("st76"), SubResource("st77")])
-
-[sub_resource type="Resource" id="st79"]
-script = ExtResource("e3")
-duration = 1.35
-target_speed = 0.0
-speed_trans = 0
-
-[sub_resource type="Resource" id="st80"]
-script = ExtResource("e3")
-duration = 4.6
-change_speed = false
-
-[sub_resource type="Resource" id="st81"]
-script = ExtResource("e3")
-duration = 1.8
-turn_mode = 3
-target_speed = 44.0
-speed_ease = 0
-
-[sub_resource type="Resource" id="p78"]
-script = ExtResource("e1")
-bullet_scene = ExtResource("e4")
-skip_auto_tuning = true
-start_delay = 0.15
-shot_count = 1
-interval = 0.1
-pause = 6.0
-aim_at_player = false
-base_angle = 0.0
-bullet_count = 32
-spread_angle = 360.0
-gap_size = 4
-gap_position = 0.8
-bullet_speed = 408.0
-bullet_scale = 1.55
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st79"), SubResource("st80"), SubResource("st81")])
-
-[sub_resource type="Resource" id="st83"]
-script = ExtResource("e3")
-duration = 1.35
-target_speed = 0.0
-speed_trans = 0
-
-[sub_resource type="Resource" id="st84"]
-script = ExtResource("e3")
-duration = 4.6
-change_speed = false
-
-[sub_resource type="Resource" id="st85"]
-script = ExtResource("e3")
-duration = 1.8
-turn_mode = 3
-target_speed = 44.0
-speed_ease = 0
-
-[sub_resource type="Resource" id="p82"]
-script = ExtResource("e1")
-bullet_scene = ExtResource("e2")
-skip_auto_tuning = true
-start_delay = 0.18
-shot_count = 4
-interval = 0.05
-pause = 6.0
+start_delay = 0.28
+shot_count = 3
+interval = 0.06
+pause = 6.2
 aim_at_player = false
 base_angle = 38.0
 bullet_count = 4
 spread_angle = 360.0
-launch_speed_step = 0.4
-bullet_speed = 178.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st83"), SubResource("st84"), SubResource("st85")])
+launch_speed_step = 0.38
+bullet_speed = 160.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
+motion = Array[ExtResource("e3")]([SubResource("st71"), SubResource("st72"), SubResource("st73")])
 
-[sub_resource type="Resource" id="p86"]
+[sub_resource type="Resource" id="p74"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e5")
 skip_auto_tuning = true
-start_delay = 1.25
-shot_count = 36
-interval = 0.115
-pause = 1.8
+start_delay = 1.35
+shot_count = 28
+interval = 0.145
+pause = 2.0
 aim_at_player = false
 base_angle = -180.0
-bullet_count = 3
+bullet_count = 2
 spread_angle = 14.0
-rotate_per_shot = 11.5
-line_count = 4
-line_speed_ratio = 0.18
-bullet_speed = 190.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
+rotate_per_shot = 12.5
+line_count = 3
+line_speed_ratio = 0.16
+bullet_speed = 168.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 
-[sub_resource type="Resource" id="p87"]
+[sub_resource type="Resource" id="p75"]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e6")
 skip_auto_tuning = true
-start_delay = 1.45
-shot_count = 20
-interval = 0.21
-pause = 1.8
+start_delay = 1.6
+shot_count = 15
+interval = 0.26
+pause = 2.0
 aim_at_player = false
 base_angle = 0.0
 bullet_count = 1
 spread_angle = 0.0
 rotate_per_shot = 22.0
-line_count = 2
+line_count = 1
 line_speed_ratio = 0.16
-bullet_speed = 158.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-
-[sub_resource type="Resource" id="st89"]
-script = ExtResource("e3")
-duration = 1.35
-target_speed = 0.0
-speed_trans = 0
-
-[sub_resource type="Resource" id="st90"]
-script = ExtResource("e3")
-duration = 4.6
-change_speed = false
-
-[sub_resource type="Resource" id="st91"]
-script = ExtResource("e3")
-duration = 1.8
-turn_mode = 3
-target_speed = 44.0
-speed_ease = 0
-
-[sub_resource type="Resource" id="p88"]
-script = ExtResource("e1")
-bullet_scene = ExtResource("e7")
-skip_auto_tuning = true
-start_delay = 0.1
-shot_count = 1
-interval = 0.1
-pause = 6.0
-aim_at_player = false
-bullet_count = 8
-spread_angle = 360.0
-spawn_radius = 12.0
-bullet_speed = 24.0
-muzzle_offsets = Array[Vector2]([Vector2(0.0, 195.0)])
-motion = Array[ExtResource("e3")]([SubResource("st89"), SubResource("st90"), SubResource("st91")])
+bullet_speed = 145.0
+muzzle_offsets = Array[Vector2]([Vector2(0.0, 32.0)])
 
 [resource]
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 normal_version = SubResource("p1")
-easy_version = SubResource("p24")
-another_version = SubResource("p47")
+easy_version = SubResource("p20")
+another_version = SubResource("p39")
 skip_auto_tuning = true
 marker_only = true
-start_delay = 0.1
+start_delay = 0.15
 shot_count = 1
 interval = 0.1
-pause = 6.6
-with_patterns = Array[ExtResource("e1")]([SubResource("p70"), SubResource("p74"), SubResource("p78"), SubResource("p82"), SubResource("p86"), SubResource("p87"), SubResource("p88")])
+pause = 6.8
+with_patterns = Array[ExtResource("e1")]([SubResource("p58"), SubResource("p62"), SubResource("p66"), SubResource("p70"), SubResource("p74"), SubResource("p75")])

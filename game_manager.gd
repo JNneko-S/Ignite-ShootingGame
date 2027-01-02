@@ -331,6 +331,7 @@ func _ready() -> void:
 	player.graze_radius_scale = _by_difficulty(graze_radius_scales)
 	player.graze_hit.connect(_on_player_graze_hit)
 	player.damaged.connect(_on_player_damaged)
+	player.lethal_damaged.connect(_on_player_lethal_damaged)
 	player.respawned.connect(_on_player_respawned)
 	player.game_over.connect(_on_game_over)
 	if show_ignite_hint and not TutorialProgress.ignite_used():
@@ -490,6 +491,27 @@ func _on_player_damaged() -> void:
 	else:
 		_scatter_items(level_before, progress_before)
 
+## 接触即死(ディザスター・Union・ヌクレオ本体への接触): ゲージ残量やイグナイト中に関係なく即撃破
+func _on_player_lethal_damaged() -> void:
+	if RunConfig.has_assist(RunConfig.ASSIST_INVINCIBLE):
+		return
+	hit_count += 1
+	RunConfig.loop_hits += 1
+	Achievements.on_player_hit()
+	player.reset_shot_power()
+	ignite.value = 0.0
+	ignite.level = IgniteGauge.MIN_LEVEL
+	ignite.level_changed.emit(ignite.level)
+	ignite.progress_changed.emit(0.0)
+	if score_system:
+		score_system.on_player_hit(true)
+	death_count += 1
+	RunConfig.loop_misses += 1
+	if RunConfig.loop == 1:
+		RunConfig.loop1_missed = true
+	EnemyShooter.hold_fire(player.respawn_delay + respawn_ceasefire_time)
+	player.die()
+
 ## 被弾の位置から、ゲージの補給アイテムを散らばらせる。
 ## 量は「被弾したときの進捗 × hit_item_recover_rate」を、下がったあとのレベルの幅で換算したもの
 func _scatter_items(level_before : int, progress_before : float) -> void:
@@ -610,6 +632,7 @@ func _on_ignite_requested(full : bool) -> void:
 			print("[Ignite] 発動できません: 発動中=%s / レベル=%d" % [player.is_igniting, ignite.level])
 		return
 	var before := ignite.value
+	var just_ignite := _has_just_ignite_bullet()
 	var used := ignite.consume_levels(ignite.level if full else 1)
 	if used <= 0:
 		return
@@ -624,7 +647,7 @@ func _on_ignite_requested(full : bool) -> void:
 		RunConfig.loop_full_uses += 1
 	player.ignite_shot_level = mini(used, player.power_level_cap) if full else 0
 	_max_levels = used if full else 0 # 長押し(全レベル)は MAXイグナイト
-	_start_ignite_effect(used)
+	_start_ignite_effect(used, just_ignite)
 	# Lv5 のイグナイト(全部使った)で、ショットが1段階強くなる(被弾すると失う)
 	if used >= IgniteGauge.MAX_LEVEL:
 		player.power_up_shot(true)
@@ -662,7 +685,27 @@ func _on_counter_requested() -> void:
 	_max_levels = 0
 	_start_ignite_effect(1)
 
-func _start_ignite_effect(levels : int) -> void:
+## ジャストイグナイト判定半径(px): 敵弾がこの距離以内のギリギリで発動すると高倍率アイテム化
+const JUST_IGNITE_RADIUS : float = 34.0
+const JUST_IGNITE_SOUND := preload("res://Assets/Sounds/Ignite/AS_1522323_ジッポライターを開ける.mp3")
+
+func _has_just_ignite_bullet() -> bool:
+	if player == null or not is_instance_valid(player) or not player._is_alive:
+		return false
+	var center := player.global_position
+	var r2 := JUST_IGNITE_RADIUS * JUST_IGNITE_RADIUS
+	for node in get_tree().get_nodes_in_group("enemy_bullet"):
+		if not is_instance_valid(node):
+			continue
+		var b := node as EnemyBullet
+		if b != null and b.is_normal() and center.distance_squared_to(b.global_position) <= r2:
+			return true
+	for at in BulletServerHost.positions_in(get_tree()):
+		if center.distance_squared_to(at) <= r2:
+			return true
+	return false
+
+func _start_ignite_effect(levels : int, just_ignite : bool = false) -> void:
 	# MAXイグナイト: 範囲は Lv4 より大きくしない(Lv5 は、画面全体ではなく Lv4 と同じ)
 	var range_level := mini(levels, MAX_IGNITE_RANGE_LEVEL) if _max_levels > 0 else levels
 	var max_radius : float = _at_level(burn_max_radius, range_level - 1)
@@ -695,6 +738,10 @@ func _start_ignite_effect(levels : int) -> void:
 	if score_system:
 		score_system.begin_burn() # 焼いた弾の数を、0 から数え直す
 		score_system.burn_item_scale = first_ignite_item_scale if ignite_activation_count == 1 else 1
+		if just_ignite:
+			score_system.just_ignite_active = true
+			_play_ignite_sound(JUST_IGNITE_SOUND, 1.15, -5.0)
+			FloatingText.spawn(get_tree(), player.global_position + Vector2(0, -34), "JUST IGNITE! x2.5", Color(1.0, 0.92, 0.42), 14)
 	EnemyBullet.set_chain_allowed(false) # 連鎖はなし(鏡で返した向きを、そのまま読めるように)
 	player.set_igniting(true)
 	player.set_max_ignite(_max_levels if player.is_igniting else 0)
@@ -737,14 +784,22 @@ func _on_ignite_toggled(on : bool) -> void:
 	if debug_ignite:
 		print("[Ignite] 終了")
 
-## イグナイトの払い戻し: ゲージを amount だけ戻す(この発動で戻せる残りの分まで。ANOTHER のボス戦などで、グレイズの溜まり方を下げているときは、同じだけ下げる)
+## イグナイトの払い戻し: ゲージを amount だけ戻す(この発動で戻せる残りの分まで。ANOTHER のボス戦やラスボス後半などで制限があるときは下げる)
 func refund_ignite(amount : float) -> void:
 	if _refund_left <= 0.0 or ignite == null:
 		return
-	var add := minf(minf(amount * ignite.graze_gain_scale, _refund_left), _total_left)
+	var boss_scale := _boss_ignite_refund_scale()
+	var add := minf(minf(amount * ignite.graze_gain_scale * boss_scale, _refund_left), _total_left)
 	_refund_left -= add
 	_total_left -= add
 	ignite.add_value(add)
+
+func _boss_ignite_refund_scale() -> float:
+	var scale := 1.0
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if is_instance_valid(node) and node.has_meta(&"ignite_refund_scale"):
+			scale = minf(scale, float(node.get_meta(&"ignite_refund_scale", 1.0)))
+	return scale
 
 ## イグナイトで敵を倒した: 回復アイテムを1個落とす(戻る量の合計が上限に届いたら、もう出ない)
 func drop_ignite_reward(enemy : Enemy) -> void:

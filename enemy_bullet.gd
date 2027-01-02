@@ -57,6 +57,8 @@ var _retarget_in : float = 0.0
 ## 鏡で反射した弾か(自動追尾せず、決まった向きにまっすぐ飛ぶ)
 var _mirror_flight : bool = false
 var _mirror_speed : float = 1.0 # 鏡で返した弾の速さの倍率
+## 反射チェインで強化された「焼赫弾」か(大きく高威力・着弾で大量アイテム＆軽いヒットストップ)
+var is_scorch_orb : bool = false
 ## 狙いの補正の角度(度。0 なら補正なし)と、今の補正の相手
 var _assist_deg : float = 0.0
 var _assist_target : Node2D
@@ -450,7 +452,7 @@ func _on_damage_dealt(_hurtbox : Hurtbox) -> void:
 	if _state == BulletState.IGNITED:
 		var score_system := get_tree().get_first_node_in_group("score_system") as ScoreSystem
 		if score_system:
-			score_system.on_reflect_hit(global_position)
+			score_system.on_reflect_hit(global_position, is_scorch_orb)
 	queue_free()
 
 ## 外から押される(Union が画面の下に突き当たった衝撃など): time 秒かけて、offset だけずれる(自分の動きはそのまま)
@@ -588,21 +590,27 @@ func barrier_reflect(params : IgniteParams, chain_until_msec : int) -> bool:
 
 ## 鏡で反射する: 鏡の面に垂直に(入射角に関係なく)跳ね返り、そのまままっすぐ飛ぶ(自動追尾なし。連鎖もしない)。
 ## normal: 鏡の面の向き(弾のいる側を向いた、長さ 1 の向き)
-func mirror_reflect(params : IgniteParams, normal : Vector2, assist_deg : float = 0.0, speed_scale : float = 1.0) -> void:
+## scorch: 反射チェインで強化された「焼赫弾」にするか
+func mirror_reflect(params : IgniteParams, normal : Vector2, assist_deg : float = 0.0, speed_scale : float = 1.0, scorch : bool = false) -> void:
 	if _state != BulletState.NORMAL or is_unreflectable():
 		return
-	_mirror_speed = speed_scale
-	_assist_deg = assist_deg
+	is_scorch_orb = scorch
+	_mirror_speed = speed_scale * (1.12 if scorch else 1.0)
+	_assist_deg = assist_deg + (4.0 if scorch else 0.0)
 	_assist_left = ASSIST_TOTAL_DEG[clampi(DifficultyTuning.chosen(), 0, ASSIST_TOTAL_DEG.size() - 1)]
-	_start_mirror_trail()
+	_start_mirror_trail(scorch)
 	_drop_breakable() # 返した弾は、もう壊せない
 	_state = BulletState.IGNITED
 	_mirror_flight = true
 	_params = params
 	_age = 0.0
 	damage_source_type = DamageSourceType.Player
-	damage = params.base_damage
-	modulate = params.direct_color
+	damage = params.base_damage * (1.85 if scorch else 1.0)
+	if scorch:
+		scale *= 1.65
+		modulate = Color(1.45, 0.92, 0.45)
+	else:
+		modulate = params.direct_color
 	direction = normal # 入射角に関係なく、鏡の面にまっすぐ(垂直に)返す。跡の向きだけで返る向きが決まる
 	rotation = direction.angle() + PI / 2.0
 	remove_from_group("enemy_bullet")
@@ -655,9 +663,9 @@ func _physics_process(delta : float) -> void:
 		BulletState.IGNITED:
 			_move_ignited(delta)
 
-## イグナイトで返せない(焼けない)弾か
+## イグナイトで返せない(焼けない)弾か(黒い弾はどのステージ・周回でも常に跳ね返せない)
 func is_unreflectable() -> bool:
-	return clash_with_ignite and (clash_active or force_clash)
+	return clash_with_ignite
 
 func is_clashing() -> bool:
 	return _clashing
@@ -781,16 +789,16 @@ func _begin_step(index : int) -> void:
 	rotation = heading + PI / 2.0
 
 ## 鏡で返した弾に、短い尾(トレイル)をつける。炎(34〜35)より手前に出して、跳ね返った弾が一目で分かるように
-func _start_mirror_trail() -> void:
+func _start_mirror_trail(scorch : bool = false) -> void:
 	_trail = Line2D.new()
 	_trail.top_level = true # 弾と一緒に動かさず、通った場所に残す
 	_trail.z_as_relative = false
 	_trail.z_index = DRAW_Z - 1
-	_trail.width = 8.0
+	_trail.width = 14.0 if scorch else 8.0
 	_trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	var fade := Gradient.new()
-	fade.set_color(0, Color(1.0, 0.55, 0.15, 0.0))
-	fade.set_color(1, Color(1.0, 0.88, 0.45, 0.92))
+	fade.set_color(0, Color(1.0, 0.32 if scorch else 0.55, 0.08 if scorch else 0.15, 0.0))
+	fade.set_color(1, Color(1.0, 0.72 if scorch else 0.88, 0.25 if scorch else 0.45, 0.96 if scorch else 0.92))
 	_trail.gradient = fade
 	var taper := Curve.new()
 	taper.add_point(Vector2(0.0, 0.1))
@@ -802,11 +810,11 @@ func _start_mirror_trail() -> void:
 	_trail_core.top_level = true
 	_trail_core.z_as_relative = false
 	_trail_core.z_index = DRAW_Z - 1
-	_trail_core.width = 2.6
+	_trail_core.width = 5.0 if scorch else 2.6
 	_trail_core.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	var core_fade := Gradient.new()
-	core_fade.set_color(0, Color(0.9, 0.97, 1.0, 0.0))
-	core_fade.set_color(1, Color(1.0, 1.0, 0.96, 0.95))
+	core_fade.set_color(0, Color(1.0 if scorch else 0.9, 0.97, 1.0, 0.0))
+	core_fade.set_color(1, Color(1.0, 1.0, 0.96, 0.98 if scorch else 0.95))
 	_trail_core.gradient = core_fade
 	_trail_core.width_curve = taper
 	add_child(_trail_core)
@@ -814,7 +822,7 @@ func _start_mirror_trail() -> void:
 	var embers := MirrorFx.make_embers(true)
 	if embers != null:
 		add_child(embers)
-	add_child(MirrorFx.make_halo(44.0, 0.85))
+	add_child(MirrorFx.make_halo(68.0 if scorch else 44.0, 1.0 if scorch else 0.85))
 
 func _update_mirror_trail() -> void:
 	if _trail == null:

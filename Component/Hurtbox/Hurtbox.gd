@@ -19,6 +19,8 @@ signal recieved_damage(damage : int)
 
 ## 被弾の火花を出す間隔(秒)。連射で同じ敵に当たり続けても、火花が出すぎないように
 const HIT_SPARK_INTERVAL_MSEC : int = 45
+const SCORCH_HITSTOP_GAP_MSEC : int = 220
+static var _last_scorch_hitstop_msec : int = -1000
 var _last_spark_msec : int = -1000
 
 func _apply_damage(hitbox : Hitbox) -> void:
@@ -47,7 +49,11 @@ func _hit_spark(hitbox : Hitbox) -> void:
 	_HitSpark.spawn(get_tree(), hitbox.global_position, away if away.length_squared() > 1.0 else Vector2.UP,
 			1.4 if hitbox is EnemyBullet else 1.0)
 	if hitbox is EnemyBullet:
-		_FireFx.flame_burst(get_tree(), hitbox.global_position, 1.0) # 反射弾(イグナイト)の手応え: 当たったところが炎上する
+		var scorch : bool = (hitbox as EnemyBullet).is_scorch_orb
+		_FireFx.flame_burst(get_tree(), hitbox.global_position, 1.75 if scorch else 1.0) # 反射弾(イグナイト)の手応え: 当たったところが炎上する
+		if scorch and now - _last_scorch_hitstop_msec >= SCORCH_HITSTOP_GAP_MSEC:
+			_last_scorch_hitstop_msec = now
+			HitStop.apply(get_tree(), 0.028, 0.28)
 
 ## 自機のショットは、自機が近くにいるほど強くなる(Player.close_damage_scale_at)。
 ## ダメージは整数なので、端数は確率で切り上げて、平均が倍率どおりになるようにする
@@ -55,17 +61,19 @@ func _scaled_damage(hitbox : Hitbox) -> int:
 	var damage := hitbox.damage
 	if hitbox is EnemyBullet and hitbox.damage_source_type == Hitbox.DamageSourceType.Player:
 		# カウンター弾を返して当てた: その敵の最大HPの決まった割合を、一気に削る
+		var owner_enemy := _owner_enemy()
+		var enemy_reflect_scale : float = float(owner_enemy.get_meta(&"reflect_damage_scale", 1.0)) if owner_enemy else 1.0
 		var counter : float = (hitbox as EnemyBullet).counter_hp_ratio
 		if counter > 0.0:
-			var owner_enemy := _owner_enemy()
 			if owner_enemy and owner_enemy.hp_component:
+				# カウンター弾(紫弾)は通常の反射耐性(enemy_reflect_scale)では減衰させず、大技返し本来の威力を保つ
 				var big := roundi(owner_enemy.hp_component.max_hp * counter * HazardRank.reflect_damage_scale(self))
 				_counter_break(owner_enemy, hitbox.global_position, big)
 				owner_enemy.hp_component.counter_pass = true # カウンター大技のあいだのロックも素通り
 				owner_enemy.hp_component.apply_damage(big) # 部位に当たっても、本体を削る
 				return 1
-		# イグナイトの反射弾: ANOTHER のボス・中ボスには、効きにくい(端数は確率で切り上げ)
-		var scale := HazardRank.reflect_damage_scale(self)
+		# イグナイトの反射弾: ANOTHER のボス・中ボスや敵固有の耐性(ディザスター第2形態5割カット等)を適用(端数は確率で切り上げ)
+		var scale := HazardRank.reflect_damage_scale(self) * enemy_reflect_scale
 		if scale < 1.0:
 			var scaled_reflect := damage * scale
 			var whole_reflect := floori(scaled_reflect)

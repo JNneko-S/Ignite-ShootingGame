@@ -50,6 +50,7 @@ func _ready() -> void:
 	add_child.call_deferred(shape_node)
 	area_entered.connect(_on_area_entered)
 	add_to_group("beam_blocker") # 跡の火は、敵のレーザーも止める(BeamShooter が block_distance で長さを切る)
+	add_to_group("ignite_flare") # イグナイトの軌跡が残っているか判定する用(ディザスター第3形態バリア等)
 
 	# 見た目: 機体の色の、小さな焔のかたまり + 進行方向に沿う鏡面ライン
 	_flame = IgniteFlame.new()
@@ -124,9 +125,9 @@ func _on_area_entered(area : Area2D) -> void:
 		if area.direction.dot(normal) >= 0.0:
 			return
 	var speed_scale := WEAK_HARD_SPEED if _weak and DifficultyTuning.chosen() >= DifficultyTuning.HARD else 1.0
-	area.mirror_reflect(_params, normal, assist_deg, speed_scale)
+	var scorch := MirrorFx.reflect(get_tree(), area.global_position, normal, tangent) # 鏡で返した演出 + 連鎖音階 + 焼赫弾判定
+	area.mirror_reflect(_params, normal, assist_deg, speed_scale, scorch)
 	pulse_mirror()
-	MirrorFx.reflect(get_tree(), area.global_position, area.direction, tangent) # 鏡で返した演出
 	reflected.emit(area.global_position)
 
 ## 弾を返した・自機ショットが通過して着火した瞬間に、鏡面を一瞬キラッと光らせる

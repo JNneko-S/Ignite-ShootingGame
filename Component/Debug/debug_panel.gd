@@ -188,8 +188,17 @@ func _jump(boss : bool) -> void:
 	if time < 0.0:
 		_say("見つかりません")
 		return
+	var jump_to := maxf(time - JUMP_LEAD, 0.1)
+	if boss:
+		# ボス直前に warning があるステージ(隠し面等)は、warning の少し前から始めて演出・BGM切替も確認できるようにする
+		var warn_t := -1.0
+		for event in runner.stage.events:
+			if event is StageSignalEvent and event.signal_name == "warning" and event.time <= time and event.time >= time - 8.0:
+				warn_t = maxf(warn_t, event.time)
+		if warn_t >= 0.0:
+			jump_to = minf(jump_to, maxf(warn_t - 1.5, 0.1))
 	DebugTools.used = true
-	DebugTools.pending_start_time = maxf(time - JUMP_LEAD, 0.1)
+	DebugTools.pending_start_time = jump_to
 	DebugTools.skip_intro_once = true
 	Engine.time_scale = 1.0 # 読み直すと、パネルのスローの表示も 1 倍に戻るので、合わせる
 	get_tree().paused = false

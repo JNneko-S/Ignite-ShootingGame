@@ -181,12 +181,14 @@ func _draw() -> void:
 				draw_arc(_enemy.global_position, 30.0 + 240.0 * fposmod(_t * 1.4, 1.0), 0.0, TAU, 48,
 						Color(1.0, 0.35, 0.45, 0.5 * (1.0 - fposmod(_t * 1.4, 1.0))), 2.0)
 			for d in _tracked:
-				if not d["born"]:
+				if not d["born"] and is_instance_valid(d["b"]):
 					var egg := d["b"] as EnemyBullet
 					draw_line(_enemy.global_position, egg.global_position, Color(1.0, 0.25, 0.35, 0.5), 2.0)
 					draw_circle(egg.global_position, 16.0 + 4.0 * sin(d["age"] * 9.0), Color(1.0, 0.3, 0.4, 0.35))
 		Style.GIGA:
 			for d in _tracked:
+				if not is_instance_valid(d["b"]):
+					continue
 				var core := d["b"] as EnemyBullet
 				for i in 6:
 					var angle : float = d["age"] * 4.0 + i * TAU / 6.0 + d["seed"]
@@ -197,7 +199,7 @@ func _draw() -> void:
 					draw_polyline(points, Color(0.75, 0.9, 1.0, 0.9), 2.5)
 		Style.HYDRA:
 			for d in _tracked:
-				if d["age"] > 1.4:
+				if d["age"] > 1.4 or not is_instance_valid(d["b"]):
 					continue
 				var head := d["b"] as EnemyBullet
 				var from := _enemy.global_position

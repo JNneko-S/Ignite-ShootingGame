@@ -360,6 +360,10 @@ func _cancel_ignite_hold() -> void:
 	_press_state = PressState.IDLE
 
 func _on_hurtbox_recieved_damage(damage : int) -> void:
+	if _is_lethal_contact_hit():
+		_pending_hit = false
+		super._on_hurtbox_recieved_damage(damage)
+		return
 	if is_igniting or is_invincible() or Player.no_damage() or not _is_alive or _pending_hit:
 		return
 	var dir := _hit_direction()

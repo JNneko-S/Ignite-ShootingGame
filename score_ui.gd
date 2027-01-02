@@ -69,6 +69,7 @@ func _connect() -> void:
 	score_system.burn_count_changed.connect(_on_burn_count_changed)
 	score_system.burn_finished.connect(_on_burn_finished)
 	score_system.reflect_count_changed.connect(_on_reflect_count_changed)
+	score_system.ignite_chain_changed.connect(_on_ignite_chain_changed)
 	_player = get_tree().get_first_node_in_group("player") as Node2D
 	_on_item_chain_changed(0, 1.0)
 	_on_score_changed(score_system.score)
@@ -107,10 +108,16 @@ func _on_score_changed(value : int) -> void:
 func _on_hi_score_changed(value : int) -> void:
 	_hi_label.text = "HI " + _format(value)
 
+func _on_ignite_chain_changed(_chain : int, _bonus : int) -> void:
+	if score_system:
+		_on_multiplier_changed(score_system.graze_multiplier, score_system.current_ignite_multiplier())
+
 func _on_multiplier_changed(graze_multiplier : float, ignite_multiplier : float) -> void:
 	var text := "x%.2f" % graze_multiplier
+	var chain := score_system.ignite_chain if score_system else 0
 	if ignite_multiplier > 1.0:
-		text = "IGNITE x%.1f  " % ignite_multiplier + text
+		var chain_tag := " (%dCH)" % chain if chain >= 1 else ""
+		text = "IGNITE x%.1f%s  " % [ignite_multiplier, chain_tag] + text
 		_mult_label.add_theme_color_override("font_color", COLOR_IGNITE)
 	elif graze_multiplier >= 1.995:
 		_mult_label.add_theme_color_override("font_color", COLOR_HI) # 最大

@@ -16,6 +16,8 @@ const BULLET : PackedScene = preload("res://GameScene/Bullet/E_Massive_Light_Gre
 ## カウンター弾として返したときの割合(削る量は、CounterSpell の Break Share が優先)と、玉の大きさ
 @export var counter_ratio : float = 0.05
 @export var orb_scale : float = 2.8
+## 撃つ直前の狙い予告線を描くか
+@export var show_aim_line : bool = true
 
 ## 難易度ごと(EASY / NORMAL / HARD / ANOTHER): 弾の速さと、左右に添える小さめの玉の角度(0 なら、添えない)
 const SPEED : Array[float] = [220.0, 260.0, 300.0, 340.0]
@@ -109,6 +111,6 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, r, Color(0.8, 0.3, 1.0, 0.9))
 	draw_circle(Vector2.ZERO, r * 0.5, Color(1.0, 0.95, 0.7))
 	# 狙いの予告線
-	if _charge >= charge_time - lock_time:
+	if show_aim_line and _charge >= charge_time - lock_time:
 		var flicker := 0.35 + 0.35 * float(int(_charge * 20.0) % 2)
 		draw_line(Vector2.from_angle(_aim) * 24.0, Vector2.from_angle(_aim) * 520.0, Color(1.0, 0.4, 0.9, flicker), 2.0)

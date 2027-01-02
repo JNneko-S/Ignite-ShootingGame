@@ -124,6 +124,7 @@ var _aura_front : Node2D
 var _hp : HPComponent
 var _home : Vector2 = Vector2.ZERO
 var _fighting : bool = false
+var _contact_box : ContactHitbox
 var _rushing : bool = false
 var _t : float = 0.0
 var _rush_wait : float = 0.0
@@ -141,6 +142,10 @@ func _ready() -> void:
 	_enemy = get_parent() as Enemy
 	if _enemy == null:
 		return
+	_enemy.set_meta(&"reflect_damage_scale", 0.5) # Union に対するイグナイト反射弾は常に5割カット
+	var contact_shape := CircleShape2D.new()
+	contact_shape.radius = 52.0
+	_contact_box = ContactHitbox.attach_lethal(_enemy, contact_shape, Vector2.ZERO, false)
 	_view = _enemy.get_node_or_null("UnionView")
 	_aura = _enemy.get_node_or_null("UnionAura") as Node2D
 	_aura_front = _enemy.get_node_or_null("UnionAuraFront") as Node2D
@@ -166,6 +171,8 @@ func begin_fight(home : Vector2) -> void:
 	_dive_wait = dive_interval * 0.75
 	_teleport_wait = teleport_interval
 	_fighting = true
+	if is_instance_valid(_contact_box):
+		_contact_box.set_active(true)
 	if _hp:
 		_hp.damage_lock = false
 	if _view:
@@ -700,6 +707,14 @@ func _on_phase_started(index : int) -> void:
 func _on_died(_e : Enemy) -> void:
 	_fighting = false
 	_set_main_silent(true)
+	var tree := get_tree()
+	# Union を倒した瞬間にBGMを即座に止める
+	if tree and tree.current_scene:
+		for node in tree.current_scene.find_children("*", "AudioStreamPlayer", true, false):
+			if node is StageBGM or node is MusicClock or node.is_in_group(&"bgm"):
+				if node is StageBGM:
+					(node as StageBGM)._kill_fade()
+				(node as AudioStreamPlayer).stop()
 	if _view:
 		_view.play(&"RageEnd", 0.1)
 		_view.queue(&"Close")
@@ -707,7 +722,6 @@ func _on_died(_e : Enemy) -> void:
 		if aura:
 			var fade : Tween = aura.create_tween()
 			fade.tween_property(aura, "modulate:a", 0.0, 2.0)
-	var tree := get_tree()
 	for i in 4:
 		if not is_instance_valid(_enemy):
 			return

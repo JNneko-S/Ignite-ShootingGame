@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Magenta_Aim.tscn" id="e2"]
 [ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Blue_Cian.tscn" id="e3"]
 [ext_resource type="Script" uid="uid://bh3bd44efapvd" path="res://Resources/ShotPatterns/bullet_step.gd" id="e4"]
+[ext_resource type="PackedScene" path="res://GameScene/Bullet/E_Black_Orb.tscn" id="e5"]
 
 [sub_resource type="Resource" id="st3"]
 script = ExtResource("e4")
@@ -48,17 +49,17 @@ motion = Array[ExtResource("e4")]([SubResource("st3"), SubResource("st4"), SubRe
 
 [sub_resource type="Resource" id="p7"]
 script = ExtResource("e1")
-bullet_scene = ExtResource("e2")
+bullet_scene = ExtResource("e5")
 skip_auto_tuning = true
 start_delay = 0.9313
 shot_count = 4
-interval = 0.5313
-pause = 0.7313
+interval = 0.598
+pause = 0.4647
 aim_at_player = true
 aim_once_per_burst = true
-bullet_count = 5
-spread_angle = 38.0
-bullet_speed = 298.2
+bullet_count = 3
+spread_angle = 34.0
+bullet_speed = 273.0
 
 [sub_resource type="Resource" id="st8"]
 script = ExtResource("e4")
@@ -68,7 +69,7 @@ speed_trans = 0
 
 [sub_resource type="Resource" id="st9"]
 script = ExtResource("e4")
-duration = 3.1
+duration = 2.9
 change_speed = false
 
 [sub_resource type="Resource" id="st10"]
@@ -82,15 +83,15 @@ speed_ease = 0
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
-start_delay = 0.2
-shot_count = 6
-interval = 0.14
-pause = 3.1
+start_delay = 0.25
+shot_count = 4
+interval = 0.18
+pause = 3.8
 aim_at_player = false
 from_screen_top = true
-bullet_count = 8
-parallel_spacing = 50.0
-launch_speed_step = 0.24
+bullet_count = 6
+parallel_spacing = 64.0
+launch_speed_step = 0.26
 bullet_speed = 155.0
 with_patterns = Array[ExtResource("e1")]([SubResource("p2"), SubResource("p7")])
 motion = Array[ExtResource("e4")]([SubResource("st8"), SubResource("st9"), SubResource("st10")])
@@ -138,17 +139,17 @@ motion = Array[ExtResource("e4")]([SubResource("st13"), SubResource("st14"), Sub
 
 [sub_resource type="Resource" id="p17"]
 script = ExtResource("e1")
-bullet_scene = ExtResource("e2")
+bullet_scene = ExtResource("e5")
 skip_auto_tuning = true
 start_delay = 0.9313
 shot_count = 3
-interval = 0.698
-pause = 1.3647
+interval = 0.7647
+pause = 1.1647
 aim_at_player = true
 aim_once_per_burst = true
 bullet_count = 3
-spread_angle = 38.0
-bullet_speed = 238.6
+spread_angle = 34.0
+bullet_speed = 218.4
 
 [sub_resource type="Resource" id="st18"]
 script = ExtResource("e4")
@@ -158,7 +159,7 @@ speed_trans = 0
 
 [sub_resource type="Resource" id="st19"]
 script = ExtResource("e4")
-duration = 3.1
+duration = 2.9
 change_speed = false
 
 [sub_resource type="Resource" id="st20"]
@@ -172,15 +173,15 @@ speed_ease = 0
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
-start_delay = 0.2
-shot_count = 5
-interval = 0.14
-pause = 3.1
+start_delay = 0.25
+shot_count = 3
+interval = 0.18
+pause = 3.8
 aim_at_player = false
 from_screen_top = true
-bullet_count = 6
-parallel_spacing = 50.0
-launch_speed_step = 0.24
+bullet_count = 5
+parallel_spacing = 64.0
+launch_speed_step = 0.26
 bullet_speed = 155.0
 with_patterns = Array[ExtResource("e1")]([SubResource("p12"), SubResource("p17")])
 motion = Array[ExtResource("e4")]([SubResource("st18"), SubResource("st19"), SubResource("st20")])
@@ -229,18 +230,18 @@ motion = Array[ExtResource("e4")]([SubResource("st23"), SubResource("st24"), Sub
 
 [sub_resource type="Resource" id="p27"]
 script = ExtResource("e1")
-bullet_scene = ExtResource("e2")
+bullet_scene = ExtResource("e5")
 skip_auto_tuning = true
 start_delay = 0.9313
 another_made = true
-shot_count = 5
-interval = 0.298
-pause = 0.5313
+shot_count = 4
+interval = 0.3647
+pause = 0.5647
 aim_at_player = true
 aim_once_per_burst = true
-bullet_count = 7
-spread_angle = 38.0
-bullet_speed = 377.7
+bullet_count = 5
+spread_angle = 34.0
+bullet_speed = 345.8
 
 [sub_resource type="Resource" id="st28"]
 script = ExtResource("e4")
@@ -250,7 +251,7 @@ speed_trans = 0
 
 [sub_resource type="Resource" id="st29"]
 script = ExtResource("e4")
-duration = 3.1
+duration = 2.9
 change_speed = false
 
 [sub_resource type="Resource" id="st30"]
@@ -264,16 +265,16 @@ speed_ease = 0
 script = ExtResource("e1")
 bullet_scene = ExtResource("e2")
 skip_auto_tuning = true
-start_delay = 0.2
+start_delay = 0.25
 another_made = true
-shot_count = 8
-interval = 0.14
-pause = 3.1
+shot_count = 5
+interval = 0.18
+pause = 3.8
 aim_at_player = false
 from_screen_top = true
-bullet_count = 12
-parallel_spacing = 50.0
-launch_speed_step = 0.24
+bullet_count = 8
+parallel_spacing = 64.0
+launch_speed_step = 0.26
 bullet_speed = 155.0
 with_patterns = Array[ExtResource("e1")]([SubResource("p22"), SubResource("p27")])
 motion = Array[ExtResource("e4")]([SubResource("st28"), SubResource("st29"), SubResource("st30")])
@@ -321,17 +322,17 @@ motion = Array[ExtResource("e4")]([SubResource("st32"), SubResource("st33"), Sub
 
 [sub_resource type="Resource" id="p36"]
 script = ExtResource("e1")
-bullet_scene = ExtResource("e2")
+bullet_scene = ExtResource("e5")
 skip_auto_tuning = true
 start_delay = 0.9313
 shot_count = 4
-interval = 0.398
-pause = 0.798
+interval = 0.4647
+pause = 0.5313
 aim_at_player = true
 aim_once_per_burst = true
 bullet_count = 5
-spread_angle = 38.0
-bullet_speed = 338.0
+spread_angle = 34.0
+bullet_speed = 309.4
 
 [sub_resource type="Resource" id="st37"]
 script = ExtResource("e4")
@@ -341,7 +342,7 @@ speed_trans = 0
 
 [sub_resource type="Resource" id="st38"]
 script = ExtResource("e4")
-duration = 3.1
+duration = 2.9
 change_speed = false
 
 [sub_resource type="Resource" id="st39"]
@@ -358,15 +359,15 @@ normal_version = SubResource("p1")
 easy_version = SubResource("p11")
 another_version = SubResource("p21")
 skip_auto_tuning = true
-start_delay = 0.2
-shot_count = 7
-interval = 0.14
-pause = 3.1
+start_delay = 0.25
+shot_count = 4
+interval = 0.18
+pause = 3.8
 aim_at_player = false
 from_screen_top = true
-bullet_count = 10
-parallel_spacing = 50.0
-launch_speed_step = 0.24
+bullet_count = 7
+parallel_spacing = 64.0
+launch_speed_step = 0.26
 bullet_speed = 155.0
 with_patterns = Array[ExtResource("e1")]([SubResource("p31"), SubResource("p36")])
 motion = Array[ExtResource("e4")]([SubResource("st37"), SubResource("st38"), SubResource("st39")])

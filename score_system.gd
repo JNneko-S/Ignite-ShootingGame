@@ -49,6 +49,8 @@ signal burn_count_changed(count : int)
 signal burn_finished(count : int)
 ## 鏡で跳ね返した弾の数が増えたとき(「18 REFLECT!」の表示用)
 signal reflect_count_changed(count : int)
+## イグナイト撃破チェインが変わったとき(HUD の倍率・チェイン表示用)
+signal ignite_chain_changed(chain : int, bonus : int)
 
 ## 未設定なら、親(GameManager)・"player"・"stage_runner" グループから探す
 @export var game_manager : GameManager
@@ -91,10 +93,20 @@ signal reflect_count_changed(count : int)
 ## 通常ショットで倒したとき(周りに小さな爆発)は等倍。
 ## イグナイトの発動中に倒したとき(大きめの爆発)の倍率
 @export var ignite_kill_multiplier : float = 1.2
-## イグナイトの連鎖: 1回の発動中に倒した敵1体ごとに、イグナイトの倍率が この割合だけ上がる(最大 Ignite Chain Max まで。終わると戻る)
-@export var ignite_chain_step : float = 0.05
-@export var ignite_chain_max : float = 1.0
-## 今の発動中に倒した数
+## 列全滅・中型機/中ボス撃破チェイン:
+##   ・1列全滅 or 中型機/中ボス撃破ごとに +1 チェイン
+##   ・1チェインごとにイグナイト倍率へ +20%(最大 +300% = 4.0倍)
+##   ・列をイグナイト(または反射弾)で仕留めると、チェインボーナスが 2.5倍 × イグナイト倍率に跳ね上がる!
+##   ・逃がす / 被弾 / 撃墜でチェイン途切れ。ボス戦中はカウントせず保留される
+@export var ignite_chain_step : float = 0.20
+@export var ignite_chain_max : float = 3.0
+## 1〜6チェインの基礎ボーナス点(7チェイン以降は +25,000 ずつ増加、上限 300,000)
+const CHAIN_BASE_BONUSES : Array[int] = [2000, 4000, 8000, 16000, 32000, 50000]
+const CHAIN_STEP_AFTER_6 : int = 25000
+const CHAIN_BASE_CAP : int = 300000
+## イグナイト絡みで列を全滅させたときのチェインボーナス倍率
+@export var ignite_chain_bonus_scale : float = 2.5
+## 現在の列全滅チェイン数
 var ignite_chain : int = 0
 ## 近づいて倒したとき(曲線・円・渦巻きに並んだ爆発)の倍率
 @export var close_kill_multiplier : float = 1.2
@@ -162,8 +174,8 @@ var ignite_chain : int = 0
 @export var ignite_use_bonus_each : int = 20000
 
 @export_group("残機")
-## この点数ごとに残機が 1 増える
-@export var extend_every : int = 10000000
+## この点数ごとに残機が 1 増える(2倍化: チェイン稼ぎでエクステンドを狙う設計)
+@export var extend_every : int = 20000000
 
 @export_group("ハイスコア")
 @export var save_path : String = "user://score.cfg"
@@ -187,6 +199,9 @@ var _last_reflect_msec : int = -100000
 const REFLECT_COMBO_GAP_MSEC : int = 1200
 ## 焼いた弾が落とすスコアアイテムの倍率(数も点も)。GameManager が、ステージ最初のイグナイトだけ大きくする
 var burn_item_scale : int = 1
+## ジャストイグナイト発動中か(敵弾の超至近距離で発動すると、この発動中のアイテムが高倍率化)
+var just_ignite_active : bool = false
+const JUST_IGNITE_ITEM_MULT : float = 2.5
 var _burning : bool = false
 
 var _next_extend : int = 0
@@ -255,10 +270,11 @@ func _check_extend() -> void:
 				LevelUpPopup.show_text(get_tree(), player.global_position, "EXTEND!!") # 残機が増えた
 
 func current_ignite_multiplier() -> float:
+	var chain_mult := 1.0 + minf(ignite_chain * ignite_chain_step, ignite_chain_max)
 	if game_manager == null or game_manager.ignite_level_in_use <= 0 or ignite_multipliers.is_empty():
-		return 1.0
+		return chain_mult if ignite_chain > 0 else 1.0
 	var base := ignite_multipliers[clampi(game_manager.ignite_level_in_use - 1, 0, ignite_multipliers.size() - 1)]
-	return base * (1.0 + minf(ignite_chain * ignite_chain_step, ignite_chain_max)) # 倒すほど上がる(連鎖)
+	return base * chain_mult # 倒すほど上がる(連鎖)
 
 # ---------------------------------------------------------------- 撃破
 
@@ -306,8 +322,7 @@ func on_enemy_killed(enemy : Enemy) -> void:
 		add_points(close_kill_bonus, enemy.global_position) # 近づいて倒したご褒美は、その場で入る
 		close_killed.emit(enemy.global_position)
 	_raise_graze_multiplier()
-	if is_ignite_kill():
-		ignite_chain += 1 # この敵から、連鎖の倍率が上がる
+	var ignited := enemy.ignite_kill or enemy.killed_by_reflect or is_ignite_kill()
 	var ignite_multiplier := current_ignite_multiplier()
 	# ANOTHER: ハザードランクの倍率を、グレイズの倍率に足す(ランク 50 ごとに +0.5)
 	var points := float(reward.score_value) * (graze_multiplier + HazardRank.score_bonus()) * ignite_multiplier * kill_style_multiplier(enemy)
@@ -316,7 +331,6 @@ func on_enemy_killed(enemy : Enemy) -> void:
 	# 点はその場で入らず、アイテムになって落ちる(種類は敵による。大きい敵ほど数が多い)
 	var kind := _kill_item_kind(enemy, reward)
 	var item_count := _kill_item_count(kind, reward)
-	var ignited := enemy.ignite_kill or enemy.killed_by_reflect
 	if ignited:
 		points *= 1.0 + ignition_bonus_rate # イグニッションボーナス: イグナイトで倒すと点が増える
 	item_count += _extra_kill_items(ignited)
@@ -433,8 +447,32 @@ func _set_graze_multiplier(value : float) -> void:
 	graze_multiplier = value
 	multiplier_changed.emit(graze_multiplier, current_ignite_multiplier())
 
-## GameManager から呼ばれる。被弾で倍率が下がり、撃墜されると death_multiplier に戻る
+## StageRunner から呼ばれる: 1列全滅 or 中型機/中ボス撃破で +1 チェイン
+func on_chain_clear(at : Vector2, ignited : bool) -> void:
+	ignite_chain += 1
+	var base := CHAIN_BASE_BONUSES[ignite_chain - 1] if ignite_chain <= CHAIN_BASE_BONUSES.size() \
+		else mini(CHAIN_BASE_BONUSES[CHAIN_BASE_BONUSES.size() - 1] + (ignite_chain - CHAIN_BASE_BONUSES.size()) * CHAIN_STEP_AFTER_6, CHAIN_BASE_CAP)
+	var bonus := base
+	if ignited:
+		bonus = roundi(float(base) * ignite_chain_bonus_scale * current_ignite_multiplier())
+	add_points(bonus, at)
+	var label := "IGNITE %d CHAIN! +%d" % [ignite_chain, bonus] if ignited else "%d CHAIN! +%d" % [ignite_chain, bonus]
+	var color := Color(1.0, 0.56, 0.18) if ignited else Color(1.0, 0.94, 0.55)
+	FloatingText.spawn(get_tree(), at + Vector2(0, -22), label, color, 15 if ignited else 13)
+	ignite_chain_changed.emit(ignite_chain, bonus)
+	multiplier_changed.emit(graze_multiplier, current_ignite_multiplier())
+
+## StageRunner / 被弾から呼ばれる: 敵を逃がした・被弾したことでチェイン途切れ
+func break_chain() -> void:
+	if ignite_chain <= 0:
+		return
+	ignite_chain = 0
+	ignite_chain_changed.emit(0, 0)
+	multiplier_changed.emit(graze_multiplier, current_ignite_multiplier())
+
+## GameManager から呼ばれる。被弾で倍率が下がり、撃墜されると death_multiplier に戻る(どちらもチェインは途切れる)
 func on_player_hit(dead : bool) -> void:
+	break_chain()
 	if dead:
 		graze_multiplier = death_multiplier
 		multiplier_changed.emit(graze_multiplier, current_ignite_multiplier())
@@ -479,7 +517,11 @@ func spawn_burn_item(at : Vector2, level : int) -> void:
 	var points := burn_points_per_level * maxi(level, 1) * extra
 	if DifficultyTuning.revised_hard():
 		points = roundi(points * DifficultyTuning.REVISED_HARD_BURN_POINTS) # 作り直した HARD: 焼くほど稼げる
-	for item in spawn_items(at, points, extra, 0.5 + 0.25 * (extra - 1)):
+	var kind := ScoreItem.Kind.SMALL
+	if just_ignite_active:
+		points = roundi(points * JUST_IGNITE_ITEM_MULT)
+		kind = ScoreItem.Kind.MEDIUM
+	for item in spawn_items(at, points, extra, 0.5 + 0.25 * (extra - 1), kind):
 		item.hold(burn_item_hold_time)
 	if _burning:
 		burn_count += 1
@@ -494,19 +536,22 @@ func on_mirror_reflected() -> void:
 	reflect_count += 1
 	reflect_count_changed.emit(reflect_count)
 
-## 反射弾が敵に当たった: その場にアイテムが出る(とどまってから、自動で吸い寄せられる)
-func on_reflect_hit(at : Vector2) -> void:
+## 反射弾が敵に当たった: その場にアイテムが出る(とどまってから、自動で吸い寄せられる)。
+## scorch=true(焼赫弾)は3倍点の大型アイテム、ジャストイグナイト中はさらに2倍!
+func on_reflect_hit(at : Vector2, scorch : bool = false) -> void:
 	if reflect_hit_points <= 0:
 		return
-	var points := roundi(reflect_hit_points * current_ignite_multiplier())
-	for item in spawn_items(at, points, 1, 0.6, reflect_item_kind):
+	var mult := (3.0 if scorch else 1.0) * (2.0 if just_ignite_active else 1.0)
+	var points := roundi(reflect_hit_points * mult * current_ignite_multiplier())
+	var kind := ScoreItem.Kind.LARGE if scorch else reflect_item_kind
+	for item in spawn_items(at, points, 1, 0.75 if scorch else 0.6, kind):
 		item.hold(reflect_item_hold_time)
 
-## GameManager から呼ばれる。イグナイトの発動が始まった / 終わった
+## GameManager から呼ばれる。イグナイトの発動が始まった / 終わった(列全滅チェインはイグナイト終了では途切れない)
 func begin_burn() -> void:
 	_burning = true
+	just_ignite_active = false
 	burn_count = 0
-	ignite_chain = 0
 	collect_all_items() # 発動した瞬間に、画面のスコアアイテムを1回だけ全部回収する
 
 ## 今出ているスコアアイテムを、全部自機へ吸い寄せる(このあと出たアイテムは、いつもどおり)
@@ -524,7 +569,7 @@ func end_burn() -> void:
 	if not _burning:
 		return
 	_burning = false
-	ignite_chain = 0
+	just_ignite_active = false
 	burn_finished.emit(burn_count)
 
 ## スコアアイテムが吸い寄せられ始める距離。発動中は、焼いた弾の数だけ広がる

@@ -36,6 +36,15 @@ var _home : Vector2
 var _pos : Vector2
 ## この側(-1 = 左 / 1 = 右)へは回り込まない(0 ならどちらへも)。TankTrainRaid が、列車の来ている線路の側を入れる
 var blocked_side : float = 0.0
+## true のあいだ移動を譲る(TankAmberPhase3 の降下・せり上がり中)
+var paused : bool = false
+
+## 外部の演出から戻ったときに現在位置を同期する
+func sync_position() -> void:
+	if is_instance_valid(_enemy):
+		_pos = _enemy.global_position - _enemy._applied_sway
+		if _home == Vector2.ZERO:
+			_home = _pos
 
 ## ホーム(止まる場所)の x。動き始める前は今の位置
 func home_x() -> float:
@@ -57,27 +66,44 @@ func _run() -> void:
 	_home = _pos
 	var side := -1.0 # 最初は左へ
 	while _alive():
+		if paused:
+			await _wait_unpaused()
+			continue
 		# 前に出て止まり、下がる
 		await _drive_to(_home + Vector2(0.0, forward_distance), false)
+		if paused: continue
 		await _pause()
+		if paused: continue
 		await _drive_to(_home, true)
+		if paused: continue
 		await _pause()
+		if paused: continue
 		if blocked_side != 0.0 and side == blocked_side:
 			side = -side # 列車が来ている線路の側へは行かない
 		# 横へ回り込む: 斜め前へ車体を向けて走り、正面を向いて下がる
 		var aside := _home + Vector2(side * side_distance, 0.0)
 		await _drive_to(aside + Vector2(0.0, forward_distance * 0.7), false)
+		if paused: continue
 		await _drive_to(aside, true)
+		if paused: continue
 		await _pause()
+		if paused: continue
 		# 戻る: 同じように、斜め前へ走ってから下がる
 		await _drive_to(_home + Vector2(0.0, forward_distance * 0.7), false)
+		if paused: continue
 		await _drive_to(_home, true)
+		if paused: continue
 		await _pause()
 		side = -side
 
+func _wait_unpaused() -> void:
+	while _alive() and paused:
+		await get_tree().process_frame
+	sync_position()
+
 ## target まで走る。reverse なら、正面を向いてから後ろへ下がる。前進なら、進む向きへ車体を向けてから走る
 func _drive_to(target : Vector2, reverse : bool) -> void:
-	if not _alive():
+	if not _alive() or paused:
 		return
 	var move := target - _pos
 	if move.length() < 1.0:
@@ -115,7 +141,7 @@ func _pause() -> void:
 	await _wait(pause_time)
 
 func _set_pos(value : Vector2) -> void:
-	if not _alive():
+	if not _alive() or paused:
 		return
 	_pos = value
 	_enemy.global_position = value + _enemy._applied_sway # 横揺れのずれは、そのまま保つ

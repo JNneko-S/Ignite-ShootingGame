@@ -124,6 +124,11 @@ var _guarding : bool = false
 func _ready() -> void:
 	_rng.seed = 20261208
 	_boss = get_parent() as Enemy
+	if _boss:
+		_boss.set_meta(&"reflect_damage_scale", 1.0)
+		var contact_shape := RectangleShape2D.new()
+		contact_shape.size = Vector2(72.0, 82.0)
+		ContactHitbox.attach_lethal(_boss, contact_shape, Vector2.ZERO, true)
 	_level = 3 if HazardRank.active else clampi(DifficultyTuning.chosen_level, 0, 2)
 
 ## ステージのBGMのプレイヤーで、戦闘曲を頭から流す
@@ -203,7 +208,7 @@ func _tick() -> void:
 	if form != _form:
 		_enter_form(form)
 	_form_frame += 1
-	_set_guard(_form == 2 and _player() != null and _player().get("is_igniting") == true)
+	_set_guard(_should_guard_form3())
 	# 形態が変わった直後は、少し間をあける(最初の形態は、曲の頭からすぐ撃つ)
 	if _form_frame > (60 if _form > 0 else 0):
 		_frame += 1
@@ -222,6 +227,9 @@ func _enter_form(form : int) -> void:
 	_remove_clones()
 	_clear_arrange()
 	_next_attack(0)
+	# 第2形態はイグナイトによる反射弾ダメージを5割カット
+	if _boss:
+		_boss.set_meta(&"reflect_damage_scale", 0.5 if form == 1 else 1.0)
 	var view := CameraView.visible_rect(_boss)
 	_follow = 0.05
 	match form:
@@ -232,6 +240,22 @@ func _enter_form(form : int) -> void:
 		_:
 			_DoomWave.spawn(_boss) # 第3形態: 波動が出て、画面が一瞬揺れて歪む
 			_start_form3()
+
+## 第3形態のバリア条件: イグナイト中、またはイグナイトの軌跡(IgniteFlare)が全て消えるまで張り続ける
+func _should_guard_form3() -> bool:
+	if _form != 2:
+		return false
+	var p := _player()
+	if p != null:
+		if p.get("is_igniting") == true:
+			return true
+		var aura := p.get("ignite_aura") as IgniteAura
+		if aura and aura.has_active_trails():
+			return true
+	for node in get_tree().get_nodes_in_group("ignite_flare"):
+		if is_instance_valid(node) and node is IgniteFlare and not (node as IgniteFlare)._gone:
+			return true
+	return false
 
 func _next_attack(index : int) -> void:
 	_attack = index

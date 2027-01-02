@@ -59,8 +59,11 @@ func _draw() -> void:
 	var centers : Array[Vector2] = []
 	for id in _trails:
 		var d : Dictionary = _trails[id]
-		var b := d["b"] as EnemyBullet
-		if not is_instance_valid(b):
+		var raw = d.get("b")
+		if not is_instance_valid(raw):
+			continue
+		var b := raw as EnemyBullet
+		if b == null:
 			continue
 		var pos := b.global_position
 		centers.append(pos)

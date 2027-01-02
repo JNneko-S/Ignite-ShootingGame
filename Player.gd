@@ -242,6 +242,7 @@ signal graze_hit(bullet_position : Vector2, density : int)
 signal grazed_bullet(bullet : Area2D)
 ## 被弾したときに出る(無敵中・死亡中は出ない)。ゲージ(体力)の減少はこれを受けて行う
 signal damaged
+signal lethal_damaged
 ## 残機が変化したときに出る(UI用)
 signal lives_changed(lives : int)
 ## 残機が尽きて死亡したときに出る
@@ -872,17 +873,28 @@ func _on_server_hit(_position : Vector2, velocity : Vector2) -> void:
 
 # ---------------------------------------------------------------- 被弾・死亡・復活
 
+## 接触即死判定(ディザスター・Union・ヌクレオ本体など)に当たったか
+func _is_lethal_contact_hit() -> bool:
+	var hurtbox := get_node_or_null("Hurtbox") as Hurtbox
+	if hurtbox == null or not is_instance_valid(hurtbox.last_hitbox):
+		return false
+	return hurtbox.last_hitbox is ContactHitbox and (hurtbox.last_hitbox as ContactHitbox).lethal_contact
+
 ## 被弾。レベル(体力)を減らすかどうかは、damaged を受けた側(GameManager)が決める
 func _on_hurtbox_recieved_damage(_damage: int) -> void:
-	# 無敵中・死亡中・デバッグの無敵中・イグナイトの効果中は被弾を無視する
-	if is_igniting:
+	var lethal := _is_lethal_contact_hit()
+	# 無敵中・死亡中・デバッグの無敵中は無視(接触即死だけはイグナイト中・喰らいイグナイトも貫通して撃破!)
+	if not lethal and is_igniting:
 		return
 	if is_invincible() or no_damage():
 		return
-	if _kurai_pending:
+	if _kurai_pending and not lethal:
 		return # 喰らいイグナイトの受付中(このあいだの当たりは、まとめて1回)
+	if lethal and _kurai_pending:
+		_kurai_pending = false
+		HitStop.reset()
 	# 喰らいイグナイト: 当たった瞬間に時間をほぼ止めて、押すのを待つ(間に合わなければ、ふつうに被弾)
-	if not _kurai_resolving and _kurai_possible():
+	if not lethal and not _kurai_resolving and _kurai_possible():
 		_kurai_pending = true
 		_kurai_damage = _damage
 		_kurai_until = GameClock.usec() / 1000000.0 + kurai_window
@@ -892,7 +904,10 @@ func _on_hurtbox_recieved_damage(_damage: int) -> void:
 	var hit_direction := _hit_direction()
 	var was_alive := _is_alive
 	_show_hit_cause(hit_position)
-	damaged.emit()
+	if lethal:
+		lethal_damaged.emit()
+	else:
+		damaged.emit()
 	# 一瞬止めて、自機を赤と白に光らせる(何に当たったか分かるように)。やられたときは長めに止めて、画面も光らせる
 	if _is_alive:
 		HitStop.play(get_tree(), hit_stop_time)

@@ -31,12 +31,30 @@ var _rays : CoreRays
 var _embers : CPUParticles2D
 var _ended : bool = false
 
+## 形態ごとの反射ダメージ倍率・イグナイト払い戻し倍率(第三形態〜最終局面のイグナイト連発による自滅を防ぐ)
+const PHASE_REFLECT_DAMAGE_SCALES : Array[float] = [0.65, 0.48, 0.28, 0.20]
+const PHASE_IGNITE_REFUND_SCALES : Array[float] = [0.80, 0.60, 0.35, 0.22]
+
 func _ready() -> void:
 	_enemy = get_parent() as Enemy
 	if _enemy == null:
 		return
+	_apply_phase_tuning(0)
+	var contact_shape := RectangleShape2D.new()
+	contact_shape.size = Vector2(82.0, 210.0)
+	ContactHitbox.attach_lethal(_enemy, contact_shape, Vector2(0.0, 22.0), true)
+	var ctrl := _enemy.get_node_or_null("BossPhaseController") as BossPhaseController
+	if ctrl:
+		ctrl.phase_started.connect(_apply_phase_tuning)
 	_enemy.died.connect(_on_died)
 	_play.call_deferred()
+
+func _apply_phase_tuning(phase_index : int) -> void:
+	if _enemy == null or not is_instance_valid(_enemy):
+		return
+	var idx := clampi(phase_index, 0, PHASE_REFLECT_DAMAGE_SCALES.size() - 1)
+	_enemy.set_meta(&"reflect_damage_scale", PHASE_REFLECT_DAMAGE_SCALES[idx])
+	_enemy.set_meta(&"ignite_refund_scale", PHASE_IGNITE_REFUND_SCALES[idx])
 
 func _play() -> void:
 	var tree := get_tree()

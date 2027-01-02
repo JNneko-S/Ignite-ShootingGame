@@ -74,6 +74,10 @@ var _base_autoscroll : Array[Vector2] = []
 var _scroll_tween : Tween
 ## 全滅ボーナスを数えている隊列(SpawnEvent → {total, gone, killed, last})
 var _formations : Dictionary = {}
+## 列全滅チェイン追跡(SpawnEvent -> {total, gone, killed, ignited_kills, last})
+var _chain_rows : Dictionary = {}
+## 戦闘中のボス数(>0 のあいだはチェインを保留して途切れさせない)
+var _active_bosses : int = 0
 ## 0 以上なら、次に出す敵の RailRider の Span をこれにする(1回だけ)
 var span_override : int = -1
 ## tag ごとの、倒された数(WaitKillsEvent が使う)
@@ -120,6 +124,8 @@ func start() -> void:
 		director.runner = self
 		add_child(director)
 	_formations.clear()
+	_chain_rows.clear()
+	_active_bosses = 0
 	_kills.clear()
 	_kill_wait = null
 	_next = 0
@@ -552,6 +558,7 @@ func spawn(event : SpawnEvent, unit_index : int) -> void:
 			parent = layer
 	parent.add_child(enemy)
 	_track_formation(event, enemy)
+	_track_chain(event, enemy)
 	if event.is_boss and event.unit_count() > 1:
 		# 何機かでまとめて出てくるボス(ブラックスワンズなど): ゲージは全機の HP の合計にする(1機倒しても消えないように)
 		var squad : SquadHP = _squads.get(event)
@@ -630,6 +637,83 @@ func _award_formation_bonus(points : int, at : Vector2) -> void:
 	FloatingText.spawn(get_tree(), at, "全滅 +%d" % points)
 	if debug_log:
 		print("[Stage] t=%.1f 全滅ボーナス %d" % [stage_time, points])
+
+## 列全滅・中型機/中ボス撃破チェイン追跡:
+##   ・敵の列(2体以上)を全滅 → +1チェイン(1体でも逃がすとチェイン途切れ)
+##   ・中型機(score_value>=300) / 中ボスを撃破 → +1チェイン(逃がすと途切れ)
+##   ・ボスはカウントせず、ボス戦中はチェインを保留して途切れさせない
+func _track_chain(event : SpawnEvent, enemy : Enemy) -> void:
+	if event == null or enemy == null:
+		return
+	if event.is_boss or enemy.boss_reach_time >= 0.0:
+		_active_bosses += 1
+		var released := {"done": false}
+		var release := func() -> void:
+			if released["done"]:
+				return
+			released["done"] = true
+			_active_bosses = maxi(_active_bosses - 1, 0)
+		enemy.died.connect(func(_d : Enemy) -> void: release.call())
+		enemy.tree_exited.connect(release)
+		return
+	if event.unit_count() >= 2 and not enemy.is_midboss:
+		if not _chain_rows.has(event):
+			var extra := HazardRank.extra_units() if HazardRank.active and _hazard_formation(event) else 0
+			_chain_rows[event] = {
+				"total": event.unit_count() + extra,
+				"gone": 0,
+				"killed": 0,
+				"ignited_kills": 0,
+				"last": Vector2.ZERO,
+			}
+		var record : Dictionary = _chain_rows[event]
+		enemy.died.connect(func(dead : Enemy) -> void:
+			if not is_instance_valid(dead) or dead.has_meta(&"self_destruct") or not is_inside_tree():
+				return
+			record["killed"] += 1
+			record["last"] = dead.global_position
+			var ss := get_tree().get_first_node_in_group("score_system") as ScoreSystem
+			if dead.ignite_kill or dead.killed_by_reflect or (ss != null and ss.is_ignite_kill()):
+				record["ignited_kills"] += 1)
+		enemy.tree_exited.connect(func() -> void:
+			if _finished or not is_inside_tree() or get_tree().current_scene == null:
+				return
+			record["gone"] += 1
+			if record["gone"] >= record["total"]:
+				_chain_rows.erase(event)
+				if _active_bosses > 0:
+					return # ボス戦中は保留
+				var ss := get_tree().get_first_node_in_group("score_system") as ScoreSystem
+				if ss == null:
+					return
+				if record["killed"] >= record["total"]:
+					ss.on_chain_clear(record["last"], record["ignited_kills"] > 0)
+				else:
+					ss.break_chain())
+		return
+	# 単体の中型機・中ボス
+	var reward := ScoreReward.of(enemy)
+	var is_mid : bool = enemy.is_midboss or (reward != null and reward.score_value >= 300)
+	if not is_mid:
+		return
+	var state := {"killed": false}
+	enemy.died.connect(func(dead : Enemy) -> void:
+		if dead.has_meta(&"self_destruct"):
+			return
+		state["killed"] = true
+		if _finished or _active_bosses > 0 or not is_inside_tree():
+			return
+		var ss := get_tree().get_first_node_in_group("score_system") as ScoreSystem
+		if ss == null:
+			return
+		var ignited := dead.ignite_kill or dead.killed_by_reflect or ss.is_ignite_kill()
+		ss.on_chain_clear(dead.global_position, ignited))
+	enemy.tree_exited.connect(func() -> void:
+		if _finished or _active_bosses > 0 or state["killed"] or not is_inside_tree() or get_tree().current_scene == null:
+			return
+		var ss := get_tree().get_first_node_in_group("score_system") as ScoreSystem
+		if ss:
+			ss.break_chain())
 
 ## 背景のオブジェクトを、画面の上の端のすぐ外に出す(PropEvent)
 func spawn_prop(event : PropEvent) -> void:
